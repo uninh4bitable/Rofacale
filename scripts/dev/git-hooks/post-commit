@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Light post-commit refresh: QML index (only if QML changed) + Graphify AST update.
+# No LLM, no network. Runs detached at low priority; output in graphify-out/.hook.log.
+repo=$(git rev-parse --show-toplevel) || exit 0
+cd "$repo" || exit 0
+command -v graphify > /dev/null || exit 0
+changed=$(git diff-tree --no-commit-id --name-only -r HEAD 2> /dev/null)
+mkdir -p graphify-out
+(
+  if grep -q '^config/quickshell/.*\.qml$' <<< "$changed"; then python3 -I scripts/dev/qmlmap.py build; fi
+  nice -n 10 graphify update .
+) >> graphify-out/.hook.log 2>&1 < /dev/null &
+disown 2> /dev/null || true
+exit 0
