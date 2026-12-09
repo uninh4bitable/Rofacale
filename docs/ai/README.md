@@ -62,6 +62,11 @@ make ai-doctor                          # hooks, imports, skill links, stray pro
 - `~/CLAUDE.md` (Graphify integration for a home-wide graph) adds ~615 tokens to every Claude
   session under `$HOME`; it is outside this repo and left as is.
 - Codex skill lists include app plugins (pages, sites, work-pets…) unrelated to this repo.
+- Memory while gaming: a Claude session that used `/codex:*` keeps the plugin broker + Codex
+  app-server (~231 MB + node) until it ends; Codex 0.175 also runs its own managed app-server daemon
+  (~409 MB). Neither is started by this repo's scripts.
+- An out-of-quota Codex retries silently in `codex exec`; every scripted Codex call here is bounded
+  with `timeout`, and the stop-review gate would block every Claude turn end (keep it off).
 
 ## Rollback
 Repo: `git revert` the agent-infrastructure commits. User level:

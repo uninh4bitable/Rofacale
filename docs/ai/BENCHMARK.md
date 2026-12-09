@@ -59,7 +59,10 @@ Other measured runs: automation recommender (claude-code-setup) 4 turns, 24 s, $
 read-only task after permission tightening 2–3 turns, $0.05–0.07, 3–4 s, 7/7 correct.
 
 ## Overhead of the selected stack
-No resident process added (Serena removed; the Codex plugin's app-server starts on demand).
+Nothing resident is added by this repo (Serena removed). Measured RSS of what Codex itself keeps:
+the plugin broker + `codex app-server` (~231 MB + node) from the first `/codex:*` call until the
+Claude session ends (plugin SessionEnd hook), and Codex 0.175's own managed `app-server` daemon
+(~409 MB, `--managed-daemon`, parent init). Close sessions that used Codex before gaming.
 Hooks: unchanged count (RTK + Graphify per agent, Codex plugin lifecycle + optional stop gate).
 Pre-commit: `validate --fast` ≈ 8 s per commit. Disk: Qt skills checkout + task-observer checkout
 under `~/.local/share/agent-tools`.
