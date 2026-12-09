@@ -170,7 +170,7 @@ hw_report() {
 # Driver/userspace packages to propose (official repos only; AUR legacy is reported, not added).
 hw_driver_packages() {
   local report=$1 pkgs=() ucode
-  local get; get() { sed -n "s/^$1=//p" <<< "$report"; }
+  get() { sed -n "s/^$1=//p" <<< "$report"; }
   [[ "$(get gpu_intel)" != 0 ]] && pkgs+=(mesa vulkan-intel intel-media-driver)
   [[ "$(get gpu_amd)" != 0 ]] && pkgs+=(mesa vulkan-radeon)
   [[ "$(get gpu_virtual)" != 0 ]] && pkgs+=(mesa)

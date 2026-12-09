@@ -175,7 +175,7 @@ fi
 # ---------------------------------------------------------------- apply
 df_backup_begin deploy "${COMPONENTS[*]:-all}"
 declare -A RELOADS=() CHANGED_UNITS=()
-written=0 failed=0
+written=0
 on_fail() { printf 'failed=1\n' >> "$DF_BK/meta"; df_state_save; df_err "deploy stopped after $written write(s); undo with: ./rollback.sh --restore $(basename -- "$DF_BK")"; }
 for it in "${PLAN[@]}"; do
   IFS=$'\t' read -r st comp target srcf reload pol <<< "$it"
@@ -199,7 +199,7 @@ for it in "${PLAN[@]}"; do
   df_backup_add "$target"
   if ! df_atomic_copy "$srcf" "$target"; then
     df_backup_done "$DF_BK_LAST" "$(df_hash "$target")"
-    failed=1; on_fail; exit 1
+    on_fail; exit 1
   fi
   h=$(df_hash "$target")
   df_backup_done "$DF_BK_LAST" "$h"

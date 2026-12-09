@@ -1,0 +1,12 @@
+# gitleaks config for scripts/validate.sh: default rules + reviewed false positives.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "generated or private, never committed"
+paths = ['''^graphify-out/''', '''^local/''', '''^tests/\.tmp/''']
+
+[[allowlists]]
+description = "NetworkManager field names compared in WiFiManager.qml"
+regexTarget = "line"
+regexes = ['''key === "802-11-wireless\.[a-z-]+"''']

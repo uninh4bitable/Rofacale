@@ -84,8 +84,9 @@ if [[ "$(hw gpu_nvidia)" != 0 ]]; then
     review) bd nvidia "module $(hw nvidia_loaded) vs userspace $(hw nvidia_userspace): reboot pending or broken install" ;;
     *) wn nvidia "no NVIDIA driver in use (recommended: $(hw nvidia_module_pkg))" ;;
   esac
-  if command -v dkms > /dev/null && dkms status 2> /dev/null | grep -q nvidia; then
-    dkms status 2> /dev/null | grep nvidia | grep -q "$(uname -r)" && ok dkms "nvidia built for $(uname -r)" || bd dkms "nvidia DKMS module not built for running kernel $(uname -r)"
+  dkms_out=$(command -v dkms > /dev/null && dkms status 2> /dev/null | grep nvidia || true)
+  if [[ -n "$dkms_out" ]]; then
+    grep -qF -- "$(uname -r)" <<< "$dkms_out" && ok dkms "nvidia built for $(uname -r)" || bd dkms "nvidia DKMS module not built for running kernel $(uname -r)"
     kern_pkg=$(pacman -Qqo "/usr/lib/modules/$(uname -r)/vmlinuz" 2> /dev/null)
     [[ -n "$kern_pkg" ]] && { pacman -Qq "$kern_pkg-headers" > /dev/null 2>&1 && ok headers "$kern_pkg-headers installed" || bd headers "$kern_pkg-headers missing (DKMS cannot rebuild)"; }
   fi

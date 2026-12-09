@@ -17,9 +17,8 @@ Bootstrap log. Machine-specific findings live in `local/NOTES.md` (gitignored).
 | 9 Docs & Git | done | `README`, `docs/`, `LICENSE`, `THIRD_PARTY_NOTICES`; repo-local git identity, logical local commits |
 | 10 First deploy | done | `hypr`, `hypr-local`, `zsh` applied on this machine (backup `20261209T145433-2651-deploy`); all components IN_SYNC |
 
-## Next steps (need the user)
+## Next steps
 
-1. Optional packages (sudo): `sudo pacman -S --needed libva-nvidia-driver shellcheck gitleaks`,
-   then `make validate` (enables shellcheck + gitleaks) and `make doctor` (VA-API warning should clear).
+1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.
 2. Publishing (later session): install `github-cli`, `gh auth login`, run gitleaks over the history,
    review `git ls-files`, create the remote and push. Commit email is public once pushed.

@@ -28,7 +28,13 @@ mapfile -d '' SH < <({ of_ext .sh; printf '%s\0' deploy.sh sync.sh rollback.sh i
 bad=0; for f in "${SH[@]}"; do [[ -f "$f" ]] || continue; bash -n "$f" 2> "$TMP/e" || { bad=$((bad + 1)); sed "s|^|  |" "$TMP/e"; }; done
 ((bad)) && fail bash "$bad file(s) with syntax errors" || pass bash "${#SH[@]} scripts parse"
 if command -v shellcheck > /dev/null; then
-  shellcheck -S error "${SH[@]}" > "$TMP/sc" 2>&1 && pass shellcheck "no errors" || { fail shellcheck "errors (see below)"; head -40 "$TMP/sc"; }
+  # Files without a shebang are sourced bash fragments: check them as bash.
+  SC_SHEBANG=() SC_SOURCED=()
+  for f in "${SH[@]}"; do if [[ $(head -c2 "$f") == '#!' ]]; then SC_SHEBANG+=("$f"); else SC_SOURCED+=("$f"); fi; done
+  { : > "$TMP/sc"; rc=0
+    ((${#SC_SHEBANG[@]})) && { shellcheck -S error "${SC_SHEBANG[@]}" >> "$TMP/sc" 2>&1 || rc=1; }
+    ((${#SC_SOURCED[@]})) && { shellcheck -S error -s bash "${SC_SOURCED[@]}" >> "$TMP/sc" 2>&1 || rc=1; }
+    ((rc == 0)); } && pass shellcheck "no errors" || { fail shellcheck "errors (see below)"; head -40 "$TMP/sc"; }
 else skip shellcheck "not installed (pacman -S shellcheck)"; fi
 
 # ---- lua
@@ -68,7 +74,7 @@ for f in deploy.sh sync.sh rollback.sh install.sh uninstall.sh doctor.sh scripts
   [[ -f "$f" ]] || continue; [[ -x "$f" ]] || { echo "  not executable: $f"; bad=$((bad + 1)); }
 done
 for f in "${FILES[@]}"; do [[ "$f" == config/quickshell/* ]] && continue  # vendored: upstream modes kept as-is
-  [[ -x "$f" && -f "$f" ]] && ! head -c2 "$f" | grep -q '#!' && [[ "$f" != *.qsb ]] && { echo "  executable without shebang: $f"; bad=$((bad + 1)); }; done
+  [[ -x "$f" && -f "$f" ]] && [[ $(head -c2 "$f") != '#!' ]] && [[ "$f" != *.qsb ]] && { echo "  executable without shebang: $f"; bad=$((bad + 1)); }; done
 ((bad)) && warn perms "$bad issue(s)" || pass perms "entry points executable, no stray +x"
 links=$(find . -path ./.git -prune -o -path ./local -prune -o -type l -print | head -5)
 [[ -z "$links" ]] && pass symlinks "none in repo" || fail symlinks "unexpected: $links"
@@ -84,7 +90,10 @@ grep -vE '^(lib/dotfiles\.sh|tests/)' "$TMP/priv" | sed 's/^/  /' > "$TMP/priv2"
 flag=$((flag + $(wc -l < "$TMP/priv2")))
 ((flag)) && { fail privacy "$flag hit(s) (values not shown)"; cat "$TMP/priv2"; } || pass privacy "no secrets, keys, MACs or home paths in ${#FILES[@]} files"
 if command -v gitleaks > /dev/null; then
-  gitleaks dir --no-banner --redact . > "$TMP/gl" 2>&1 && pass gitleaks "clean" || { fail gitleaks "findings (redacted)"; tail -20 "$TMP/gl"; }
+  # Working tree (generated/private dirs allowlisted in .gitleaks.toml) and, if any, git history.
+  { gitleaks dir --no-banner --redact -c .gitleaks.toml . > "$TMP/gl" 2>&1 &&
+    { ! git rev-parse -q --verify HEAD > /dev/null 2>&1 || gitleaks git --no-banner --redact -c .gitleaks.toml . >> "$TMP/gl" 2>&1; }; } \
+    && pass gitleaks "clean (tree + history)" || { fail gitleaks "findings (redacted)"; tail -20 "$TMP/gl"; }
 else skip gitleaks "not installed; built-in scanner used"; fi
 
 # ---- QML references
