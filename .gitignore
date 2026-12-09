@@ -1,0 +1,47 @@
+# --- Machine-local and private overlays (never published) ---
+/local/
+*.local
+*.local.*
+!*.local.example
+.env
+.env.*
+!.env.example
+
+# --- Generated at runtime by the shell / matugen (re-created on each machine) ---
+**/hypr/colors.lua
+**/hypr/hyprtoolkit.conf
+**/hypr/configs/blur.lua
+**/kitty/colors.conf
+**/cava/themes/colors.conf
+**/gtk-*/colors.css
+
+# --- Caches, build output, logs, backups ---
+__pycache__/
+*.py[cod]
+*.qmlc
+*.jsc
+.qmlls.ini
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
+.cache/
+/build/
+/tests/.tmp/
+
+# --- Media (wallpapers, recordings, screenshots are user-supplied) ---
+*.mp4
+*.webm
+*.mkv
+*.mov
+/wallpapers/
+
+# --- Agent private state ---
+.claude/settings.local.json
+.claude/*.local.*
+.codex/
+
+# --- Knowledge graph: local index, may contain absolute paths. Rebuild with `make graph`. ---
+/graphify-out/

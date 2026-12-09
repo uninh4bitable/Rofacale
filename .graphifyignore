@@ -1,0 +1,27 @@
+# Indexing scope: this repository only. Patterns follow .gitignore syntax.
+.git/
+graphify-out/
+local/
+tests/.tmp/
+tests/fixtures/
+__pycache__/
+*.pyc
+*.qsb
+*.log
+*.bak
+# Binary/media assets: no semantic value, avoid multimodal extraction.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.otf
+*.ttf
+*.svg
+*.wav
+*.ogg
+*.mp3
+*.mp4
+*.webm
+# Third-party shaders and vendored font licenses add noise only.
+config/quickshell/mugen-shell/assets/fonts/
