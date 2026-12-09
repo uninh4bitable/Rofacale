@@ -14,6 +14,52 @@ git -C /tmp/mugen-upstream checkout "$(. ./upstream.env; echo $MUGEN_UPSTREAM_CO
 diff -ru /tmp/mugen-upstream/shell config/quickshell/mugen-shell
 ```
 
+## Why upstream files changed
+
+Every modification belongs to one of the features in `FEATURES.md`. Grouped by cause, so a future
+upstream merge knows what each hunk is for (paths relative to the shell tree):
+
+- **Game Mode** (`Motion.gameMode`, read from `$XDG_RUNTIME_DIR/mugen-game-mode`). Goal: no shell
+  frames, layers or processes while a game runs.
+  `lib/Motion.qml` adds the flag and forces `speed: 0` and `reduced`. Infinite animations stop in
+  `BlobEffect`, `RippleRings`, `SongInfoDisplay` (title scroll), `MusicPlayerContent` (indeterminate
+  glow), `WiFiContent` (refresh spinner), `LockGlowOrb`, `LockMoonPhase`. Glow layers turn off in
+  `GlowText` and `GlowSvgIcon`. `CavaManager` stops the cava process, `WallpaperPlayback` pauses a
+  video wallpaper. `reduceMotion` also follows Game Mode in `BarPanels` (weather),
+  `CalendarFloatingContent` and `lock-shell.qml`.
+- **Crimson palette** (`Colors.crimsonWallpaper`, from `wallp/shell-palette` in the cache, written by
+  `scripts/wallpaper-palette.py`). Goal: upstream hard-codes blue/purple accents that clash with
+  red wallpapers.
+  `lib/Colors.qml` keeps the wallpaper seeds as `wallpaper*` and overrides the hex/surface/text
+  tokens, and adds `configuredFace` (one source for the window tint, also used by `windows/Bar.qml`,
+  `settings-shell.qml`, `yura-settings-shell.qml`). Matte surface instead of glass + border:
+  `ui/MugenSurface.qml`, `content/settings/SettingsFrame.qml`, `CalendarFloatingContent` (and
+  `calendar/NightSky.qml` hides its gradient). Fixed accent where upstream had literal colours:
+  `MusicButton`, `MusicPlayerContent` (`controlAccent` instead of album-art colour),
+  `ModuleBackdrop` (mesh colours), `BluetoothContent`, `WiFiContent`, `PowerMenuContent`,
+  `ScreenshotMenuContent`, `WeatherContent`. `scripts/change-wallpaper.sh` and
+  `scripts/wallp-restore.sh` run the palette detection (video wallpapers use their thumbnail).
+- **Screen recorder**. `BarPanels` (recorder and recordings panels), `BarSection` (bar button),
+  `lib/ModeManager.qml` (`screen-recorder`, `recordings`), `lib/SettingsManager.qml` +
+  `settings.default.json` (`screenRecorder.systemAudio/microphone`). `NotificationManager` gains a
+  quiet hint (`x-mugen-quiet`: listed, but no popup or chime, so the "started" notice is not filmed)
+  and an `actionInvoked` signal emitted before the action frees the notification; `shell.qml`
+  whitelists both hints (`extraHints`). `ScreenshotGalleryContent` became a thin wrapper over the
+  shared `content/gallery/MediaGallery.qml`, which the recordings gallery also uses.
+  `common/IconButton.qml` exposes `pressed` for the record button's press scale.
+- **Power profiles**. The bar's `battery` slot now shows `PowerProfileButton` (same id and the same
+  "only with a battery" rule, so saved layouts keep working; `BarLayoutRules` relabels it).
+  `BarPanels` adds the panel, `ModeManager` the `power-profile` mode. The battery-percent setting
+  went with the old indicator (`SettingsFloatingContent`, `settings-shell.qml`).
+- **Game Mode button**. `BarSection`, `BarLayoutRules`, `SettingsManager`, `settings.default.json`.
+  `BarLayoutRules` also migrates layouts saved before the recorder or Game Mode buttons existed.
+- **Tray menus**. `ui/Tray.qml` is rewritten (hover to open, right-click pin, keyboard, accessible
+  names); one shared `TrayMenu` per bar replaces upstream's per-tray anchor menus, so `BarSection`
+  drops its owner tracking. `windows/Bar.qml` grows the surface for the menu, adds input-mask
+  regions that follow the curve, takes keyboard focus while the menu is open, and sets the layer
+  namespace `quickshell` (matched by the blur rule in `config/hypr/configs/user-overrides.lua`).
+- **App theme export**. `windows/Bar.qml` hosts `managers/AppThemeExport.qml`.
+
 ## Modified upstream files (41)
 
 - `components/bar/BarPanels.qml`

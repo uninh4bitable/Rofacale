@@ -2,6 +2,7 @@
 
 Arch + Hyprland (Lua) + Mugen Shell (Quickshell/QML) dotfiles. This repo is the **dev copy**;
 installed files change only through `./deploy.sh --apply`. Private host notes: `local/NOTES.md`.
+Shell vs upstream (what changed and why): `docs/UPSTREAM.md`; local features: `docs/FEATURES.md`.
 
 ## Map
 `config/quickshell/mugen-shell/` shell (upstream + local changes, `docs/UPSTREAM.md`) ·
