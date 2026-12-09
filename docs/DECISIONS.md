@@ -37,3 +37,27 @@ is built locally (`graphify update`), QML relations come from `scripts/dev/qmlma
 A working driver (module version = userspace version) is kept even if it is not the one the
 table would choose (e.g. nvidia-all builds). Legacy NVIDIA branches and microcode are reported,
 not automated.
+
+### D8 — Shared agent layer: AGENTS.md + `.agents/skills`, symlinked for Claude (2026-12-09)
+Codex reads `AGENTS.md` and `.agents/skills`; Claude imports `AGENTS.md` and reads `.claude/skills`.
+One copy of each skill lives in `.agents/skills`; `.claude/skills/<n>` are relative symlinks (the
+only symlinks `validate.sh` accepts). Codex does not expand `@file` imports, so shared rules (incl.
+the RTK note) live in `AGENTS.md` itself.
+
+### D9 — Measured stack: no semantic LSP, no proxy, no captured memory (2026-12-09)
+Serena, Headroom, claude-mem and Context Mode were evaluated against Graphify + qmlmap + RTK and
+rejected on evidence (docs/ai/TOOLS.md). A tool joins only with a measured gain on this repo.
+
+### D10 — Context budget: MCP servers off by default, scripts on demand (2026-12-09)
+A registered MCP server's instructions cost every session (Qt docs MCP: 2,069 tokens). Lookups
+that are occasional use a script (`scripts/ai/qt-docs.sh`); advisory plugins stay disabled
+until needed.
+
+### D11 — Review gate per risk, delegates never delegate (2026-12-09)
+The Codex stop-time review gate reviews every Claude turn (and blocks the stop when Codex is
+unavailable), so it is enabled only for tier-3 sessions. Enforced in code: `ask-claude.sh` refuses
+to run as a delegate (`AI_DELEGATE_DEPTH`), allows read-only command forms (`make` only exact, no
+generic runners), accepts `--write` only in a linked worktree and never lets a delegate commit; headless Claude runs disable the Codex plugin, so the longest
+possible chain is Claude → Codex → Claude. The Claude → Codex direction (`/codex:rescue`) is bound by
+instruction only: the coordinator runs write tasks from a worktree session. At most three review
+cycles run before a task is marked blocked.
