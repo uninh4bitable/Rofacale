@@ -1,0 +1,43 @@
+# dotfiles manifest — one mapping per line, TAB-separated.
+#
+#   component  source  target  policy  options
+#
+# source   path inside this repo (file or directory). Must not contain "..".
+# target   install path; must start with one of the roots below and stay under $HOME:
+#            @CONFIG = ${XDG_CONFIG_HOME:-$HOME/.config}
+#            @DATA   = ${XDG_DATA_HOME:-$HOME/.local/share}
+#            @STATE  = ${XDG_STATE_HOME:-$HOME/.local/state}
+#            @CACHE  = ${XDG_CACHE_HOME:-$HOME/.cache}
+#            @HOME   = $HOME
+# policy   managed    deploy keeps target equal to source (3-way conflict check)
+#          seed       copied only when the target is missing; then the machine owns it
+#          generated  like seed, but content comes from local/<source> or the gen= script
+# options  comma-separated, "-" for none:
+#            reload=<hyprland|quickshell|systemd-user|none>  what to refresh after a change
+#            host        content is machine-specific (hardware, monitors)
+#            private     may hold personal values; never imported back by sync.sh
+#            root-link   target root may be a symlink (writes still stay inside its realpath)
+#            gen=<path>  generator script for policy=generated (prints the file to stdout)
+#            exclude=<glob;glob>  extra names to skip inside a directory mapping
+# Executable bits come from the file mode in the repo (git tracks +x).
+# Package dependencies per component: column 4 of packages/packages.tsv
+#
+# component	source	target	policy	options
+mugen-shell	config/quickshell/mugen-shell	@CONFIG/quickshell/mugen-shell	managed	reload=quickshell,root-link,exclude=*.qsb.tmp
+mugen-shell-settings	config/mugen-shell/settings.json	@CONFIG/mugen-shell/settings.json	seed	private
+hypr	config/hypr/configs/user-overrides.lua	@CONFIG/hypr/configs/user-overrides.lua	managed	reload=hyprland
+hypr	config/hypr/configs/keybind-overrides.lua	@CONFIG/hypr/configs/keybind-overrides.lua	managed	reload=hyprland
+hypr	config/hypr/hyprshade.toml	@CONFIG/hypr/hyprshade.toml	managed	reload=none
+hypr-local	config/hypr/configs/local.lua	@CONFIG/hypr/configs/local.lua	generated	reload=hyprland,host,gen=scripts/hw/gen-hypr-local.sh
+hyprshade	config/systemd/user/hyprshade.service	@CONFIG/systemd/user/hyprshade.service	managed	reload=systemd-user
+hyprshade	config/systemd/user/hyprshade.timer	@CONFIG/systemd/user/hyprshade.timer	managed	reload=systemd-user
+kitty	config/kitty/kitty.conf	@CONFIG/kitty/kitty.conf	managed	reload=none
+cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
+cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none
+cava	config/cava/shaders	@CONFIG/cava/shaders	managed	reload=none
+fastfetch	config/fastfetch/config.jsonc	@CONFIG/fastfetch/config.jsonc	managed	reload=none
+gtk	config/gtk-3.0/settings.ini	@CONFIG/gtk-3.0/settings.ini	managed	reload=none
+gtk	config/gtk-4.0/settings.ini	@CONFIG/gtk-4.0/settings.ini	managed	reload=none
+qt	config/qt6ct/qt6ct.conf	@CONFIG/qt6ct/qt6ct.conf	managed	reload=none
+gamemode	config/gamemode.ini	@CONFIG/gamemode.ini	managed	reload=none
+zsh	home/.zshrc	@HOME/.zshrc	managed	reload=none
