@@ -2,13 +2,9 @@
 
 @AGENTS.md
 
-## Claude Code specifics
-- Graphify hooks are global (`~/.claude/settings.json`: `graphify hook-guard`, `rtk hook claude`);
-  they nudge toward the graph before Grep/Read. For QML, the nudge points at `docs/generated/qml-index.md`
-  sections — use `make qml Q=…` or `graphify section` instead of reading the whole index.
-- Shell output is condensed by RTK. Trust it; re-run as `rtk bypass <cmd>` only when output is
-  empty/garbled or a debug needs the full text.
-- Use the `graphify` skill only to rebuild with semantic (LLM) extraction, and only when asked:
-  the default `make graph` / `make graph-update` is local AST and free.
-- Do not spawn subagents for routine lookups; the graph + `qmlmap.py` answer most "where is X".
-- Scratch files go to the session scratchpad, never into this repo.
+## Claude Code only
+- Global hooks: `graphify hook-guard` nudges toward the graph; `rtk hook claude` rewrites Bash.
+  In auto mode a rewritten command may come back for re-review: re-issue it verbatim, alone.
+- Codex: `/codex:review`, `/codex:adversarial-review`, `/codex:rescue` (skill `agent-handoff`).
+  Qt API questions: `scripts/ai/qt-docs.sh search "<q>" 6.12`. No subagents for routine lookups.
+- `graphify` skill only for an LLM rebuild the user asked for. Scratch files → session scratchpad.

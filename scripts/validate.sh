@@ -76,8 +76,12 @@ done
 for f in "${FILES[@]}"; do [[ "$f" == config/quickshell/* ]] && continue  # vendored: upstream modes kept as-is
   [[ -x "$f" && -f "$f" ]] && [[ $(head -c2 "$f") != '#!' ]] && [[ "$f" != *.qsb ]] && { echo "  executable without shebang: $f"; bad=$((bad + 1)); }; done
 ((bad)) && warn perms "$bad issue(s)" || pass perms "entry points executable, no stray +x"
-links=$(find . -path ./.git -prune -o -path ./local -prune -o -type l -print | head -5)
-[[ -z "$links" ]] && pass symlinks "none in repo" || fail symlinks "unexpected: $links"
+# One allowed shape: .claude/skills/<n> -> ../../.agents/skills/<n> (one skill source for Claude and Codex).
+links=$(find . -path ./.git -prune -o -path ./local -prune -o -type l -print | while IFS= read -r l; do
+  n=${l#./.claude/skills/}
+  [[ "$l" == ./.claude/skills/* && "$n" != */* && "$(readlink "$l")" == "../../.agents/skills/$n" && -f "$l/SKILL.md" ]] || echo "$l"
+done | head -5)
+[[ -z "$links" ]] && pass symlinks "only skill links into .agents/skills" || fail symlinks "unexpected: $links"
 
 # ---- privacy
 flag=0

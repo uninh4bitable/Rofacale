@@ -1,51 +1,42 @@
-# AGENTS.md — rules for coding agents (Claude Code, Codex, others)
+# AGENTS.md — shared rules for coding agents (Claude Code, Codex)
 
-Arch Linux + Hyprland (Lua config) + Mugen Shell (Quickshell/QML) dotfiles. This repo is the
-**dev copy**; the installed files are separate and only change through `./deploy.sh --apply`.
-Machine-specific notes, if present: `local/NOTES.md` (gitignored, never publish).
+Arch + Hyprland (Lua) + Mugen Shell (Quickshell/QML) dotfiles. This repo is the **dev copy**;
+installed files change only through `./deploy.sh --apply`. Private host notes: `local/NOTES.md`.
 
 ## Map
-| Path | What |
-|---|---|
-| `config/quickshell/mugen-shell/` | the shell (upstream Mugen Shell + local changes, see `docs/UPSTREAM.md`) |
-| `config/hypr/configs/{user,keybind}-overrides.lua` | the only Hyprland files we own; the rest of `~/.config/hypr` is shipped by the `mugen-shell` package and rewritten at every login |
-| `manifest.tsv` | repo path → install path, policy (managed/seed/generated), reload, flags |
-| `packages/packages.tsv` | dependencies by component (repo/aur/upstream/git, required/optional) |
-| `lib/dotfiles.sh`, `lib/hw.sh` | deploy engine (paths, safety, state, backups) / hardware detection |
-| `local/` | gitignored per-machine overlays (e.g. `local/config/hypr/configs/local.lua`) |
-| `docs/` | `ARCHITECTURE` `DEVELOPMENT` `DEPLOYMENT` `DESIGN_SYSTEM` `HARDWARE` `DECISIONS` … read on demand |
+`config/quickshell/mugen-shell/` shell (upstream + local changes, `docs/UPSTREAM.md`) ·
+`config/hypr/configs/{user,keybind}-overrides.lua` the only Hyprland files we own (the rest is
+rewritten by the `mugen-shell` package at login) · `manifest.tsv` repo → install map ·
+`packages/packages.tsv` deps · `lib/` deploy engine · `local/` gitignored host overlays ·
+`docs/` on demand (`docs/ai/` = agent workflow, tools, benchmarks).
 
-## Finding code (cheapest first)
-1. `graphify query "<question>" --budget 800` · `graphify def|callers|outline <X>` for sh/py/lua/json.
-2. QML has no Graphify extractor: `make qml Q=<Name>` (API + uses/used-by), `scripts/dev/qmlmap.py usedby <Name> -d 2`,
-   or `graphify section "components/…/<File>.qml"` (sections of `docs/generated/qml-index.md`).
-3. Then `rg` on the few files named, then read only the needed lines.
-Never load `graphify-out/graph.json` or all of `GRAPH_REPORT.md`/`qml-index.md` into context.
-The graph is an index, not truth: confirm in the source before editing.
+## Find before reading (cheapest first)
+1. QML component/singleton: `make qml Q=<Name>` (API, uses/used-by), `scripts/dev/qmlmap.py usedby <Name> -d 2`.
+2. sh/py/lua/json: `graphify def|callers|outline <X>`; broad questions: `graphify query "<q>" --budget 800`.
+3. Then `rg` on the files named, and read only the needed lines.
+Never load `graphify-out/graph.json`, all of `GRAPH_REPORT.md` or `docs/generated/qml-index.md`.
+Indexes are not truth: confirm in the source before editing.
 
-## Changing things
-- Touch only files the task needs. No drive-by refactors, reformatting or renames.
-- Keep the visual language: read `docs/DESIGN_SYSTEM.md` before any UI work; reuse `lib/Motion.qml`
-  durations/easings and `lib/Colors.qml` tokens; honour `Motion.reduced` / Game Mode.
-- New file under `config/` or `home/` → add it to `manifest.tsv` (validate fails otherwise).
-- New dependency → `packages/packages.tsv` (verify the name with `pacman -Si` / AUR).
-- Shader edit (`*.frag`) → `make shaders` (the `.qsb` must match; validate checks byte equality).
-- Host-specific values (monitors, GPU env, device names) never go in shared files: use
-  `configs/local.lua` (generated, `scripts/hw/gen-hypr-local.sh`) or `local/`.
-- Do not edit `~/.config/...` or `~/mugen-shell/...` directly. Exception: an explicit user request;
-  then run `./sync.sh` afterwards so the repo catches up.
+## Change
+- Touch only what the task needs; no drive-by refactors, renames or reformatting.
+- Shell/QML/Hyprland work: use skill `mugen-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`,
+  `lib/Motion.qml`, `lib/Colors.qml`); honour `Motion.reduced` / Game Mode.
+- New file under `config/` or `home/` → `manifest.tsv`. New dependency → `packages/packages.tsv`.
+  `*.frag` edit → `make shaders`. Host values → `configs/local.lua` or `local/`, never shared files.
+- Do not edit `~/.config/…` or `~/mugen-shell/…` unless asked (then `./sync.sh`).
 
 ## Validate → deploy
-```bash
-make validate-fast        # seconds; make validate for qmllint + shaders + Hyprland --verify-config
-make diff C=<component>   # what would change in the installed copy
-./deploy.sh --apply -c <component>   # only when the user asked to apply; backs up first
-```
-Reload is automatic and minimal (Hyprland: verify then `hyprctl reload`; Quickshell hot-reloads;
-user units: daemon-reload). Never restart Hyprland, log out, reboot, or kill `mugen-screenrec`
-(a recording in progress). Anything needing that: stop and ask.
-After a task: `make graph-update` (AST only, seconds). Update docs only when a decision or a
-convention changed (`docs/DECISIONS.md` for decisions).
+`make validate-fast` (seconds) · `make validate` (qmllint, shaders, Hyprland verify) ·
+`make diff C=<component>` · `./deploy.sh --apply -c <component>` only when the user asked.
+Never restart Hyprland, log out, reboot, kill `mugen-screenrec`, or start a second shell/preview on
+the live desktop: ask. After integrating: `make graph-update`. Decisions → `docs/DECISIONS.md`;
+unfinished work → `PROGRESS.md` (skill `agent-handoff`).
+
+## Agents
+- Shell output is condensed by RTK; trust it. If unusable, re-run as `rtk bypass <cmd>`.
+  Never feed `rtk …` output into another program (pipes, `$(…)`).
+- Delegation, reviews, parallel worktrees: skill `agent-handoff`. A delegate never delegates again.
+- Project facts go in the repo (docs, PROGRESS.md), not in agent memories.
 
 ## Safety
 - No secrets, tokens, personal paths (`/home/<user>`), hostnames, MACs, UUIDs, locations, emails in
@@ -55,6 +46,5 @@ convention changed (`docs/DECISIONS.md` for decisions).
 - Git: small logical commits on request only; never `reset --hard`, `clean -fdx`, force-push,
   or rewrite history. Don't change global git config.
 
-## Style
-Bash: `set -euo pipefail`, quote everything, NUL-safe loops, 2-space indent. QML/Lua: 4 spaces,
-match the surrounding file. Comments explain *why*. Replies: short; no long recaps of routine work.
+Style: Bash `set -euo pipefail`, quote everything, NUL-safe loops, 2-space indent; QML/Lua 4 spaces,
+match the file. Comments explain *why*. Replies short; no recaps of routine work.

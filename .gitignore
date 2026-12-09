@@ -42,6 +42,8 @@ __pycache__/
 .claude/settings.local.json
 .claude/*.local.*
 .codex/
+.serena/
+.headroom/
 
 # --- Knowledge graph: local index, may contain absolute paths. Rebuild with `make graph`. ---
 /graphify-out/
