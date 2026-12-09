@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Pre-commit gate for every committer (human, Claude, Codex): fast static checks incl. the privacy
+# scan. Seconds, no network, no LLM. Bypass for an emergency with `git commit --no-verify`.
+repo=$(git rev-parse --show-toplevel) || exit 0
+cd "$repo" || exit 0
+# validate.sh scans the working copy. Refuse partially staged files so that what is scanned is what
+# gets committed (a secret staged and then removed only from the working copy would slip through).
+partial=$(comm -12 <(git diff --cached --name-only | sort) <(git diff --name-only | sort))
+if [[ -n "$partial" ]]; then
+  printf 'pre-commit: staged files also have unstaged changes; stage or stash them first:\n%s\n' "$partial" >&2
+  exit 1
+fi
+if ! out=$(scripts/validate.sh --fast 2>&1); then
+  printf '%s\n' "$out" | grep -vE '^[[:space:]]*(PASS|ok)\b' | tail -25
+  echo "pre-commit: validate --fast failed; fix or commit with --no-verify" >&2
+  exit 1
+fi
+# The staged diff itself (validate's gitleaks pass covers the tree and past commits, not the index).
+if command -v gitleaks > /dev/null && ! gitleaks git --staged --no-banner --redact -c .gitleaks.toml . > /dev/null 2>&1; then
+  echo "pre-commit: gitleaks found a secret in the staged changes (run: gitleaks git --staged -v)" >&2
+  exit 1
+fi
+exit 0

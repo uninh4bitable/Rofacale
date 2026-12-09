@@ -1,0 +1,24 @@
+# Agent tooling inventory (optional; never needed to install the dotfiles). TAB-separated:
+#   name  kind  scope  source  pin  status  check  install / rollback
+# status: active = in use · optin = loaded only on request · rejected = evaluated, not kept (see docs/ai/TOOLS.md)
+# check: command printing the installed version (run by `make ai-tools`); "-" = none
+claude-code	cli	user	anthropic (native installer)	2.1.340	active	claude --version	self-updating; config ~/.claude
+codex-cli	cli	user	npm @openai/codex	0.175.0	active	codex --version	npm i -g @openai/codex@<pin> / npm rm -g @openai/codex
+codex-plugin-cc	claude-plugin	user	openai/codex-plugin-cc	1.0.6	active	ls -1 ~/.claude/plugins/cache/openai-codex/codex	/plugin install codex@openai-codex · /plugin uninstall codex@openai-codex
+claude-code-setup	claude-plugin	user	anthropics/claude-plugins-official	1.0.1	optin	ls -1 ~/.claude/plugins/cache/claude-plugins-official/claude-code-setup	installed, disabled (136 tok/session when on): claude plugin enable|disable claude-code-setup@claude-plugins-official · uninstall claude-code-setup@claude-plugins-official
+graphify	cli	user	uv tool graphifyy	0.9.129	active	graphify --version	uv tool install graphifyy==<pin> · uv tool uninstall graphifyy
+rtk	cli	user	rtk-ai/rtk	1.3.0	active	rtk --version	hooks: rtk init -g / rtk init --codex (uninstall: same with --uninstall)
+qt-qml	skill	user (both)	TheQtCompanyRnD/agent-skills	6b14b70	active	git -C ~/.agents/skills/qt-qml rev-parse --short HEAD	make ai-skills-install · make ai-skills-remove
+qt-qml-review	skill	user (both)	TheQtCompanyRnD/agent-skills	6b14b70	active	git -C ~/.agents/skills/qt-qml-review rev-parse --short HEAD	make ai-skills-install · make ai-skills-remove
+qt-docs	script	repo (both)	https://qt-docs-mcp.qt.io/mcp via scripts/ai/qt-docs.sh	remote	active	-	on demand; registered as MCP it cost ~2k tokens/session (claude mcp add --scope local --transport http qt-docs <url> if ever wanted)
+mugen-dev	skill	repo (both)	.agents/skills/mugen-dev	repo	active	-	tracked; Claude sees it via .claude/skills symlink
+agent-handoff	skill	repo (both)	.agents/skills/agent-handoff	repo	active	-	tracked; Claude sees it via .claude/skills symlink
+task-observer	skill	session (claude)	rebelytics/one-skill-to-rule-them-all	407f624	optin	-	make ai-observe (checkout in ~/.local/share/agent-tools/src)
+serena	mcp-stdio	-	oraios/serena (uv tool serena-agent)	2.1.0	rejected	-	uv tool install -p 3.13 serena-agent · uv tool uninstall serena-agent; rm -rf ~/.serena
+qt-qml-profiler	skill	-	TheQtCompanyRnD/agent-skills	6b14b70	rejected	-	needs a QML-debug CMake build; Quickshell has none
+qt-canvas2d	skill	-	TheQtCompanyRnD/agent-skills	6b14b70	rejected	-	targets Qt Canvas Painter, not QtQuick Canvas
+claude-mem	plugin+worker	-	thedotmack/claude-mem	17.3.2	rejected	-	not installed
+headroom	proxy/library	-	headroomlabs-ai/headroom (headroom-ai)	0.46.0	rejected	-	tested in a throw-away uv env only
+context-mode	plugin+mcp	-	mksglu/context-mode	2.0.0-next	rejected	-	not installed
+context7	mcp/cli	-	upstash/context7	-	rejected	-	not installed (needs account; Qt docs MCP + qmltypes cover the need)
+superpowers	plugin	-	obra/superpowers	-	rejected	-	not installed

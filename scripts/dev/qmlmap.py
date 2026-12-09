@@ -266,6 +266,9 @@ def main(argv):
             for key in ("modules", "properties", "signals", "functions", "scripts", "shaders", "commands"):
                 if n[key]:
                     print(f"  {key}: {', '.join(n[key])}")
+                elif key in ("properties", "signals", "functions"):
+                    # Explicit "none": an absent line made agents re-check the source.
+                    print(f"  {key}: (none declared in this file)")
             for e in out.get(p, []):
                 print(f"  uses    {e['to']} ({e['rel']}, {e['via']})")
             for e in inc.get(p, []):

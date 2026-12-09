@@ -8,11 +8,12 @@ ID ?= last
 Q ?=
 
 .PHONY: help status doctor validate validate-fast test diff deploy-check deploy sync-check sync \
-        rollback rollback-list components hw qml-index qml shaders graph graph-update graph-status hooks
+        rollback rollback-list components hw qml-index qml shaders graph graph-update graph-status hooks \
+        ai-status ai-doctor ai-tools ai-context-check ai-benchmark ai-skills-install ai-skills-remove ai-observe
 
 help: ## this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@echo "  Variables: C=<component>  ID=<backup id|last>  Q=<QML name>  APPLY=1"
+	@echo "  Variables: C=<component>  ID=<backup id|last>  Q=<QML name>  APPLY=1  LIVE=1"
 
 status: ## git status + deployment drift summary (read-only)
 	@git status --short --branch | head -20
@@ -82,5 +83,30 @@ graph-status: ## graph size and files changed since the last build
 	  echo "changed since: $$n file(s)$$( [ "$$n" -gt 0 ] && echo ' -> make graph-update')"; \
 	else echo "no graph: make graph"; fi
 
-hooks: ## install the local post-commit hook (QML index + Graphify AST refresh, no LLM)
-	@install -m 755 scripts/dev/git-hooks/post-commit .git/hooks/post-commit && echo "installed .git/hooks/post-commit"
+hooks: ## install local git hooks: pre-commit (validate --fast), post-commit (QML index + graph refresh)
+	@for h in pre-commit post-commit; do install -m 755 scripts/dev/git-hooks/$$h .git/hooks/$$h && echo "installed .git/hooks/$$h"; done
+
+# ---- agent tooling (optional; docs/ai/). Read-only unless noted.
+ai-status: ## agents: versions, plugins, review gate, graph, skills, worktrees
+	@scripts/ai/ai.sh status
+
+ai-doctor: ## agents: hook/import/skill checks, stray processes
+	@scripts/ai/ai.sh doctor
+
+ai-tools: ## agents: inventory (packages/ai-tools.tsv) vs installed versions
+	@scripts/ai/ai.sh tools
+
+ai-context-check: ## agents: start-of-session instruction size (LIVE=1: exact tokens, 4 tiny model calls)
+	@scripts/ai/ai.sh context $(if $(filter 1,$(LIVE)),--live,)
+
+ai-benchmark: ## agents: navigation/output benchmarks (LIVE=1: + headless Claude tasks, costs cents)
+	@scripts/ai/bench.sh $(if $(filter 1,$(LIVE)),--live,)
+
+ai-skills-install: ## agents: link pinned external skills (Qt) for Claude and Codex (writes ~/.agents, ~/.claude)
+	@scripts/ai/ai.sh skills-install
+
+ai-skills-remove: ## agents: remove those skill links
+	@scripts/ai/ai.sh skills-remove
+
+ai-observe: ## agents: start a Claude session with the opt-in task-observer skill
+	@scripts/ai/ai.sh observe
