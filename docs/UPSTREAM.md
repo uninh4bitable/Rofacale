@@ -1,0 +1,102 @@
+# Upstream provenance
+
+`config/quickshell/mugen-shell/` is the `shell/` directory of
+[Mugen Shell](https://github.com/tmy7533018/mugen-shell) (MIT, © 2026 tmy7533018) at commit
+`ae5ca0b84ee0be704e93c9ba3ca991a2527ad77f` (2026-11-13), plus the local changes listed below.
+The pin lives in `upstream.env`; `install.sh` builds the upstream packages
+(`mugen-shell`, `mugen-ai`, `mugen-audio`) from that commit.
+
+To see a local change against upstream:
+
+```bash
+git clone https://github.com/tmy7533018/mugen-shell.git /tmp/mugen-upstream
+git -C /tmp/mugen-upstream checkout "$(. ./upstream.env; echo $MUGEN_UPSTREAM_COMMIT)"
+diff -ru /tmp/mugen-upstream/shell config/quickshell/mugen-shell
+```
+
+## Modified upstream files (41)
+
+- `components/bar/BarPanels.qml`
+- `components/bar/BarSection.qml`
+- `components/bar/left/MusicButton.qml`
+- `components/common/BlobEffect.qml`
+- `components/common/GlowSvgIcon.qml`
+- `components/common/GlowText.qml`
+- `components/common/IconButton.qml`
+- `components/common/ModuleBackdrop.qml`
+- `components/common/RippleRings.qml`
+- `components/content/BluetoothContent.qml`
+- `components/content/CalendarFloatingContent.qml`
+- `components/content/MusicPlayerContent.qml`
+- `components/content/PowerMenuContent.qml`
+- `components/content/ScreenshotGalleryContent.qml`
+- `components/content/ScreenshotMenuContent.qml`
+- `components/content/SettingsFloatingContent.qml`
+- `components/content/SongInfoDisplay.qml`
+- `components/content/WeatherContent.qml`
+- `components/content/WiFiContent.qml`
+- `components/content/calendar/NightSky.qml`
+- `components/content/settings/SettingsFrame.qml`
+- `components/lock/LockGlowOrb.qml`
+- `components/lock/LockMoonPhase.qml`
+- `components/managers/CavaManager.qml`
+- `components/managers/NotificationManager.qml`
+- `components/managers/WallpaperPlayback.qml`
+- `components/ui/MugenSurface.qml`
+- `components/ui/Tray.qml`
+- `lib/BarLayoutRules.qml`
+- `lib/Colors.qml`
+- `lib/ModeManager.qml`
+- `lib/Motion.qml`
+- `lib/SettingsManager.qml`
+- `lock-shell.qml`
+- `scripts/change-wallpaper.sh`
+- `scripts/wallp-restore.sh`
+- `settings-shell.qml`
+- `settings.default.json`
+- `shell.qml`
+- `windows/Bar.qml`
+- `yura-settings-shell.qml`
+
+## Files added locally (37)
+
+- `assets/fonts/metropolis/Metropolis-Bold.otf`
+- `assets/fonts/metropolis/SIL Open Font License.txt`
+- `assets/icons/gamepad.svg`
+- `assets/icons/notify/recorder.svg`
+- `assets/icons/profile-balanced.svg`
+- `assets/icons/profile-performance.svg`
+- `assets/icons/profile-power-saver.svg`
+- `assets/icons/record.svg`
+- `assets/icons/rig/record/dot.svg`
+- `assets/icons/rig/record/ring.svg`
+- `assets/shaders/symbiote.frag`
+- `assets/shaders/symbiote.frag.qsb`
+- `components/bar/left/ScreenRecordButton.qml`
+- `components/bar/right/GameModeButton.qml`
+- `components/bar/right/PowerProfileButton.qml`
+- `components/common/RecordRig.qml`
+- `components/content/PowerProfileContent.qml`
+- `components/content/PowerProfileHighlight.qml`
+- `components/content/RecordingGalleryContent.qml`
+- `components/content/ScreenRecorderContent.qml`
+- `components/content/SymbioteSelector.qml`
+- `components/content/gallery/MediaGallery.qml`
+- `components/managers/AppThemeExport.qml`
+- `components/managers/ScreenRecorderManager.qml`
+- `components/ui/MatteSurface.qml`
+- `components/ui/TrayMenu.qml`
+- `components/ui/TrayMenuSurface.qml`
+- `components/ui/TrayMotion.qml`
+- `components/ui/TrayRowInk.qml`
+- `components/ui/TraySplineSpan.qml`
+- `components/ui/TraySpring.qml`
+- `components/ui/TrayTuning.qml`
+- `scripts/apply-app-theme.py`
+- `scripts/game-mode.sh`
+- `scripts/legcord-theme.css`
+- `scripts/screen-recorder.py`
+- `scripts/wallpaper-palette.py`
+
+Outside `shell/`, upstream `FEATURES.en.md` also gained a *System tray menus* section
+(documented here in docs/FEATURES.md).
