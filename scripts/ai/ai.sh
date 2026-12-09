@@ -114,18 +114,22 @@ cmd_context() {
   done < <(skill_dirs)
   [[ "${1:-}" == --live ]] || return 0
   echo "exact prompt tokens at session start (Claude: haiku; Codex: default model, low effort)"
-  local tmp; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
-  _claude_tokens() { (cd "$1" && claude -p "Reply with exactly: OK" --model haiku --output-format json --max-turns 1 \
+  # Empty dir under $HOME so home-level files (~/CLAUDE.md) cancel out, as in the recorded baseline.
+  local tmp; tmp=$(mktemp -d "$HOME/.cache/ai-l0.XXXXXX"); trap 'rm -rf "$tmp"' RETURN
+  _claude_tokens() { (cd "$1" && timeout 120 claude -p "Reply with exactly: OK" --model haiku --output-format json --max-turns 1 \
       --no-session-persistence --settings "$NOGATE" 2>/dev/null) |
       jq -r '.usage | (.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)'; }
-  _codex_tokens() { (cd "$1" && codex exec --json --ephemeral --skip-git-repo-check -s read-only \
+  # Codex retries instead of failing when the quota is exhausted: bound it.
+  _codex_tokens() { (cd "$1" && timeout 120 codex exec --json --ephemeral --skip-git-repo-check -s read-only \
       -c model_reasoning_effort=low "Reply with exactly: OK" 2>/dev/null) |
       jq -r 'select(.type=="turn.completed") | .usage.input_tokens'; }
   local a b
-  a=$(_claude_tokens "$REPO"); b=$(_claude_tokens "$tmp")
-  info "claude: repo $a, empty dir $b -> repo instructions $((a - b)) tokens"
-  a=$(_codex_tokens "$REPO"); b=$(_codex_tokens "$tmp")
-  info "codex:  repo $a, empty dir $b -> repo instructions $((a - b)) tokens"
+  _diff() {  # label repo empty
+    if [[ "$2" =~ ^[0-9]+$ && "$3" =~ ^[0-9]+$ ]]; then info "$1: repo $2, empty dir $3 -> repo-specific $(($2 - $3)) tokens"
+    else warn "$1: no usage returned (not logged in, offline or out of quota)"; fi
+  }
+  a=$(_claude_tokens "$REPO" || true); b=$(_claude_tokens "$tmp" || true); _diff claude "$a" "$b"
+  a=$(_codex_tokens "$REPO" || true); b=$(_codex_tokens "$tmp" || true); _diff codex "$a" "$b"
 }
 
 cmd_bench() { exec "$REPO/scripts/ai/bench.sh" "$@"; }

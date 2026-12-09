@@ -14,9 +14,16 @@ Reproduce: `make ai-benchmark` (deterministic) · `make ai-benchmark LIVE=1` (+ 
 ## L0 — instructions at session start (exact; repo minus empty dir)
 | | Claude (Haiku tokenizer) | Codex |
 |---|---|---|
-| before (Phase I files, clean tree) | 2,408 | 1,096 |
-| after (dirty tree, 24 changed files in the git-status block) | 3,042 | 1,128 |
-| after, committed | see final row | see final row |
+| before (Phase I files, clean tree; repo minus empty dir under `~`) | 2,408 | 1,096 |
+| after, uncommitted (24 changed files inflate the git-status block) | 3,042 | 1,128 |
+| after, committed (same method as "before") | 2,306 | n/a (Codex out of quota) |
+| **same path, same tree state: Phase I files vs Phase II files** (24,229 vs 24,060 total) | **−169** | **+32** (repo − empty dir; Codex has no git-status block) |
+The decisive row is the same-path swap (real repo path, clean tree, Phase I `AGENTS.md`/`CLAUDE.md`
+restored and the new skills/settings removed, then put back): Phase II carries two more skills, the
+RTK rule Codex was missing and the delegation rules in fewer tokens. "Repo minus empty dir"
+differences also include per-path effects (git status, `~/CLAUDE.md` when outside `~`), so they are
+only comparable when taken the same way. Project `.claude/settings.json` adds no prompt tokens
+(measured ±30).
 Instruction bytes: AGENTS.md 4,072 → 3,247, CLAUDE.md 825 → 528 (−23 %); two repo skill
 descriptions add ~860 B. Global (every Claude session, empty dir): 20,775 → 23,261 with the Qt docs MCP
 (2,069) + claude-code-setup (136) + Qt skills (~280) → MCP replaced by a script, plugin disabled.
@@ -40,9 +47,13 @@ descriptions add ~860 B. Global (every Claude session, empty dir): 20,775 → 23
 | baseline (Phase I AGENTS.md) | 2 / 51,789 / 0.074 / 4.3 | 2 / 51,821 / 0.065 / 3.4 | 7/7 |
 | new AGENTS.md, `rg` listed first | 5 / 143,060 / 0.091 / 9.4 | 3 / 82,755 / 0.074 / 4.4 | 7/7 |
 | QML lookup first again | 4 / 109,186 / 0.087 / 6.5 | 3 / 80,477 / 0.071 / 3.9 | 7/7 |
+| final (committed, explicit empty API sections) | 5 / 115,966 / 0.110 / 5.5 | 3 / 79,968 / 0.071 / 4.1 | 7/7 |
 Lesson: lookup order in L0 drives tool choice; with `rg` first the model skipped `qmlmap`. The
 remaining extra turn was the model re-checking "no signals" in source because `qmlmap show` omitted
-empty sections; it now prints them explicitly.
+empty sections; it now prints them explicitly. The final T1 still took 5 turns: the model now
+verifies the index against the source before answering, which AGENTS.md asks for ("indexes are
+not truth"). That costs ≈ $0.03 and 1 s per lookup against the trust-the-index baseline, and
+buys correctness; with n = 1 the turn counts also carry run-to-run variance.
 
 Other measured runs: automation recommender (claude-code-setup) 4 turns, 24 s, $0.13; delegated
 read-only task after permission tightening 2–3 turns, $0.05–0.07, 3–4 s, 7/7 correct.
