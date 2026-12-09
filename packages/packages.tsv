@@ -1,0 +1,97 @@
+# Packages needed to reproduce this desktop. TAB-separated:
+#
+#   package  source  group  component  reason
+#
+# source  repo = official Arch repositories (pacman), aur = AUR (helper), upstream = built
+#         from the pinned Mugen Shell checkout (see UPSTREAM.md), git = cloned, not a package
+# group   required | optional:<name> (opt in: ./install.sh --with <name>)
+#         Hardware drivers are NOT listed here: lib/hw.sh decides them per machine.
+# Verified against the commands the shell and scripts actually run (2026-12-09).
+#
+# --- Mugen Shell runtime (mirrors upstream PKGBUILD depends; pulled in by the package too)
+mugen-shell	upstream	required	mugen-shell	session wrapper, PAM lock file, systemd units, shipped Hyprland/matugen base
+mugen-ai	upstream	required	mugen-shell	AI/calendar backend the bar talks to
+mugen-audio	upstream	required	mugen-shell	QML module Mugen.Audio (libcava spectrum)
+hyprland	repo	required	hypr	compositor (Lua config needs >= 0.56)
+quickshell	repo	required	mugen-shell	QML shell runtime
+qt6-declarative	repo	required	mugen-shell	QtQuick
+qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
+qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
+qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
+hypridle	repo	required	hypr	idle/lock/suspend
+hyprpolkitagent	repo	required	hypr	polkit agent
+hyprshade	aur	required	hyprshade	night light schedule (hyprshade auto)
+xdg-desktop-portal-hyprland	repo	required	hypr	screencast portal
+xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
+awww	repo	required	mugen-shell	image wallpaper daemon
+mpvpaper	aur	required	mugen-shell	video wallpapers
+matugen	repo	required	mugen-shell	palette from wallpaper
+playerctl	repo	required	mugen-shell	media controls
+wl-clipboard	repo	required	mugen-shell	clipboard
+cliphist	repo	required	mugen-shell	clipboard history
+libnotify	repo	required	mugen-shell	notify-send
+grim	repo	required	mugen-shell	screenshots
+slurp	repo	required	mugen-shell	region selection
+cava	repo	required	cava	spectrum (terminal + bar)
+libcava	aur	required	mugen-shell	library behind mugen-audio
+ffmpeg	repo	required	mugen-shell	thumbnails, recording trims
+gpu-screen-recorder	repo	required	mugen-shell	hardware-accelerated screen recorder (scripts/screen-recorder.py)
+imv	repo	required	mugen-shell	image viewer
+pavucontrol	repo	required	mugen-shell	audio mixer
+libpulse	repo	required	mugen-shell	pactl
+pipewire	repo	required	mugen-shell	audio server
+pipewire-pulse	repo	required	mugen-shell	pulse compatibility
+wireplumber	repo	required	mugen-shell	session manager
+brightnessctl	repo	required	mugen-shell	backlight
+jq	repo	required	mugen-shell	JSON in scripts
+curl	repo	required	mugen-shell	weather
+socat	repo	required	mugen-shell	Hyprland socket in scripts
+networkmanager	repo	required	mugen-shell	nmcli (Wi-Fi panel)
+bluez	repo	required	mugen-shell	Bluetooth
+bluez-utils	repo	required	mugen-shell	bluetoothctl
+glib2	repo	required	mugen-shell	gsettings/gdbus/gio
+gsettings-desktop-schemas	repo	required	gtk	GTK settings
+gnome-themes-extra	repo	required	gtk	Adwaita-dark
+dconf	repo	required	gtk	gsettings backend
+xdg-utils	repo	required	mugen-shell	xdg-open
+python	repo	required	mugen-shell	helper scripts
+python-gobject	repo	required	mugen-shell	helper scripts
+gtk3	repo	required	gtk	GTK apps theming
+power-profiles-daemon	repo	required	mugen-shell	Battery/Power Profiles panel (UPower PowerProfiles)
+upower	repo	required	mugen-shell	battery state
+# --- Fonts
+ttf-mplus-git	aur	required	mugen-shell	M PLUS 2 (UI font)
+ttf-jetbrains-mono-nerd	repo	required	mugen-shell	icon glyphs
+noto-fonts-emoji	repo	required	mugen-shell	emoji
+ttf-googlesanscode-nerd	repo	required	kitty	GoogleSansCode Nerd Font (kitty.conf)
+# --- Terminal / shell
+kitty	repo	required	kitty	terminal
+zsh	repo	required	zsh	login shell
+oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
+starship	repo	optional:shell-extras	zsh	prompt of the upstream zshrc snippet
+fastfetch	repo	optional:shell-extras	fastfetch	system info
+pokemon-colorscripts-git	aur	optional:shell-extras	zsh	greeting in .zshrc (skipped when absent)
+# --- File manager and Qt/GTK tooling
+thunar	repo	required	mugen-shell	default file manager (themed by apply-app-theme.py)
+tumbler	repo	optional:files	mugen-shell	Thunar thumbnails
+ffmpegthumbnailer	repo	optional:files	mugen-shell	video thumbnails
+gvfs	repo	optional:files	mugen-shell	trash/mounts in Thunar
+qt6ct	repo	required	qt	Qt platform theme config
+# --- Input method (upstream starts it when installed)
+fcitx5	repo	optional:input-method	mugen-shell	input method
+fcitx5-qt	repo	optional:input-method	mugen-shell	input method in Qt
+# --- Gaming
+gamemode	repo	optional:gaming	gamemode	gamemoded (gamemode.ini)
+lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
+# --- Personal apps wired into keybinds/window rules (harmless when absent)
+zen-browser-bin	aur	optional:apps	hypr	SUPER+Q
+legcord-bin	aur	optional:apps	hypr	SUPER+D scratchpad + autostart
+tidal-hifi-bin	aur	optional:apps	hypr	SUPER+Z scratchpad
+# --- Build tools (upstream packages, AUR)
+base-devel	repo	required	build	makepkg
+git	repo	required	build	clone upstream
+go	repo	required	build	builds mugen-ai
+cmake	repo	required	build	builds mugen-audio
+ninja	repo	required	build	builds mugen-audio
+pkgconf	repo	required	build	builds mugen-audio
+qt6-base	repo	required	build	builds mugen-audio
