@@ -16,9 +16,10 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: lilithctl [--socket PATH] <request> [args...]
 requests: subscribe | state | activewindow | view N | toggleview N | tag N | toggletag N
-          focus APP_ID | place X Y W H | close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
-          bar show|hide|toggle | dpms on|off|toggle | spawn CMD | reload-colors
-          wallpaper PATH|none | quit";
+          focus APP_ID | focus-title TITLE | place X Y W H (geometry of the next new window)
+          close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
+          bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
+          reload-colors | wallpaper PATH|none | quit";
 
 /// Socket path: $LILITH_SOCKET, else the one for $WAYLAND_DISPLAY, else the only
 /// lilith.*.sock in $XDG_RUNTIME_DIR (scripts started outside the session's environment).

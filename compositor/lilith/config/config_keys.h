@@ -32,8 +32,8 @@
 /* Helper: run a shell command string via /bin/sh -c, e.g. SHCMD("cmd | cmd"). */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
-/* The Lilith session runs its own copy of the shell (manifest component mugen-lilith),
- * so the Hyprland session keeps the last known-good one. */
+/* The Lilith session runs the same Mugen Shell tree as Hyprland; the shell picks its raster
+ * look at run time (docs/DECISIONS.md D15). */
 #define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-shell"
 #define PANEL(name) SHCMD(SHELLDIR "/scripts/mugen-shell-ipc.sh " name)
 #define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
@@ -51,7 +51,10 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_n,           spawn,            SHCMD("exec thunar") },  /* Super+N: file manager */
 	{ MODKEY,                    XKB_KEY_d,           spawn,            RAISE("legcord", "legcord --ozone-platform=wayland") },  /* Super+D: Legcord */
 	{ MODKEY,                    XKB_KEY_z,           spawn,            RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SHCMD("exec foot -a clock -T clock tty-clock -sc -C 1") },  /* Super+Shift+D: raster clock window (rice) */
+	/* Desk windows of the reference session: they live on the canvas like any window. */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SCRIPT("toggle-clock.sh") },  /* Super+Shift+D: block-digit clock */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_V,           spawn,            SHCMD("c=\"${XDG_CONFIG_HOME:-$HOME/.config}/cava/raster.conf\"; [ -f \"$c\" ] || c=; exec foot -a visualizer -T visualizer cava ${c:+-p \"$c\"}") },  /* Super+Shift+V: audio visualizer, raster cava config when the shell wrote one */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F,           spawn,            SHCMD("exec foot -a fetch -T fetch --hold fastfetch") },  /* Super+Shift+F: system info */
 
 	/* --- Mugen Shell panels --- */
 	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
