@@ -6,6 +6,15 @@ set -euo pipefail
 PREFIX="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/lilith"
 
+# A display manager keeps no usable record of a failed session (SDDM overwrites its log at the
+# next login), so this run and the one before it are logged here.
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lilith"
+mkdir -p "$LOG_DIR"
+[[ -f "$LOG_DIR/session.log" ]] && mv -f "$LOG_DIR/session.log" "$LOG_DIR/session.log.old"
+[[ -t 2 ]] && echo "lilith-session: logging to $LOG_DIR/session.log" >&2
+exec >"$LOG_DIR/session.log" 2>&1
+echo "lilith-session: start $(date -Is)"
+
 if [[ ! -x "$PREFIX/bin/lilith" ]]; then
   echo "lilith-session: $PREFIX/bin/lilith is missing; build it with scripts/lilith/build.sh all" >&2
   exit 1

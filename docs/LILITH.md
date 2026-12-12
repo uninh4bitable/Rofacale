@@ -40,11 +40,17 @@ From a text console (Ctrl+Alt+F3, log in):
 ~/.config/lilith/session.sh
 ```
 
-From the display manager: install the session entry once (needs root):
+From the display manager: install the session entry and its launcher once (needs root):
 
 ```bash
+sudo install -m755 compositor/lilith/lilith-mugen-session /usr/local/bin/
 sudo install -m644 compositor/lilith/lilith-mugen.desktop /usr/share/wayland-sessions/
 ```
+
+The entry's `Exec` must stay a plain path: SDDM runs it through an unquoted `exec $@`, so a
+`sh -c '…'` line is split into literal words and the session dies at once (back to the
+greeter). Each start is logged to `~/.local/state/lilith/session.log` (the previous one in
+`session.log.old`); look there first when the session does not come up.
 
 and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
 polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
