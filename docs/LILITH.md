@@ -170,16 +170,22 @@ Samples so far (60 s idle each; CPU is % of one core, memory in MiB; files in `d
 | Sample | Shell CPU / RSS / PSS | Compositor CPU / RSS / PSS | Session total CPU / RSS / PSS |
 |---|---|---|---|
 | Hyprland, live desktop, glass (`bench-hyprland-baseline.json`) | 26.16 / 359 / 251 | 14.14 / 219 / 130 | 40.54 / 1119 / 605 |
+| Lilith, live desktop, raster (`bench-lilith-real.json`) | 8.77 / 352 / 254 | 6.10 / 151 / 73 | 14.92 / 976 / 535 |
 | Lilith, headless sandbox, raster (`bench-lilith-headless-raster.json`) | 5.89 / 289 / 176 | 1.73 / 124 / 55 | 7.62 / 413 / 231 |
 | Lilith, headless sandbox, glass (`bench-lilith-headless-glass.json`) | 10.46 / 296 / 182 | 1.91 / 98 / 29 | 12.37 / 394 / 211 |
 
 - Comparable: the two sandbox rows (same compositor, wallpaper and conditions; only the style
   differs). The raster style costs the shell 44 % less CPU than glass at idle (5.89 vs 10.46 %),
   with the same memory within 7 MiB. One run each.
-- Not comparable: Hyprland against the sandbox. The sandbox has one headless output, no apps,
-  no Xwayland, no Yura or polkit agent and no real scan-out; the Hyprland row is the live
-  desktop. Whether the Lilith session uses less than Hyprland is only shown by running
-  `session-bench.sh` in the real Lilith session with the same apps open; that is still pending.
+- Live against live (2026-12-12, both 60 s idle on AC, still wallpaper, same session processes):
+  Lilith takes 63 % less session CPU than Hyprland (14.92 vs 40.54 % of a core): the compositor
+  6.10 vs 14.14 %, the shell 8.77 vs 26.16 % (no blur passes). Whole-system CPU busy 2.4 vs
+  16.5 %; Intel GPU idle residency (RC6) 54.7 vs 3.6 %, so the iGPU sleeps half the time instead
+  of almost never. Session PSS 535 vs 605 MiB. One run each; the open apps were not identical
+  (system memory differs), but the rows only count session processes. The NVIDIA GPU was awake
+  in both (4.2-4.5 W); see "NVIDIA power".
+- Not comparable: the sandbox rows against the live ones (one headless output, no apps, no
+  Xwayland, no real scan-out).
 
 ## Development sandbox
 
