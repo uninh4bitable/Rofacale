@@ -130,7 +130,7 @@ Claude owns QML, docs, integration, tests. Nothing installed live; sandbox binar
   Rollback: `scripts/lilith/build.sh rollback`, `make native-rollback APPLY=1`,
   `make rollback ID=20261212T154243-119269-deploy APPLY=1` (shell), then re-login.
 
-### Fullscreen fix (patch 0016), 2026-12-12 — built and sandbox-tested, NOT installed
+### Fullscreen fix (patch 0016), 2026-12-12 — installed, active from the next Lilith login
 Report: red line on the top/left edges in fullscreen, cursor escaping games at the edges.
 - Border: fullscreen sized the 8 border rects with `MAX(1, …)`, leaving 1 px rects at 0,0
   (and nodes above the client that blocked scan-out). Now 0x0 while fullscreen.
@@ -145,7 +145,8 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
 - Not verified: real DRM scan-out (headless sandbox), XWayland pointer grabs (no X test
   client), a real game. Known, out of scope: confine region of a *windowed* client is in
   canvas coordinates, wrong when zoom ≠ 1 or panned.
-- Install: `scripts/lilith/build.sh lilith` (keeps `lilith.prev`), effective at next login.
+- Installed with the user's OK (`lilith.prev` = 4acbf28+15). Pending after login: check in a
+  real game (Sober) and XWayland. Rollback: `scripts/lilith/build.sh rollback`, then re-login.
 
 ## Next steps
 
