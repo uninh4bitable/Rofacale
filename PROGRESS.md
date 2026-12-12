@@ -29,7 +29,7 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup
 `20261212T000022-156994-deploy`), not merged, nothing published. Guide `docs/LILITH.md`;
 decisions D15–D17; Hyprland keeps its glass look (checked live after the deploy).
-- Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (10 patches), `lilithctl`,
+- Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (11 patches), `lilithctl`,
   session scripts, raster style across the shell, one palette (shell, Lilith, foot, cava,
   GTK/Qt, ASCII wallpaper incl. video shader), gamma Night Light, sandbox + bench tools.
 - Done with the user's approval (2026-12-12): deploy of `lilith`, `foot`, `mugen-shell`;
@@ -50,8 +50,21 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
 - Fifth real session crashed (11:15, SIGSEGV in popup_zoom_commit, Zen and Xwayland followed).
   Use-after-free of a destroyed xdg popup at zoom != 1; patch 0010, reproduced and verified
   in the sandbox. Needs a Lilith re-login.
+- 2026-12-12 afternoon ("do everything pending"), all committed and deployed:
+  real bench (session CPU 14.9 % vs Hyprland 40.5 %, docs/LILITH.md "Measuring"); idle chain
+  checked in the sandbox (lock + DPMS); gamma Night Light confirmed on eDP-1; bar binding loop
+  on fullscreen fixed; wallpaper warning math (patch 0011); Mesa-only EGL while HDMI is empty
+  (the dGPU was held by Lilith and every EGL app); big-JPEG raster render 526 -> 241 MiB;
+  Super+Escape also saves shell memory; app icons in the raster palette.
+- Waiting on the user: root step for NVIDIA sleep (docs/LILITH.md "NVIDIA power": modprobe
+  RTD3 + Intel-only Xorg for SDDM + mkinitcpio, reboot), then check runtime_status=suspended;
+  a Lilith re-login to load patch 0011, the debug key and the EGL setting.
+- Not done, by decision: wallpaper picker previews stay in colour (the colour of the next
+  wallpaper decides the next palette; tinting it with the current hue would hide that).
+  Still open: more ASCII elements in panels; i915 "Atomic commit failed: busy" (sporadic,
+  maybe PSR; testing i915.enable_psr=0 is a kernel parameter, needs approval).
 - State at handoff (2026-12-12, after a reboot at 12:48): installed binary has patches
-  0001–0010; the previous one is `~/.local/opt/lilith/bin/lilith.prev`. Hyprland stays the
+  0001–0011; the previous one is `~/.local/opt/lilith/bin/lilith.prev`. Hyprland stays the
   recovery session in SDDM. Branch has 23 local commits over `main`, not merged.
 - Debug kit for the next report of "frozen"/"crash":
   - Ask the user to press Super+Escape first: `~/.local/state/lilith/debug-*.txt/png`
@@ -70,15 +83,9 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
 - Lessons from real sessions: every "freeze" so far was a compositor state bug (hidden
   spawn region, resize below min size, keyboard kept by a layer surface), never a hung app;
   check `lilithctl debug` before blaming the client.
-- Known open issues: shell memory peak ~1.5 GB with a GIF wallpaper; "wallpaper too small"
-  warning at zoom 0.3; icons still full colour.
-- Next: log in again and confirm a terminal opens; then the real bench
-  (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
-- To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
-  unplugged, idle/DPMS through hypridle, `session-bench.sh` in the real session against
-  `docs/reports/lilith/bench-hyprland-baseline.json`.
-- Open design work: settings window and launcher icons in raster (icons are still full
-  colour), ASCII elements in more panels, wallpaper picker previews in raster.
+- Shell memory: the 1.5-1.7 GB "peak" was the service cgroup (helpers + cache + GPU buffers);
+  quickshell stays ~360 MiB and did not grow in the sandbox. Not reproduced; the next
+  Super+Escape dump shows the split if it recurs.
 
 ## Next steps
 
