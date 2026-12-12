@@ -55,10 +55,10 @@ Rectangle {
         NumberAnimation { duration: Theme.Motion.fast; easing.type: Easing.OutCubic }
     }
 
-    layer.enabled: true
+    layer.enabled: !Theme.Style.raster
     layer.effect: Glow {
         samples: 12
-        radius: Theme.Style.radius(6)
+        radius: 6
         spread: 0.3
         color: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.15) : Qt.rgba(0.65, 0.55, 0.85, 0.15)
         transparentBorder: true

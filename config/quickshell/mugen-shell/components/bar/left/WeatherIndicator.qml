@@ -22,7 +22,8 @@ Item {
     Layout.alignment: Qt.AlignVCenter
 
     readonly property string wtype: (icons && weatherManager) ? icons.weatherType(weatherManager.weatherCode, weatherManager.isDay) : "clouds"
-    readonly property var pal: icons ? icons.weatherPalette(wtype) : null
+    // Per-weather colours are the glass look's; raster stays on the theme accent (D15).
+    readonly property var pal: icons && !Theme.Style.raster ? icons.weatherPalette(wtype) : null
     // The weather palette never passes through Colors, so it needs the light-surface correction applied here.
     readonly property color palAccent: pal ? pal.accent : (theme ? theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1))
     readonly property color palGlow: pal ? pal.glow : Qt.rgba(0.65, 0.55, 0.85, 0.45)
@@ -46,10 +47,10 @@ Item {
             color: root.accentC
             width: root.scaled(22)
             height: root.scaled(22)
-            layer.enabled: true
+            layer.enabled: !Theme.Style.raster
             layer.effect: Glow {
                 color: root.glowC
-                radius: Theme.Style.radius(5)
+                radius: 5
                 samples: 11
                 spread: 0.15
                 transparentBorder: true

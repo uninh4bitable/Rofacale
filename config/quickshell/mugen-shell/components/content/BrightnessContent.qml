@@ -218,10 +218,10 @@ Item {
                             radius: Theme.Style.radius(parent.radius)
                             color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55)
 
-                            layer.enabled: true
+                            layer.enabled: !Theme.Style.raster
                             layer.effect: Glow {
                                 samples: 32
-                                radius: Theme.Style.radius(14)
+                                radius: 14
                                 spread: 0.5
                                 color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55)
                                 transparentBorder: true

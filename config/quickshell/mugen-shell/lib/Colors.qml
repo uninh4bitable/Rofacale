@@ -109,6 +109,21 @@ QtObject {
     // Urgency stays red-orange on every hue, so it still reads as a warning on a green raster.
     readonly property color rasterUrgent: Qt.hsla(0.012, 1.0, 0.68, 1)
 
+    // On/off power toggles (WiFi, Bluetooth, notifications): green and red in glass; raster
+    // keeps one hue, so on is the accent and off the muted tone.
+    function toggleFace(on, hover) {
+        const a = hover ? 0.4 : 0.3
+        if (raster)
+            return Qt.alpha(on ? rasterAccent : rasterMuted, a)
+        return on ? Qt.rgba(0.45, 0.75, 0.55, a) : Qt.rgba(0.75, 0.45, 0.45, a)
+    }
+    function toggleInk(on, hover) {
+        const a = hover ? 1.0 : 0.9
+        if (raster)
+            return Qt.alpha(on ? rasterAccent : rasterMuted, a)
+        return on ? Qt.rgba(0.55, 0.95, 0.65, a) : Qt.rgba(0.95, 0.55, 0.65, a)
+    }
+
     readonly property string primaryHex: raster ? String(rasterAccent)
         : crimsonWallpaper ? "#dc143c" : wallpaperPrimary
     property string wallpaperPrimary: palette.seedHex("primary", "#a68cd9")
@@ -134,8 +149,11 @@ QtObject {
     // The palette decides colours; settings decide opacity, mode and the bar surface. Crimson once
     // pinned the face, the glass opacity and light mode, so those settings did nothing on a red
     // wallpaper. An explicit bar surface always wins; otherwise the theme supplies the face.
+    // Raster keeps a custom colour but not its opacity: with no blur behind (Lilith has none) a
+    // translucent face shows the wallpaper raw under text (docs/DECISIONS.md D15).
     readonly property color configuredFace: settings && settings.barSurfaceCustom
-        ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness, settings.barSurfaceOpacity)
+        ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness,
+                  raster ? 1 : settings.barSurfaceOpacity)
         : raster ? rasterFace : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
 
     property FileView themeModeWatcher: FileView {

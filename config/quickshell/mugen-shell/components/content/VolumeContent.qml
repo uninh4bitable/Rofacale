@@ -71,7 +71,9 @@ Item {
 
     // mic = same hue-shift as active idle inhibitor
     function micShift(c) {
-        return Qt.hsva((c.hsvHue + 0.2) % 1.0, c.hsvSaturation, Math.min(1.0, c.hsvValue + 0.25), c.a)
+        // Raster keeps the session to one hue (docs/DECISIONS.md D15).
+        const h = Theme.Style.raster ? c.hsvHue : (c.hsvHue + 0.2) % 1.0
+        return Qt.hsva(h, c.hsvSaturation, Math.min(1.0, c.hsvValue + 0.25), c.a)
     }
 
     Timer {

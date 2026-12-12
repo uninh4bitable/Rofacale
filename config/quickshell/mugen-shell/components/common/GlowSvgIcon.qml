@@ -49,10 +49,10 @@ Item {
         visible: _overlayReady
     }
     
-    layer.enabled: !Theme.Motion.gameMode && enableGlow && _overlayReady && _glowReady
+    layer.enabled: !Theme.Style.raster && (!Theme.Motion.gameMode && enableGlow && _overlayReady && _glowReady)
     layer.effect: Glow {
         samples: root.glowSamples
-        radius: Theme.Style.radius(root.glowRadius)
+        radius: root.glowRadius
         spread: root.glowSpread
         color: root.glowColor
         transparentBorder: true

@@ -38,7 +38,8 @@ Item {
 
         let base = theme.textPrimary
         let accentBase = theme.accent
-        let themedH = (accentBase.hsvHue - 0.35 + 1.0) % 1.0
+        // Raster keeps the session to one hue (docs/DECISIONS.md D15).
+        let themedH = Theme.Style.raster ? accentBase.hsvHue : (accentBase.hsvHue - 0.35 + 1.0) % 1.0
         let themed = Qt.hsva(themedH, accentBase.hsvSaturation, Math.min(1.0, accentBase.hsvValue + 0.5), accentBase.a)
         let t = Theme.Motion.reduced ? 1.0 : highlightPulse
         return Qt.rgba(base.r + (themed.r - base.r) * t,
@@ -56,7 +57,7 @@ Item {
         let s = accentBase.hsvSaturation
         let v = accentBase.hsvValue
         let a = accentBase.a
-        let themedHueShift = -0.35
+        let themedHueShift = Theme.Style.raster ? 0 : -0.35
         let themedH = (h + themedHueShift + 1.0) % 1.0
 
         let isLightMode = theme.themeMode === "light"

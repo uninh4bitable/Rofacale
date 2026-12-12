@@ -62,7 +62,10 @@ Item {
         return refTones.map(hex => root.tone(Qt.color(hex), hueShift, satScale, grey))
     }
 
-    readonly property bool springy: !Theme.Motion.reduced
+    // Raster (Lilith): no liquid. The chosen option is a solid block with its label cut out in the
+    // panel's ink, the hovered one is framed; both step at once, as a terminal menu does.
+    readonly property bool raster: Theme.Style.raster
+    readonly property bool springy: !Theme.Motion.reduced && !raster
     function centerOf(i) { return pad + segmentWidth * (i + 0.5) }
 
     readonly property int restIndex: hoverIndex >= 0 ? hoverIndex : selectedIndex
@@ -150,10 +153,27 @@ Item {
 
     // ---- labels, drawn into a texture so the shader can ink them where the liquid lies
 
+    Repeater {
+        model: root.raster ? root.labels.length : 0
+        Rectangle {
+            required property int index
+            readonly property bool chosen: index === root.selectedIndex
+            x: Math.round(root.pad + index * root.segmentWidth + 2)
+            y: Math.round(root.pad)
+            width: Math.round(root.segmentWidth - 4)
+            height: Math.round(root.rowHeight)
+            visible: chosen || index === root.hoverIndex
+            color: chosen ? root.tones[3] : "transparent"
+            border.width: chosen ? 0 : Theme.Style.rule
+            border.color: root.tones[3]
+            antialiasing: false
+        }
+    }
+
     Item {
         id: labelLayer
         anchors.fill: parent
-        visible: false
+        visible: root.raster
         Repeater {
             model: root.labels
             Text {
@@ -164,11 +184,12 @@ Item {
                 width: root.segmentWidth
                 height: root.rowHeight
                 text: modelData
-                color: root.textColor
+                color: root.raster && index === root.selectedIndex ? root.tones[6] : root.textColor
                 opacity: !root.labelEnabled[index] ? 0.4 : index === root.selectedIndex ? 1 : 0.72
                 Behavior on opacity { NumberAnimation { duration: Theme.Motion.micro } }
-                font.family: root.fontFamily
-                font.weight: Font.Bold
+                font.family: root.raster ? Theme.Style.font : root.fontFamily
+                // Gallant has one weight; synthetic bold smears its pixels.
+                font.weight: root.raster ? Font.Normal : Font.Bold
                 font.pixelSize: root.fontSize
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -178,14 +199,15 @@ Item {
 
     ShaderEffectSource {
         id: labelTexture
-        sourceItem: labelLayer
-        hideSource: true
-        live: true
+        sourceItem: root.raster ? null : labelLayer
+        hideSource: !root.raster
+        live: !root.raster
         visible: false
     }
 
     ShaderEffect {
         anchors.fill: parent
+        visible: !root.raster
         blending: true
 
         property size areaSize: Qt.size(width, height)

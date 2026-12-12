@@ -292,10 +292,10 @@ Item {
                             radius: Theme.Style.radius(parent.radius)
                             color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
 
-                            layer.enabled: true
+                            layer.enabled: !Theme.Style.raster
                             layer.effect: Glow {
                                 samples: 32
-                                radius: Theme.Style.radius(14)
+                                radius: 14
                                 spread: 0.5
                                 color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
                                 transparentBorder: true
@@ -317,10 +317,10 @@ Item {
                             radius: Theme.Style.radius(parent.radius)
                             color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
 
-                            layer.enabled: true
+                            layer.enabled: !Theme.Style.raster
                             layer.effect: Glow {
                                 samples: 24
-                                radius: Theme.Style.radius(5)
+                                radius: 5
                                 spread: 0.65
                                 color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.45)
                                 transparentBorder: true

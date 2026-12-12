@@ -438,9 +438,7 @@ Item {
                         id: toggleButton
                         width: 28
                         height: 28
-                        color: notificationManager.notificationsEnabled
-                            ? Qt.rgba(0.45, 0.75, 0.55, toggleArea.containsMouse ? 0.4 : 0.3)
-                            : Qt.rgba(0.75, 0.45, 0.45, toggleArea.containsMouse ? 0.4 : 0.3)
+                        color: root.theme ? root.theme.toggleFace(notificationManager.notificationsEnabled, toggleArea.containsMouse) : "transparent"
                         radius: Theme.Style.radius(height / 2)
 
                         Behavior on color {
@@ -460,9 +458,7 @@ Item {
                                     ? root.icons.notificationSvg
                                     : root.icons.notificationOffSvg)
                                 : ""
-                            color: notificationManager.notificationsEnabled
-                                ? Qt.rgba(0.55, 0.95, 0.65, toggleArea.containsMouse ? 1.0 : 0.9)
-                                : Qt.rgba(0.95, 0.55, 0.65, toggleArea.containsMouse ? 1.0 : 0.9)
+                            color: root.theme ? root.theme.toggleInk(notificationManager.notificationsEnabled, toggleArea.containsMouse) : "white"
                             opacity: toggleArea.containsMouse ? 1.0 : 0.9
                             scale: toggleArea.containsMouse ? 1.2 : 1.0
                         

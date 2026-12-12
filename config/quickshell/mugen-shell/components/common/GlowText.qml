@@ -21,10 +21,10 @@ Text {
     font.family: Theme.Style.font
     font.letterSpacing: 1.5
     
-    layer.enabled: !Theme.Motion.gameMode && enableGlow && _glowReady
+    layer.enabled: !Theme.Style.raster && (!Theme.Motion.gameMode && enableGlow && _glowReady)
     layer.effect: Glow {
         samples: root.glowSamples
-        radius: Theme.Style.radius(root.glowRadius)
+        radius: root.glowRadius
         spread: root.glowSpread
         color: root.glowColor
         transparentBorder: true

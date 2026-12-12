@@ -102,7 +102,8 @@ Item {
         FastBlur {
             anchors.fill: image
             source: image
-            radius: Theme.Style.radius(art.softness)
+            // Raster draws art sharp: no blur in that look (docs/DECISIONS.md D15).
+            radius: Theme.Style.raster ? 0 : art.softness
         }
     }
 

@@ -43,10 +43,10 @@ Item {
 
         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
 
-        layer.enabled: inputField.activeFocus
+        layer.enabled: !Theme.Style.raster && inputField.activeFocus
         layer.effect: Glow {
             samples: 18
-            radius: Theme.Style.radius(8)
+            radius: 8
             spread: 0.3
             color: inputBar.theme ? Qt.rgba(inputBar.theme.glowPrimary.r, inputBar.theme.glowPrimary.g, inputBar.theme.glowPrimary.b, 0.6) : Qt.rgba(0.65, 0.55, 0.85, 0.6)
             transparentBorder: true

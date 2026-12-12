@@ -264,9 +264,7 @@ Item {
                         width: 32
                         height: 32
                         radius: Theme.Style.radius(width / 2)
-                        color: bluetoothManager.isPowered
-                            ? Qt.rgba(0.45, 0.75, 0.55, powerToggleArea.containsMouse ? 0.4 : 0.3)
-                            : Qt.rgba(0.75, 0.45, 0.45, powerToggleArea.containsMouse ? 0.4 : 0.3)
+                        color: root.theme ? root.theme.toggleFace(bluetoothManager.isPowered, powerToggleArea.containsMouse) : "transparent"
 
                         Behavior on color {
                             ColorAnimation { duration: Theme.Motion.standard; easing.type: Easing.OutCubic }
@@ -277,9 +275,7 @@ Item {
                             width: 16
                             height: 16
                             source: icons ? (bluetoothManager.isPowered ? icons.bluetoothSvg : icons.bluetoothSlashSvg) : ""
-                            color: bluetoothManager.isPowered
-                                ? Qt.rgba(0.55, 0.95, 0.65, powerToggleArea.containsMouse ? 1.0 : 0.9)
-                                : Qt.rgba(0.95, 0.55, 0.65, powerToggleArea.containsMouse ? 1.0 : 0.9)
+                            color: root.theme ? root.theme.toggleInk(bluetoothManager.isPowered, powerToggleArea.containsMouse) : "white"
                             opacity: powerToggleArea.containsMouse ? 1.0 : 0.9
                             scale: powerToggleArea.containsMouse ? 1.2 : 1.0
 

@@ -31,10 +31,10 @@ Text {
     smooth: true
     
     // Stays on and hides the glow via alpha; toggling layer.enabled re-rasterizes and pops.
-    layer.enabled: true
+    layer.enabled: !Theme.Style.raster
     layer.effect: Glow {
         samples: 20
-        radius: Theme.Style.radius(8)
+        radius: 8
         spread: 0.4
         color: isMinuteExpanding ? glowColor : Qt.rgba(glowColor.r, glowColor.g, glowColor.b, 0)
         transparentBorder: true

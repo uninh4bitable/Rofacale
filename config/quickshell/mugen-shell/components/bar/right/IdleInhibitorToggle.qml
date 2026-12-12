@@ -23,7 +23,8 @@ Common.IconButton {
     onHoveredChanged: if (hovered && !idleBlinkAnimationSingle.running && !idleBlinkAnimationDouble.running) idleBlinkAnimationSingle.start()
 
     readonly property color accentColorBase: theme ? theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
-    readonly property real hueShift: 0.2
+    // Raster keeps the session to one hue (docs/DECISIONS.md D15).
+    readonly property real hueShift: Theme.Style.raster ? 0 : 0.2
     readonly property real brightnessBoost: 0.25
     readonly property color accentLightColor: {
         let h = accentColorBase.hsvHue

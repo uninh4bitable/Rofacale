@@ -76,10 +76,10 @@ Item {
                                 : (root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.7)))
                         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
 
-                        layer.enabled: copyMouse.containsMouse || container.justCopied
+                        layer.enabled: !Theme.Style.raster && (copyMouse.containsMouse || container.justCopied)
                         layer.effect: Glow {
                             samples: 14
-                            radius: Theme.Style.radius(6)
+                            radius: 6
                             spread: 0.25
                             color: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.7) : Qt.rgba(0.65, 0.55, 0.85, 0.7)
                             transparentBorder: true

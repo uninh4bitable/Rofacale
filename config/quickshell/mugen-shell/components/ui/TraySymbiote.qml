@@ -32,7 +32,9 @@ Item {
     property Item content: null
     property real contentMargin: 0
 
-    readonly property bool springy: !Theme.Motion.reduced && Theme.Motion.speed > 0
+    // Raster (Lilith) has no liquid: a framed cell steps onto the slot, as a terminal cursor would.
+    readonly property bool raster: Theme.Style.raster
+    readonly property bool springy: !Theme.Motion.reduced && Theme.Motion.speed > 0 && !raster
     readonly property real fan: 0.07 * spacing
 
     // The material is thick slime: every spring is near or past critical damping and slow, so the
@@ -147,7 +149,20 @@ Item {
         visible: false
     }
 
-    TraySymbiotePass { symbiote: root; anchors.fill: parent }
+    TraySymbiotePass { symbiote: root; anchors.fill: parent; visible: !root.raster }
+
+    Rectangle {
+        visible: root.raster
+        readonly property real along: root.trackOrigin + root.restU
+        x: Math.round(root.vertical ? root.crossMid - root.halfCross : along - root.halfAlong)
+        y: Math.round(root.vertical ? along - root.halfAlong : root.crossMid - root.halfCross)
+        width: Math.round(2 * (root.vertical ? root.halfCross : root.halfAlong))
+        height: Math.round(2 * (root.vertical ? root.halfAlong : root.halfCross))
+        color: Qt.alpha(root.baseColor, 0.22)
+        border.width: Theme.Style.rule
+        border.color: root.baseColor
+        antialiasing: false
+    }
 
     TraySymbiotePass {
         id: ink
@@ -158,7 +173,7 @@ Item {
         z: root.content ? root.content.z + 1 : 0
         width: root.width
         height: root.height
-        visible: root.content !== null && root.shown
+        visible: root.content !== null && root.shown && !root.raster
         inkPass: 1
     }
 }
