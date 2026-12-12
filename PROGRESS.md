@@ -39,10 +39,10 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
   now `/usr/local/bin/lilith-mugen-session`, installed), then the session started but new
   windows waited hidden for a drawn region and looked frozen (patch 0005, `spawninteractive = 0`;
   rebuilt and installed). Session log: `~/.local/state/lilith/session.log`.
-- Second real session: windows opened, but after zoom + resizing Zen every window stopped
-  repainting (bar and keys alive, no crash, no GPU error). Not reproduced in the sandbox.
-  Patch 0007 adds `lilithctl debug`, bound to Super+Escape (dump + screenshot in
-  `~/.local/state/lilith/`); waiting for a dump from the next occurrence.
+- Second real session: after zoom + resizing Zen, Zen looked frozen. Logged with `lilithctl
+  debug`: Lilith was fine (all configures acked, no animation stuck), but the drag had sized
+  Zen to 186x214, under its 500x495 minimum. Reproduced in the sandbox; patch 0008 clamps
+  resizes to the client minimum. Needs a Lilith re-login to load the new binary.
 - Next: log in again and confirm a terminal opens; then the real bench
   (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
