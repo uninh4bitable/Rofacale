@@ -3,7 +3,7 @@
  * Binding format: { modifiers, key, function, argument }
  * The first matching entry in keys[] wins.
  *
- * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction, tags) and the
+ * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction, bookmarks) and the
  * Mugen Shell / Hyprland keymap the user already knows (panels, apps, media keys).
  * Where both claimed a key, the Mugen binding stays and the canvas action moves:
  *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
@@ -17,18 +17,6 @@
 #define MODKEY WLR_MODIFIER_LOGO
 #define ALT_MODKEY WLR_MODIFIER_ALT  /* secondary modifier: Alt */
 
-/* Generates the four tag bindings for one number key:
- *   MODKEY + KEY                  view tag
- *   MODKEY + Ctrl + KEY           toggle tag visibility in the current view
- *   MODKEY + Shift + SKEY         move the focused window to the tag
- *   MODKEY + Ctrl + Shift + SKEY  toggle the tag on the focused window
- * KEY is the number key, SKEY its shifted symbol (US layout), TAG is 0-based. */
-#define TAGKEYS(KEY,SKEY,TAG) \
-	{ MODKEY,                    KEY,            view,            {.ui = 1 << TAG} }, \
-	{ MODKEY|WLR_MODIFIER_CTRL,  KEY,            toggleview,      {.ui = 1 << TAG} }, \
-	{ MODKEY|WLR_MODIFIER_SHIFT, SKEY,           tag,             {.ui = 1 << TAG} }, \
-	{ MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT,SKEY,toggletag, {.ui = 1 << TAG} }
-
 /* Helper: run a shell command string via /bin/sh -c, e.g. SHCMD("cmd | cmd"). */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
@@ -37,9 +25,15 @@
 #define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-shell"
 #define PANEL(name) SHCMD(SHELLDIR "/scripts/mugen-shell-ipc.sh " name)
 #define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
-/* Focus an app if it is open (switching tag and panning it into view), else start it:
+/* Focus an app if it is open (panning it into view), else start it:
  * the canvas counterpart of the Hyprland special-workspace toggles. */
 #define RAISE(appid, cmd) SHCMD("lilithctl focus " appid " >/dev/null 2>&1 || exec " cmd)
+
+/* One canvas on tag 1. XKB reports the shifted US symbol when saving. */
+#define MARKKEYS(N, SKEY) \
+	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/mugen-shell-ipc.sh bookmark-missing " #N) }, \
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, spawn, SHCMD("lilithctl mark save " #N) }, \
+	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }
 
 static const char *termcmd[] = { "foot", NULL };  /* terminal */
 
@@ -108,18 +102,16 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Down,        movecanvas,       {.i = 3} },
 	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
 
-	/* --- Tags --- */
-	{ MODKEY,                    XKB_KEY_0,           view,             {.ui = ~0} },  /* Super+0: show all tags */
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_parenright,  tag,              {.ui = ~0} },  /* Super+Shift+0: window on all tags */
-	TAGKEYS(          XKB_KEY_1, XKB_KEY_exclam,                        0),
-	TAGKEYS(          XKB_KEY_2, XKB_KEY_at,                            1),
-	TAGKEYS(          XKB_KEY_3, XKB_KEY_numbersign,                    2),
-	TAGKEYS(          XKB_KEY_4, XKB_KEY_dollar,                        3),
-	TAGKEYS(          XKB_KEY_5, XKB_KEY_percent,                       4),
-	TAGKEYS(          XKB_KEY_6, XKB_KEY_asciicircum,                   5),
-	TAGKEYS(          XKB_KEY_7, XKB_KEY_ampersand,                     6),
-	TAGKEYS(          XKB_KEY_8, XKB_KEY_asterisk,                      7),
-	TAGKEYS(          XKB_KEY_9, XKB_KEY_parenleft,                     8),
+	/* --- Camera bookmarks and monitors --- */
+	MARKKEYS(1, exclam),
+	MARKKEYS(2, at),
+	MARKKEYS(3, numbersign),
+	MARKKEYS(4, dollar),
+	MARKKEYS(5, percent),
+	MARKKEYS(6, asciicircum),
+	MARKKEYS(7, ampersand),
+	MARKKEYS(8, asterisk),
+	MARKKEYS(9, parenleft),
 	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },  /* Super+.: next monitor */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_greater,     tagmon,           {.i = WLR_DIRECTION_RIGHT} },  /* Super+Shift+.: window to next monitor */
 

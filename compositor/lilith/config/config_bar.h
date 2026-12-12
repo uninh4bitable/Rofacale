@@ -65,7 +65,7 @@ static const char *barseptext    = "";  /* text drawn between modules instead of
 static const int barcontentalign = BarAlignStart;  /* alignment of the modules when no BarModSpacer takes up the free space */
 
 /* --- Tag buttons --- */
-static const char *bartags[TAGCOUNT] = { " 1 ", " 2 ", " 3 ", " 4 ", " 5 ", " 6 ", " 7 ", " 8 ", " 9 " };  /* tag labels; one per tag, must have TAGCOUNT entries */
+static const char *bartags[TAGCOUNT] = { " 1 " };  /* tag labels; one per tag, must have TAGCOUNT entries */
 static const int bartaggap       = 0;  /* gap between tag buttons */
 static const int bartagminw      = 0;  /* minimum width of a tag button */
 static const int bartaginset     = 0;  /* inset of the tag button background inside the bar */

@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Sat, 12 Dec 2026 15:16:22 -0400
+Subject: [PATCH 14/14] ipc: broadcast bookmark changes to subscribers
+
+Accept save, delete and rename for slots 1 through 9. Send a single
+event per request, independent of the coalesced state stream. Leave
+cleanup of a subscribed sender to the active read callback.
+---
+ src/ipc.h | 35 +++++++++++++++++++++++++++++------
+ 1 file changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/src/ipc.h b/src/ipc.h
+index f9f9335..cc53950 100644
+--- a/src/ipc.h
++++ b/src/ipc.h
+@@ -17,6 +17,7 @@
+  *   close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
+  *   camera [OUTPUT]               centre relative to home (+right, +down), zoom, size
+  *   camera-goto X Y ZOOM [OUTPUT] move the view, defaulting to the focused output
++ *   bookmarks-changed ACTION N    broadcast save, delete or rename for slot 1..9
+  *   bar show|hide|toggle          the built-in bar
+  *   dpms on|off|toggle            all outputs
+  *   animations on|off|toggle      tag, open/close, canvas and zoom animations (Game Mode);
+@@ -227,17 +228,25 @@ ipc_write(IpcClient *cl, const char *s, size_t n)
+ 	return 0;
+ }
+ 
+-static void
+-ipc_broadcast(IpcBuf b)
++static int
++ipc_broadcast(IpcBuf b, IpcClient *sender)
+ {
+ 	IpcClient *cl, *tmp;
++	int result = 0;
+ 
+ 	if (b.s) {
+-		wl_list_for_each_safe(cl, tmp, &ipc_clients, link)
+-			if (cl->subscribed && ipc_write(cl, b.s, b.len) < 0)
++		wl_list_for_each_safe(cl, tmp, &ipc_clients, link) {
++			if (!cl->subscribed || ipc_write(cl, b.s, b.len) == 0)
++				continue;
++			/* A subscribed sender is still owned by ipc_readable. */
++			if (cl == sender)
++				result = -1;
++			else
+ 				ipc_client_free(cl);
++		}
+ 	}
+ 	free(b.s);
++	return result;
+ }
+ 
+ static void
+@@ -247,7 +256,7 @@ ipc_flush_state(void *data)
+ 
+ 	ipc_idle = NULL;
+ 	ipc_state_json(&b);
+-	ipc_broadcast(b);
++	ipc_broadcast(b, NULL);
+ }
+ 
+ static void
+@@ -275,7 +284,7 @@ ipc_camera_tick(void *data)
+ 			|| cin_mon == m || (canvas_panning && m == selmon));
+ 
+ 	ipc_camera_json(&b, m, 1, moving);
+-	ipc_broadcast(b);
++	ipc_broadcast(b, NULL);
+ 	m->camera_dirty = 0;
+ 	if (moving) {
+ 		wl_event_source_timer_update(m->camera_timer, 33);
+@@ -502,6 +511,20 @@ ipc_handle(IpcClient *cl, char *line)
+ 		return 0;
+ 	} else if (!strcmp(line, "camera") || !strcmp(line, "camera-goto")) {
+ 		return ipc_camera(cl, arg, !strcmp(line, "camera-goto"));
++	} else if (!strcmp(line, "bookmarks-changed")) {
++		char *slot = strchr(arg, ' ');
++		if (slot)
++			*slot++ = '\0';
++		if (!slot || *slot < '1' || *slot > '9' || slot[1]
++				|| (strcmp(arg, "save") && strcmp(arg, "delete") && strcmp(arg, "rename"))) {
++			reply = "err bookmarks-changed save|delete|rename N (1..9)\n";
++		} else {
++			IpcBuf b = {0};
++			ipc_buf_printf(&b, "{\"event\":\"bookmarks\",\"action\":\"%s\",\"slot\":%c}\n",
++					arg, *slot);
++			if (ipc_broadcast(b, cl) < 0)
++				return -1;
++		}
+ 	} else if (!strcmp(line, "state") || !strcmp(line, "activewindow")) {
+ 		IpcBuf b = {0};
+ 		int r;
+-- 
+2.56.1
+

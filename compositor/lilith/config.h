@@ -12,9 +12,8 @@
                         ((hex >> 8) & 0xFF) / 255.0f, \
                         (hex & 0xFF) / 255.0f }
 
-/* Number of tags (workspaces) per monitor. Must match the number of labels
- * in bartags[] (config_bar.h) and the TAGKEYS() bindings (config_keys.h). */
-#define TAGCOUNT (9)
+/* One canvas. Tag 1 is the sole internal tag, including on the fallback bar. */
+#define TAGCOUNT (1)
 
 /* wlroots log verbosity: WLR_SILENT, WLR_ERROR, WLR_INFO or WLR_DEBUG. */
 static int log_level = WLR_ERROR;
