@@ -34,10 +34,20 @@ QtObject {
         warnProcess.running = true
     }
 
+    // The battery's sysfs directory. bash finds it at start and again only after a read fails
+    // (battery removed); each 10 s poll is then one `cat`, where it used to be a bash glob plus a
+    // bash-wrapped cat. The files are read by a process, not FileView: an ACPI battery read takes
+    // 6-9 ms (measured), and FileView would keep a reader thread alive for a 10 s poll.
+    property string path: ""
+    // Set after a failed read: detection then runs at once (so a removed battery shows as absent at
+    // that poll, as before) but the next read waits for the next poll, so a battery without a
+    // capacity file cannot loop detect/read.
+    property bool redetectOnly: false
+
     function refresh() {
-        if (!detectProcess.running) {
-            detectProcess.running = true
-        }
+        if (detectProcess.running || readProcess.running) return
+        if (path === "") detectProcess.running = true
+        else readProcess.running = true
     }
 
     property Timer pollTimer: Timer {
@@ -60,20 +70,21 @@ QtObject {
         onExited: () => {
             const path = detectProcess.output.trim()
             detectProcess.output = ""
+            const skipRead = batteryManager.redetectOnly
+            batteryManager.redetectOnly = false
             if (path.length === 0) {
                 batteryManager.present = false
                 batteryManager.warnedAt = 0
                 return
             }
             batteryManager.present = true
-            readProcess.command = ["bash", "-c",
-                "cat \"" + path + "/capacity\" \"" + path + "/status\" 2>/dev/null"]
-            readProcess.running = true
+            batteryManager.path = path
+            if (!skipRead) readProcess.running = true
         }
     }
 
     property Process readProcess: Process {
-        command: []
+        command: ["cat", batteryManager.path + "/capacity", batteryManager.path + "/status"]
         running: false
         property string output: ""
 
@@ -81,9 +92,16 @@ QtObject {
             onRead: data => { readProcess.output += data + "\n" }
         }
 
-        onExited: () => {
+        onExited: (exitCode) => {
             const lines = readProcess.output.trim().split("\n")
             readProcess.output = ""
+            if (exitCode !== 0) {
+                // Gone or unreadable: look for the battery again now, as every poll once did.
+                batteryManager.path = ""
+                batteryManager.redetectOnly = true
+                detectProcess.running = true
+                return
+            }
             if (lines.length >= 2) {
                 const pct = parseInt(lines[0])
                 if (!isNaN(pct)) batteryManager.percentage = pct

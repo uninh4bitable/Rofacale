@@ -99,6 +99,18 @@
   {
    "from": "components/bar/BarPanels.qml",
    "rel": "instantiates",
+   "to": "components/content/DisplayContent.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarPanels.qml",
+   "rel": "references",
+   "to": "components/content/DisplayContent.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarPanels.qml",
+   "rel": "instantiates",
    "to": "components/content/MusicPlayerContent.qml",
    "via": "import"
   },
@@ -430,6 +442,18 @@
    "from": "components/bar/BarSection.qml",
    "rel": "references",
    "to": "components/bar/right/IdleInhibitorToggle.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
+   "to": "components/bar/right/NightLightButton.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/right/NightLightButton.qml",
    "via": "import"
   },
   {
@@ -896,6 +920,18 @@
   },
   {
    "from": "components/bar/right/IdleInhibitorToggle.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/NightLightButton.qml",
+   "rel": "singleton",
+   "to": "lib/DisplayBackend.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/NightLightButton.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -1880,6 +1916,36 @@
   },
   {
    "from": "components/content/ClipboardContent.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/DisplayContent.qml",
+   "rel": "instantiates",
+   "to": "components/common/GlowText.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/DisplayContent.qml",
+   "rel": "references",
+   "to": "components/common/GlowText.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/DisplayContent.qml",
+   "rel": "instantiates",
+   "to": "components/content/SymbioteSelector.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/content/DisplayContent.qml",
+   "rel": "singleton",
+   "to": "lib/DisplayBackend.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/DisplayContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -3975,18 +4041,6 @@
   {
    "from": "components/content/settings/SettingsFrame.qml",
    "rel": "instantiates",
-   "to": "components/ui/MatteSurface.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/content/settings/SettingsFrame.qml",
-   "rel": "references",
-   "to": "components/ui/MatteSurface.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/content/settings/SettingsFrame.qml",
-   "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
    "via": "import"
   },
@@ -5306,12 +5360,6 @@
   },
   {
    "from": "components/ui/MugenSurface.qml",
-   "rel": "instantiates",
-   "to": "components/ui/MatteSurface.qml",
-   "via": "same-dir"
-  },
-  {
-   "from": "components/ui/MugenSurface.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -5432,6 +5480,18 @@
   },
   {
    "from": "components/ui/Tray.qml",
+   "rel": "instantiates",
+   "to": "components/ui/TraySpring.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/ui/Tray.qml",
+   "rel": "instantiates",
+   "to": "components/ui/TraySymbiote.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/ui/Tray.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -5451,7 +5511,7 @@
   {
    "from": "components/ui/TrayMenu.qml",
    "rel": "instantiates",
-   "to": "components/ui/TrayRowInk.qml",
+   "to": "components/ui/TraySymbiote.qml",
    "via": "same-dir"
   },
   {
@@ -5485,7 +5545,19 @@
    "via": "import"
   },
   {
-   "from": "components/ui/TrayRowInk.qml",
+   "from": "components/ui/TraySymbiote.qml",
+   "rel": "instantiates",
+   "to": "components/ui/TraySpring.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/ui/TraySymbiote.qml",
+   "rel": "instantiates",
+   "to": "components/ui/TraySymbiotePass.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/ui/TraySymbiote.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -5612,6 +5684,18 @@
   },
   {
    "from": "lib/Colors.qml",
+   "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/DisplayBackend.qml",
+   "rel": "singleton",
+   "to": "lib/Format.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/DisplayBackend.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
    "via": "same-dir"
@@ -6491,7 +6575,7 @@
   "calendar-shell.qml": {
    "commands": [],
    "functions": [],
-   "lines": 41,
+   "lines": 44,
    "modules": [
     "QtQuick",
     "Quickshell"
@@ -6539,7 +6623,7 @@
   "components/bar/BarPanels.qml": {
    "commands": [],
    "functions": [],
-   "lines": 393,
+   "lines": 414,
    "modules": [
     "QtQuick"
    ],
@@ -6598,6 +6682,7 @@
     "var musicPlayerManagerRef",
     "var settingsManagerRef",
     "bool open",
+    "bool open",
     "var modeManagerRef",
     "var themeRef",
     "var typoRef",
@@ -6654,7 +6739,7 @@
     "scaled(val)",
     "reportAvailable(id, available)"
    ],
-   "lines": 321,
+   "lines": 329,
    "modules": [
     "Qt.labs.qmlmodels",
     "QtQuick",
@@ -7229,6 +7314,85 @@
    "singleton": false,
    "type": "Common.IconButton"
   },
+  "components/bar/right/NightLightButton.qml": {
+   "commands": [],
+   "functions": [
+    "warmed(c)",
+    "mixColor(a, b, t)",
+    "withAlpha(c, a)",
+    "clamp01(x)",
+    "win(t, a, b)",
+    "ease(t)",
+    "easeOut(t)",
+    "backOut(t)",
+    "bump(t, c, w)",
+    "retarget()",
+    "refreshNow()",
+    "onPhaseChanged()",
+    "arcSeg(cx, cy, R, a0, sw)",
+    "polar(cx, cy, R, a)",
+    "bitten(cx, cy, R, d, Rb, axis)",
+    "fmt(v)",
+    "circlePath(x, y, r)",
+    "starPath(x, y, s, rot)",
+    "arcPath(cx, cy, R, a0, sweep)"
+   ],
+   "lines": 588,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls",
+    "QtQuick.Layouts",
+    "QtQuick.Shapes"
+   ],
+   "properties": [
+    "var theme",
+    "var modeManager",
+    "var engine",
+    "bool springy",
+    "bool online",
+    "bool night",
+    "real level",
+    "bool scheduled",
+    "bool held",
+    "real intensity",
+    "real nightFrom",
+    "real nightTo",
+    "color baseColor",
+    "color accentColor",
+    "color litColor",
+    "color glowColor",
+    "real m",
+    "real charge",
+    "real autoT",
+    "real introT",
+    "real lapT",
+    "real hoverTarget",
+    "real hoverT",
+    "real fx",
+    "int fxKind",
+    "real dayFraction",
+    "real sunX",
+    "real sunY",
+    "real moonX",
+    "real moonY",
+    "var geometry",
+    "bool satelliteInNight",
+    "color satelliteColor",
+    "real pressScale",
+    "real strength",
+    "int index",
+    "var spec",
+    "real w",
+    "real len",
+    "color ink",
+    "real _wheel"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "AbstractButton"
+  },
   "components/bar/right/NotificationIcon.qml": {
    "commands": [],
    "functions": [
@@ -7717,7 +7881,7 @@
     "hue(c, lightness, degrees)",
     "slot(i)"
    ],
-   "lines": 98,
+   "lines": 106,
    "modules": [
     "QtQuick"
    ],
@@ -7733,6 +7897,9 @@
     "color fallback",
     "var sources",
     "real faceAlpha",
+    "bool paletteMesh",
+    "bool crimson",
+    "bool crimsonMesh",
     "color baseTop",
     "color baseBottom",
     "color colorA",
@@ -8593,6 +8760,157 @@
    "singleton": false,
    "type": "FocusScope"
   },
+  "components/content/DisplayContent.qml": {
+   "commands": [],
+   "functions": [
+    "inkAt(a)",
+    "s(v)",
+    "mixColor(a, b, t)",
+    "customStops(key)",
+    "customFormat(key, v)",
+    "onCurrentModeChanged()",
+    "quantize(r)",
+    "at(mx)",
+    "propose(v)",
+    "begin()",
+    "finish(apply)",
+    "patch(v)"
+   ],
+   "lines": 1330,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls",
+    "QtQuick.Layouts"
+   ],
+   "properties": [
+    "var modeManager",
+    "var theme",
+    "var engine",
+    "bool isOpen",
+    "bool customOpen",
+    "bool springy",
+    "bool use24h",
+    "var requiredBarSize",
+    "color ink",
+    "color textPrimary",
+    "color textSecondary",
+    "color textTertiary",
+    "color textDisabled",
+    "color hairline",
+    "color photoInk",
+    "color photoInkSoft",
+    "color photoGlass",
+    "color photoEdge",
+    "color glowColor",
+    "color accentColor",
+    "color dangerColor",
+    "color selectionColor",
+    "color coolColor",
+    "color warmColor",
+    "real labelColumn",
+    "real columnGap",
+    "real valueColumn",
+    "var profileNames",
+    "var profileNotes",
+    "string phaseLine",
+    "string nextLine",
+    "bool backendHealthy",
+    "string backendText",
+    "real from",
+    "real to",
+    "real stepSize",
+    "real value",
+    "bool reversed",
+    "color c0",
+    "color c1",
+    "color c2",
+    "var formatter",
+    "bool dragging",
+    "real dragValue",
+    "real shown",
+    "real ratio",
+    "real grow",
+    "real growT",
+    "string value",
+    "string other",
+    "bool editing",
+    "bool danger",
+    "color tint",
+    "real t",
+    "int index",
+    "string modelData",
+    "Item scene",
+    "real cardWidth",
+    "real cardHeight",
+    "real labelGap",
+    "real labelHeight",
+    "var preset",
+    "var matrix",
+    "bool selected",
+    "bool hovered",
+    "real sat",
+    "real con",
+    "real gam",
+    "real m0",
+    "real m1",
+    "real m2",
+    "real m3",
+    "real m4",
+    "real m5",
+    "real m6",
+    "real m7",
+    "real m8",
+    "real lift",
+    "size areaSize",
+    "real radius",
+    "real saturation",
+    "real contrast",
+    "real gamma",
+    "vector4d row0",
+    "vector4d row1",
+    "vector4d row2",
+    "real strength",
+    "Item source",
+    "int index",
+    "real modelData",
+    "color dot",
+    "real shownKelvin",
+    "int segmentWidth",
+    "var modes",
+    "int selectedIndex",
+    "int hoveredIndex",
+    "real margin",
+    "int index",
+    "string modelData",
+    "real gap",
+    "real cardWidth",
+    "real cardHeight",
+    "real labelGap",
+    "real labelHeight",
+    "int selectedIndex",
+    "real pad",
+    "real targetX",
+    "real slideX",
+    "real center",
+    "var c",
+    "var modelData",
+    "var stops"
+   ],
+   "scripts": [],
+   "shaders": [
+    "display-preview.frag",
+    "display-preview.frag.qsb"
+   ],
+   "signals": [
+    "moved(real v)",
+    "committed(real v)",
+    "edited(string v)",
+    "activated()",
+    "flipped(bool value)"
+   ],
+   "singleton": false,
+   "type": "Item"
+  },
   "components/content/LauncherHome.qml": {
    "commands": [],
    "functions": [
@@ -8848,7 +9166,7 @@
   "components/content/PowerProfileContent.qml": {
    "commands": [],
    "functions": [],
-   "lines": 109,
+   "lines": 110,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -9073,10 +9391,12 @@
   "components/content/SymbioteSelector.qml": {
    "commands": [],
    "functions": [
+    "luma(c)",
+    "tone(ref, hueShift, satScale, grey)",
     "centerOf(i)",
     "press(index)"
    ],
-   "lines": 179,
+   "lines": 223,
    "modules": [
     "QtQuick"
    ],
@@ -9095,6 +9415,11 @@
     "real fontSize",
     "real underlineWidth",
     "real underlineHeight",
+    "real glow",
+    "color baseColor",
+    "color refBody",
+    "var refTones",
+    "var tones",
     "bool springy",
     "int restIndex",
     "real restX",
@@ -9140,6 +9465,15 @@
     "real pulsePhase",
     "real pulseX",
     "real aa",
+    "real glowGain",
+    "color toneCore",
+    "color toneDeep",
+    "color toneBody",
+    "color toneIntense",
+    "color toneHighlight",
+    "color toneShadow",
+    "color toneInk",
+    "color toneSpec",
     "variant labels"
    ],
    "scripts": [],
@@ -9357,7 +9691,7 @@
     "isHourDay(t)",
     "hourlyStart()"
    ],
-   "lines": 437,
+   "lines": 457,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -10630,7 +10964,7 @@
     "bump()",
     "commit()"
    ],
-   "lines": 164,
+   "lines": 137,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11081,7 +11415,7 @@
     "bump()",
     "select(id)"
    ],
-   "lines": 165,
+   "lines": 166,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11157,7 +11491,7 @@
     "onQueryChanged()",
     "onCategoriesChanged()"
    ],
-   "lines": 373,
+   "lines": 369,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -13018,7 +13352,7 @@
     "_applyWarnings()",
     "refresh()"
    ],
-   "lines": 101,
+   "lines": 119,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -13030,6 +13364,8 @@
     "bool isCharging",
     "var warnThresholds",
     "int warnedAt",
+    "string path",
+    "bool redetectOnly",
     "Timer pollTimer",
     "Process detectProcess",
     "string output",
@@ -13145,14 +13481,19 @@
    "commands": [
     "bash",
     "brightnessctl",
-    "command"
+    "cat",
+    "command",
+    "udevadm"
    ],
    "functions": [
     "refresh()",
+    "_read()",
     "setBrightness(percent)",
-    "bump(delta)"
+    "bump(delta)",
+    "percentOf(raw)",
+    "_applyRead(raw)"
    ],
-   "lines": 90,
+   "lines": 151,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -13165,12 +13506,18 @@
     "int setCount",
     "int setCountAtRead",
     "int minPercent",
+    "string device",
+    "int maxRaw",
+    "bool monitorFailed",
+    "bool readAgain",
     "Process detectProcess",
     "string buf",
-    "Process getProcess",
+    "Process monitorProcess",
+    "Process readProcess",
     "string buf",
     "Process setProcess",
     "string payload",
+    "Timer readDebounce",
     "Timer pollTimer"
    ],
    "scripts": [],
@@ -14186,7 +14533,7 @@
     "baseOpacityUnder(backdropOpacity)",
     "onModuleBackgroundChanged()"
    ],
-   "lines": 126,
+   "lines": 121,
    "modules": [
     "QtQuick"
    ],
@@ -14408,7 +14755,7 @@
     "activatePrimary()",
     "togglePinned()"
    ],
-   "lines": 249,
+   "lines": 309,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -14424,6 +14771,7 @@
     "bool opensTowardRight",
     "bool pinned",
     "bool menuOpen",
+    "Item hoveredIcon",
     "var modelData",
     "int index",
     "Item tray",
@@ -14432,6 +14780,9 @@
     "bool shouldShow",
     "int revealDelay",
     "real revealScale",
+    "real hoverScale",
+    "real margin",
+    "Item rest",
     "alias pointerInside"
    ],
    "scripts": [],
@@ -14466,7 +14817,7 @@
     "selectStep(start, step)",
     "navigate(key, modifiers)"
    ],
-   "lines": 456,
+   "lines": 488,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -14509,11 +14860,15 @@
     "string caption",
     "point pointerInList",
     "int hoveredRow",
+    "Item hoveredItem",
+    "Item heldRow",
+    "Item inkRow",
     "int index",
     "var entry",
     "bool separator",
     "bool selectable",
     "string label",
+    "Item row",
     "alias reveal",
     "alias contour"
    ],
@@ -14667,23 +15022,6 @@
    "singleton": false,
    "type": "QtObject"
   },
-  "components/ui/TrayRowInk.qml": {
-   "commands": [],
-   "functions": [],
-   "lines": 29,
-   "modules": [
-    "QtQuick"
-   ],
-   "properties": [
-    "Item targetRow",
-    "bool activeRow"
-   ],
-   "scripts": [],
-   "shaders": [],
-   "signals": [],
-   "singleton": false,
-   "type": "Rectangle"
-  },
   "components/ui/TraySplineSpan.qml": {
    "commands": [],
    "functions": [],
@@ -14708,7 +15046,7 @@
     "snap(value: real)",
     "advance(target: real, milliseconds: real, dt: real, damping: real)"
    ],
-   "lines": 41,
+   "lines": 42,
    "modules": [
     "QtQuick"
    ],
@@ -14722,6 +15060,109 @@
    "signals": [],
    "singleton": false,
    "type": "QtObject"
+  },
+  "components/ui/TraySymbiote.qml": {
+   "commands": [],
+   "functions": [
+    "place()",
+    "follow()",
+    "advance(dt: real)"
+   ],
+   "lines": 165,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "bool vertical",
+    "bool active",
+    "real targetU",
+    "real cursorU",
+    "real cursorCross",
+    "real trackOrigin",
+    "real crossMid",
+    "real halfAlong",
+    "real halfCross",
+    "real spacing",
+    "color baseColor",
+    "color accentColor",
+    "Item content",
+    "real contentMargin",
+    "bool springy",
+    "real fan",
+    "var tipFan",
+    "var tipMs",
+    "var tipDamping",
+    "var ctrlMs",
+    "var ctrlDamping",
+    "real restU",
+    "real goalU",
+    "real poolGoal",
+    "real seedCross",
+    "TraySpring growChannel",
+    "TraySpring bodyChannel",
+    "TraySpring leadChannel",
+    "TraySpring poolChannel",
+    "TraySpring drainChannel",
+    "TraySpring settleChannel",
+    "var tips",
+    "var ctrls",
+    "TraySpring tip0Channel",
+    "TraySpring tip1Channel",
+    "TraySpring tip2Channel",
+    "TraySpring ctrl0Channel",
+    "TraySpring ctrl1Channel",
+    "TraySpring ctrl2Channel",
+    "TraySpring ctrl3Channel",
+    "bool shown",
+    "alias contentTexture"
+   ],
+   "scripts": [],
+   "shaders": [
+    "tray-symbiote-haze.frag"
+   ],
+   "signals": [],
+   "singleton": false,
+   "type": "Item"
+  },
+  "components/ui/TraySymbiotePass.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 35,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "TraySymbiote symbiote",
+    "real inkPass",
+    "size areaSize",
+    "real vertical",
+    "real trackOrigin",
+    "real crossMid",
+    "real seedCross",
+    "real halfAlong",
+    "real halfCross",
+    "real spacing",
+    "real grow",
+    "real bodyU",
+    "real leadU",
+    "real leadSpeed",
+    "real drain",
+    "real settle",
+    "real pool",
+    "vector4d tipU",
+    "vector4d ctrlU",
+    "color baseColor",
+    "color accentColor",
+    "real aa",
+    "variant content"
+   ],
+   "scripts": [],
+   "shaders": [
+    "tray-symbiote-haze.frag.qsb"
+   ],
+   "signals": [],
+   "singleton": false,
+   "type": "ShaderEffect"
   },
   "components/ui/TrayTuning.qml": {
    "commands": [],
@@ -14991,7 +15432,7 @@
     "hidden(items, itemIndex)",
     "withSeparator(items, side, position)"
    ],
-   "lines": 180,
+   "lines": 189,
    "modules": [
     "QtQuick"
    ],
@@ -15071,9 +15512,10 @@
     "loadThemeMode()",
     "applyColors(raw)",
     "seedHex(name, fallback)",
+    "crimsonFaceAlpha(glass)",
     "onLightVariant(c, targetLuma)"
    ],
-   "lines": 483,
+   "lines": 506,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -15121,6 +15563,7 @@
     "var settings",
     "real glassOpacityDark",
     "real glassOpacityLight",
+    "real _glassDefaultDark",
     "color surfaceBaseDark",
     "color surfaceBaseLight",
     "color windowTint",
@@ -15156,6 +15599,7 @@
     "color lightSurfaceInsetSubtle",
     "color lightSurfaceInsetCard",
     "color lightSurfaceInsetCardHover",
+    "bool _crimsonDark",
     "color surfaceBorder",
     "color surfaceGlass",
     "color textPrimary",
@@ -15179,6 +15623,82 @@
    "signals": [],
    "singleton": false,
    "type": "QtObject"
+  },
+  "lib/DisplayBackend.qml": {
+   "commands": [],
+   "functions": [
+    "send(req)",
+    "toggle()",
+    "hold(what)",
+    "restoreDefaults()",
+    "resetNeutral()",
+    "retryBackend()",
+    "setMode(m)",
+    "setProfile(id)",
+    "setSchedule(start, end)",
+    "setGameModePolicy(key, value)",
+    "preview(patch)",
+    "commit(patch)",
+    "reconnectNow()",
+    "minutesOf(hhmm)",
+    "hhmm(minutes)",
+    "clockText(hhmmText, use24Hour)",
+    "kelvinColor(k)",
+    "phaseText()",
+    "nextChangeText(use24Hour)",
+    "_merge(a, b)",
+    "_drop()",
+    "_receive(line)",
+    "_connect()"
+   ],
+   "lines": 250,
+   "modules": [
+    "QtQuick",
+    "Quickshell",
+    "Quickshell.Io"
+   ],
+   "properties": [
+    "string socketPath",
+    "var snapshot",
+    "string lastError",
+    "bool online",
+    "var settings",
+    "var nightLight",
+    "string mode",
+    "real intensity",
+    "string startTime",
+    "string endTime",
+    "string overrideKind",
+    "string profile",
+    "var custom",
+    "bool pauseShaderInGameMode",
+    "bool gamingProfileInGameMode",
+    "var night",
+    "string phase",
+    "bool nightActive",
+    "real nightLevel",
+    "real nightKelvin",
+    "real fullKelvin",
+    "real nextChange",
+    "bool nextChangeOn",
+    "string shownProfile",
+    "bool profileShaderPaused",
+    "real effectiveKelvin",
+    "var backend",
+    "string ctmStatus",
+    "string shaderStatus",
+    "string shaderError",
+    "string foreignShader",
+    "bool gameMode",
+    "var presets",
+    "var profileIds",
+    "var _pending"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": true,
+   "type": "Item"
   },
   "lib/Format.qml": {
    "commands": [],
@@ -15680,7 +16200,7 @@
     "applySettingsFromJson(jsonString)",
     "updateAnimationMultiplier()"
    ],
-   "lines": 570,
+   "lines": 571,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16049,7 +16569,7 @@
     "onKeystroke()",
     "onAuthFailed()"
    ],
-   "lines": 758,
+   "lines": 761,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16148,7 +16668,7 @@
     "onSettingsChanged()",
     "openCategory(category: string)"
    ],
-   "lines": 355,
+   "lines": 358,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16185,7 +16705,7 @@
     "onReloadFailed(errorString)",
     "onNotification(n)"
    ],
-   "lines": 56,
+   "lines": 59,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16209,7 +16729,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 803,
+   "lines": 811,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -16255,7 +16775,7 @@
     "bump()",
     "openAiConfig()"
    ],
-   "lines": 78,
+   "lines": 81,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16277,7 +16797,7 @@
     "close()",
     "toggleFrom(x: int, y: int, size: int, conv_id: int)"
    ],
-   "lines": 53,
+   "lines": 56,
    "modules": [
     "QtQuick",
     "Quickshell",

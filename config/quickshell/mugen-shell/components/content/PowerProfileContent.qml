@@ -64,6 +64,7 @@ Item {
             labels: ["Performance", "Balanced", "Power Saver"]
             labelEnabled: [PowerProfiles.hasPerformanceProfile, true, true]
             textColor: root.theme.textPrimary
+            baseColor: root.theme.glowPrimary
             fontFamily: metropolisBold.name
             fontSize: root.modeManager.scale(14)
             underlineWidth: root.modeManager.scale(14)
@@ -94,7 +95,7 @@ Item {
                     radius: height / 2
                     color: "transparent"
                     border.width: option.visualFocus ? 1 : 0
-                    border.color: "#DC143C"
+                    border.color: root.theme.accent
                 }
                 HoverHandler { cursorShape: option.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
                 onClicked: {

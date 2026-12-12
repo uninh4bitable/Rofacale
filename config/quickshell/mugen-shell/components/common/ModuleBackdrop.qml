@@ -26,6 +26,14 @@ Item {
     // Below 1 the compositor's blur of the desktop reads through the backdrop.
     property real faceAlpha: 1.0
 
+    // Crimson sets the ground of every mesh. A mesh shaped by the user's palette setting (the
+    // default backdrop and its settings preview) keeps its colours there, so the palette choice
+    // shows on a red wallpaper too; a mesh a module paints in its own colours (weather, music)
+    // takes the crimson set, since those literals clash with red.
+    property bool paletteMesh: false
+    readonly property bool crimson: !!root.theme && root.theme.crimsonWallpaper
+    readonly property bool crimsonMesh: root.crimson && !root.paletteMesh
+
     property color baseTop: Qt.rgba(0.09, 0.09, 0.13, 1.0)
     property color baseBottom: Qt.rgba(0.04, 0.04, 0.06, 1.0)
     property color colorA: root.slot(0)
@@ -76,12 +84,12 @@ Item {
         // Only the mesh: overlays such as the album art stay as opaque as their own alpha says.
         opacity: root.faceAlpha
 
-        property color baseTop: root.theme && root.theme.crimsonWallpaper ? "#17080d" : root.baseTop
-        property color baseBottom: root.theme && root.theme.crimsonWallpaper ? "#060507" : root.baseBottom
-        property color colorA: root.theme && root.theme.crimsonWallpaper ? "#3e0816" : root.colorA
-        property color colorB: root.theme && root.theme.crimsonWallpaper ? "#0b0608" : root.colorB
-        property color colorC: root.theme && root.theme.crimsonWallpaper ? "#260610" : root.colorC
-        property color colorD: root.theme && root.theme.crimsonWallpaper ? "#10070b" : root.colorD
+        property color baseTop: root.crimson ? "#17080d" : root.baseTop
+        property color baseBottom: root.crimson ? "#060507" : root.baseBottom
+        property color colorA: root.crimsonMesh ? "#3e0816" : root.colorA
+        property color colorB: root.crimsonMesh ? "#0b0608" : root.colorB
+        property color colorC: root.crimsonMesh ? "#260610" : root.colorC
+        property color colorD: root.crimsonMesh ? "#10070b" : root.colorD
         property real time: root.time
         property real speed: root.speed
         property real spread: root.spread

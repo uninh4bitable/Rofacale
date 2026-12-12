@@ -1,4 +1,7 @@
 //@ pragma UseQApplication
+//@ pragma Env QSG_DISTANCEFIELD_ANTIALIASING=gray
+// Greyscale text AA, as the desktop asks (font-antialiasing 'grayscale'). Unset, Qt picks subpixel
+// whenever the portal is up when the process starts, so the same text changed look across restarts.
 
 // Yura's own settings window. Split out of settings-shell because its sections
 // outnumbered every other category put together.

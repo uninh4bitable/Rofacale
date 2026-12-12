@@ -103,7 +103,7 @@ QtObject {
     
     // Bar.qml's Loaders define these; any other name leaves every panel inactive.
     readonly property var knownModes: [
-        "normal", "ai", "bluetooth", "brightness", "clipboard", "launcher", "music",
+        "normal", "ai", "bluetooth", "brightness", "clipboard", "display", "launcher", "music",
         "notification", "notification-popup", "powermenu", "power-profile", "screenshot-gallery",
         "screenshot-menu", "screen-recorder", "recordings",
         "timer", "volume", "wallpaper", "weather", "wifi"

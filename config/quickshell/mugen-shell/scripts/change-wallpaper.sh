@@ -48,7 +48,32 @@ record_current_wallpaper() {
   local tmp="$CURRENT_WALLPAPER_FILE.$$.tmp"
   printf '%s\n' "$1" > "$tmp" || { rm -f "$tmp"; return 1; }
   mv -f "$tmp" "$CURRENT_WALLPAPER_FILE"
+  [[ "${PALETTE_DONE:-}" == 1 ]] && return 0
   python3 "$SCRIPT_DIR/wallpaper-palette.py" "${2:-$1}" "$THUMB_DIR/shell-palette" || debug_log "Palette detection failed"
+}
+
+# Crimson detection for a still runs beside matugen and is published as soon as matugen is done, so
+# the shell gets the new accent and the palette together: a red wallpaper no longer cross-fades to
+# matugen's accent first and then, 0.4 s later, to crimson.
+PALETTE_JOB='' PALETTE_TMP=''
+palette_start() {
+  PALETTE_TMP="$THUMB_DIR/shell-palette.$$.next"
+  rm -f "$PALETTE_TMP"
+  python3 "$SCRIPT_DIR/wallpaper-palette.py" "$1" "$PALETTE_TMP" &
+  PALETTE_JOB=$!
+}
+palette_publish() {
+  [[ -n "$PALETTE_JOB" ]] || return 0
+  if wait "$PALETTE_JOB" && [[ -s "$PALETTE_TMP" ]]; then
+    # Same rule as wallpaper-palette.py: rewrite only on a change, so the shell's watch stays quiet.
+    if cmp -s "$PALETTE_TMP" "$THUMB_DIR/shell-palette"; then rm -f "$PALETTE_TMP"
+    else mv -f "$PALETTE_TMP" "$THUMB_DIR/shell-palette"; fi
+    PALETTE_DONE=1
+  else
+    rm -f "$PALETTE_TMP"
+    debug_log "Palette detection failed"
+  fi
+  PALETTE_JOB=''
 }
 
 absolute_path() {
@@ -103,6 +128,9 @@ elif ! flock -n 9; then
 fi
 cleanup() {
   debug_log "Cleanup: releasing lock"
+  # An abort between palette_start and palette_publish must not leave the detection's file behind.
+  if [[ -n "$PALETTE_JOB" ]]; then wait "$PALETTE_JOB" 2>/dev/null || true; fi
+  [[ -n "$PALETTE_TMP" ]] && rm -f "$PALETTE_TMP"
   exec 9>&-
   find "$THUMB_DIR" -name 'wprev.*.png' -mmin +5 -delete 2>/dev/null || true
   debug_log "========== EXECUTION COMPLETED =========="
@@ -321,6 +349,7 @@ if is_image "$WALLPAPER_ABS"; then
   echo "Setting image wallpaper: $WALLPAPER_ABS"
   debug_log "Setting image wallpaper: $WALLPAPER_ABS"
 
+  palette_start "$WALLPAPER_ABS"
   if command -v matugen >/dev/null 2>&1; then
     echo "Generating color palette with matugen..."
     debug_log "Running matugen..."
@@ -335,6 +364,7 @@ if is_image "$WALLPAPER_ABS"; then
       debug_log "matugen: FAILED"
     fi
   fi
+  palette_publish
 
   ensure_swww || abort_daemon_unavailable
   debug_log "Running awww img with TRANS_OPTS"

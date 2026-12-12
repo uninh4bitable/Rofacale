@@ -8,6 +8,7 @@
 │ manifest.tsv          repo path → target, policy, reload, flags                      │
 │ packages/packages.tsv dependencies by component                                      │
 │ lib/  *.sh            deploy engine, hardware detection, tools                       │
+│ native/               Rust components (mugen-display), built by scripts/native.sh    │
 │ local/ (gitignored)   per-machine overlays and notes                                 │
 └──────────────┬──────────────────────────────────────────────▲───────────────────────┘
       deploy.sh │ (changed files only, backups, 3-way check)    │ sync.sh (privacy-scanned)
@@ -16,6 +17,7 @@
 │ ~/.config/quickshell/mugen-shell   the shell Quickshell runs                         │
 │ ~/.config/hypr/configs/*-overrides.lua, local.lua   our Hyprland layer               │
 │ ~/.config/{kitty,cava,fastfetch,gtk-*,qt6ct,systemd/user}, ~/.zshrc                  │
+│ ~/.local/bin/mugen-display   native display engine (make native-install)             │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ┌────────────── provided by packages (not managed here) ───────────────────────────────┐
 │ mugen-shell (upstream, built from the pinned commit): session wrapper, PAM, units,   │
@@ -39,7 +41,7 @@ This repo owns only the override layer:
 | `configs/user-overrides.lua` | managed | window rules, opacity, blur edge rule, Game Mode preset, glass rules, autostart, cursor (if installed); loads `local.lua` first |
 | `configs/keybind-overrides.lua` | managed | app keybinds (Legcord/TIDAL scratchpads, browser) |
 | `configs/local.lua` | generated | GPU environment + monitors of *this* machine (`scripts/hw/gen-hypr-local.sh`) |
-| `hyprshade.toml` | managed | night-light schedule |
+| `hyprshade.toml` | managed | legacy night-light schedule; read once by `mugen-display` to migrate (D12) |
 
 ## The shell tree
 
@@ -71,6 +73,19 @@ Component relations: `make qml Q=<Name>` or `docs/generated/qml-index.md` (gener
 | `$XDG_DATA_HOME/mugen-shell/wallpapers/` | wallpapers | no (user-supplied) |
 | `$XDG_CONFIG_HOME/mugen-ai/` | AI backend config and `.env` keys | no (private) |
 | `$XDG_RUNTIME_DIR/mugen-game-mode` | Game Mode flag read by Hyprland and `Motion.qml` | runtime |
+| `$XDG_CONFIG_HOME/mugen-shell/display.json` | Night Light and profile settings, written only by `mugen-display` | no |
+| `$XDG_RUNTIME_DIR/mugen-display/` | engine socket `ipc.sock` (0600), single-instance lock, generated profile shaders | runtime |
+
+## Display engine
+
+`mugen-display` is one single-threaded Rust process (no async runtime) sleeping in `poll(2)` on
+the Wayland connection, its socket, a realtime timerfd (scheduled switches; cancelled on clock
+jumps and resume), a monotonic timerfd (fades, debounced saves), inotify (`/etc/localtime`, the
+Game Mode flag) and Hyprland's event socket while a shader is active. It binds
+`hyprland_ctm_control_manager_v1`, sends only finite non-negative matrices, and backs off when
+another client already owns the controller (`blocked`). Clients speak newline-delimited JSON over
+`$XDG_RUNTIME_DIR/mugen-display/ipc.sock`; every state change is pushed, nothing polls. The unit is
+`PartOf=graphical-session.target`; settings are restored by the engine itself, without the shell.
 
 ## Deploy engine
 

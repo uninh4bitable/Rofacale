@@ -11,7 +11,8 @@ applied by `lib/Colors.qml` with a cross-fade), with one local override:
 **Crimson mode.** After each wallpaper change `scripts/wallpaper-palette.py` samples the image
 (64×64 via ffmpeg). If ≥ 12 % of pixels are saturated red (hue 337°–16°, S ≥ 0.27, V ≥ 0.12)
 *and* red is ≥ 55 % of the chromatic pixels, it writes `crimson` to
-`$XDG_CACHE_HOME/mugen-shell/wallp/shell-palette`; `Colors.crimsonWallpaper` then pins:
+`$XDG_CACHE_HOME/mugen-shell/wallp/shell-palette`; `Colors.crimsonWallpaper` then supplies these
+*defaults* (dark mode):
 
 | Token (Colors.qml) | Crimson value |
 |---|---|
@@ -21,6 +22,14 @@ applied by `lib/Colors.qml` with a cross-fade), with one local override:
 | `textPrimary` / `textSecondary` / `textFaint` | `#fff5f5` / `#e4cfd3` / `#bca4a9` |
 | `chipInactiveBg` / `chipInactiveBorder` | `#281b1216` / `#65613743` |
 | `surfaceInsetCardHover` | `#712e101a` |
+
+Crimson is a palette, not a lock: settings still win. The glass opacity scales the crimson face
+(`crimsonFaceAlpha`: 0.82 → 0.68, 0 → 0, 1 → 1), light mode gets a neutral-warm light face
+(`surfaceBaseLight`) and the light token set, a custom bar surface replaces the face, and module
+backgrounds keep the chosen palette (`ModuleBackdrop.paletteMesh`). The bar itself never draws an
+outline, on any palette: the tray menu grows out of the bar's shape and cannot carry one.
+Only the backdrop base gradient and the accent stay crimson. `MugenSurface.matte` now means
+"no border by default, no glass fade"; it no longer paints a fixed-colour face.
 
 Otherwise the dark/light token sets in `Colors.qml` apply (`darkSurfaceGlass`, `darkTextPrimary`,
 … / `light…`), with `onLightSurface` switching text to dark ink over bright window tints.
@@ -33,9 +42,14 @@ Outside the shell the crimson identity is static: kitty (`#080608` background, `
 text, cursor/URLs `#b31235`, selection `#8f102c`), cava gradient `#3d0000 → #910000 → #6e0f00`,
 fastfetch keys `#3d0000 / #570000 / #6e0f00`.
 
-**Component-local palette** (only the power-profile symbiote, `assets/shaders/symbiote.frag`):
-CORE `#45000D`, DEEP `#800018`, CRIMSON `#DC143C`, INTENSE `#EF2345`, HIGHLIGHT `#FF667A`,
-SHADOW `#210006`. Do not reuse it elsewhere.
+**Symbiote liquid palette** (power-profile and Night Light selectors, `assets/shaders/symbiote.frag`).
+The shader takes eight `tone*` uniforms; `SymbioteSelector.qml` derives them from `baseColor`
+(`theme.glowPrimary`) by moving the crimson reference set — core `#45000D`, deep `#800018`, body
+`#DC143C`, intense `#EF2345`, highlight `#FF667A`, shadow `#210006`, ink `#050001`, specular tint
+`#FFDBE0` — by the hue and saturation offset between `baseColor` and `#DC143C`, keeping each
+tone's luma. Crimson reproduces the reference set exactly; any other theme gets the same light
+structure in its own hue, and a theme change cross-fades with `glowPrimary`. Do not hard-code
+colours in the shader again.
 
 ## Glass and blur
 
@@ -102,9 +116,12 @@ The tray, power-profile and Game Mode components follow this approach; `TraySpri
 
 | Component | Technique |
 |---|---|
-| Power profiles (`bar/right/PowerProfileButton.qml`, `content/PowerProfileContent.qml`, `SymbioteSelector.qml`, `assets/shaders/symbiote.frag`) | one glyph morphing point-by-point between bolt / S-circle / leaf (same two closed loops of four cubics); selector is a crimson liquid SDF: a body, swelling masses and four tapered Bézier tendrils merged with smooth-min, lit as a dome with specular highlights, a **wet rim** and outer glow; labels turn to ink where the liquid covers them |
+| Power profiles (`bar/right/PowerProfileButton.qml`, `content/PowerProfileContent.qml`, `SymbioteSelector.qml`, `assets/shaders/symbiote.frag`) | one glyph morphing point-by-point between bolt / S-circle / leaf (same two closed loops of four cubics); selector is a crimson liquid SDF: a body, swelling masses and four tapered Bézier tendrils merged with smooth-min, lit as a dome with specular highlights, a **wet rim** and outer glow; labels turn to ink where the liquid covers them; `glow` (default 1) softens the halo and rim where a panel holds many other controls |
 | Game Mode (`bar/right/GameModeButton.qml`) | controller glyph of two articulated halves; hover springs them apart around an energy core; on: compress, lock, charge runs around the shell; off: charge drains |
 | Tray menus (`ui/TrayMenu*.qml`, `TraySplineSpan.qml`) | rail and menu share one filled spline on the bar surface; shoulders open first, lower edge follows, neck narrows on release; text inks in per row (`FEATURES.md`) |
+| Tray symbiote (`ui/TraySymbiote.qml`, `assets/shaders/tray-symbiote-haze.frag`) | the power-profile liquid's motion on any axis, drawn like the dim workspace lights (`Workspaces.hasWindowsColor` in `blob.frag`): `glowPrimary` at alpha 0.18–0.40 by field density over the surface's own glass, edge blurred from 7 px inside to 4 px outside the outline, no rim, lighting or glow: menu rows (vertical; covered glyphs turn black) and the hovered tray icon (horizontal); one scalar field with a single outline (no part draws its own edge): a lens pooled toward the pointer at rest; on a move a drop is pulled out ahead while the body stays attached, joined by a neck and filaments rooted inside the body; the body chases the drop (not the slot), a lagging drain spring moves the volume across and a slower settle spring keeps the landed mass pooled wide before it gathers in; all springs slow and critically damped (thick slime, no bounce); icons swell with a width-first spring |
+| Night Light (`bar/right/NightLightButton.qml`) | drawn like its neighbours: outlines in the 24-unit space on the family's 1.8 stroke (CurveRenderer), text colour at rest, accent when lit; the body is one loop of five cubics that is a sun's disc, a full moon, every exact shadow bite and the crescent, so the morph is continuous: the disc swells and its edge swallows the rays from the inside (nearest the shadow first, turning as they go), then a shadow disc slides in and bites it through its phases; the two rays the shadow reaches first gather to points and travel on a curve into the bite as stars; lit, a charge with a bright head runs round the outline as on the Game Mode controller and stays partial while the schedule fades; the halo is a gradient fill, not a glow pass; Automatic adds a satellite with a comet trail on a 24-hour orbit (midnight at the bottom) that sweeps in on arrival, laps on hover and shows the night window; the lit colour is `theme.accent` turned at most 24° toward amber, the halo alone takes the night white point; hover holds a pose and plays one flourish per form (a lit wave round the rays, a glint along the crescent and a twinkle), nothing loops |
+| Display panel (`content/DisplayContent.qml`, `assets/shaders/display-preview.frag`) | text is one ink, the clock's source token `textPrimary`, at four opacities (primary .94, secondary .74, tertiary .62, disabled .40; never the clock's `textPrimaryBright`, which clamps to #FFFFFF on crimson); one grid of label column, controls and a value column snug to the tracks; the power-profile liquid selector at `glow: 0.35`; sliders with a cool→warm gradient over an ink groove, clipped at the handle; profile cards are hairline-framed tiles of one shared landscape photo (`assets/textures/profile-preview.jpg`, decoded once at card size) put through the engine's own maths at twice each profile's strength so thumbnails read apart, then one glass finish (vignette, top sheen) identical on every card; every uniform eased; Custom carries a small on-dark slider mark; the selection (accent wash, fine ring, the selector's underline under the name) springs between cards and the profile note travels under it; engine status and the recovery actions sit apart in a darker footer well; the panel grows through the bar morph when Custom opens its controls |
 | Recorder (`bar/left/ScreenRecordButton.qml`, `common/RecordRig.qml`) | shutter press: dot ducks, springs past rest, ring answers with one ripple |
 | Blobs (`common/BlobEffect.qml`, `assets/shaders/blob.frag`) | layered SDF blobs on a shared, visibility-gated clock |
 | Glow (`common/GlowText.qml`, `GlowSvgIcon.qml`) | text/icons with optional glow (`glowColor`, `glowRadius`, `glowSpread`) |
@@ -124,3 +141,5 @@ The tray, power-profile and Game Mode components follow this approach; `TraySpri
 3. Respect `Motion.reduced`, `Motion.ambient`, Game Mode.
 4. Faces via `MugenSurface`; radii from `Motion.radius*`.
 5. Shaders: animate via uniforms driven from QML; compile with `make shaders`.
+   A running shell keeps the shader it first loaded from a URL: a hot reload picks up new QML but
+   not a rebuilt `.qsb` at the same path. Restart the shell, or rename the shader when it changes.

@@ -1,6 +1,6 @@
 #version 440
 
-// Crimson symbiote for the power-profile selector.
+// Symbiote liquid for the power-profile and Night Light selectors.
 //
 // The liquid is a signed distance field in item pixels: a body that travels to the chosen
 // option, a mass that swells at each option as tendril tips arrive there, and four tendrils.
@@ -37,18 +37,29 @@ layout(std140, binding = 0) uniform buf {
     float pulsePhase;   // 0..1 radius of the light ring
     float pulseX;
     float aa;
+    float glowGain;     // halo and lit rim strength, 1 = full
+    // Tone ramp from SymbioteSelector.qml: the crimson design turned to the theme's hue, so a
+    // theme change recolours the liquid instead of leaving it crimson. rgb only, alpha is 1.
+    vec4 toneCore;
+    vec4 toneDeep;
+    vec4 toneBody;
+    vec4 toneIntense;
+    vec4 toneHighlight;
+    vec4 toneShadow;
+    vec4 toneInk;
+    vec4 toneSpec;
 };
 
 layout(binding = 1) uniform sampler2D labels;
 
-// Component palette. Nothing outside this selector uses it.
-const vec3 CORE      = vec3(0.271, 0.000, 0.051);   // #45000D
-const vec3 DEEP      = vec3(0.502, 0.000, 0.094);   // #800018
-const vec3 CRIMSON   = vec3(0.863, 0.078, 0.235);   // #DC143C
-const vec3 INTENSE   = vec3(0.937, 0.137, 0.271);   // #EF2345
-const vec3 HIGHLIGHT = vec3(1.000, 0.400, 0.478);   // #FF667A
-const vec3 SHADOW    = vec3(0.129, 0.000, 0.024);   // #210006
-const vec3 INK       = vec3(0.020, 0.000, 0.004);
+// Tones of the liquid (crimson reference in SymbioteSelector.qml).
+#define CORE      toneCore.rgb
+#define DEEP      toneDeep.rgb
+#define CRIMSON   toneBody.rgb
+#define INTENSE   toneIntense.rgb
+#define HIGHLIGHT toneHighlight.rgb
+#define SHADOW    toneShadow.rgb
+#define INK       toneInk.rgb
 
 // Per tendril: vertical reach of the tip, bow of the curve, base thickness.
 const vec4 TIP_Y  = vec4(-0.62, 0.50, -0.18, 0.78);
@@ -178,8 +189,8 @@ void main() {
     col = mix(col, INTENSE, 0.45 * smoothstep(0.35, 1.0, s));
     col = mix(col, CORE, 0.35 * fres * (1.0 - s));
     col = mix(col, SHADOW, 0.55 * under);
-    col += HIGHLIGHT * (0.42 * fres * max(0.0, -n.y + 0.35));
-    col += mix(HIGHLIGHT, vec3(1.0, 0.86, 0.88), 0.55) * (0.85 * spec) + HIGHLIGHT * (0.10 * sheen);
+    col += HIGHLIGHT * (0.42 * mix(0.55, 1.0, glowGain) * fres * max(0.0, -n.y + 0.35));
+    col += mix(HIGHLIGHT, toneSpec.rgb, 0.55) * (0.85 * spec) + HIGHLIGHT * (0.10 * sheen);
 
     // Click: a ring of light runs out from the pressed option through the liquid.
     float ring = length(vec2((p.x - pulseX) / max(halfLength + radius, 1.0), (p.y - midY) / max(radius, 1.0)));
@@ -190,10 +201,10 @@ void main() {
     vec4 liquid = vec4(col * alpha, alpha) * cover;
 
     // Glow outside the edge, like the soft halo of the workspace orbs.
-    float glow = 0.30 * exp(-max(d, 0.0) / (R * 0.42)) * grow * (1.0 - cover);
+    float glow = 0.30 * glowGain * exp(-max(d, 0.0) / (R * 0.42)) * grow * (1.0 - cover);
     liquid += vec4(CRIMSON * glow, glow);
 
-    // Underline of the confirmed profile: crimson on the panel, ink under the liquid.
+    // Underline of the confirmed profile: the intense tone on the panel, ink under the liquid.
     vec2 u = abs(p - vec2(selX, underlineY)) - vec2(underline.x - underline.y, 0.0);
     float ud = length(max(u, 0.0)) + min(max(u.x, u.y), 0.0) - underline.y;
     float ua = clamp(0.5 - ud / max(aa, 0.5), 0.0, 1.0);

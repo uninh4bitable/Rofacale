@@ -14,26 +14,27 @@ hl.bind("SUPER + D", function()
             window = "class:legcord"
         }))
     else
-        hl.exec_cmd("legcord-bin")
+        -- Same launch as the autostart; the package's command is `legcord`, not `legcord-bin`.
+        hl.exec_cmd("legcord --ozone-platform=wayland")
     end
 
     hl.dispatch(hl.dsp.workspace.toggle_special("legcord"))
 end)
 
--- TIDAL: Super + Z
+-- SONE (TIDAL): Super + Z
 hl.bind("SUPER + Z", function()
-    local w = hl.get_window("class:tidal-hifi")
+    local w = hl.get_window("class:sone")
 
     if w then
         hl.dispatch(hl.dsp.window.move({
-            workspace = "special:tidal",
-            window = "class:tidal-hifi"
+            workspace = "special:sone",
+            window = "class:sone"
         }))
     else
-        hl.exec_cmd("tidal-hifi")
+        hl.exec_cmd("sone")
     end
 
-    hl.dispatch(hl.dsp.workspace.toggle_special("tidal"))
+    hl.dispatch(hl.dsp.workspace.toggle_special("sone"))
 end)
 
 -- Zen Browser: Super + Q

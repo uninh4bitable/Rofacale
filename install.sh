@@ -214,9 +214,21 @@ fi
 # ------------------------------------------------------------- 7 services
 if ((!DOTONLY)); then
   step 7 services
-  if command -v hyprshade > /dev/null && [[ -f "$DF_CONFIG/systemd/user/hyprshade.timer" ]]; then
-    if systemctl --user is-enabled hyprshade.timer > /dev/null 2>&1; then df_say "  hyprshade.timer already enabled"
-    else run systemctl --user enable --now hyprshade.timer && note_done "enabled hyprshade.timer (user)"; fi
+  if [[ -f "$DF_CONFIG/systemd/user/mugen-display.service" ]]; then
+    if command -v cargo > /dev/null; then
+      run "$REPO/scripts/native.sh" install && note_done "built and installed mugen-display (~/.local/bin)"
+    else note_pending "mugen-display not built: install rust, then run make native-install APPLY=1"; fi
+    if [[ -x "$HOME/.local/bin/mugen-display" ]] || ((DRY)); then
+      if systemctl --user is-enabled mugen-display.service > /dev/null 2>&1; then df_say "  mugen-display.service already enabled"
+      else run systemctl --user enable --now mugen-display.service && note_done "enabled mugen-display.service (user)"; fi
+      # The legacy hyprshade timer would fight the engine for the screen; it goes only once the
+      # engine runs. Its files stay installed so the migration can be reversed.
+      if systemctl --user is-enabled hyprshade.timer > /dev/null 2>&1; then
+        if systemctl --user is-active --quiet mugen-display.service; then
+          run systemctl --user disable --now hyprshade.timer && note_done "disabled legacy hyprshade.timer (replaced by mugen-display)"
+        else note_pending "hyprshade.timer still enabled: disable it once mugen-display runs in a session"; fi
+      fi
+    fi
   fi
   if pacman -Qq power-profiles-daemon > /dev/null 2>&1 && ! systemctl is-enabled power-profiles-daemon > /dev/null 2>&1; then
     run_root "enable power-profiles-daemon (Power Profiles panel)" systemctl enable --now power-profiles-daemon && note_done "enabled power-profiles-daemon"

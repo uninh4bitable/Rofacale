@@ -101,11 +101,16 @@ QtObject {
         onFileChanged: reload()
     }
     readonly property bool crimsonWallpaper: wallpaperPalette.text().trim() === "crimson"
+    // The crimson face at its design alpha. Inset cards and the calendar use it as is; panel faces
+    // go through crimsonFaceAlpha so the glass opacity setting still applies.
     readonly property color crimsonBase: Qt.rgba(7 / 255, 6 / 255, 8 / 255, 0.68)
-    readonly property color configuredFace: crimsonWallpaper ? crimsonBase
-        : settings && settings.barSurfaceCustom
-            ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness, settings.barSurfaceOpacity)
-            : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
+
+    // The palette decides colours; settings decide opacity, mode and the bar surface. Crimson once
+    // pinned the face, the glass opacity and light mode, so those settings did nothing on a red
+    // wallpaper. An explicit bar surface always wins; otherwise the theme supplies the face.
+    readonly property color configuredFace: settings && settings.barSurfaceCustom
+        ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness, settings.barSurfaceOpacity)
+        : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
 
     property FileView themeModeWatcher: FileView {
         path: palette.themeModeFile
@@ -362,8 +367,21 @@ QtObject {
     property var settings: null
     readonly property real glassOpacityDark: settings && isFinite(settings.glassOpacityDark) ? settings.glassOpacityDark : 0.82
     readonly property real glassOpacityLight: settings && isFinite(settings.glassOpacityLight) ? settings.glassOpacityLight : 0.65
-    readonly property color surfaceBaseDark: crimsonWallpaper ? crimsonBase : Qt.rgba(20 / 255, 22 / 255, 26 / 255, glassOpacityDark)
-    readonly property color surfaceBaseLight: crimsonWallpaper ? crimsonBase : Qt.rgba(0.50, 0.48, 0.58, glassOpacityLight)
+    // Crimson was designed at 0.68 where the dark glass defaults to 0.82: the default keeps that
+    // look, the ends stay clear (0) and opaque (1), and the slider moves the face in between.
+    readonly property real _glassDefaultDark: 0.82
+    function crimsonFaceAlpha(glass) {
+        const g = Math.max(0, Math.min(1, glass))
+        return g <= _glassDefaultDark ? g * crimsonBase.a / _glassDefaultDark
+            : crimsonBase.a + (g - _glassDefaultDark) * (1 - crimsonBase.a) / (1 - _glassDefaultDark)
+    }
+    readonly property color surfaceBaseDark: crimsonWallpaper
+        ? Qt.rgba(crimsonBase.r, crimsonBase.g, crimsonBase.b, crimsonFaceAlpha(glassOpacityDark))
+        : Qt.rgba(20 / 255, 22 / 255, 26 / 255, glassOpacityDark)
+    // Light mode is clear glass; crimson's is a neutral rose grey instead of the lavender one.
+    readonly property color surfaceBaseLight: crimsonWallpaper
+        ? Qt.rgba(0.50, 0.47, 0.48, glassOpacityLight)
+        : Qt.rgba(0.50, 0.48, 0.58, glassOpacityLight)
 
     // Window shells set this to the bar's colour; unset leaves the glass tokens alone.
     property color windowTint: "transparent"
@@ -435,9 +453,13 @@ QtObject {
     readonly property color lightSurfaceInsetCard: Qt.rgba(0, 0, 0, 0.40)
     readonly property color lightSurfaceInsetCardHover: Qt.rgba(0, 0, 0, 0.55)
 
+    // Crimson replaces the dark set, whose blue-violet tints clash with red; the light set is
+    // neutral white and black, so crimson keeps it and light mode works there too. Dark ink over a
+    // bright window tint (a light custom bar surface) wins over every palette.
+    readonly property bool _crimsonDark: crimsonWallpaper && themeMode !== "light"
     property color surfaceBorder: crimsonWallpaper ? "#56ffc9d3" : themeMode === "light" ? lightSurfaceBorder : darkSurfaceBorder
-    property color surfaceGlass: crimsonWallpaper ? "#36160a10" : themeMode === "light" ? lightSurfaceGlass : darkSurfaceGlass
-    property color textPrimary: crimsonWallpaper ? "#fff5f5" : onLightSurface ? onLightTextPrimary
+    property color surfaceGlass: _crimsonDark ? "#36160a10" : themeMode === "light" ? lightSurfaceGlass : darkSurfaceGlass
+    property color textPrimary: onLightSurface ? onLightTextPrimary : crimsonWallpaper ? "#fff5f5"
         : (themeMode === "light" ? lightTextPrimary : darkTextPrimary)
     // Text renders darker than icons at the same colour, so bar text uses this to sit level.
     property color textPrimaryBright: Qt.rgba(
@@ -445,16 +467,17 @@ QtObject {
         Math.min(1.0, textPrimary.g * 1.05),
         Math.min(1.0, textPrimary.b * 1.05),
         textPrimary.a)
-    property color textSecondary: crimsonWallpaper ? "#e4cfd3" : onLightSurface ? onLightTextSecondary
+    property color textSecondary: onLightSurface ? onLightTextSecondary : crimsonWallpaper ? "#e4cfd3"
         : (themeMode === "light" ? lightTextSecondary : darkTextSecondary)
-    property color textFaint: crimsonWallpaper ? "#bca4a9" : onLightSurface ? onLightTextFaint
+    property color textFaint: onLightSurface ? onLightTextFaint : crimsonWallpaper ? "#bca4a9"
         : (themeMode === "light" ? lightTextFaint : darkTextFaint)
-    property color chipInactiveBg: crimsonWallpaper ? "#281b1216" : themeMode === "light" ? lightChipInactiveBg : darkChipInactiveBg
-    property color chipInactiveBorder: crimsonWallpaper ? "#65613743" : themeMode === "light" ? lightChipInactiveBorder : darkChipInactiveBorder
+    property color chipInactiveBg: _crimsonDark ? "#281b1216" : themeMode === "light" ? lightChipInactiveBg : darkChipInactiveBg
+    property color chipInactiveBorder: _crimsonDark ? "#65613743" : themeMode === "light" ? lightChipInactiveBorder : darkChipInactiveBorder
     property color surfaceInsetSubtle: themeMode === "light" ? lightSurfaceInsetSubtle : darkSurfaceInsetSubtle
-    property color surfaceInsetCard: crimsonWallpaper ? crimsonBase : hasWindowTint ? windowTint
-        : (themeMode === "light" ? lightSurfaceInsetCard : darkSurfaceInsetCard)
-    property color surfaceInsetCardHover: crimsonWallpaper ? "#712e101a" : themeMode === "light" ? lightSurfaceInsetCardHover : darkSurfaceInsetCardHover
+    // A window tint is the face the user configured (or the theme's), so cards sit on it in every palette.
+    property color surfaceInsetCard: hasWindowTint ? windowTint
+        : themeMode === "light" ? lightSurfaceInsetCard : crimsonWallpaper ? crimsonBase : darkSurfaceInsetCard
+    property color surfaceInsetCardHover: _crimsonDark ? "#712e101a" : themeMode === "light" ? lightSurfaceInsetCardHover : darkSurfaceInsetCardHover
 
     property color chipActiveBg: colorAnimator.animatedChipActiveBg
     property color chipActiveBorder: colorAnimator.animatedChipActiveBorder

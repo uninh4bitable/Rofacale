@@ -213,15 +213,35 @@ Item {
                             spacing: root.scaled(2)
 
                             Text {
+                                id: placeLabel
+                                // One line inside the card (the card has no height to spare for a second):
+                                // a long place name or error first loses tracking, then shrinks to a floor,
+                                // then elides, instead of running into the hourly card.
+                                Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignLeft
                                 text: !root.weatherManager || !root.weatherManager.enabled ? ""
                                     : root.weatherManager.ready && root.weatherManager.errorText !== "" ? root.weatherManager.errorText
                                     : root.weatherManager.locationName
                                 textFormat: Text.PlainText
                                 font.family: "M PLUS 2"; font.pixelSize: root.scaled(10.5)
-                                font.letterSpacing: 2.5
+                                font.letterSpacing: placeProbe.implicitWidth > width ? 1 : 2.5
                                 font.capitalization: Font.AllUppercase
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: root.scaled(8.5)
+                                elide: Text.ElideRight
                                 color: root.cDim
+
+                                // Natural width at full tracking, measured apart so the choice above cannot loop.
+                                Text {
+                                    id: placeProbe
+                                    visible: false
+                                    text: placeLabel.text
+                                    textFormat: Text.PlainText
+                                    font.family: placeLabel.font.family
+                                    font.pixelSize: placeLabel.font.pixelSize
+                                    font.letterSpacing: 2.5
+                                    font.capitalization: Font.AllUppercase
+                                }
                             }
 
                             Item { Layout.fillHeight: true }

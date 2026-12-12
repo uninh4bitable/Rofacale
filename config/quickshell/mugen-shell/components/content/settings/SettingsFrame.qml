@@ -65,7 +65,9 @@ Item {
     Rectangle {
         id: surface
         anchors.fill: parent
-        color: frame.theme && frame.theme.crimsonWallpaper ? "transparent" : frame.theme ? frame.theme.surfaceInsetCard : Qt.rgba(0.05, 0.05, 0.08, 0.92)
+        // The window tints its theme with the configured face, so this is the bar's surface in
+        // every palette (crimson included: its face carries the glass and bar surface settings).
+        color: frame.theme ? frame.theme.surfaceInsetCard : Qt.rgba(0.05, 0.05, 0.08, 0.92)
         radius: 0
         border.width: 0
 
@@ -90,12 +92,6 @@ Item {
                 searchInput.forceActiveFocus()
                 event.accepted = true
             }
-        }
-
-        UI.MatteSurface {
-            opacity: frame.theme ? frame.theme.crimsonBase.a : 0
-            anchors.fill: parent
-            visible: !!frame.theme && frame.theme.crimsonWallpaper
         }
 
         ColumnLayout {

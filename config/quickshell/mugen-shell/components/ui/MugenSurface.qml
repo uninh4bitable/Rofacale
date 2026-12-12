@@ -5,6 +5,8 @@ Rectangle {
     id: surface
 
     property var theme
+    // Crimson faces are matte: no border by default and no glass fade on the bar. The face colour
+    // itself is baseColor in every palette, so a custom bar surface or glass opacity applies.
     readonly property bool matte: !!theme && theme.crimsonWallpaper
 
     readonly property color darkBase: theme ? theme.surfaceBaseDark : Qt.rgba(20/255, 22/255, 26/255, 0.82)
@@ -18,7 +20,8 @@ Rectangle {
     property color borderColor: theme && theme.crimsonWallpaper ? theme.surfaceBorder : (theme && theme.themeMode === "light") ? lightBorderColor : darkBorderColor
 
     property real baseRadius: 24
-    property bool showBorder: true
+    // Users of the surface that expose a border setting bind this; the rest get the palette default.
+    property bool showBorder: !matte
 
     // Stacked translucent layers trend opaque and swing mid-fade; pinning the pair to baseColor.a keeps the blur behind steady.
     function baseOpacityUnder(backdropOpacity) {
@@ -30,7 +33,7 @@ Rectangle {
 
     color: "transparent"
     radius: baseRadius
-    border.width: showBorder && !matte ? 1 : 0
+    border.width: showBorder ? 1 : 0
     border.color: borderColor
 
     Behavior on borderColor {
@@ -39,7 +42,6 @@ Rectangle {
 
     Rectangle {
         id: baseLayer
-        visible: !surface.matte
         anchors.fill: parent
         anchors.margins: surface.border.width
         radius: Math.max(0, surface.radius - surface.border.width)
@@ -86,13 +88,6 @@ Rectangle {
         }
 
         Component.onCompleted: if (surface.moduleBackground) shown = surface.moduleBackground
-    }
-
-    MatteSurface {
-        anchors.fill: parent
-        visible: surface.matte
-        cornerRadius: surface.radius
-        opacity: surface.baseColor.a
     }
 
     Binding {

@@ -262,6 +262,14 @@ RowLayout {
             }
 
             DelegateChoice {
+                roleValue: "night-light"
+                Right.NightLightButton {
+                    theme: root.theme
+                    modeManager: root.modeManager
+                }
+            }
+
+            DelegateChoice {
                 roleValue: "battery"
                 Right.PowerProfileButton {
                     id: profileButton

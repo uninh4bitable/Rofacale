@@ -23,6 +23,8 @@ Indexes are not truth: confirm in the source before editing.
 - Shell/QML/Hyprland work: use skill `mugen-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`,
   `lib/Motion.qml`, `lib/Colors.qml`); honour `Motion.reduced` / Game Mode.
 - New file under `config/` or `home/` → `manifest.tsv`. New dependency → `packages/packages.tsv`.
+- New native client, daemon, backend or system utility → Rust in `native/` (D12); never C++, Python,
+  Go or shell. `make native` checks and builds; `make native-install APPLY=1` installs.
   `*.frag` edit → `make shaders`. Host values → `configs/local.lua` or `local/`, never shared files.
 - Do not edit `~/.config/…` or `~/mugen-shell/…` unless asked (then `./sync.sh`).
 

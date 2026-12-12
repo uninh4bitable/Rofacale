@@ -19,6 +19,7 @@ QtObject {
         { id: "idle", label: "Keep awake", side: "right", icon: "eye-open", hint: "" },
         { id: "brightness", label: "Brightness", side: "right", icon: "moon", hint: "Only with a backlight" },
         { id: "game-mode", label: "Game Mode", side: "right", icon: "gamepad", hint: "" },
+        { id: "night-light", label: "Night Light", side: "right", icon: "weather-night", hint: "" },
         { id: "battery", label: "Power profile", side: "right", icon: "cpu", hint: "Only with a battery" },
         { id: "airplane", label: "Airplane", side: "right", icon: "airplane", hint: "Only with a battery" },
         { id: "wifi", label: "Wi-Fi", side: "right", icon: "wifi", hint: "" },
@@ -33,7 +34,7 @@ QtObject {
         ["left", "weather"], ["left", "separator"], ["left", "wallpaper"], ["left", "screenshot"], ["left", "recorder"], ["left", "separator"],
         ["left", "volume"], ["left", "music"], ["left", "separator"], ["left", "yura"],
         ["right", "tray"], ["right", "separator"], ["right", "notifications"], ["right", "separator"],
-        ["right", "ime"], ["right", "idle"], ["right", "brightness"], ["right", "game-mode"], ["right", "battery"], ["right", "separator"],
+        ["right", "ime"], ["right", "idle"], ["right", "brightness"], ["right", "game-mode"], ["right", "night-light"], ["right", "battery"], ["right", "separator"],
         ["right", "airplane"], ["right", "wifi"], ["right", "bluetooth"], ["right", "separator"], ["right", "power"]
     ]
 
@@ -77,6 +78,14 @@ QtObject {
                 const side = out[brightness >= 0 ? brightness : at].side
                 out.splice(at, 0, { id: "game-mode", side: side, visible: true })
                 seen["game-mode"] = true
+            }
+        }
+        // Layouts saved before Night Light existed get it beside Game Mode, its quick-settings pair.
+        if (!seen["night-light"]) {
+            const gameMode = out.findIndex(e => e.id === "game-mode")
+            if (gameMode >= 0) {
+                out.splice(gameMode + 1, 0, { id: "night-light", side: out[gameMode].side, visible: true })
+                seen["night-light"] = true
             }
         }
         // Layouts saved before the recorder existed get it beside the screenshot button, its natural pair.

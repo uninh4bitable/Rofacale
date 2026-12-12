@@ -14,8 +14,31 @@ list and upstream's own feature documentation for everything else). Paths are re
 ## Power profiles
 Bar button + panel (`PowerProfileButton.qml`, `content/PowerProfileContent.qml`,
 `content/SymbioteSelector.qml`) over `power-profiles-daemon` (Quickshell UPower service):
-performance / balanced / power saver, with the morphing glyph and the crimson symbiote selector
-described in `DESIGN_SYSTEM.md`.
+performance / balanced / power saver, with the morphing glyph and the symbiote selector described in
+`DESIGN_SYSTEM.md` (its liquid takes the active theme's colour; crimson on a red wallpaper).
+
+## Night Light and colour profiles
+The bar's Night Light button (`components/bar/right/NightLightButton.qml`) and its panel
+(`components/content/DisplayContent.qml`) front the native engine `mugen-display`
+(`native/mugen-display`, Rust, user unit `mugen-display.service`). The engine owns the schedule,
+the colour maths and `~/.config/mugen-shell/display.json`; the shell only shows its state over a
+socket (`lib/DisplayBackend.qml`), so restarting the shell never changes the screen.
+
+- **Night Light**: Off, Automatic (start/end times, default 19:00–06:00, crossing midnight, 20-minute
+  fades) or On; intensity 0–100 % maps the white point from 6500 K to 2000 K. Right-clicking the
+  button holds the opposite state until the next scheduled switch; the wheel changes intensity.
+- **Profiles**: Natural, Adaptive (white point eases toward 5700 K through the evening), Vivid
+  (vibrance: muted colours gain, skin tones and vivid colours are held back), Cinema, Gaming and
+  Custom (white point, saturation, contrast, gamma, brightness). Night Light and the profile never
+  stack warmth: the warmer of the two white points wins.
+- **How it is drawn**: warmth, brightness and saturation up to 100 % go to the display hardware as
+  a colour matrix (`hyprland-ctm-control-v1`); contrast, gamma and saturation above 100 % use a
+  generated screen shader, which Game Mode can pause (`Pause shader effects in Game Mode`).
+- **Survives**: wallpaper and theme changes, `hyprctl reload`, shell restarts, suspend and resume
+  (realtime timer cancelled on clock jumps), timezone changes (`/etc/localtime` watched), output
+  hotplug; the compositor resets the matrix to identity if the engine exits.
+- **CLI**: `mugen-display status | toggle | hold on|off|release | set '<json patch>' | defaults |
+  reset | retry`. `reset` is the emergency neutral: Off, no hold, Natural.
 
 ## Screen recorder and recording inventory
 `components/managers/ScreenRecorderManager.qml` + `scripts/screen-recorder.py`: hardware-encoded
@@ -30,16 +53,25 @@ ffmpeg. System audio / microphone toggles in settings (`screenRecorder.*`).
 palette to Thunar (scoped GTK 3 theme `MugenShell`), GTK menus/tooltips, folder icons (accent hue),
 the screen-share picker (`~/.config/hypr/hyprtoolkit.conf`) and Legcord
 (`scripts/legcord-theme.css`). Only takes over GTK/icon themes still set to Adwaita or its own names.
+Legcord applies the palette live: the script rewrites a marked block of its Quick CSS, which Legcord
+watches; the theme file itself is read only when its window loads. Legcord runs GPU-accelerated on
+the Intel render node (autostart without `--disable-gpu`, its own *Hardware acceleration* on) and
+scans for games every 15 s (*Scan interval* 15000): measured 2026-12-11, ~28 % → ~10 % CPU of one
+core with the window shown and ~11 % → ~3–5 % hidden. Those two are Legcord settings, not managed here.
 
 ## Crimson palette
-`scripts/wallpaper-palette.py` detects predominantly red wallpapers and switches the shell to the
-fixed crimson token set (`DESIGN_SYSTEM.md`).
+`scripts/wallpaper-palette.py` detects predominantly red wallpapers and switches the shell's
+theme defaults to the crimson token set (`DESIGN_SYSTEM.md`). User settings (glass opacity, light
+mode, custom bar surface, module background palette) still apply on top. For a still,
+`change-wallpaper.sh` runs the detection beside matugen and publishes both together.
 
 ## System tray menus
 
 Hover over the chevron to reveal the tray, then move onto an app icon to open its menu. Right-click the icon to pin the menu and right-click again to close it. Left-click keeps the app's primary action. For a menu-only app it also pins or closes the menu. Use the arrow keys to move between entries and submenus, Enter to select, and Escape or an outside click to dismiss. [Tray controls](../config/quickshell/mugen-shell/components/ui/Tray.qml)
 
 The rail and menu share a single filled curve on the bar's existing Wayland surface. Its shoulders open first, the lower edge follows, and the attachment narrows first on release. Changing direction keeps the current shape and velocity. Text stays at its normal size and becomes visible as each row fits inside the curve. The fill uses the bar's color and opacity, and Hyprland supplies its usual layer blur. [Surface](../config/quickshell/mugen-shell/components/ui/TrayMenuSurface.qml) · [Spline geometry](../config/quickshell/mugen-shell/components/ui/TraySplineSpan.qml) · [Menu layout and input](../config/quickshell/mugen-shell/components/ui/TrayMenu.qml) · [Bar integration](../config/quickshell/mugen-shell/windows/Bar.qml)
+
+Hovering a row or a tray icon draws the symbiote from the power-profile selector beneath it. The liquid is one implicit surface: moving to another row or icon pulls a drop out of the mass toward the new target, still joined by a neck and filaments that grow from its surface; the body clings and is dragged after the drop, its volume drains across, and the mass pools wide where it lands and gathers in slowly. Every spring is slow and fully damped, like thick slime, and still redirects from any point mid-flight. It is drawn like the bar's dim workspace lights: the theme colour (`glowPrimary`), faint and blurred, densest where the liquid is thickest, over the menu's own dark glass. Text the liquid covers turns black. Its springs stop at rest, and reduced motion places it directly. [Symbiote](../config/quickshell/mugen-shell/components/ui/TraySymbiote.qml) · [Shader](../config/quickshell/mugen-shell/assets/shaders/tray-symbiote-haze.frag)
 
 The motion settings are grouped in [TrayTuning.qml](../config/quickshell/mugen-shell/components/ui/TrayTuning.qml).
 

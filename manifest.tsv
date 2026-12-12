@@ -31,6 +31,7 @@ hypr	config/hypr/hyprshade.toml	@CONFIG/hypr/hyprshade.toml	managed	reload=none
 hypr-local	config/hypr/configs/local.lua	@CONFIG/hypr/configs/local.lua	generated	reload=hyprland,host,gen=scripts/hw/gen-hypr-local.sh
 hyprshade	config/systemd/user/hyprshade.service	@CONFIG/systemd/user/hyprshade.service	managed	reload=systemd-user
 hyprshade	config/systemd/user/hyprshade.timer	@CONFIG/systemd/user/hyprshade.timer	managed	reload=systemd-user
+mugen-display	config/systemd/user/mugen-display.service	@CONFIG/systemd/user/mugen-display.service	managed	reload=systemd-user
 kitty	config/kitty/kitty.conf	@CONFIG/kitty/kitty.conf	managed	reload=none
 cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
 cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none

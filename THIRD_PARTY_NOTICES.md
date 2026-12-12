@@ -37,6 +37,12 @@ next to it (`SIL Open Font License.txt`).
 ## CAVA "Orion" shaders — MIT
 `config/cava/shaders/orion_*.frag`, © 2026 rezky_nightky (SPDX header kept in each file).
 
+## Colour profile preview photo — public domain
+`config/quickshell/mugen-shell/assets/textures/profile-preview.jpg` is cropped, graded and resized from
+"Sunset at Fort Ord National Monument" by the Bureau of Land Management California (Flickr
+52978516212), a work of the U.S. federal government in the public domain:
+https://commons.wikimedia.org/wiki/File:Sunset_at_Fort_Ord_National_Monument_(52978516212).jpg
+
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
 - `hand-of-evil` cursor theme: license unknown; `user-overrides.lua` only uses it if you installed it.

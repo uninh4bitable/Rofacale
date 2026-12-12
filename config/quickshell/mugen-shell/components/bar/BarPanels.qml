@@ -184,6 +184,27 @@ Item {
     }
 
     Loader {
+        anchors.fill: parent
+        z: 2
+        id: displayPanel
+        readonly property bool open: root.modeManagerRef.isMode("display")
+        enabled: open
+        opacity: open ? 1 : 0
+        active: open || opacity > 0
+        scale: Theme.Motion.reduced ? 1 : 0.96 + 0.04 * opacity
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.Motion.reduced ? 0 : displayPanel.open ? Theme.Motion.gentle : Theme.Motion.micro
+                easing.type: Theme.Motion.easeMove
+            }
+        }
+        sourceComponent: Content.DisplayContent {
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+        }
+    }
+
+    Loader {
         id: brightnessLoader
         anchors.fill: parent
         z: 2

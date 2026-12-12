@@ -11,8 +11,8 @@ plugin) rather than re-implementing them.
 
 ### D2 — Own only the Hyprland override layer (2026-12-09)
 `mugen-shell-sync` rewrites the shipped Hyprland files at every login, so managing them would be
-futile. The repo manages `user-overrides.lua`, `keybind-overrides.lua`, `hyprshade.toml`, and
-generates `local.lua`.
+futile. The repo manages `user-overrides.lua`, `keybind-overrides.lua`, `hyprshade.toml` (read once by
+`mugen-display` to migrate the schedule, D12), and generates `local.lua`.
 
 ### D3 — Copies, not symlinks, between repo and installed files (2026-12-09)
 Experiments in the repo must not hit the running desktop. Deploy copies changed files with a
@@ -61,3 +61,33 @@ generic runners), accepts `--write` only in a linked worktree and never lets a d
 possible chain is Claude → Codex → Claude. The Claude → Codex direction (`/codex:rescue`) is bound by
 instruction only: the coordinator runs write tasks from a worktree session. At most three review
 cycles run before a task is marked blocked.
+
+### D12 — Native components are Rust; Night Light is a CTM client, not a shader (2026-12-10)
+Every new native client, backend, daemon or system utility is written in Rust (workspace
+`native/`, built by `scripts/native.sh`, installed to `~/.local/bin`); QML stays the interface and
+the animation layer. No new C++, Python, Go or shell-script backends. The first such component,
+`mugen-display`, replaces hyprshade: hyprshade set `decoration.screen_shader` at runtime, and every
+`hyprctl reload` (matugen's post-hook on each wallpaper or theme change, Game Mode, blur) cleared
+it. The engine drives `hyprland-ctm-control-v1` instead: the colour matrix lives in the protocol
+client and the display hardware, so a reload cannot drop it, and no fullscreen shader runs for
+Night Light. A screen shader is used only for what a non-negative 3×3 matrix cannot express
+(contrast, gamma, saturation above 100 %), and the engine re-applies it on `configreloaded`.
+Hyprshade stays an optional legacy package so the migration can be reversed.
+
+### D13 — A theme supplies defaults; settings decide (2026-12-10)
+The crimson palette used to pin the bar face, glass opacity, light/dark mode and
+the module-background mesh, so on a red wallpaper those settings silently did nothing. Rule: a
+palette (crimson or matugen) only provides colours and default faces; anything the user can set in
+Settings wins on every palette (`Colors.qml`: `configuredFace`, `crimsonFaceAlpha`, `_crimsonDark`;
+`ModuleBackdrop.paletteMesh`). Component-local colour sets follow the theme too: the symbiote liquid
+derives its eight tones from `theme.glowPrimary` (`SymbioteSelector.tones`), reproducing crimson
+exactly. New UI never hard-codes a palette colour that a theme should supply.
+
+### D14 — Performance work is measured and must not cost quality (2026-12-10)
+An optimisation ships only with before/after numbers from the same scenario
+(`scripts/dev/shell-bench.sh`, QSG render timing, frame capture) and only if nothing visible changes:
+no lower frame rate, blur, shadow, shader or animation quality, no slower reaction. When a change
+trades one resource for another, the trade is measured and written down; a frame-level visual
+regression rejects it (both bar layer shrink attempts were; report 2026-12-10). Native
+helpers stay Rust (D12, mandatory for every new native backend, daemon, client or utility); an
+existing script backend is ported to Rust only where profiling shows a meaningful cost.

@@ -8,7 +8,8 @@ ID ?= last
 Q ?=
 
 .PHONY: help status doctor validate validate-fast test diff deploy-check deploy sync-check sync \
-        rollback rollback-list components hw qml-index qml shaders graph graph-update graph-status hooks \
+        rollback rollback-list components hw qml-index qml shaders native native-install native-rollback \
+        graph graph-update graph-status hooks \
         ai-status ai-doctor ai-tools ai-context-check ai-benchmark ai-skills-install ai-skills-remove ai-observe
 
 help: ## this help
@@ -68,6 +69,15 @@ shaders: ## recompile changed .frag -> .frag.qsb (qt6-shadertools)
 	@find config/quickshell/mugen-shell -name '*.frag' -print0 | while IFS= read -r -d '' f; do \
 	  /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$$f.qsb.new" "$$f" >/dev/null || { rm -f "$$f.qsb.new"; echo "FAILED $$f"; exit 1; }; \
 	  if cmp -s "$$f.qsb.new" "$$f.qsb"; then rm -f "$$f.qsb.new"; else mv -f "$$f.qsb.new" "$$f.qsb"; echo "rebuilt $$f.qsb"; fi; done
+
+native: ## Rust components: fmt, clippy, tests, release build
+	@scripts/native.sh check && scripts/native.sh build
+
+native-install: ## build and install native binaries into ~/.local/bin (needs APPLY=1)
+	@if [ "$(APPLY)" = 1 ]; then scripts/native.sh install; else scripts/native.sh build; echo "(built only: add APPLY=1 to install)"; fi
+
+native-rollback: ## put the previous native binaries back (needs APPLY=1)
+	@if [ "$(APPLY)" = 1 ]; then scripts/native.sh rollback; else echo "(dry run: add APPLY=1 to roll back)"; fi
 
 graph: qml-index ## (re)build the Graphify index from scratch (local AST, no LLM)
 	@GRAPHIFY_FORCE=1 graphify update . --force

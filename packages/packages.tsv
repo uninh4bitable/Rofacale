@@ -18,9 +18,10 @@ qt6-declarative	repo	required	mugen-shell	QtQuick
 qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
 qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
 qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
+rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display)
 hypridle	repo	required	hypr	idle/lock/suspend
 hyprpolkitagent	repo	required	hypr	polkit agent
-hyprshade	aur	required	hyprshade	night light schedule (hyprshade auto)
+hyprshade	aur	optional:legacy	hyprshade	legacy night light, only to roll back to it (replaced by mugen-display)
 xdg-desktop-portal-hyprland	repo	required	hypr	screencast portal
 xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
 awww	repo	required	mugen-shell	image wallpaper daemon
@@ -86,7 +87,7 @@ lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
 # --- Personal apps wired into keybinds/window rules (harmless when absent)
 zen-browser-bin	aur	optional:apps	hypr	SUPER+Q
 legcord-bin	aur	optional:apps	hypr	SUPER+D scratchpad + autostart
-tidal-hifi-bin	aur	optional:apps	hypr	SUPER+Z scratchpad
+sone-bin	aur	optional:apps	hypr	SUPER+Z scratchpad
 # --- Build tools (upstream packages, AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream

@@ -6,8 +6,10 @@
  * @version 1.0.0
  */
 
-/* Fallbacks only cover the moment before the palette block loads. */
-:root {
+/* Fallbacks only cover the moment before the palette block loads. :where() gives them no
+   specificity, so the palette's :root in Quick CSS wins whatever order Legcord inserts the two in
+   (it inserts this theme after Quick CSS, so a plain :root here kept crimson on every wallpaper). */
+:where(:root) {
   --mugen-face: rgb(7, 6, 8);
   --mugen-text: #fff5f5;
   --mugen-text-2: #e4cfd3;
@@ -164,6 +166,26 @@ html,
   --redesign-button-primary-hover-background: var(--mugen-accent-deep) !important;
   --redesign-button-primary-active-background: var(--mugen-accent-deep) !important;
   --redesign-button-primary-text: var(--mugen-on-accent) !important;
+  /* The 2025 tokens: primary buttons (Add Friend among them) and brand fills read the
+     --blurple-NN scale directly, so the --brand-* names above never reach them. */
+  --control-primary-background-default: var(--mugen-accent) !important;
+  --control-primary-background-hover: var(--mugen-accent-deep) !important;
+  --control-primary-background-active: var(--mugen-accent-deep) !important;
+  --control-primary-border-default: var(--mugen-chip-active-border) !important;
+  --control-primary-border-hover: var(--mugen-chip-active-border) !important;
+  --control-primary-border-active: var(--mugen-chip-active-border) !important;
+  --control-primary-text-default: var(--mugen-on-accent) !important;
+  --control-primary-text-hover: var(--mugen-on-accent) !important;
+  --control-primary-text-active: var(--mugen-on-accent) !important;
+  --control-primary-icon-default: var(--mugen-on-accent) !important;
+  --control-primary-icon-hover: var(--mugen-on-accent) !important;
+  --control-primary-icon-active: var(--mugen-on-accent) !important;
+  --background-brand: var(--mugen-accent) !important;
+  --icon-brand: var(--mugen-accent) !important;
+  --opacity-blurple-12: color-mix(in srgb, var(--mugen-accent) 12%, transparent) !important;
+  --opacity-blurple-16: color-mix(in srgb, var(--mugen-accent) 16%, transparent) !important;
+  --opacity-blurple-20: color-mix(in srgb, var(--mugen-accent) 20%, transparent) !important;
+  --opacity-blurple-24: color-mix(in srgb, var(--mugen-accent) 24%, transparent) !important;
 
   --scrollbar-thin-thumb: var(--mugen-chip-border) !important;
   --scrollbar-thin-track: transparent !important;
@@ -239,4 +261,9 @@ body,
 
 :focus-visible {
   outline-color: var(--mugen-accent) !important;
+}
+
+/* Add Friend sets its text to a fixed white; on a light accent that would vanish. */
+#app-mount [class*="addFriend_"]:not([aria-selected="true"]) {
+  color: var(--mugen-on-accent) !important;
 }

@@ -32,13 +32,24 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
   red wallpapers.
   `lib/Colors.qml` keeps the wallpaper seeds as `wallpaper*` and overrides the hex/surface/text
   tokens, and adds `configuredFace` (one source for the window tint, also used by `windows/Bar.qml`,
-  `settings-shell.qml`, `yura-settings-shell.qml`). Matte surface instead of glass + border:
-  `ui/MugenSurface.qml`, `content/settings/SettingsFrame.qml`, `CalendarFloatingContent` (and
-  `calendar/NightSky.qml` hides its gradient). Fixed accent where upstream had literal colours:
+  `settings-shell.qml`, `yura-settings-shell.qml`). Crimson supplies theme *defaults* only: the glass
+  opacity, light mode, a custom bar surface and the module-background palette still
+  apply (`Colors.crimsonFaceAlpha`, `_crimsonDark`; `ModuleBackdrop.paletteMesh`, set by
+  `windows/Bar.qml` and the preview in `content/settings/ModuleBackgroundSection.qml`). `windows/Bar.qml`
+  keeps module backdrops under crimson, and never draws the bar outline (upstream drew it unless a
+  custom surface turned it off): the tray menu grows out of the bar's shape without one, so the outline
+  vanished whenever the tray opened. `content/settings/BarSurfaceSection.qml` drops the "Border" switch
+  that would have done nothing. `ui/MugenSurface.qml` `matte` means "no border by default, no glass
+  fade" and no longer paints a fixed-colour face; `content/settings/SettingsFrame.qml` uses
+  `surfaceInsetCard`. `CalendarFloatingContent` keeps its matte face (and `calendar/NightSky.qml`
+  hides its gradient). Fixed accent where upstream had literal colours:
   `MusicButton`, `MusicPlayerContent` (`controlAccent` instead of album-art colour),
   `ModuleBackdrop` (mesh colours), `BluetoothContent`, `WiFiContent`, `PowerMenuContent`,
   `ScreenshotMenuContent`, `WeatherContent`. `scripts/change-wallpaper.sh` and
   `scripts/wallp-restore.sh` run the palette detection (video wallpapers use their thumbnail).
+- **Weather panel layout**. `WeatherContent` keeps the place name (or error text) on one line inside
+  its card: a long name loses letter spacing, then shrinks to a floor, then elides, where upstream let
+  it run into the hourly card.
 - **Screen recorder**. `BarPanels` (recorder and recordings panels), `BarSection` (bar button),
   `lib/ModeManager.qml` (`screen-recorder`, `recordings`), `lib/SettingsManager.qml` +
   `settings.default.json` (`screenRecorder.systemAudio/microphone`). `NotificationManager` gains a
@@ -53,15 +64,30 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
   went with the old indicator (`SettingsFloatingContent`, `settings-shell.qml`).
 - **Game Mode button**. `BarSection`, `BarLayoutRules`, `SettingsManager`, `settings.default.json`.
   `BarLayoutRules` also migrates layouts saved before the recorder or Game Mode buttons existed.
+- **Night Light button and display panel**. Same four files as Game Mode (the `night-light` item,
+  placed after Game Mode in saved layouts too), `BarPanels` (the `display` panel), `ModeManager`
+  (the `display` mode) and `lib/qmldir` (the `DisplayBackend` singleton). The engine behind them is
+  native (`native/mugen-display`, DECISIONS D12).
 - **Tray menus**. `ui/Tray.qml` is rewritten (hover to open, right-click pin, keyboard, accessible
   names); one shared `TrayMenu` per bar replaces upstream's per-tray anchor menus, so `BarSection`
   drops its owner tracking. `windows/Bar.qml` grows the surface for the menu, adds input-mask
   regions that follow the curve, takes keyboard focus while the menu is open, and sets the layer
   namespace `quickshell` (matched by the blur rule in `config/hypr/configs/user-overrides.lua`).
 - **App theme export**. `windows/Bar.qml` hosts `managers/AppThemeExport.qml`.
+- **Text antialiasing**. Every entry file (`shell.qml`, `settings-shell.qml`, `yura-shell.qml`,
+  `yura-settings-shell.qml`, `calendar-shell.qml`, `lock-shell.qml`) sets
+  `//@ pragma Env QSG_DISTANCEFIELD_ANTIALIASING=gray`: unset, Qt chose subpixel or greyscale text
+  depending on whether the desktop portal answered at process start, so text changed look across restarts.
+- **Idle cost of the managers**. `managers/BrightnessManager.qml` ran `brightnessctl` every 2 s; it
+  now runs it once to find the device and reads the value only when the kernel reports a backlight
+  change (`udevadm monitor --kernel --subsystem-match=backlight`), with the 2 s poll as the fallback.
+  `managers/BatteryManager.qml` looked for the battery with bash on every 10 s poll and read it through
+  bash; it now detects once (again after a failed read) and polls with one direct `cat`. Same values,
+  thresholds and warnings; 42 → 6 process launches a minute (report 2026-12-10).
 
-## Modified upstream files (41)
+## Modified upstream files (48)
 
+- `calendar-shell.qml`
 - `components/bar/BarPanels.qml`
 - `components/bar/BarSection.qml`
 - `components/bar/left/MusicButton.qml`
@@ -82,9 +108,13 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `components/content/WeatherContent.qml`
 - `components/content/WiFiContent.qml`
 - `components/content/calendar/NightSky.qml`
+- `components/content/settings/BarSurfaceSection.qml`
+- `components/content/settings/ModuleBackgroundSection.qml`
 - `components/content/settings/SettingsFrame.qml`
 - `components/lock/LockGlowOrb.qml`
 - `components/lock/LockMoonPhase.qml`
+- `components/managers/BatteryManager.qml`
+- `components/managers/BrightnessManager.qml`
 - `components/managers/CavaManager.qml`
 - `components/managers/NotificationManager.qml`
 - `components/managers/WallpaperPlayback.qml`
@@ -95,6 +125,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `lib/ModeManager.qml`
 - `lib/Motion.qml`
 - `lib/SettingsManager.qml`
+- `lib/qmldir`
 - `lock-shell.qml`
 - `scripts/change-wallpaper.sh`
 - `scripts/wallp-restore.sh`
@@ -103,8 +134,9 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `shell.qml`
 - `windows/Bar.qml`
 - `yura-settings-shell.qml`
+- `yura-shell.qml`
 
-## Files added locally (37)
+## Files added locally (45)
 
 - `assets/fonts/metropolis/Metropolis-Bold.otf`
 - `assets/fonts/metropolis/SIL Open Font License.txt`
@@ -116,12 +148,19 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `assets/icons/record.svg`
 - `assets/icons/rig/record/dot.svg`
 - `assets/icons/rig/record/ring.svg`
+- `assets/shaders/display-preview.frag`
+- `assets/shaders/display-preview.frag.qsb`
 - `assets/shaders/symbiote.frag`
 - `assets/shaders/symbiote.frag.qsb`
+- `assets/shaders/tray-symbiote-haze.frag`
+- `assets/shaders/tray-symbiote-haze.frag.qsb`
+- `assets/textures/profile-preview.jpg`
 - `components/bar/left/ScreenRecordButton.qml`
 - `components/bar/right/GameModeButton.qml`
+- `components/bar/right/NightLightButton.qml`
 - `components/bar/right/PowerProfileButton.qml`
 - `components/common/RecordRig.qml`
+- `components/content/DisplayContent.qml`
 - `components/content/PowerProfileContent.qml`
 - `components/content/PowerProfileHighlight.qml`
 - `components/content/RecordingGalleryContent.qml`
@@ -134,10 +173,12 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `components/ui/TrayMenu.qml`
 - `components/ui/TrayMenuSurface.qml`
 - `components/ui/TrayMotion.qml`
-- `components/ui/TrayRowInk.qml`
 - `components/ui/TraySplineSpan.qml`
 - `components/ui/TraySpring.qml`
+- `components/ui/TraySymbiote.qml`
+- `components/ui/TraySymbiotePass.qml`
 - `components/ui/TrayTuning.qml`
+- `lib/DisplayBackend.qml`
 - `scripts/apply-app-theme.py`
 - `scripts/game-mode.sh`
 - `scripts/legcord-theme.css`
