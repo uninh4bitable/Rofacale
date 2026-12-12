@@ -29,7 +29,7 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup
 `20261212T000022-156994-deploy`), not merged, nothing published. Guide `docs/LILITH.md`;
 decisions D15–D17; Hyprland keeps its glass look (checked live after the deploy).
-- Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (4 patches), `lilithctl`,
+- Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (10 patches), `lilithctl`,
   session scripts, raster style across the shell, one palette (shell, Lilith, foot, cava,
   GTK/Qt, ASCII wallpaper incl. video shader), gamma Night Light, sandbox + bench tools.
 - Done with the user's approval (2026-12-12): deploy of `lilith`, `foot`, `mugen-shell`;
@@ -50,6 +50,28 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
 - Fifth real session crashed (11:15, SIGSEGV in popup_zoom_commit, Zen and Xwayland followed).
   Use-after-free of a destroyed xdg popup at zoom != 1; patch 0010, reproduced and verified
   in the sandbox. Needs a Lilith re-login.
+- State at handoff (2026-12-12, after a reboot at 12:48): installed binary has patches
+  0001–0010; the previous one is `~/.local/opt/lilith/bin/lilith.prev`. Hyprland stays the
+  recovery session in SDDM. Branch has 23 local commits over `main`, not merged.
+- Debug kit for the next report of "frozen"/"crash":
+  - Ask the user to press Super+Escape first: `~/.local/state/lilith/debug-*.txt/png`
+    (`lilithctl debug`: per-window geom/min/acked/opening, `kbfocus=`, `exclusive=`).
+  - `~/.local/state/lilith/session.log` (+ `.old` = previous run); crashes:
+    `coredumpctl list`, then `addr2line -fe <binary> <offset>` on the frame offsets.
+  - Sandbox: `SANDBOX=<dir> scripts/lilith/sandbox.sh start --shell config/quickshell/mugen-shell`,
+    `run`, `shot`, `stop`; `LILITH_BIN=<name>` picks another binary in `~/.local/opt/lilith/bin`.
+  - Patch workflow: clone `~/.local/src/lilith-stack/lilith-upstream`, checkout `4acbf28`,
+    `git am compositor/lilith/patches/*.patch`, edit, commit, `git format-patch --zero-commit`
+    back into the patches dir, then `scripts/lilith/build.sh lilith` (installs, keeps `.prev`).
+  - Durable test client: `~/.local/src/lilith-stack/test-clients/popkeep` (Rust; destroys a
+    popup role while keeping its surface; crashed pre-0010 builds when zoomed). The virtual
+    input tool used earlier lived in /tmp and is gone; rebuild if needed (virtual pointer +
+    keyboard protocols from `~/.local/src/lilith-stack/wlroots/protocol/`).
+- Lessons from real sessions: every "freeze" so far was a compositor state bug (hidden
+  spawn region, resize below min size, keyboard kept by a layer surface), never a hung app;
+  check `lilithctl debug` before blaming the client.
+- Known open issues: shell memory peak ~1.5 GB with a GIF wallpaper; "wallpaper too small"
+  warning at zoom 0.3; icons still full colour.
 - Next: log in again and confirm a terminal opens; then the real bench
   (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
