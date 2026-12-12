@@ -929,6 +929,16 @@ def ascii_tiles(cw, ch):
     return tiles
 
 
+def big_jpeg(src, w, h):
+    """True for a JPEG larger than w x h on both sides (header only, no pixel decode)."""
+    try:
+        out = subprocess.run(["magick", "identify", "-ping", "-format", "%m %w %h", src + "[0]"],
+                             check=True, timeout=10, capture_output=True, text=True).stdout.split()
+        return out[0] == "JPEG" and int(out[1]) > w and int(out[2]) > h
+    except (OSError, subprocess.SubprocessError, IndexError, ValueError):
+        return False
+
+
 def raster_wallpaper(src, r, size):
     """`src` as ASCII art in the raster palette, as on the reference: Gallant glyphs on a cell
     grid, ground to accent through the deep tone. Made once per wallpaper, palette and output
@@ -946,8 +956,14 @@ def raster_wallpaper(src, r, size):
                 return out
     except OSError:
         pass
-    # Brightness per cell: cover the output, then average each cell's area.
-    lum = magick_gray([src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
+    # Brightness per cell: cover the output, then average each cell's area. A JPEG well over the
+    # output is decoded by libjpeg at twice the output size: an 8K still peaked at 526 MiB in
+    # ImageMagick's float pixels, 241 with it, cells within 1/255. Only then: with a smaller
+    # image ImageMagick enlarges it to the hint (1080p: 63 -> 183 MiB).
+    hint = []
+    if big_jpeg(src, 2 * w, 2 * h):
+        hint = ["-define", "jpeg:size=%dx%d" % (2 * w, 2 * h)]
+    lum = magick_gray([*hint, src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
                        "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
                        "-sigmoidal-contrast", ASCII_CONTRAST, "-filter", "Box", "-resize", "%dx%d!" % (cols, rows)], cols * rows)
     tiles = ascii_tiles(cw, ch)
