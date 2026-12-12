@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dev <dev@localhost>
 Date: Sat, 12 Dec 2026 10:05:55 -0400
-Subject: [PATCH 6/8] zoom: step the animation by wlr_output->refresh, not
+Subject: [PATCH 6/9] zoom: step the animation by wlr_output->refresh, not
  current_mode
 
 current_mode is NULL while an output runs a custom mode, which the headless backend always

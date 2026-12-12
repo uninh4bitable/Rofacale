@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dev <dev@localhost>
 Date: Sat, 12 Dec 2026 10:31:29 -0400
-Subject: [PATCH 8/8] resize: never below the minimum size the client declared
+Subject: [PATCH 8/9] resize: never below the minimum size the client declared
 
 resize() bounded a window only to its borders (and, at zoom != 1, not even to the monitor),
 so a drag could configure a browser far below its minimum. The client then draws at its

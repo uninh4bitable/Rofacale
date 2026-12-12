@@ -10,8 +10,8 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 8 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/000{1..8}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 9 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/000{1..9}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
@@ -175,6 +175,10 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   colours foot started with.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
+- Fixed (2026-12-12): after closing a shell panel (wallpaper picker, launcher…) the keyboard
+  stayed on the always-mapped bar, so terminals stopped taking input while the mouse still
+  worked in other windows. Lilith only gave the keyboard back when a layer unmapped; patch 0009
+  also does it when a layer stops asking for the keyboard.
 - Fixed (2026-12-12): Lilith let a drag shrink a window below its declared minimum (at any
   zoom). Zen (minimum 500x495) then drew at its minimum, spilling out of a 186x214 frame, and
   looked frozen. Patch 0008 clamps every resize to the minimum. Super+Escape still saves a

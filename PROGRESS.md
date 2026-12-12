@@ -43,6 +43,10 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
   debug`: Lilith was fine (all configures acked, no animation stuck), but the drag had sized
   Zen to 186x214, under its 500x495 minimum. Reproduced in the sandbox; patch 0008 clamps
   resizes to the client minimum. Needs a Lilith re-login to load the new binary.
+- Third/fourth real sessions: terminals "froze" after wallpaper changes (twice rebooted). Cause:
+  the keyboard stayed on the bar after its panel closed (patch 0009, confirmed in the sandbox
+  with and without the fix via `lilithctl debug` kbfocus). Open foot windows now also follow
+  the palette live (OSC sequences). Needs a Lilith re-login.
 - Next: log in again and confirm a terminal opens; then the real bench
   (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
