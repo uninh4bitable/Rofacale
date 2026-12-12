@@ -10,8 +10,8 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 4 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/000{1..4}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 6 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/000{1..6}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
@@ -84,6 +84,12 @@ compositor at start-up and comes back in the glass look; scripts take the Hyprla
 
 Super+D and Super+Z focus Legcord / SONE when open (panning to them), else start them: the canvas
 counterpart of Hyprland's special workspaces.
+
+New windows open in the middle of the view at their own size (`spawninteractive = 0`, patch
+0005). Upstream Lilith instead keeps every new window hidden, with a crosshair cursor, until a
+region is drawn for it on the canvas, which reads as a frozen desktop to anyone not expecting it.
+To get that back, set `spawninteractive = 1` in `compositor/lilith/config/config_appearance.h`
+and rebuild (`scripts/lilith/build.sh lilith`).
 
 ## Colour
 

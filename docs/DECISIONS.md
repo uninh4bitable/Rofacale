@@ -116,8 +116,10 @@ Matugen stays the wallpaper analyser; the rice's pywal compiled into the binary 
 Mugen needs state (tags, focus, fullscreen) and commands (focus, place, dpms, palette,
 wallpaper, animations). Lilith only prints status to its start-up command's stdin, so patch
 0001 adds a line-based control socket with a coalesced JSON state stream; `lilithctl` (Rust) is
-the CLI, `lib/Lilith.qml` the shell side. Compositor changes are kept to that socket and two bug
-fixes (monitor-rule modes, separate natural scrolling), as patches against a pinned commit.
+the CLI, `lib/Lilith.qml` the shell side. Compositor changes are kept to that socket, three bug
+fixes (monitor-rule modes, separate natural scrolling, a NULL mode in the zoom animation) and one
+option (new windows open centred instead of waiting hidden for a drawn region, 2026-12-12), as
+patches against a pinned commit.
 The GPU policy is the session script's: render on the iGPU, add the dGPU only while a display
 is wired to it, so on the internal panel the NVIDIA GPU can runtime-suspend.
 

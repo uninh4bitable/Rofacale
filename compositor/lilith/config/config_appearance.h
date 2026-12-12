@@ -39,6 +39,11 @@ static float unfocused_outer_border_color[4];
 /* --- Spawn region: the rectangle drawn while dragging out an area on the
  *     empty canvas to choose where a new window opens --- */
 
+/* 1 = every new window waits, hidden, until a region is drawn for it (or a click shows it as is);
+ * 0 = new windows open centred in view at their own size (patch 0005). Off here: the hidden
+ * window and crosshair read as a freeze, and the shell's windows are placed over IPC anyway. */
+static const int spawninteractive = 0;
+
 /* Appearance: 0 = invisible, 1 = filled with SPAWNREGION_COLOR,
  * 2 = outlined using the spawnregion_* border settings below. */
 #define SPAWNREGION_STYLE 2
