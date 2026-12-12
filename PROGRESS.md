@@ -26,15 +26,16 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
-Built, configured and tested in the headless sandbox; not deployed, not merged, nothing
-published. Guide `docs/LILITH.md`; decisions D15–D17; Hyprland untouched.
+Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup
+`20261212T000022-156994-deploy`), not merged, nothing published. Guide `docs/LILITH.md`;
+decisions D15–D17; Hyprland keeps its glass look (checked live after the deploy).
 - Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (4 patches), `lilithctl`,
   session scripts, raster style across the shell, one palette (shell, Lilith, foot, cava,
   GTK/Qt, ASCII wallpaper incl. video shader), gamma Night Light, sandbox + bench tools.
-- Needs the user (each step asks first): `./deploy.sh --apply -c lilith -c foot -c mugen-shell`
-  + `make native-install APPLY=1`; first real login from a TTY (`~/.config/lilith/session.sh`);
-  `sudo install` of `compositor/lilith/lilith-mugen.desktop` for SDDM; package
-  `xdg-desktop-portal-wlr`.
+- Done with the user's approval (2026-12-12): deploy of `lilith`, `foot`, `mugen-shell`;
+  `make native-install APPLY=1` (lilithctl, mugen-display); SDDM entry
+  `/usr/share/wayland-sessions/lilith-mugen.desktop`; package `xdg-desktop-portal-wlr`.
+- Next: first real login (SDDM "Lilith (Mugen)" or `~/.config/lilith/session.sh` from a TTY).
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
   unplugged, idle/DPMS through hypridle, `session-bench.sh` in the real session against
   `docs/reports/lilith/bench-hyprland-baseline.json`.
