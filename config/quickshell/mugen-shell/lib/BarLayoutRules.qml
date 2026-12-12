@@ -103,6 +103,17 @@ QtObject {
         return out
     }
 
+    // The canvas bar (Lilith) is one compact row in this fixed order, VXWM-style: camera position
+    // first, clock last. Wallpaper (Super+W), screenshots (Super+S), music (Super+M) and brightness
+    // (its keys and panel) keep their bindings but no permanent button. The glass bar's layout
+    // editor (sides, order, hidden items) does not apply and is not offered on Lilith.
+    readonly property var canvasOrder: ["coords", "volume", "night-light", "game-mode", "battery",
+        "battery-level", "notifications", "recorder", "tray", "timer", "canvas-clock"]
+
+    function canvasIds() {
+        return canvasOrder
+    }
+
     function sectionIds(items, side) {
         return items.filter(i => i.side === side && i.visible && _isKnown(i.id)).map(i => i.id)
     }

@@ -13,6 +13,9 @@ Item {
     required property Item barSurface
     required property real maxMenuHeight
     required property bool available
+    // Bottom bar (Lilith canvas): the same symbiote shape and motion, mirrored about the bar's
+    // centre line so the menu grows upward. The pages are flipped back upright inside it.
+    property bool upward: false
 
     property Item owner: null
     property bool opened: false
@@ -37,6 +40,10 @@ Item {
 
     width: barSurface.width
     height: face.height
+    transform: Scale {
+        origin.y: menu.barSurface.height / 2
+        yScale: menu.upward ? -1 : 1
+    }
     visible: available && owner !== null && (opened || !motion.closed)
 
     function scaled(v) { return modeManager.barScale(v) }
@@ -53,8 +60,13 @@ Item {
         return !!entry && !entry.isSeparator && entry.enabled !== false
             && (!!entry.hasChildren || typeof entry.triggered === "function")
     }
-    function rowInk(top, rowHeight) {
+    // Height of the page box. Upward it is the final height, not the animated one: the box is
+    // flipped about its centre, which must not move while the menu grows.
+    readonly property real pageBoxHeight: Math.max(0, (upward ? targetHeight : menuHeight) - topPad - bottomPad)
+    function rowInk(rowTop, rowHeight) {
         if (motion.closed) return 0
+        // Distance of the row from the bar, which is what the growing face uncovers first.
+        const top = upward ? Math.max(0, pageBoxHeight - rowTop - rowHeight) : rowTop
         if (motion.content === 1 && motion.depth === 1 && motion.spread === 1) return 1
         const rank = Math.max(0, Math.min(1, top / Math.max(1, menuHeight)))
         const ink = smooth((motion.content - motion.tuning.inkStart - rank * motion.tuning.rowStagger) / motion.tuning.inkRamp)
@@ -234,7 +246,11 @@ Item {
             x: face.layoutLeft - viewport.x
             y: face.barHeight + menu.topPad - viewport.y
             width: menu.menuWidth
-            height: Math.max(0, menu.menuHeight - menu.topPad - menu.bottomPad)
+            height: menu.pageBoxHeight
+            transform: Scale {
+                origin.y: pages.height / 2
+                yScale: menu.upward ? -1 : 1
+            }
         }
     }
 
@@ -243,12 +259,18 @@ Item {
         source: Qt.resolvedUrl("../../assets/fonts/metropolis/Metropolis-Bold.otf")
     }
 
-    FontMetrics { id: labelMetrics; font.family: metropolisBold.name; font.bold: true; font.pixelSize: menu.scaled(13) }
+    // Raster (Lilith) sets the menu in the bar's bitmap face at its one native size: scaled or
+    // bold, its pixels smear.
+    readonly property bool raster: Theme.Style.raster
+    readonly property string labelFamily: raster ? Theme.Style.rasterFont : metropolisBold.name
+    function labelSize(px) { return raster ? Theme.Style.rasterCell : menu.scaled(px) }
+
+    FontMetrics { id: labelMetrics; font.family: menu.labelFamily; font.bold: !menu.raster; font.pixelSize: menu.labelSize(13) }
     FontMetrics {
         id: titleMetrics
-        font.family: metropolisBold.name
-        font.bold: true
-        font.pixelSize: menu.scaled(12)
+        font.family: menu.labelFamily
+        font.bold: !menu.raster
+        font.pixelSize: menu.labelSize(12)
     }
 
     Component {
@@ -266,7 +288,7 @@ Item {
             readonly property bool reachable: !nested || !!(menu.canSelect(parentEntry)
                 && parentEntry.hasChildren && parentPage.reachable && parentPage.entries.indexOf(parentEntry) >= 0)
             onReachableChanged: if (!reachable) Qt.callLater(menu.restoreValidPage)
-            readonly property real rowHeight: menu.scaled(30)
+            readonly property real rowHeight: Math.max(menu.scaled(30), menu.raster ? Theme.Style.rasterCell + 6 : 0)
             readonly property real separatorHeight: menu.scaled(7)
             readonly property string caption: nested && handle ? "‹  " + menu.entryLabel(handle)
                 : app ? app.title || app.id : ""
@@ -358,9 +380,10 @@ Item {
                         elide: Text.ElideRight
                         text: level.caption
                         textFormat: Text.PlainText
-                        font.family: metropolisBold.name
-                        font.bold: true
-                        font.pixelSize: menu.scaled(12)
+                        font.family: menu.labelFamily
+                        font.bold: !menu.raster
+                        font.pixelSize: menu.labelSize(12)
+                        renderType: menu.raster ? Text.NativeRendering : Text.QtRendering
                         color: menu.theme.textSecondary
                     }
                 }
@@ -430,12 +453,13 @@ Item {
                         Text {
                             anchors { left: icon.right; leftMargin: icon.width ? menu.scaled(6) : 0; right: marker.left; verticalCenter: parent.verticalCenter }
                             elide: Text.ElideRight
-                            font.family: metropolisBold.name
-                            font.bold: true
+                            font.family: menu.labelFamily
+                            font.bold: !menu.raster
                             text: row.label
                             textFormat: Text.PlainText
                             color: menu.theme.textPrimary
-                            font.pixelSize: menu.scaled(13)
+                            font.pixelSize: menu.labelSize(13)
+                            renderType: menu.raster ? Text.NativeRendering : Text.QtRendering
                         }
                         Text {
                             id: marker

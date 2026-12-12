@@ -25,13 +25,36 @@ QtObject {
     }
 
     readonly property int designBarHeight: 60
-    readonly property real barScaleFactor: scaleFactor * (settingsManager ? settingsManager.barHeight : designBarHeight) / designBarHeight
+
+    // Canvas bar (Lilith): one thin strip at the bottom centre, as wide as its content. Height,
+    // gap and icon scale are fixed rather than taken from the glass bar's settings, which size a
+    // full-width top bar; Bar.qml reports the content width.
+    property bool compact: false
+    property real compactContentWidth: 0
+    readonly property int compactHeight: 28
+    readonly property int compactGap: 4
+    // Bar text in the raster face: one Gallant cell (22 px) lands every stem on a pixel.
+    readonly property int compactText: Style.rasterCell
+    // Icons designed at 24 on a 60 bar come out in a 20 px box, a 16 px glyph: the cap height
+    // of the bar's text.
+    readonly property int compactDesignHeight: 50
+
+    readonly property real barScaleFactor: scaleFactor * (compact ? compactDesignHeight
+        : (settingsManager ? settingsManager.barHeight : designBarHeight)) / designBarHeight
 
     function barScale(value) {
         return Math.round(value * barScaleFactor)
     }
 
-    readonly property var normalBarSize: ({
+    readonly property int compactSide: Math.max(0, Math.round((screenWidth - compactContentWidth) / 2))
+
+    readonly property var normalBarSize: compact ? ({
+        "height": scale(compactHeight + compactGap),
+        "leftMargin": compactSide,
+        "rightMargin": compactSide,
+        "topMargin": 0,
+        "bottomMargin": scale(compactGap)
+    }) : ({
         "height": scale(settingsManager ? settingsManager.barHeight : 60),
         "leftMargin": scale(settingsManager ? settingsManager.barMarginH : 10),
         "rightMargin": scale(settingsManager ? settingsManager.barMarginH : 10),
@@ -97,12 +120,17 @@ QtObject {
     // Seed or extend app search from desktop keyboard input.
     signal launcherQueryRequested(string text, bool append)
 
+    // Super+N on an empty canvas bookmark slot (lilithctl mark go failed); the bar flashes it.
+    signal bookmarkMissing(int slot)
+
     function bump() {
         interaction()
     }
     
-    // Bar.qml's Loaders define these; any other name leaves every panel inactive.
-    readonly property var knownModes: [
+    // Bar.qml's Loaders define these; any other name leaves every panel inactive. The bookmark
+    // menu exists only on Lilith: elsewhere "open bookmarks" must be refused, not open nothing.
+    readonly property var knownModes: Lilith.active ? _modes.concat(["bookmarks"]) : _modes
+    readonly property var _modes: [
         "normal", "ai", "bluetooth", "brightness", "clipboard", "display", "launcher", "music",
         "notification", "notification-popup", "powermenu", "power-profile", "screenshot-gallery",
         "screenshot-menu", "screen-recorder", "recordings",
@@ -179,6 +207,11 @@ QtObject {
             case "close":
                 closeAllModes()
                 break
+            case "bookmark-missing": {
+                const slot = parseInt(parts[1], 10)
+                if (slot >= 1 && slot <= 9) bookmarkMissing(slot)
+                break
+            }
             default:
                 safeSwitch(cmd)
                 break

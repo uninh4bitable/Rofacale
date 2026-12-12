@@ -1,12 +1,16 @@
 pragma Singleton
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 QtObject {
     id: keybinds
 
-    // Written by system/hypr/configs/keybinds.lua on every Hyprland (re)load.
-    readonly property string exportFile: Paths.stateDir + "/keybinds.json"
+    // Hyprland: written by system/hypr/configs/keybinds.lua on every (re)load. Lilith compiles its
+    // keys in (compositor/lilith/config/config_keys.h); this list mirrors that file.
+    readonly property string exportFile: Lilith.active
+        ? Quickshell.shellDir + "/assets/keybinds/lilith.json"
+        : Paths.stateDir + "/keybinds.json"
 
     property var rows: []
 

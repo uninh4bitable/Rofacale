@@ -64,8 +64,10 @@ Rectangle {
             }
         }
 
-        // One slider, two values: it edits the glass of whichever mode is showing.
+        // One slider, two values: it edits the glass of whichever mode is showing. Raster faces
+        // are opaque (no blur behind them on Lilith), so it has nothing to change there.
         Common.SliderRow {
+            visible: !Theme.Style.raster
             rowTheme: section.theme
             active: section.settingsManager !== null
             label: "Glass opacity"

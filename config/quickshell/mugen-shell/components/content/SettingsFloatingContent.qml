@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "./settings" as Settings
+import "../../lib" as Theme
 
 Item {
     id: root
@@ -33,14 +34,22 @@ Item {
 
     readonly property bool hasAirplane: !!airplaneManager && airplaneManager.active
 
+    // Lilith has no blur, one canvas instead of workspaces and a fixed one-row bar; settings that
+    // could not change anything there are left out rather than shown inert (docs/LILITH.md).
+    readonly property bool lilith: Theme.Lilith.active
+
     readonly property var categories: [
-        { id: "appearance", label: "Appearance",   types: ["theme", "barSurface", "moduleBackground", "blur", "animation", "dateFormat", "clock", "weather", "calendarWeekStart", "barLayout", "barIcons"] },
+        { id: "appearance", label: "Appearance",   types: root.lilith
+            ? ["theme", "barSurface", "moduleBackground", "animation", "dateFormat", "clock", "weather", "calendarWeekStart", "barLayout"]
+            : ["theme", "barSurface", "moduleBackground", "blur", "animation", "dateFormat", "clock", "weather", "calendarWeekStart", "barLayout", "barIcons"] },
         { id: "wallpaper",  label: "Wallpaper",    types: ["wallpaperPlayback", "wallpaperPauseApps", "wallpaperDisplay", "wallpaperTransition", "wallpaperSlideshow"] },
         { id: "sound",      label: "Sound",        types: ["volumeStep", "notificationSound", "timerSound"] },
         { id: "connectivity", label: "Connectivity", types: root.hasAirplane ? ["airplaneMode", "wifi", "knownNetworks", "bluetooth"] : ["wifi", "knownNetworks", "bluetooth"] },
         { id: "notifications", label: "Notifications", types: ["doNotDisturb", "notificationTimeout"] },
         { id: "timer",      label: "Idle & Lock",  types: ["timer", "lockTimer", "lockScreen", "idlePower"] },
-        { id: "system",     label: "System",       types: ["workspaces", "launcherTerminal", "launcherTypeToSearch", "displayMonitor", "yuraEnabled"] },
+        { id: "system",     label: "System",       types: root.lilith
+            ? ["launcherTerminal", "launcherTypeToSearch", "displayMonitor", "yuraEnabled"]
+            : ["workspaces", "launcherTerminal", "launcherTypeToSearch", "displayMonitor", "yuraEnabled"] },
         { id: "keybinds",   label: "Keyboard",     types: ["keybinds"] },
         { id: "yura",       label: "Yura →",       action: "yura-settings" },
         { id: "about",      label: "About",        types: ["about"] },

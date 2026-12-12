@@ -7,6 +7,7 @@ import "../../lib" as Lib
 import "../ui" as UI
 import "./left" as Left
 import "./right" as Right
+import "./canvas" as Canvas
 
 RowLayout {
     id: root
@@ -37,8 +38,11 @@ RowLayout {
     property bool aiPanelOpen: false
 
     property var unavailable: ({})
-    readonly property var ids: Lib.BarLayoutRules.sectionIds(
-        root.settingsManager ? root.settingsManager.barLayoutItems : Lib.BarLayoutRules.defaultItems(), root.side)
+    readonly property bool canvas: root.side === "canvas"
+    readonly property var ids: root.canvas
+        ? Lib.BarLayoutRules.canvasIds()
+        : Lib.BarLayoutRules.sectionIds(
+            root.settingsManager ? root.settingsManager.barLayoutItems : Lib.BarLayoutRules.defaultItems(), root.side)
     readonly property var shownSeparators: Lib.BarLayoutRules.shownSeparators(root.ids, root.unavailable)
 
     property var _orbOwner: null
@@ -56,7 +60,8 @@ RowLayout {
     }
 
     // Not scaled(8): that rounds to 11 at 2560 and would widen the default row.
-    spacing: 2 * root.scaled(4)
+    // The canvas row has no separators: one character cell of air between items, as in VXWM.
+    spacing: root.canvas ? Math.round(root.modeManager.compactText / 2) : 2 * root.scaled(4)
     Layout.alignment: Qt.AlignVCenter
 
     Repeater {
@@ -87,6 +92,35 @@ RowLayout {
                     typo: root.typo
                     icons: root.icons
                     modeManager: root.modeManager
+                }
+            }
+
+            DelegateChoice {
+                roleValue: "coords"
+                Canvas.CanvasCoords {
+                    theme: root.theme
+                    modeManager: root.modeManager
+                }
+            }
+
+            DelegateChoice {
+                roleValue: "battery-level"
+                Right.BatteryIndicator {
+                    theme: root.theme
+                    typo: root.typo
+                    icons: root.icons
+                    modeManager: root.modeManager
+                    batteryManager: root.batteryManager
+                    settingsManager: root.settingsManager
+                }
+            }
+
+            DelegateChoice {
+                roleValue: "canvas-clock"
+                Canvas.CanvasClock {
+                    theme: root.theme
+                    modeManager: root.modeManager
+                    settingsManager: root.settingsManager
                 }
             }
 

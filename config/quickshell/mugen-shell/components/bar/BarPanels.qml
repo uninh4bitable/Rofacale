@@ -31,6 +31,29 @@ Item {
     readonly property var aiItem: aiAssistantLoader.item
     readonly property var launcherItem: appLauncherLoader.item
     readonly property var wifiItem: wifiLoader.item
+    readonly property var bookmarksItem: bookmarksPanel.item
+
+    // Canvas bookmarks (Lilith only; opened from the bar's coordinate field).
+    Loader {
+        id: bookmarksPanel
+        anchors.fill: parent
+        z: 2
+        readonly property bool open: root.modeManagerRef.isMode("bookmarks")
+        enabled: open
+        opacity: open ? 1 : 0
+        active: Theme.Lilith.active && (open || opacity > 0)
+        scale: Theme.Motion.reduced ? 1 : 0.96 + 0.04 * opacity
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.Motion.reduced ? 0 : bookmarksPanel.open ? Theme.Motion.gentle : Theme.Motion.micro
+                easing.type: Theme.Motion.easeMove
+            }
+        }
+        sourceComponent: Content.BookmarksContent {
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+        }
+    }
 
     Loader {
         id: powerMenuLoader

@@ -10,7 +10,9 @@ Rectangle {
     required property var modeManager
     required property var settingsManager
 
-    readonly property var rows: [
+    // The canvas bar (Lilith) takes its size from its content and the raster grid, so only
+    // auto-hide applies there.
+    readonly property var rows: Theme.Lilith.active ? [] : [
         { key: "barHeight", label: "Bar size", from: 40, to: 90, unit: "px" },
         { key: "barRadius", label: "Bar corner radius", from: 0, to: 60, unit: "px" },
         { key: "barMarginH", label: "Bar side margin", from: 0, to: 600, unit: "px" },

@@ -22,6 +22,12 @@ QtObject {
     property int occupiedTags: 0
     property int urgentTags: 0
     property real zoom: 1
+    // Canvas camera of the focused output: the canvas point at the centre of its view, in canvas
+    // pixels (patch 0012). Fed by the state stream and by the coalesced "camera" events.
+    property string cameraOutput: ""
+    property real cameraX: 0
+    property real cameraY: 0
+    property bool cameraMoving: false
     property bool locked: false
     property var outputs: []
     property var clients: []
@@ -29,6 +35,9 @@ QtObject {
     readonly property int activeTag: root._lowestBit(root.activeTags) + 1
 
     signal stateUpdated()
+    // lilithctl wrote the canvas bookmark file (it replaces the file atomically, which a file
+    // watch cannot follow, so the compositor relays the change to every subscriber).
+    signal bookmarksChanged(string action, int slot)
 
     function _lowestBit(mask) {
         for (let i = 0; i < 32; i++)
@@ -53,6 +62,12 @@ QtObject {
     function quit() { return root.send("quit") }
     function setWallpaper(path) { return root.send("wallpaper " + (path && path.length > 0 ? path : "none")) }
     function reloadColors() { return root.send("reload-colors") }
+    function home() { return root.send("home") }
+    // Animated camera move (pan and zoom together); the compositor clamps the zoom.
+    function cameraGoto(x, y, zoom, output) {
+        if (!isFinite(x) || !isFinite(y) || !isFinite(zoom) || zoom <= 0) return false
+        return root.send("camera-goto " + x + " " + y + " " + zoom + (output ? " " + output : ""))
+    }
     // Geometry (layout pixels) for the next window to map, so it skips the spawn-region drag.
     function place(x, y, w, h) { return root.send("place " + Math.round(x) + " " + Math.round(y) + " " + Math.round(w) + " " + Math.round(h)) }
 
@@ -80,8 +95,26 @@ QtObject {
             root.occupiedTags = focused.occupied
             root.urgentTags = focused.urgent
             root.zoom = focused.zoom
+            // Another output's motion is not this one's: a flight elsewhere must not hold the flag.
+            if ((focused.name || "") !== root.cameraOutput) root.cameraMoving = false
+            root.cameraOutput = focused.name || ""
+            if (typeof focused.cam_x === "number" && typeof focused.cam_y === "number")
+                root._setCamera(focused.cam_x, focused.cam_y, focused.zoom, root.cameraMoving)
         }
         root.stateUpdated()
+    }
+
+    function _setCamera(x, y, zoom, moving) {
+        if (isFinite(x)) root.cameraX = x
+        if (isFinite(y)) root.cameraY = y
+        if (isFinite(zoom) && zoom > 0) root.zoom = zoom
+        root.cameraMoving = moving
+    }
+
+    function _applyCamera(msg) {
+        // Only the focused output's camera is shown; another output's motion is not ours.
+        if (root.cameraOutput !== "" && msg.output !== root.cameraOutput) return
+        root._setCamera(Number(msg.x), Number(msg.y), Number(msg.zoom), msg.moving === true)
     }
 
     property Socket sock: Socket {
@@ -92,7 +125,9 @@ QtObject {
                 if (line.length === 0 || line.charAt(0) !== "{") return
                 try {
                     const msg = JSON.parse(line)
-                    if (msg.event === "state") root._apply(msg)
+                    if (msg.event === "camera") root._applyCamera(msg)
+                    else if (msg.event === "bookmarks") root.bookmarksChanged(String(msg.action || ""), Number(msg.slot) || 0)
+                    else if (msg.event === "state") root._apply(msg)
                 } catch (e) {
                 }
             }
