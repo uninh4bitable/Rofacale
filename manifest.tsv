@@ -32,6 +32,11 @@ hypr-local	config/hypr/configs/local.lua	@CONFIG/hypr/configs/local.lua	generate
 hyprshade	config/systemd/user/hyprshade.service	@CONFIG/systemd/user/hyprshade.service	managed	reload=systemd-user
 hyprshade	config/systemd/user/hyprshade.timer	@CONFIG/systemd/user/hyprshade.timer	managed	reload=systemd-user
 mugen-display	config/systemd/user/mugen-display.service	@CONFIG/systemd/user/mugen-display.service	managed	reload=systemd-user
+lilith	config/lilith/session.sh	@CONFIG/lilith/session.sh	managed	reload=none
+lilith	config/lilith/startup.sh	@CONFIG/lilith/startup.sh	managed	reload=none
+lilith	config/xdg-desktop-portal/lilith-portals.conf	@CONFIG/xdg-desktop-portal/lilith-portals.conf	managed	reload=none
+foot	config/foot/foot.ini	@CONFIG/foot/foot.ini	managed	reload=none
+foot	config/foot/colors.ini	@CONFIG/foot/colors.ini	seed	reload=none
 kitty	config/kitty/kitty.conf	@CONFIG/kitty/kitty.conf	managed	reload=none
 cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
 cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none

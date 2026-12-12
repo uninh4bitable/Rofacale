@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../lib" as Theme
 
 // Hands the colours the shell paints with to apps outside it: Thunar (a GTK theme scoped to its
 // window), GTK menus and tooltips, folder icons, and hyprtoolkit apps such as the screen-share
@@ -13,7 +14,7 @@ Item {
 
     required property var theme
     property var settings: null
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
 
     function hex(c, alpha) {
         const a = alpha === undefined ? c.a : alpha
@@ -34,7 +35,32 @@ Item {
         : Qt.hsla(Math.max(0, accentTarget.hslHue), accentTarget.hslSaturation * 0.55, 0.12, 0.92)
     readonly property color popupText: crimson ? Qt.color("#fff5f5") : theme.darkTextPrimary
 
+    // Raster (Lilith): the same tones drive the compositor (borders, ground, its bar), foot and
+    // the raster rendering of the wallpaper, so the session has one palette (D15).
+    readonly property bool raster: Theme.Style.raster
+    property FileView wallpaperPath: FileView {
+        path: root.theme.cacheDir + "/wallp/current_wallpaper_path.txt"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property var rasterSet: !raster ? null : {
+        background: hex(theme.rasterGround, 1),
+        surface: hex(theme.rasterFace, 1),
+        raised: hex(theme.rasterFaceRaised, 1),
+        deep: hex(theme.rasterDeep, 1),
+        muted: hex(theme.rasterMuted, 1),
+        secondary: hex(theme.rasterSecondary, 1),
+        foreground: hex(theme.rasterText, 1),
+        accent: hex(theme.rasterAccent, 1),
+        urgent: hex(theme.rasterUrgent, 1),
+        border: hex(theme.rasterFace, 1),
+        border_focus: hex(theme.rasterAccent, 1),
+        wallpaper: wallpaperPath.text().trim()
+    }
+
     readonly property string payload: JSON.stringify({
+        raster: rasterSet,
         mode: light ? "light" : "dark",
         crimson: crimson,
         font: fontFamily,

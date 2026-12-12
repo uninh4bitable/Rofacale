@@ -12,6 +12,12 @@ writes three things from them:
   * ~/.config/hypr/hyprtoolkit.conf, which hyprland-share-picker (xdg-desktop-portal-hyprland)
     reads every time it opens.
 
+In the raster style (the Lilith session, docs/LILITH.md) the payload also carries a `raster` set,
+and the same tones go to the compositor's palette (~/.config/lilith/palette, applied live with
+`lilithctl reload-colors`), to foot (~/.config/foot/colors.ini, read by new terminals) and to a
+raster rendering of a still wallpaper (duotone in the palette plus scanlines), shown by Lilith's
+own canvas wallpaper so it keeps following zoom and pan.
+
 GTK 3 never rereads a theme's files, but it reloads when the theme *name* changes, so every
 update flips between MugenShell and MugenShell-Refresh, a link to the same files. The GTK and
 icon theme settings are only taken over while they hold Adwaita or one of these names, so a
@@ -30,6 +36,10 @@ import tempfile
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+VIDEO_SUFFIXES = (".mp4", ".webm", ".mkv", ".gif")
+LILITH_KEYS = ("background", "surface", "foreground", "muted", "accent", "urgent", "border",
+               "border_focus")
 
 THEME = "MugenShell"
 THEME_ALT = "MugenShell-Refresh"
@@ -722,6 +732,114 @@ def write_legcord(t):
     return "legcord palette updated"
 
 
+def in_lilith():
+    return ("Lilith" in os.environ.get("XDG_CURRENT_DESKTOP", "")
+            and bool(os.environ.get("LILITH_SOCKET")))
+
+
+def lilithctl(*args):
+    try:
+        return subprocess.run(["lilithctl", *args], capture_output=True, text=True, timeout=5,
+                              check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def write_lilith(r):
+    lines = ["# Written by Mugen Shell (apply-app-theme.py); `lilithctl reload-colors` applies it."]
+    lines += ["%s = %s" % (k, r[k]) for k in LILITH_KEYS]
+    changed = atomic_write(os.path.join(CONFIG, "lilith", "palette"), "\n".join(lines) + "\n")
+    if changed and in_lilith():
+        lilithctl("reload-colors")
+    return changed
+
+
+def tone(c, lightness):
+    """The hue of `c` at another lightness, for the few foot slots the set has no tone for."""
+    r, g, b, _ = rgba(c)
+    h, _, s = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(h, lightness, s)
+    return "%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def write_foot(r):
+    """foot's colours: one hue on a lightness ramp, as on the reference terminals."""
+    x = {k: v.lstrip("#")[:6] for k, v in r.items() if isinstance(v, str) and v.startswith("#")}
+    regular = [x["background"], x["urgent"], x["secondary"], x["accent"], x["muted"],
+               x["foreground"], x["secondary"], x["foreground"]]
+    bright = [x["deep"], tone(r["urgent"], 0.78), tone(r["secondary"], 0.62), tone(r["accent"], 0.70),
+              x["secondary"], x["accent"], tone(r["foreground"], 0.68), tone(r["accent"], 0.84)]
+    lines = ["# Written by Mugen Shell (apply-app-theme.py) from the raster palette.",
+             "[colors-dark]",
+             "background=%s" % x["surface"],
+             "foreground=%s" % x["foreground"],
+             "cursor=%s %s" % (x["surface"], x["accent"]),
+             "selection-background=%s" % x["deep"],
+             "selection-foreground=%s" % x["accent"],
+             "urls=%s" % x["accent"]]
+    lines += ["regular%d=%s" % (i, c) for i, c in enumerate(regular)]
+    lines += ["bright%d=%s" % (i, c) for i, c in enumerate(bright)]
+    return atomic_write(os.path.join(CONFIG, "foot", "colors.ini"), "\n".join(lines) + "\n")
+
+
+def output_size():
+    """Largest output of the running Lilith, so the rendering is made once at native size."""
+    try:
+        outs = json.loads(lilithctl("state") or "{}").get("outputs") or []
+        w, h = max(((o["width"], o["height"]) for o in outs), key=lambda wh: wh[0] * wh[1])
+        if w > 0 and h > 0:
+            return w, h
+    except (ValueError, KeyError, TypeError):
+        pass
+    return 1920, 1080
+
+
+def raster_wallpaper(src, r, size):
+    """Duotone of `src` from the ground to the accent through the deep tone, with a scanline
+    every third row. Made once per wallpaper, palette and output size, so showing it costs the
+    compositor nothing beyond any still."""
+    out = os.path.join(CACHE, "mugen-shell", "wallp", "raster.png")
+    key = json.dumps([src, os.path.getmtime(src), r["background"], r["deep"], r["accent"], size])
+    try:
+        with open(out + ".key") as f:
+            if f.read() == key and os.path.exists(out):
+                return out
+    except OSError:
+        pass
+    w, h = size
+    g, d, a = (r[k][:7] for k in ("background", "deep", "accent"))
+    tmp = out + ".tmp.png"
+    cmd = ["magick", src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
+           "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
+           "(", "-size", "1x128", "gradient:%s-%s" % (g, d), "-size", "1x128",
+           "gradient:%s-%s" % (d, a), "-append", ")", "-clut",
+           "(", "-size", "1x3", "xc:white", "xc:white", "xc:gray58", "-append",
+           "-write", "mpr:scan", "+delete", "-size", "%dx%d" % (w, h), "tile:mpr:scan", ")",
+           "-compose", "Multiply", "-composite", "-depth", "8", tmp]
+    try:
+        subprocess.run(cmd, check=True, timeout=60, capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    os.replace(tmp, out)
+    atomic_write(out + ".key", key)
+    return out
+
+
+def write_wallpaper(r):
+    """Shows the raster rendering of a still on Lilith's canvas. A video plays in mpvpaper over
+    the canvas, so the canvas wallpaper is dropped to save the compositor its texture."""
+    src = r.get("wallpaper") or ""
+    if not in_lilith() or not src or not os.path.isfile(src):
+        return None
+    if src.lower().endswith(VIDEO_SUFFIXES):
+        lilithctl("wallpaper", "none")
+        return "wallpaper: video, canvas wallpaper off"
+    out = raster_wallpaper(src, r, output_size())
+    if out:
+        lilithctl("wallpaper", out)
+    return "wallpaper: %s" % (out or "raster rendering failed")
+
+
 def main():
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"),
                          "mugen-shell", "app-theme.json")
@@ -745,6 +863,12 @@ def main():
     icons_changed = write_icons(t)
     write_hyprtoolkit(t)
     print(write_legcord(t))
+    if isinstance(t.get("raster"), dict):
+        write_lilith(t["raster"])
+        write_foot(t["raster"])
+        msg = write_wallpaper(t["raster"])
+        if msg:
+            print(msg)
 
     current_gtk = gsettings("get", "gtk-theme")
     current_icons = gsettings("get", "icon-theme")

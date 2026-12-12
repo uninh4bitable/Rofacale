@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Start a Lilith session from a TTY or a display manager (docs/LILITH.md). Hyprland stays
+# installed and selectable as the other session; nothing here touches its configuration.
+set -euo pipefail
+
+PREFIX="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/lilith"
+
+if [[ ! -x "$PREFIX/bin/lilith" ]]; then
+  echo "lilith-session: $PREFIX/bin/lilith is missing; build it with scripts/lilith/build.sh all" >&2
+  exit 1
+fi
+
+export PATH="$PREFIX/bin:$HOME/.local/bin:$PATH"
+export XDG_CURRENT_DESKTOP=Lilith XDG_SESSION_DESKTOP=lilith XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
+export QT_QPA_PLATFORM='wayland;xcb' QT_QPA_PLATFORMTHEME=qt6ct
+export GDK_BACKEND='wayland,x11' SDL_VIDEODRIVER='wayland,x11' CLUTTER_BACKEND=wayland
+# foot's terminfo lives in the prefix, not in the system database.
+export TERMINFO_DIRS="$PREFIX/share/foot/terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}"
+
+# Render and scan out on the boot GPU (the iGPU). A second GPU joins only while a display is
+# attached to one of its connectors, so on the internal panel the discrete GPU stays unopened
+# and can reach runtime suspend. Card numbers can change between boots, so resolve them here.
+drm_devices() {
+  local card primary="" status
+  local -a extra=()
+  for card in /sys/class/drm/card[0-9]*; do
+    [[ "${card##*/}" =~ ^card[0-9]+$ ]] || continue
+    if [[ "$(cat "$card/device/boot_vga" 2>/dev/null)" == 1 ]]; then
+      primary="/dev/dri/${card##*/}"
+      continue
+    fi
+    for status in "$card"-*/status; do
+      if [[ -r "$status" && "$(cat "$status")" == connected ]]; then
+        extra+=("/dev/dri/${card##*/}")
+        break
+      fi
+    done
+  done
+  [[ -n "$primary" ]] || return 0
+  local IFS=:
+  printf '%s\n' "$primary${extra[*]:+:${extra[*]}}"
+}
+
+if [[ -z "${WLR_DRM_DEVICES:-}" ]]; then
+  devices="$(drm_devices)"
+  [[ -n "$devices" ]] && export WLR_DRM_DEVICES="$devices"
+fi
+
+# Host-only additions (other GPUs, debugging): KEY=value lines, kept out of the repo.
+if [[ -r "$CONF/session.local" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  . "$CONF/session.local"
+  set +a
+fi
+
+# The compositor's palette (written by the shell's theme export) is read at start-up.
+export LILITH_PALETTE="$CONF/palette"
+
+exec "$PREFIX/bin/lilith" -s "$CONF/startup.sh"

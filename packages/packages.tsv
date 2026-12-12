@@ -81,6 +81,25 @@ qt6ct	repo	required	qt	Qt platform theme config
 # --- Input method (upstream starts it when installed)
 fcitx5	repo	optional:input-method	mugen-shell	input method
 fcitx5-qt	repo	optional:input-method	mugen-shell	input method in Qt
+# --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19, fcft and foot are built from
+# pinned sources into ~/.local/opt/lilith by scripts/lilith/build.sh; these are their inputs.
+meson	repo	optional:lilith	lilith	builds wlroots, fcft, foot
+wayland-protocols	repo	optional:lilith	lilith	wlroots and Lilith protocol headers
+libinput	repo	optional:lilith	lilith	wlroots input backend
+seatd	repo	optional:lilith	lilith	wlroots session (libseat)
+libdisplay-info	repo	optional:lilith	lilith	wlroots EDID parsing
+xorg-xwayland	repo	optional:lilith	lilith	X11 apps under Lilith
+xcb-util-wm	repo	optional:lilith	lilith	wlroots Xwayland support
+xcb-util-errors	repo	optional:lilith	lilith	wlroots Xwayland support
+glslang	repo	optional:lilith	lilith	wlroots Vulkan renderer shaders
+hwdata	repo	optional:lilith	lilith	wlroots output names
+lcms2	repo	optional:lilith	lilith	wlroots colour management
+pixman	repo	optional:lilith	lilith	Lilith bar, fcft, foot
+freetype2	repo	optional:lilith	lilith	fcft (Lilith bar, foot)
+fontconfig	repo	optional:lilith	lilith	fcft font lookup
+libxkbcommon	repo	optional:lilith	lilith	keymaps
+imagemagick	repo	optional:lilith	mugen-shell	raster rendering of the wallpaper (apply-app-theme.py)
+xdg-desktop-portal-wlr	repo	optional:lilith	lilith	screenshot and screencast portal under Lilith (lilith-portals.conf)
 # --- Gaming
 gamemode	repo	optional:gaming	gamemode	gamemoded (gamemode.ini)
 lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
