@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tool <tool@localhost>
 Date: Fri, 11 Dec 2026 22:23:11 -0400
-Subject: [PATCH 4/6] ipc: focus windows by title; runtime animation switch for
+Subject: [PATCH 4/7] ipc: focus windows by title; runtime animation switch for
  Game Mode
 
 ---

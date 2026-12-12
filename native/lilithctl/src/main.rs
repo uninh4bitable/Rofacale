@@ -19,7 +19,7 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           focus APP_ID | focus-title TITLE | place X Y W H (geometry of the next new window)
           close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
           bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
-          reload-colors | wallpaper PATH|none | quit";
+          reload-colors | wallpaper PATH|none | debug (window internals, for bug reports) | quit";
 
 /// Socket path: $LILITH_SOCKET, else the one for $WAYLAND_DISPLAY, else the only
 /// lilith.*.sock in $XDG_RUNTIME_DIR (scripts started outside the session's environment).
@@ -95,6 +95,23 @@ fn run(args: Vec<String>) -> Result<ExitCode, String> {
                 }
                 Err(e) => return Err(e.to_string()),
             }
+        }
+    }
+    if request[0] == "debug" {
+        // A multi-line text dump, closed by a line "end".
+        loop {
+            reply.clear();
+            if reader.read_line(&mut reply).map_err(|e| e.to_string())? == 0 {
+                return Err("no reply (compositor closed the connection)".into());
+            }
+            if reply.trim_end() == "end" {
+                return Ok(ExitCode::SUCCESS);
+            }
+            if let Some(why) = reply.strip_prefix("err") {
+                eprintln!("lilithctl: {}", why.trim());
+                return Ok(ExitCode::from(1));
+            }
+            out.write_all(reply.as_bytes()).map_err(|e| e.to_string())?;
         }
     }
     reader.read_line(&mut reply).map_err(|e| e.to_string())?;

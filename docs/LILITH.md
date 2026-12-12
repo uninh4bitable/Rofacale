@@ -10,8 +10,8 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 6 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/000{1..6}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 7 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/000{1..7}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
@@ -81,6 +81,7 @@ compositor at start-up and comes back in the glass look; scripts take the Hyprla
 | drag on empty canvas, Super+Shift+arrows | pan (with inertia) |
 | Super+1…9, Super+Shift+1…9 | tag view, move window to tag |
 | Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
+| Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
 Super+D and Super+Z focus Legcord / SONE when open (panning to them), else start them: the canvas
 counterpart of Hyprland's special workspaces.
@@ -172,6 +173,12 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
 - foot reads its colours at start: open windows keep the old palette until reopened.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
+- Open (2026-12-12): on the real panel, after zooming and resizing Zen, windows stopped
+  repainting (stale content, borders already at the new size) while the bar and key bindings
+  kept working; new terminals froze too. Not reproduced in the sandbox (zoom by IPC and by
+  wheel, Super+right-drag resize of Zen and foot). If it happens, press Super+Escape before
+  leaving the session: the dump shows, per window, whether it is hidden by an open animation,
+  waiting for a configure, or getting no frame callbacks (`framed=0`).
 - Not yet verified on the real panel: gamma Night Light, NVIDIA runtime suspend with the external
   display unplugged, idle/DPMS, and the session-wide measurements (the sandbox numbers are
   headless).
