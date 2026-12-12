@@ -35,7 +35,12 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
 - Done with the user's approval (2026-12-12): deploy of `lilith`, `foot`, `mugen-shell`;
   `make native-install APPLY=1` (lilithctl, mugen-display); SDDM entry
   `/usr/share/wayland-sessions/lilith-mugen.desktop`; package `xdg-desktop-portal-wlr`.
-- Next: first real login (SDDM "Lilith (Mugen)" or `~/.config/lilith/session.sh` from a TTY).
+- 2026-12-12 first real logins: the SDDM entry failed (quoted Exec split by SDDM's `exec $@`;
+  now `/usr/local/bin/lilith-mugen-session`, installed), then the session started but new
+  windows waited hidden for a drawn region and looked frozen (patch 0005, `spawninteractive = 0`;
+  rebuilt and installed). Session log: `~/.local/state/lilith/session.log`.
+- Next: log in again and confirm a terminal opens; then the real bench
+  (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
   unplugged, idle/DPMS through hypridle, `session-bench.sh` in the real session against
   `docs/reports/lilith/bench-hyprland-baseline.json`.
