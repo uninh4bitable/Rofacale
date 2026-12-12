@@ -93,8 +93,19 @@ QtObject {
     readonly property bool raster: Style.raster
     readonly property color _rasterSeed: Qt.color(wallpaperPrimary)
     readonly property real rasterHue: crimsonWallpaper || _rasterSeed.hslHue < 0 ? 0.994 : _rasterSeed.hslHue
+    // Matugen always proposes a coloured primary, even for a grey photo, so how colourful the
+    // wallpaper really is comes from wallpaper-palette.py (mean saturation of its lit pixels).
+    // 0 = as colourful as matugen's hue says; 1 = a grey wallpaper: no tint, and text and accent
+    // lift toward light grey so they still part from each other and from the face (the VXWM
+    // captures). Crimson is never neutral. A file without the figure (older cache) changes nothing.
+    readonly property real wallpaperColourfulness: {
+        const m = /colourfulness=([0-9.]+)/.exec(wallpaperPalette.text())
+        return m ? Number(m[1]) : -1
+    }
+    readonly property real rasterNeutral: crimsonWallpaper || wallpaperColourfulness < 0 ? 0
+        : 1 - Math.max(0, Math.min(1, (wallpaperColourfulness - 0.04) * 2.5))
     readonly property real rasterChroma: crimsonWallpaper ? 1
-        : Math.max(0.3, Math.min(1, _rasterSeed.hslSaturation * 1.6))
+        : Math.max(0.3, Math.min(1, _rasterSeed.hslSaturation * 1.6)) * (1 - rasterNeutral)
     function rasterTone(s, l, a) {
         return Qt.hsla(rasterHue, Math.min(1, s * rasterChroma), l, a === undefined ? 1 : a)
     }
@@ -102,10 +113,10 @@ QtObject {
     readonly property color rasterFace: rasterTone(0.55, 0.075)
     readonly property color rasterFaceRaised: rasterTone(0.60, 0.12)
     readonly property color rasterDeep: rasterTone(0.66, 0.21)
-    readonly property color rasterMuted: rasterTone(0.60, 0.38)
-    readonly property color rasterSecondary: rasterTone(0.66, 0.47)
-    readonly property color rasterText: rasterTone(0.73, 0.555)
-    readonly property color rasterAccent: rasterTone(0.96, 0.60)
+    readonly property color rasterMuted: rasterTone(0.60, 0.38 + 0.10 * rasterNeutral)
+    readonly property color rasterSecondary: rasterTone(0.66, 0.47 + 0.16 * rasterNeutral)
+    readonly property color rasterText: rasterTone(0.73, 0.555 + 0.22 * rasterNeutral)
+    readonly property color rasterAccent: rasterTone(0.96, 0.60 + 0.32 * rasterNeutral)
     // Urgency stays red-orange on every hue, so it still reads as a warning on a green raster.
     readonly property color rasterUrgent: Qt.hsla(0.012, 1.0, 0.68, 1)
 
@@ -141,7 +152,7 @@ QtObject {
         printErrors: false
         onFileChanged: reload()
     }
-    readonly property bool crimsonWallpaper: wallpaperPalette.text().trim() === "crimson"
+    readonly property bool crimsonWallpaper: wallpaperPalette.text().trim().split(" ")[0] === "crimson"
     // The crimson face at its design alpha. Inset cards and the calendar use it as is; panel faces
     // go through crimsonFaceAlpha so the glass opacity setting still applies.
     readonly property color crimsonBase: Qt.rgba(7 / 255, 6 / 255, 8 / 255, 0.68)

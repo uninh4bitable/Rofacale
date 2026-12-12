@@ -41,7 +41,7 @@ Item {
         anchors.fill: parent
         radius: Theme.Style.radius(root.scaled(13))
         property color accent: root.urgent
-            ? Qt.rgba(0.95, 0.40, 0.45, 1)
+            ? (Theme.Style.raster && root.theme ? root.theme.rasterUrgent : Qt.rgba(0.95, 0.40, 0.45, 1))
             : (root.theme ? root.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
         color: root.urgent
             ? Qt.rgba(accent.r, accent.g, accent.b, pillHover.containsMouse ? 0.42 : 0.32)

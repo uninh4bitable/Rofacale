@@ -20,7 +20,7 @@ Item {
         && batteryManager.percentage <= batteryManager.warnThresholds[0]
     readonly property color tint: {
         if (charging) return theme && theme.glowPrimary ? theme.glowPrimary : Qt.rgba(0.55, 0.85, 1.0, 1.0)
-        if (low) return Qt.rgba(0.95, 0.45, 0.50, 1.0)
+        if (low) return Theme.Style.raster && theme ? theme.rasterUrgent : Qt.rgba(0.95, 0.45, 0.50, 1.0)
         return theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
     }
     readonly property real restOpacity: low ? 1.0 : 0.6

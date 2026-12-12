@@ -309,7 +309,10 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "×"
-                        color: Qt.rgba(0.95, 0.55, 0.65, closeArea.containsMouse ? 1.0 : 0.6)
+                        // Raster draws it in the theme's ink (a pink cross stays pink on every palette).
+                        color: Theme.Style.raster && theme
+                            ? Qt.alpha(closeArea.containsMouse ? theme.accent : theme.textSecondary, closeArea.containsMouse ? 1.0 : 0.8)
+                            : Qt.rgba(0.95, 0.55, 0.65, closeArea.containsMouse ? 1.0 : 0.6)
                         font.pixelSize: modeManager.scale(18)
                         font.weight: Font.Medium
                         Behavior on color { ColorAnimation { duration: Theme.Motion.fast; easing.type: Easing.OutCubic } }
