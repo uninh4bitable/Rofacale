@@ -14,11 +14,15 @@ MAX_RESPAWNS=3
 # session_lock_blur is a bool, so softening the lock's blur means the global radius.
 BLUR_SCALE="${MUGEN_LOCK_BLUR:-0.5}"
 
+is_lilith() { [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; }
+
 read_blur_int() {
+  is_lilith && return
   hyprctl getoption "decoration:blur:$1" 2>/dev/null | awk '/^int:/{print $2}'
 }
 
 set_blur() {
+  is_lilith && return
   hyprctl eval \
     "hl.config({ decoration = { blur = { size = $1, passes = $2 } } })" \
     >/dev/null 2>&1
@@ -99,7 +103,7 @@ if [[ "${1:-}" == "--watch" ]]; then
   done
   "$runner" -c mugen-shell ipc call bar restore >/dev/null 2>&1
   # A crash leaves session_lock_blur on, and the next lock would start blurred.
-  hyprctl eval 'hl.config({ misc = { session_lock_blur = false } })' >/dev/null 2>&1
+  is_lilith || hyprctl eval 'hl.config({ misc = { session_lock_blur = false } })' >/dev/null 2>&1
   [[ -n "${3:-}" && -n "${4:-}" ]] && set_blur "$3" "$4"
   rm -f "$PID_FILE"
   exit 0

@@ -30,7 +30,7 @@ Rectangle {
 
     width: columns * 100 + 48
     height: 26 + 40 + 14 + rows * 110 + 20
-    radius: 24
+    radius: Theme.Style.radius(24)
     color: panel.theme ? panel.theme.popupFace : Qt.rgba(13 / 255, 8 / 255, 26 / 255, 0.92)
     border.width: 1
     border.color: panel.theme ? panel.theme.surfaceBorder : Qt.rgba(0.70, 0.65, 0.90, 0.3)
@@ -56,7 +56,7 @@ Rectangle {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -3
             text: panel.group ? panel.group.name : ""
-            font.family: panel.typo ? panel.typo.fontFamily : "M PLUS 2"
+            font.family: panel.typo ? panel.typo.fontFamily : Theme.Style.font
             font.pixelSize: 20
             color: panel.theme ? panel.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
             selectionColor: panel.theme ? Qt.rgba(panel.theme.accent.r, panel.theme.accent.g, panel.theme.accent.b, 0.35) : Qt.rgba(0.65, 0.55, 0.85, 0.35)
@@ -84,7 +84,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
             height: 2
-            radius: 1
+            radius: Theme.Style.radius(1)
             color: panel.theme ? panel.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
             opacity: groupNameInput.activeFocus ? 0.75 : (groupNameHover.hovered ? 0.3 : 0.0)
 

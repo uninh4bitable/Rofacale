@@ -47,13 +47,13 @@ Row {
                 maskSource: Rectangle {
                     width: image.width
                     height: image.height
-                    radius: root.modeManager.scale(12)
+                    radius: Theme.Style.radius(root.modeManager.scale(12))
                 }
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: root.modeManager.scale(12)
+                radius: Theme.Style.radius(root.modeManager.scale(12))
                 visible: !thumb.isImage || image.status === Image.Error
                 color: root.theme ? root.theme.surfaceInsetCard : Qt.rgba(0.12, 0.12, 0.18, 0.95)
 
@@ -68,13 +68,13 @@ Row {
                     wrapMode: Text.WrapAnywhere
                     color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.6)
                     font.pixelSize: root.modeManager.scale(10)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: root.modeManager.scale(12)
+                radius: Theme.Style.radius(root.modeManager.scale(12))
                 color: "transparent"
                 border.width: 1
                 border.color: root.theme ? root.theme.chipInactiveBorder : Qt.rgba(0.55, 0.55, 0.68, 0.25)
@@ -86,7 +86,7 @@ Row {
                 anchors.margins: -root.modeManager.scale(3)
                 width: root.modeManager.scale(18)
                 height: width
-                radius: width / 2
+                radius: Theme.Style.radius(width / 2)
                 visible: root.removable
                 color: root.theme ? root.theme.surfaceInsetCard : Qt.rgba(0.12, 0.12, 0.18, 0.95)
                 border.width: 1
@@ -100,7 +100,7 @@ Row {
                     text: "✕"
                     color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                     font.pixelSize: root.modeManager.scale(9)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 HoverHandler {

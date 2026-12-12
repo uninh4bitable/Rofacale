@@ -19,7 +19,7 @@ Rectangle {
 
     width: chipRow.implicitWidth + hPadding
     height: chipHeight
-    radius: height / 2
+    radius: Theme.Style.radius(height / 2)
     color: selected
         ? (theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.45) : Qt.rgba(0.65, 0.55, 0.85, 0.45))
         : (chipMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
@@ -40,7 +40,7 @@ Rectangle {
             text: chip.label
             color: chip.theme ? chip.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
             font.pixelSize: chip.fontSize
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         UI.SvgIcon {

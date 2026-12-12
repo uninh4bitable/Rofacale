@@ -31,7 +31,7 @@ Item {
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         height: 6
-        radius: 3
+        radius: Theme.Style.radius(3)
         color: root.theme ? Qt.rgba(root.theme.textFaint.r, root.theme.textFaint.g, root.theme.textFaint.b, 0.2) : Qt.rgba(0.62, 0.62, 0.72, 0.2)
 
         Rectangle {
@@ -39,7 +39,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * root._ratio
             height: parent.height
-            radius: parent.radius
+            radius: Theme.Style.radius(parent.radius)
             color: root.theme ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
         }
 
@@ -47,7 +47,7 @@ Item {
             id: handle
             width: 16
             height: 16
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             anchors.verticalCenter: parent.verticalCenter
             x: (parent.width - width) * root._ratio
             color: root.theme ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.95)
@@ -91,7 +91,7 @@ Item {
         text: root.display
         color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
         font.pixelSize: 11
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         opacity: 0.85
     }
 }

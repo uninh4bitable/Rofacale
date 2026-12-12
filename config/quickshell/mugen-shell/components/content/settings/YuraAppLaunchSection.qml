@@ -16,7 +16,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -280,7 +280,7 @@ Rectangle {
                 text: "Pick which installed apps Yura may open. Empty list = Yura can't open anything (safest default). Shell metacharacters (; | & $ etc.) are always rejected, so even an allowed app can't be tricked into running side commands."
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.65
                 wrapMode: Text.WordWrap
             }
@@ -312,7 +312,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 28
             color: "transparent"
-            radius: 8
+            radius: Theme.Style.radius(8)
             border.width: 1
             border.color: filterInput.activeFocus
                 ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -328,7 +328,7 @@ Rectangle {
                 color: section.theme ? section.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                 selectionColor: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 onTextChanged: section.filterText = text
@@ -347,7 +347,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 260
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: section.theme ? section.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
             border.width: 1
             border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -384,7 +384,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 96
                 Layout.preferredHeight: 28
-                radius: 14
+                radius: Theme.Style.radius(14)
                 enabled: section.canSave
                 color: saveMouse.containsMouse ? Qt.rgba(0.45, 0.65, 0.90, 0.45) : Qt.rgba(0.45, 0.65, 0.90, 0.3)
                 opacity: section.canSave ? 1.0 : 0.5
@@ -395,7 +395,7 @@ Rectangle {
                     text: section.saving ? "…" : "Save & Apply"
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
 

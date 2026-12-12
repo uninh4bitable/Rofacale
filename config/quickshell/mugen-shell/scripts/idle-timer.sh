@@ -24,13 +24,12 @@ case "$KIND" in
         RESUME_CMD=""
         ;;
     dpms)
-        if [[ "$IS_LUA" == "1" ]]; then
-            TIMEOUT_CMD='hyprctl dispatch '\''hl.dsp.dpms({ action = "disable" })'\'''
-            RESUME_CMD='hyprctl dispatch '\''hl.dsp.dpms({ action = "enable" })'\'''
-        else
-            TIMEOUT_CMD="hyprctl dispatch dpms off"
-            RESUME_CMD="hyprctl dispatch dpms on"
-        fi
+        # hypridle.conf serves both the Hyprland and the Lilith session, so the listener goes
+        # through dpms.sh, which picks the compositor when it runs.
+        # shellcheck disable=SC2016  # $HOME is for hypridle to expand, not this shell.
+        TIMEOUT_CMD='$HOME/.config/quickshell/mugen-shell/scripts/dpms.sh off'
+        # shellcheck disable=SC2016
+        RESUME_CMD='$HOME/.config/quickshell/mugen-shell/scripts/dpms.sh on'
         ;;
     *)
         echo "unknown kind: $KIND (expected suspend or dpms)" >&2
@@ -49,6 +48,8 @@ case "$KIND" in
             "on-resume = hyprctl dispatch dpms on"
             'on-timeout = hyprctl dispatch '"'"'hl.dsp.dpms({ action = "disable" })'"'"''
             'on-resume = hyprctl dispatch '"'"'hl.dsp.dpms({ action = "enable" })'"'"''
+            'on-timeout = $HOME/.config/quickshell/mugen-shell/scripts/dpms.sh off'
+            'on-resume = $HOME/.config/quickshell/mugen-shell/scripts/dpms.sh on'
         )
         ;;
 esac

@@ -256,7 +256,7 @@ Item {
         anchors.topMargin: 4
         text: button.label
         font.pixelSize: modeManager.scale(10)
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         color: Qt.rgba(1, 1, 1, 0.7)
         z: 1
         

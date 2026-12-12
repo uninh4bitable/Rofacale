@@ -120,7 +120,7 @@ Item {
 
         implicitWidth: pillRow.implicitWidth + root.modeManager.scale(30)
         implicitHeight: root.modeManager.scale(30)
-        radius: height / 2
+        radius: Theme.Style.radius(height / 2)
         color: outlined
             ? (pillMouse.containsMouse && enabled ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
             : Qt.rgba(tint.r, tint.g, tint.b, pillMouse.containsMouse && enabled ? 0.34 : 0.22)
@@ -151,7 +151,7 @@ Item {
                 color: pill.outlined ? root.textSecondary : root.textPrimary
                 font.pixelSize: root.modeManager.scale(13)
                 font.weight: Font.Medium
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.5
             }
         }
@@ -252,7 +252,7 @@ Item {
                 text: "screen recorder"
                 color: root.textPrimary
                 font.pixelSize: modeManager.scale(17)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Light
                 font.letterSpacing: 1.5
                 glowColor: Qt.rgba(root.glow.r, root.glow.g, root.glow.b, 0.55)
@@ -271,7 +271,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: modeManager.scale(6)
                     Layout.preferredHeight: modeManager.scale(6)
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     visible: root.idleStatusIsError
                     color: root.theme ? root.theme.danger : root.recordRed
                 }
@@ -282,7 +282,7 @@ Item {
                     text: root.idleStatus
                     color: root.idleStatusIsError ? (root.theme ? root.theme.danger : root.recordRed) : root.textSecondary
                     font.pixelSize: modeManager.scale(11)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.4
                     elide: Text.ElideRight
                     Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -303,7 +303,7 @@ Item {
                     anchors.centerIn: parent
                     width: modeManager.scale(10)
                     height: width
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     color: root.recordRed
                 }
             }
@@ -393,7 +393,7 @@ Item {
                         anchors.centerIn: parent
                         width: modeManager.scale(8)
                         height: width
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: root.recState === "paused" ? root.pausedTint : root.recordRed
                         opacity: root.recState === "recording" || root.recState === "paused" ? 1 : 0
                         scale: breath
@@ -453,7 +453,7 @@ Item {
                     color: root.recState === "paused" ? root.pausedTint
                         : root.recState === "recording" ? root.recordRed : root.textSecondary
                     font.pixelSize: modeManager.scale(11)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                     font.letterSpacing: 1.5
                     Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -467,7 +467,7 @@ Item {
                 opacity: root.recState === "recording" ? 1 : 0.55
                 font.pixelSize: modeManager.scale(28)
                 font.weight: Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 1
                 // Tabular figures, so the clock does not shuffle sideways every second.
                 font.features: { "tnum": 1 }
@@ -481,7 +481,7 @@ Item {
                 color: root.textFaint
                 opacity: 0.85
                 font.pixelSize: modeManager.scale(10)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.4
             }
 
@@ -506,7 +506,7 @@ Item {
                             Rectangle {
                                 width: Math.max(2, modeManager.scale(3))
                                 height: modeManager.scale(11)
-                                radius: width / 2
+                                radius: Theme.Style.radius(width / 2)
                                 color: root.textPrimary
                             }
                         }
@@ -544,7 +544,7 @@ Item {
                         anchors.centerIn: parent
                         width: modeManager.scale(10)
                         height: width
-                        radius: modeManager.scale(2.5)
+                        radius: Theme.Style.radius(modeManager.scale(2.5))
                         color: root.recordRed
                     }
                 }

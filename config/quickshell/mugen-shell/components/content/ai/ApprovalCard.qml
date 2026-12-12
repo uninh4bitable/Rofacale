@@ -18,7 +18,7 @@ Rectangle {
     opacity: visible ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.Motion.fast; easing.type: Easing.OutCubic } }
 
-    radius: confirmCard.modeManager.scale(16)
+    radius: Theme.Style.radius(confirmCard.modeManager.scale(16))
     color: confirmCard.theme ? confirmCard.theme.popupFace : Qt.rgba(0.07, 0.06, 0.11, 0.97)
     border.width: 1
     border.color: Qt.rgba(0.95, 0.74, 0.42, 0.55)
@@ -61,7 +61,7 @@ Rectangle {
         anchors.leftMargin: confirmCard.radius
         anchors.bottomMargin: confirmCard.modeManager.scale(2)
         height: confirmCard.modeManager.scale(2)
-        radius: height / 2
+        radius: Theme.Style.radius(height / 2)
         visible: confirmCard.expiresAt > 0
         width: confirmCard.remainingFraction * (confirmCard.width - confirmCard.radius * 2)
         color: Qt.rgba(0.95, 0.74, 0.42, 0.75)
@@ -89,7 +89,7 @@ Rectangle {
                 text: "Approval needed"
                 color: confirmCard.theme ? confirmCard.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                 font.pixelSize: confirmCard.modeManager.scale(13)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
                 font.letterSpacing: 0.3
             }
@@ -100,7 +100,7 @@ Rectangle {
                 visible: confirmCard.serverName !== ""
                 Layout.preferredHeight: confirmCard.modeManager.scale(18)
                 Layout.preferredWidth: serverTag.implicitWidth + confirmCard.modeManager.scale(14)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: confirmCard.theme ? Qt.rgba(confirmCard.theme.accent.r, confirmCard.theme.accent.g, confirmCard.theme.accent.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22)
 
                 Text {
@@ -110,7 +110,7 @@ Rectangle {
                     text: confirmCard.serverName
                     color: confirmCard.theme ? confirmCard.theme.textSecondary : Qt.rgba(0.82, 0.80, 0.90, 0.9)
                     font.pixelSize: confirmCard.modeManager.scale(10)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
             }
         }
@@ -121,7 +121,7 @@ Rectangle {
             text: "Yura wants to run " + confirmCard.toolName
             color: confirmCard.theme ? confirmCard.theme.textSecondary : Qt.rgba(0.80, 0.80, 0.88, 0.88)
             font.pixelSize: confirmCard.modeManager.scale(12)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             wrapMode: Text.WordWrap
         }
 
@@ -131,7 +131,7 @@ Rectangle {
             Layout.preferredHeight: confirmCard.target !== ""
                 ? targetText.implicitHeight + confirmCard.modeManager.scale(16)
                 : Math.min(argCol.implicitHeight, confirmCard.modeManager.scale(150)) + confirmCard.modeManager.scale(16)
-            radius: confirmCard.modeManager.scale(10)
+            radius: Theme.Style.radius(confirmCard.modeManager.scale(10))
             color: Qt.rgba(0, 0, 0, 0.22)
 
             Text {
@@ -145,7 +145,7 @@ Rectangle {
                 text: confirmCard.target
                 color: confirmCard.theme ? confirmCard.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                 font.pixelSize: confirmCard.modeManager.scale(12)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 wrapMode: Text.Wrap
             }
 
@@ -177,7 +177,7 @@ Rectangle {
                                 text: argRow.modelData
                                 color: confirmCard.theme ? confirmCard.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.75)
                                 font.pixelSize: confirmCard.modeManager.scale(10)
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.letterSpacing: 0.4
                             }
 
@@ -187,7 +187,7 @@ Rectangle {
                                 text: Theme.ChatText.toolArgumentText(confirmCard.pc.arguments[argRow.modelData])
                                 color: confirmCard.theme ? confirmCard.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                                 font.pixelSize: confirmCard.modeManager.scale(12)
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -206,7 +206,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: confirmCard.modeManager.scale(86)
                 Layout.preferredHeight: confirmCard.modeManager.scale(32)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: denyMouse.containsMouse ? Qt.rgba(0.85, 0.42, 0.42, 0.30) : Qt.rgba(0.85, 0.42, 0.42, 0.15)
                 border.width: 1
                 border.color: Qt.rgba(0.88, 0.50, 0.50, 0.45)
@@ -217,7 +217,7 @@ Rectangle {
                     text: "Deny"
                     color: Qt.rgba(0.96, 0.79, 0.79, 0.95)
                     font.pixelSize: confirmCard.modeManager.scale(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 MouseArea {
@@ -232,7 +232,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: confirmCard.modeManager.scale(100)
                 Layout.preferredHeight: confirmCard.modeManager.scale(32)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: approveMouse.containsMouse
                     ? (confirmCard.theme ? Qt.rgba(confirmCard.theme.accent.r, confirmCard.theme.accent.g, confirmCard.theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                     : (confirmCard.theme ? Qt.rgba(confirmCard.theme.accent.r, confirmCard.theme.accent.g, confirmCard.theme.accent.b, 0.34) : Qt.rgba(0.65, 0.55, 0.85, 0.34))
@@ -245,7 +245,7 @@ Rectangle {
                     text: "Approve"
                     color: confirmCard.theme ? confirmCard.theme.textPrimary : Qt.rgba(0.96, 0.95, 1.0, 0.98)
                     font.pixelSize: confirmCard.modeManager.scale(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
 

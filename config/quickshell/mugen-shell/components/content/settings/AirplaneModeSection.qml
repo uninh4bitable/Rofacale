@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../common" as Common
+import "../../../lib" as Theme
 
 Rectangle {
     id: section
@@ -14,7 +15,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
 

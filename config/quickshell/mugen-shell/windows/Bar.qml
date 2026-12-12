@@ -33,10 +33,20 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell"
     WlrLayershell.layer: WlrLayer.Overlay
 
-    readonly property var hyprMonitor: barWindow.screen
+    readonly property var hyprMonitor: barWindow.screen && !Theme.Lilith.active
         ? Hyprland.monitorFor(barWindow.screen)
         : null
-    readonly property bool fullscreenActive: hyprMonitor && hyprMonitor.activeWorkspace
+    // Under Lilith: a fullscreen window shown on this output's active tags.
+    readonly property bool lilithFullscreen: {
+        if (!Theme.Lilith.active || !barWindow.screen) return false
+        const out = Theme.Lilith.outputNamed(barWindow.screen.name)
+        if (!out) return false
+        for (const c of Theme.Lilith.clients)
+            if (c.fullscreen && c.output === out.name && (c.tags & out.active)) return true
+        return false
+    }
+    readonly property bool fullscreenActive: Theme.Lilith.active ? lilithFullscreen
+        : hyprMonitor && hyprMonitor.activeWorkspace
         ? hyprMonitor.activeWorkspace.hasFullscreen
         : false
     readonly property bool fullscreenHidden: fullscreenActive && modeManager.isMode("normal")
@@ -584,9 +594,10 @@ PanelWindow {
 
             z: 0
             baseRadius: settingsManager.barRadius
-            // No outline on any theme: the tray menu grows out of this shape and cannot carry it, so a
-            // border vanished whenever the tray opened (user decision 2026-12-10).
-            showBorder: false
+            // No outline on the glass themes: the tray menu grows out of this shape and cannot carry
+            // it, so a border vanished whenever the tray opened (user decision 2026-12-10). The
+            // raster style is defined by its 1 px frame, and its tray extension is square.
+            showBorder: Theme.Style.raster
             baseColor: theme.configuredFace
             // Module backdrops follow their setting in every palette; only Game Mode drops them.
             moduleBackground: Theme.Motion.gameMode ? null : modeManager.currentSurfaceBackground
@@ -620,7 +631,7 @@ PanelWindow {
                 }
             }
 
-            opacity: surface.matte ? 1 : barBody.height > modeManager.normalBarSize.height ? 0.95 : 0.85
+            opacity: surface.matte || surface.raster ? 1 : barBody.height > modeManager.normalBarSize.height ? 0.95 : 0.85
 
             Behavior on opacity {
                 NumberAnimation {
@@ -757,6 +768,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             z: 1.5
             settingsManager: settingsManager
+            theme: theme
             activeColor: theme.glowPrimary
             // Workspaces' own default assumes a dark face; the dark value here is the one it ships with.
             emptyColor: theme.onLightSurface ? Qt.rgba(0.20, 0.20, 0.24, 0.95)

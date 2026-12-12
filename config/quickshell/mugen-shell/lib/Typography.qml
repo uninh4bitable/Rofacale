@@ -3,8 +3,8 @@ import QtQuick
 QtObject {
     id: typography
 
-    property string fontFamily: "M PLUS 2"
-    property string codeFamily: "M PLUS 1 Code"
+    property string fontFamily: Style.font
+    property string codeFamily: Style.codeFont
 
     property real scale: 1.0
 

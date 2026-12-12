@@ -46,7 +46,7 @@ Item {
         layer.enabled: inputField.activeFocus
         layer.effect: Glow {
             samples: 18
-            radius: 8
+            radius: Theme.Style.radius(8)
             spread: 0.3
             color: inputBar.theme ? Qt.rgba(inputBar.theme.glowPrimary.r, inputBar.theme.glowPrimary.g, inputBar.theme.glowPrimary.b, 0.6) : Qt.rgba(0.65, 0.55, 0.85, 0.6)
             transparentBorder: true
@@ -80,7 +80,7 @@ Item {
             elide: Text.ElideRight
             color: inputBar.theme ? inputBar.theme.danger : Qt.rgba(0.95, 0.55, 0.65, 1.0)
             font.pixelSize: inputBar.modeManager.scale(11)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
     }
 
@@ -138,7 +138,7 @@ Item {
             width: inputFlick.width
             color: inputBar.theme ? inputBar.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
             font.pixelSize: inputBar.modeManager.scale(15)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.letterSpacing: 0.3
             selectByMouse: true
             wrapMode: TextEdit.Wrap
@@ -197,7 +197,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             color: attachHover.hovered
                 ? (inputBar.theme ? Qt.rgba(inputBar.theme.glowSecondary.r, inputBar.theme.glowSecondary.g, inputBar.theme.glowSecondary.b, 0.32) : Qt.rgba(0.55, 0.75, 0.85, 0.32))
                 : "transparent"
@@ -245,7 +245,7 @@ Item {
             anchors.centerIn: parent
             width: parent.width
             height: parent.height
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             color: sendMouse.containsMouse
                 ? (inputBar.theme ? Qt.rgba(inputBar.theme.glowPrimary.r, inputBar.theme.glowPrimary.g, inputBar.theme.glowPrimary.b, 0.32) : Qt.rgba(0.65, 0.55, 0.85, 0.32))
                 : (inputBar.theme ? Qt.rgba(inputBar.theme.glowPrimary.r, inputBar.theme.glowPrimary.g, inputBar.theme.glowPrimary.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
@@ -258,7 +258,7 @@ Item {
             text: inputBar.streaming ? "■" : "↑"
             color: inputBar.theme ? inputBar.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
             font.pixelSize: inputBar.modeManager.scale(inputBar.streaming ? 12 : 16)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         MouseArea {

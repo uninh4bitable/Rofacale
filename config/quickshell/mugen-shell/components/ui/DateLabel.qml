@@ -1,4 +1,5 @@
 import QtQuick
+import "../../lib" as Theme
 
 Text {
     id: dateText
@@ -17,7 +18,7 @@ Text {
 
     color: theme ? theme.textPrimaryBright : Qt.rgba(0.96, 0.96, 1.0, 0.90)
 
-    font.family: typo ? typo.clockStyle.family : "M PLUS 2"
+    font.family: typo ? typo.clockStyle.family : Theme.Style.font
     font.pixelSize: {
         const base = typo ? typo.clockStyle.size : 14
         const scaled = base * fontScale

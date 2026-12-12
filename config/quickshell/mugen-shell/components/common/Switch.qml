@@ -12,7 +12,7 @@ Rectangle {
     
     width: 52
     height: 30
-    radius: height / 2
+    radius: Theme.Style.radius(height / 2)
     color: checked 
         ? (theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.5) : Qt.rgba(0.65, 0.55, 0.85, 0.5))
         : (theme ? Qt.rgba(theme.textFaint.r, theme.textFaint.g, theme.textFaint.b, 0.2) : Qt.rgba(0.62, 0.62, 0.72, 0.2))
@@ -33,7 +33,7 @@ Rectangle {
         id: thumb
         width: 24
         height: 24
-        radius: width / 2
+        radius: Theme.Style.radius(width / 2)
         anchors.verticalCenter: parent.verticalCenter
         x: checked ? parent.width - width - 3 : 3
         color: checked
@@ -44,7 +44,7 @@ Rectangle {
             anchors.centerIn: parent
             width: parent.width + 4
             height: parent.height + 4
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             color: "transparent"
             border.width: 1
             border.color: checked && theme

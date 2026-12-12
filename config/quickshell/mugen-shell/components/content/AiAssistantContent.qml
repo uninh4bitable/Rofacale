@@ -265,7 +265,7 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.preferredHeight: modeManager.scale(40)
                 Layout.alignment: Qt.AlignVCenter
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: Qt.rgba(0.04, 0.03, 0.10, 0.55)
                 border.color: inputField.activeFocus
                     ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
@@ -285,7 +285,7 @@ FocusScope {
                         ? (root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.92))
                         : (root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                     font.pixelSize: modeManager.scale(14)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                     selectByMouse: true
                     clip: true
@@ -378,7 +378,7 @@ FocusScope {
                         font.pixelSize: root.isThinking
                             ? modeManager.scale(15)
                             : parent.font.pixelSize
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: Font.Light
                         font.letterSpacing: root.isThinking ? 1.2 : 0.3
                         font.italic: !(root.responseDisplay.length > 0 && !root.isThinking)
@@ -434,7 +434,7 @@ FocusScope {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: sendMouse.containsMouse
                             ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4))
                             : (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
@@ -447,7 +447,7 @@ FocusScope {
                         text: root.streaming ? "■" : "→"
                         color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                         font.pixelSize: modeManager.scale(root.streaming ? 11 : 14)
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     MouseArea {
@@ -471,7 +471,7 @@ FocusScope {
 
                 Ai.ConfirmStrip {
                     anchors.fill: parent
-                    radius: parent.radius
+                    radius: Theme.Style.radius(parent.radius)
                     modeManager: root.modeManager
                     theme: root.theme
                     pendingConfirm: root.pendingConfirm

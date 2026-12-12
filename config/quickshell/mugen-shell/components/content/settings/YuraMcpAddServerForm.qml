@@ -22,7 +22,7 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredHeight: addForm.implicitHeight + 20
-    radius: 10
+    radius: Theme.Style.radius(10)
     color: form.theme ? form.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
     border.width: 1
     border.color: form.theme ? form.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -55,14 +55,14 @@ Rectangle {
                     text: fieldRow.modelData.label
                     color: form.theme ? form.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 28
                     color: "transparent"
-                    radius: 8
+                    radius: Theme.Style.radius(8)
                     border.width: 1
                     border.color: fieldInput.activeFocus
                         ? (form.theme ? form.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -80,7 +80,7 @@ Rectangle {
                         color: form.theme ? form.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                         selectionColor: form.theme ? Qt.rgba(form.theme.glowPrimary.r, form.theme.glowPrimary.g, form.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
                         onTextChanged: form.fieldEdited(fieldRow.modelData.key, text)
@@ -93,7 +93,7 @@ Rectangle {
                             text: fieldRow.modelData.hint
                             color: form.theme ? form.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.45)
                             font.pixelSize: 10
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             opacity: 0.5
                             elide: Text.ElideRight
                         }
@@ -107,7 +107,7 @@ Rectangle {
             text: "Env (optional) — KEY=value per line. Stored as plaintext in config.toml; use ${VAR} to read a secret from the environment instead."
             color: form.theme ? form.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.7
             wrapMode: Text.WordWrap
         }
@@ -116,7 +116,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 60
             color: "transparent"
-            radius: 8
+            radius: Theme.Style.radius(8)
             border.width: 1
             border.color: envInput.activeFocus
                 ? (form.theme ? form.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -135,7 +135,7 @@ Rectangle {
                     color: form.theme ? form.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                     selectionColor: form.theme ? Qt.rgba(form.theme.glowPrimary.r, form.theme.glowPrimary.g, form.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                     font.pixelSize: 10
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: TextEdit.Wrap
                     background: null
                     padding: 0

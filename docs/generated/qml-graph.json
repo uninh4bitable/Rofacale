@@ -637,6 +637,12 @@
    "via": "import"
   },
   {
+   "from": "components/bar/left/LauncherButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/left/MusicButton.qml",
    "rel": "instantiates",
    "to": "components/common/BarVisualizer.qml",
@@ -679,6 +685,12 @@
    "via": "import"
   },
   {
+   "from": "components/bar/left/MusicButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/left/ScreenRecordButton.qml",
    "rel": "instantiates",
    "to": "components/common/IconButton.qml",
@@ -706,6 +718,12 @@
    "from": "components/bar/left/ScreenRecordButton.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/left/ScreenRecordButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -715,6 +733,12 @@
    "via": "import"
   },
   {
+   "from": "components/bar/left/TimerPill.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/left/VolumeIndicator.qml",
    "rel": "instantiates",
    "to": "components/common/ShakeRig.qml",
@@ -745,6 +769,12 @@
    "via": "import"
   },
   {
+   "from": "components/bar/left/VolumeIndicator.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/left/WallpaperButton.qml",
    "rel": "instantiates",
    "to": "components/common/IconButton.qml",
@@ -766,6 +796,12 @@
    "from": "components/bar/left/WallpaperButton.qml",
    "rel": "references",
    "to": "components/common/WallpaperRig.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/left/WallpaperButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -784,6 +820,12 @@
    "from": "components/bar/left/WeatherIndicator.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/left/WeatherIndicator.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -850,6 +892,12 @@
    "from": "components/bar/right/BatteryIndicator.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/BatteryIndicator.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -886,6 +934,12 @@
    "from": "components/bar/right/BrightnessIndicator.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/BrightnessIndicator.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1021,9 +1075,21 @@
    "via": "import"
   },
   {
+   "from": "components/common/ActionButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/BarVisualizer.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/BarVisualizer.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1051,6 +1117,12 @@
    "via": "import"
   },
   {
+   "from": "components/common/BlobEffect.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/BluetoothRig.qml",
    "rel": "instantiates",
    "to": "components/common/RigPart.qml",
@@ -1105,6 +1177,12 @@
    "via": "import"
   },
   {
+   "from": "components/common/Chip.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/ChoiceChips.qml",
    "rel": "instantiates",
    "to": "components/common/Chip.qml",
@@ -1114,6 +1192,12 @@
    "from": "components/common/CrossfadeArt.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/CrossfadeArt.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1135,9 +1219,21 @@
    "via": "import"
   },
   {
+   "from": "components/common/GlowSvgIcon.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/GlowText.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/GlowText.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1156,6 +1252,12 @@
    "from": "components/common/IconButton.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/IconButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1180,6 +1282,12 @@
    "from": "components/common/ModuleBackdrop.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/ModuleBackdrop.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1231,6 +1339,12 @@
    "via": "import"
   },
   {
+   "from": "components/common/RippleRings.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/ScreenshotRig.qml",
    "rel": "instantiates",
    "to": "components/common/RigPart.qml",
@@ -1246,6 +1360,12 @@
    "from": "components/common/ScreenshotRig.qml",
    "rel": "singleton",
    "to": "lib/Rig.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/SectionTitle.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1255,6 +1375,18 @@
    "via": "import"
   },
   {
+   "from": "components/common/SegmentedControl.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/SettingLabel.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/ShakeRig.qml",
    "rel": "instantiates",
    "to": "components/common/RigPart.qml",
@@ -1273,10 +1405,22 @@
    "via": "import"
   },
   {
+   "from": "components/common/Slider.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/SliderRow.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
    "via": "same-dir"
+  },
+  {
+   "from": "components/common/SliderRow.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
   },
   {
    "from": "components/common/SquashRig.qml",
@@ -1303,9 +1447,21 @@
    "via": "import"
   },
   {
+   "from": "components/common/SubtleButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/common/Switch.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/common/Switch.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1429,6 +1585,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/AiAssistantContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/AiAssistantFloatingContent.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -1579,6 +1741,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/AiAssistantFloatingContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/AlbumArtDisplay.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -1594,6 +1762,12 @@
    "from": "components/content/AlbumArtDisplay.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/AlbumArtDisplay.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1789,9 +1963,21 @@
    "via": "import"
   },
   {
+   "from": "components/content/BluetoothContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/BrightnessContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BrightnessContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1879,6 +2065,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/CalendarFloatingContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ClipboardContent.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -1918,6 +2110,12 @@
    "from": "components/content/ClipboardContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ClipboardContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -1951,6 +2149,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/DisplayContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/LauncherHome.qml",
    "rel": "instantiates",
    "to": "components/common/SectionTitle.qml",
@@ -2071,6 +2275,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/MusicPlayerContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/NotificationContent.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -2109,7 +2319,19 @@
   {
    "from": "components/content/NotificationContent.qml",
    "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationContent.qml",
+   "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2140,6 +2362,12 @@
    "from": "components/content/NotificationPopupContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationPopupContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2171,6 +2399,12 @@
    "rel": "instantiates",
    "to": "components/content/SymbioteSelector.qml",
    "via": "same-dir"
+  },
+  {
+   "from": "components/content/PowerProfileContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
   },
   {
    "from": "components/content/PowerProfileHighlight.qml",
@@ -2218,6 +2452,12 @@
    "from": "components/content/ScreenRecorderContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ScreenRecorderContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2737,6 +2977,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/TimerContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/VolumeContent.qml",
    "rel": "instantiates",
    "to": "components/common/BlobEffect.qml",
@@ -2846,6 +3092,12 @@
   },
   {
    "from": "components/content/WallpaperContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WallpaperContent.qml",
    "rel": "instantiates",
    "to": "lib/Typography.qml",
    "via": "import"
@@ -2854,6 +3106,12 @@
    "from": "components/content/WallpaperContent.qml",
    "rel": "references",
    "to": "lib/Typography.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WallpaperTile.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2893,6 +3151,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/WeatherContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/WiFiContent.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -2932,6 +3196,12 @@
    "from": "components/content/WiFiContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WiFiContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3133,6 +3403,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/ai/ApprovalCard.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ai/AttachmentThumbs.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
@@ -3142,6 +3418,12 @@
    "from": "components/content/ai/AttachmentThumbs.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/AttachmentThumbs.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3172,6 +3454,12 @@
    "from": "components/content/ai/ChatComposer.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/ChatComposer.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3211,6 +3499,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/ai/ChatMessage.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ai/CodeBlock.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -3226,6 +3520,12 @@
    "from": "components/content/ai/CodeBlock.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/CodeBlock.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3241,6 +3541,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/ai/ConfirmStrip.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ai/ConversationList.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -3271,6 +3577,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/ai/ConversationList.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ai/MessageActions.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -3286,6 +3598,12 @@
    "from": "components/content/ai/MessageActions.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/MessageActions.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3295,9 +3613,21 @@
    "via": "import"
   },
   {
+   "from": "components/content/ai/ModelSelector.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/ai/SuggestionChips.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/SuggestionChips.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3322,6 +3652,12 @@
    "from": "components/content/ai/ToolChips.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ai/ToolChips.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3349,6 +3685,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/bluetooth/AvailableDeviceItem.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/bluetooth/PairedDeviceItem.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -3367,7 +3709,25 @@
    "via": "import"
   },
   {
+   "from": "components/content/bluetooth/PairedDeviceItem.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/calendar/EventForm.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/calendar/EventForm.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/calendar/EventList.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -3375,7 +3735,7 @@
   {
    "from": "components/content/calendar/EventList.qml",
    "rel": "singleton",
-   "to": "lib/Motion.qml",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3388,6 +3748,12 @@
    "from": "components/content/calendar/MonthGrid.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/calendar/MonthGrid.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3457,9 +3823,27 @@
    "via": "import"
   },
   {
+   "from": "components/content/gallery/MediaGallery.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/launcher/LauncherDragGhost.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/launcher/LauncherGroupPanel.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/launcher/LauncherGroupPanel.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3493,6 +3877,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/AboutSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/AiBarModelSection.qml",
    "rel": "instantiates",
    "to": "lib/AiBackend.qml",
@@ -3508,6 +3898,12 @@
    "from": "components/content/settings/AiBarModelSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/AiBarModelSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3535,6 +3931,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/AirplaneModeSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/AnimationSection.qml",
    "rel": "instantiates",
    "to": "components/common/Switch.qml",
@@ -3550,6 +3952,12 @@
    "from": "components/content/settings/AnimationSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/AnimationSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3583,6 +3991,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/BarIconsSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/BarLayoutSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -3604,6 +4018,12 @@
    "from": "components/content/settings/BarLayoutSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/BarLayoutSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3631,6 +4051,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/BarSurfaceSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/BatteryPercentSection.qml",
    "rel": "instantiates",
    "to": "components/common/Switch.qml",
@@ -3640,6 +4066,12 @@
    "from": "components/content/settings/BatteryPercentSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/BatteryPercentSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3715,6 +4147,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/BluetoothSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/BlurSection.qml",
    "rel": "instantiates",
    "to": "components/common/ActionButton.qml",
@@ -3748,6 +4186,12 @@
    "from": "components/content/settings/BlurSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/BlurSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3757,6 +4201,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/CalendarWeekStartSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/ClockSection.qml",
    "rel": "instantiates",
    "to": "components/common/Switch.qml",
@@ -3769,6 +4219,18 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/ClockSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/ConnectivityList.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/ConnectivityRow.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -3778,12 +4240,24 @@
    "from": "components/content/settings/ConnectivityRow.qml",
    "rel": "references",
    "to": "components/ui/SvgIcon.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/ConnectivityRow.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
    "from": "components/content/settings/DateFormatSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/DateFormatSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3811,6 +4285,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/DisplayMonitorSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/DoNotDisturbSection.qml",
    "rel": "instantiates",
    "to": "components/common/Switch.qml",
@@ -3823,6 +4303,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/DoNotDisturbSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/IdlePowerSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -3832,6 +4318,12 @@
    "from": "components/content/settings/IdlePowerSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/IdlePowerSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3865,6 +4357,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/KeybindsSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/KnownNetworksSection.qml",
    "rel": "instantiates",
    "to": "components/common/ActionButton.qml",
@@ -3931,12 +4429,24 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/KnownNetworksSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/LauncherTerminalSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
   },
   {
+   "from": "components/content/settings/LauncherTerminalSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/LauncherTypeToSearchSection.qml",
    "rel": "instantiates",
    "to": "components/common/Switch.qml",
@@ -3946,6 +4456,12 @@
    "from": "components/content/settings/LauncherTypeToSearchSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/LauncherTypeToSearchSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -3961,6 +4477,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/LockScreenSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/LockTimerSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -3970,6 +4492,12 @@
    "from": "components/content/settings/LockTimerSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/LockTimerSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4021,6 +4549,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/ModuleBackgroundSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/NotificationTimeoutSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -4030,6 +4564,12 @@
    "from": "components/content/settings/NotificationTimeoutSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/NotificationTimeoutSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4039,6 +4579,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/ResetSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/SettingsFrame.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -4054,6 +4600,12 @@
    "from": "components/content/settings/SettingsFrame.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/SettingsFrame.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4063,6 +4615,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/SoundSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/ThemeSection.qml",
    "rel": "instantiates",
    "to": "components/common/SliderRow.qml",
@@ -4087,6 +4645,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/ThemeSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/TimerSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -4099,6 +4663,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/TimerSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/VolumeStepSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -4108,6 +4678,12 @@
    "from": "components/content/settings/VolumeStepSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/VolumeStepSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4144,6 +4720,12 @@
    "from": "components/content/settings/WallpaperDisplaySection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WallpaperDisplaySection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4156,6 +4738,12 @@
    "from": "components/content/settings/WallpaperPauseAppRow.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WallpaperPauseAppRow.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4173,6 +4761,12 @@
   {
    "from": "components/content/settings/WallpaperPauseAppsSection.qml",
    "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WallpaperPauseAppsSection.qml",
+   "rel": "singleton",
    "to": "lib/WallpaperRules.qml",
    "via": "import"
   },
@@ -4227,6 +4821,12 @@
   {
    "from": "components/content/settings/WallpaperPlaybackSection.qml",
    "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WallpaperPlaybackSection.qml",
+   "rel": "singleton",
    "to": "lib/WallpaperRules.qml",
    "via": "import"
   },
@@ -4267,6 +4867,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/WallpaperSlideshowSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/WallpaperTransitionSection.qml",
    "rel": "instantiates",
    "to": "components/common/ChoiceChips.qml",
@@ -4288,6 +4894,12 @@
    "from": "components/content/settings/WallpaperTransitionSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WallpaperTransitionSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4312,6 +4924,12 @@
    "from": "components/content/settings/WeatherSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WeatherSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4381,6 +4999,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/WifiSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/WorkspaceSection.qml",
    "rel": "instantiates",
    "to": "components/common/Slider.qml",
@@ -4390,6 +5014,12 @@
    "from": "components/content/settings/WorkspaceSection.qml",
    "rel": "references",
    "to": "components/common/Slider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/WorkspaceSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4438,6 +5068,12 @@
    "from": "components/content/settings/YuraAdvancedSection.qml",
    "rel": "references",
    "to": "lib/AiBackend.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraAdvancedSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4501,6 +5137,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraAppLaunchSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraAppRow.qml",
    "rel": "instantiates",
    "to": "components/content/settings/YuraPill.qml",
@@ -4510,6 +5152,12 @@
    "from": "components/content/settings/YuraAppRow.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraAppRow.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4531,6 +5179,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraEnabledSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraHistorySection.qml",
    "rel": "instantiates",
    "to": "components/common/SubtleButton.qml",
@@ -4585,9 +5239,21 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraHistorySection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraLanguagePicker.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraLanguagePicker.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4606,6 +5272,12 @@
    "from": "components/content/settings/YuraMcpAddServerForm.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraMcpAddServerForm.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4654,6 +5326,12 @@
    "from": "components/content/settings/YuraMcpExposeSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraMcpExposeSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4723,6 +5401,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraMcpSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraMcpServerRow.qml",
    "rel": "instantiates",
    "to": "components/content/settings/YuraPill.qml",
@@ -4732,6 +5416,12 @@
    "from": "components/content/settings/YuraMcpServerRow.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraMcpServerRow.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4759,9 +5449,21 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraMemorySection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraPanelSideSection.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraPanelSideSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4831,9 +5533,21 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraPersonalitySection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraPill.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraPill.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4867,9 +5581,27 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraProviderSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraSectionHeader.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraStatusText.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraStatusText.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4882,6 +5614,12 @@
    "from": "components/content/settings/YuraThinkingSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraThinkingSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4939,6 +5677,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/YuraToolCategoriesSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/YuraUiSection.qml",
    "rel": "instantiates",
    "to": "components/common/Chip.qml",
@@ -4972,6 +5716,12 @@
    "from": "components/content/settings/YuraUiSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/YuraUiSection.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4990,6 +5740,18 @@
    "from": "components/content/volume/DeviceDropdown.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/volume/DeviceDropdown.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockBox.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -4999,9 +5761,27 @@
    "via": "import"
   },
   {
+   "from": "components/lock/LockCalendarMonth.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/lock/LockGlowOrb.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockGlowOrb.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockHourSand.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5023,9 +5803,27 @@
    "via": "same-dir"
   },
   {
+   "from": "components/lock/LockMediaBlock.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/lock/LockMoonPhase.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockMoonPhase.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockMote.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5051,6 +5849,18 @@
    "rel": "instantiates",
    "to": "components/lock/LockBox.qml",
    "via": "same-dir"
+  },
+  {
+   "from": "components/lock/LockOrbBox.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockPowerButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
   },
   {
    "from": "components/lock/LockSurface.qml",
@@ -5143,6 +5953,18 @@
    "via": "import"
   },
   {
+   "from": "components/lock/LockSurface.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockWeatherBox.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/lock/LockWeatherTile.qml",
    "rel": "instantiates",
    "to": "components/content/WeatherParticles.qml",
@@ -5165,6 +5987,18 @@
    "rel": "instantiates",
    "to": "components/lock/LockWeatherBox.qml",
    "via": "same-dir"
+  },
+  {
+   "from": "components/lock/LockWeatherTile.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/managers/AppThemeExport.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
   },
   {
    "from": "components/managers/CavaManager.qml",
@@ -5305,7 +6139,25 @@
    "via": "import"
   },
   {
+   "from": "components/notification/NotificationItem.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/notification/NotificationPill.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/notification/NotificationPill.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/AppContextMenu.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
@@ -5313,7 +6165,7 @@
   {
    "from": "components/ui/AppContextMenu.qml",
    "rel": "singleton",
-   "to": "lib/Motion.qml",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5332,6 +6184,12 @@
    "from": "components/ui/AppItemDelegate.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/AppItemDelegate.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5347,6 +6205,18 @@
    "via": "import"
   },
   {
+   "from": "components/ui/Clock.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/DateLabel.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/ui/ImeIndicator.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -5356,6 +6226,12 @@
    "from": "components/ui/ImeIndicator.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/MatteSurface.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5365,6 +6241,12 @@
    "via": "import"
   },
   {
+   "from": "components/ui/MugenSurface.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/ui/NetworkItem.qml",
    "rel": "instantiates",
    "to": "components/ui/SvgIcon.qml",
@@ -5380,6 +6262,12 @@
    "from": "components/ui/NetworkItem.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/NetworkItem.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5404,6 +6292,12 @@
    "from": "components/ui/PowerButton.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/PowerButton.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5464,6 +6358,12 @@
    "from": "components/ui/SearchField.qml",
    "rel": "references",
    "to": "components/ui/SvgIcon.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/SearchField.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5583,7 +6483,19 @@
   {
    "from": "components/ui/Workspaces.qml",
    "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/Workspaces.qml",
+   "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/Workspaces.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5665,6 +6577,12 @@
    "via": "import"
   },
   {
+   "from": "components/yura/YuraChatPanel.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "lib/AiBackend.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
@@ -5689,6 +6607,12 @@
    "via": "same-dir"
   },
   {
+   "from": "lib/Colors.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "same-dir"
+  },
+  {
    "from": "lib/DisplayBackend.qml",
    "rel": "singleton",
    "to": "lib/Format.qml",
@@ -5698,6 +6622,12 @@
    "from": "lib/DisplayBackend.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/Hypr.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "same-dir"
   },
   {
@@ -5773,6 +6703,12 @@
    "via": "same-dir"
   },
   {
+   "from": "lib/Style.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "same-dir"
+  },
+  {
    "from": "lib/TimerManager.qml",
    "rel": "singleton",
    "to": "lib/JsonStore.qml",
@@ -5782,6 +6718,12 @@
    "from": "lib/TimerManager.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/Typography.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "same-dir"
   },
   {
@@ -5871,6 +6813,12 @@
   {
    "from": "lock-shell.qml",
    "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "lock-shell.qml",
+   "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
   },
@@ -5962,6 +6910,12 @@
    "from": "settings-shell.qml",
    "rel": "references",
    "to": "lib/Colors.qml",
+   "via": "import"
+  },
+  {
+   "from": "settings-shell.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "import"
   },
   {
@@ -6404,6 +7358,12 @@
   },
   {
    "from": "windows/Bar.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
    "rel": "instantiates",
    "to": "lib/ModeManager.qml",
    "via": "import"
@@ -6436,6 +7396,12 @@
    "from": "windows/Bar.qml",
    "rel": "references",
    "to": "lib/SettingsManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -6908,7 +7874,7 @@
   "components/bar/left/LauncherButton.qml": {
    "commands": [],
    "functions": [],
-   "lines": 26,
+   "lines": 27,
    "modules": [
     "QtQuick"
    ],
@@ -7046,7 +8012,7 @@
   "components/bar/left/WallpaperButton.qml": {
    "commands": [],
    "functions": [],
-   "lines": 26,
+   "lines": 27,
    "modules": [
     "QtQuick"
    ],
@@ -7569,7 +8535,7 @@
   "components/common/BlobEffect.qml": {
    "commands": [],
    "functions": [],
-   "lines": 62,
+   "lines": 74,
    "modules": [
     "QtQuick"
    ],
@@ -7583,6 +8549,7 @@
     "bool running",
     "bool ambient",
     "real edgeAlpha",
+    "bool raster",
     "real time",
     "real sizePx",
     "real ampPx",
@@ -7881,7 +8848,7 @@
     "hue(c, lightness, degrees)",
     "slot(i)"
    ],
-   "lines": 106,
+   "lines": 118,
    "modules": [
     "QtQuick"
    ],
@@ -7910,6 +8877,7 @@
     "real spread",
     "real speed",
     "bool running",
+    "bool raster",
     "real time",
     "color baseTop",
     "color baseBottom",
@@ -8059,7 +9027,7 @@
   "components/common/SectionTitle.qml": {
    "commands": [],
    "functions": [],
-   "lines": 14,
+   "lines": 15,
    "modules": [
     "QtQuick"
    ],
@@ -8106,7 +9074,7 @@
   "components/common/SettingLabel.qml": {
    "commands": [],
    "functions": [],
-   "lines": 37,
+   "lines": 38,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -8170,7 +9138,7 @@
   "components/common/SliderRow.qml": {
    "commands": [],
    "functions": [],
-   "lines": 44,
+   "lines": 45,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -9042,7 +10010,9 @@
    "type": "Item"
   },
   "components/content/NotificationContent.qml": {
-   "commands": [],
+   "commands": [
+    "lilithctl"
+   ],
    "functions": [
     "refreshRows()",
     "syncNotificationsToModel()",
@@ -9055,7 +10025,7 @@
     "openNotification(notif)",
     "toggleNotificationsAndPreview()"
    ],
-   "lines": 784,
+   "lines": 788,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -9659,7 +10629,7 @@
   "components/content/WallpaperTile.qml": {
    "commands": [],
    "functions": [],
-   "lines": 123,
+   "lines": 124,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -10599,7 +11569,7 @@
   "components/content/launcher/LauncherDragGhost.qml": {
    "commands": [],
    "functions": [],
-   "lines": 64,
+   "lines": 65,
    "modules": [
     "QtQuick"
    ],
@@ -10720,7 +11690,7 @@
   "components/content/settings/AboutSection.qml": {
    "commands": [],
    "functions": [],
-   "lines": 95,
+   "lines": 96,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10821,7 +11791,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 47,
+   "lines": 48,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10940,7 +11910,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 108,
+   "lines": 109,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10964,7 +11934,7 @@
     "bump()",
     "commit()"
    ],
-   "lines": 137,
+   "lines": 138,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10987,7 +11957,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 52,
+   "lines": 53,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11044,7 +12014,7 @@
     "nudge()",
     "settle()"
    ],
-   "lines": 196,
+   "lines": 197,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11093,7 +12063,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 85,
+   "lines": 86,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11112,7 +12082,7 @@
   "components/content/settings/ConnectivityList.qml": {
    "commands": [],
    "functions": [],
-   "lines": 48,
+   "lines": 49,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11134,7 +12104,7 @@
   "components/content/settings/ConnectivityRow.qml": {
    "commands": [],
    "functions": [],
-   "lines": 75,
+   "lines": 76,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11215,7 +12185,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 85,
+   "lines": 86,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11236,7 +12206,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 78,
+   "lines": 79,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11351,7 +12321,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 52,
+   "lines": 53,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11372,7 +12342,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 85,
+   "lines": 86,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11393,7 +12363,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 58,
+   "lines": 59,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11441,7 +12411,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 59,
+   "lines": 60,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11560,7 +12530,7 @@
     "bump()",
     "commit()"
    ],
-   "lines": 82,
+   "lines": 83,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11583,7 +12553,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 58,
+   "lines": 59,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11604,7 +12574,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 78,
+   "lines": 79,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11740,7 +12710,7 @@
     "bump()",
     "save()"
    ],
-   "lines": 128,
+   "lines": 129,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11851,7 +12821,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 58,
+   "lines": 59,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -12411,7 +13381,7 @@
   "components/content/settings/YuraSectionHeader.qml": {
    "commands": [],
    "functions": [],
-   "lines": 60,
+   "lines": 61,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -12473,7 +13443,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 70,
+   "lines": 71,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -12536,7 +13506,7 @@
     "bump()",
     "save()"
    ],
-   "lines": 124,
+   "lines": 125,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -12584,7 +13554,7 @@
   "components/lock/LockBox.qml": {
    "commands": [],
    "functions": [],
-   "lines": 26,
+   "lines": 27,
    "modules": [
     "QtQuick"
    ],
@@ -12727,7 +13697,7 @@
     "settle(shaking)",
     "step()"
    ],
-   "lines": 211,
+   "lines": 212,
    "modules": [
     "QtQuick"
    ],
@@ -12767,7 +13737,7 @@
    "functions": [
     "clock(seconds)"
    ],
-   "lines": 271,
+   "lines": 272,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -12876,7 +13846,7 @@
    "functions": [
     "launch(moteInner, moteOuter)"
    ],
-   "lines": 48,
+   "lines": 49,
    "modules": [
     "QtQuick"
    ],
@@ -12943,7 +13913,7 @@
   "components/lock/LockOrbBox.qml": {
    "commands": [],
    "functions": [],
-   "lines": 151,
+   "lines": 152,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -12973,7 +13943,7 @@
     "beginHold()",
     "endHold()"
    ],
-   "lines": 148,
+   "lines": 149,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -13146,7 +14116,7 @@
   "components/lock/LockWeatherBox.qml": {
    "commands": [],
    "functions": [],
-   "lines": 88,
+   "lines": 89,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -13171,7 +14141,7 @@
   "components/lock/LockWeatherTile.qml": {
    "commands": [],
    "functions": [],
-   "lines": 87,
+   "lines": 88,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -13237,7 +14207,7 @@
     "hex(c, alpha)",
     "apply()"
    ],
-   "lines": 93,
+   "lines": 119,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -13253,6 +14223,9 @@
     "color faceBorder",
     "color popupFace",
     "color popupText",
+    "bool raster",
+    "FileView wallpaperPath",
+    "var rasterSet",
     "string payload",
     "string written",
     "bool pending"
@@ -14456,7 +15429,7 @@
     "update()",
     "msToNextMinute()"
    ],
-   "lines": 63,
+   "lines": 64,
    "modules": [
     "QtQuick"
    ],
@@ -14514,7 +15487,7 @@
   "components/ui/MatteSurface.qml": {
    "commands": [],
    "functions": [],
-   "lines": 9,
+   "lines": 10,
    "modules": [
     "QtQuick"
    ],
@@ -14533,13 +15506,14 @@
     "baseOpacityUnder(backdropOpacity)",
     "onModuleBackgroundChanged()"
    ],
-   "lines": 121,
+   "lines": 124,
    "modules": [
     "QtQuick"
    ],
    "properties": [
     "var theme",
     "bool matte",
+    "bool raster",
     "color darkBase",
     "color darkBorderColor",
     "color lightBase",
@@ -14695,7 +15669,7 @@
    "functions": [
     "handleNavigationKey(key)"
    ],
-   "lines": 114,
+   "lines": 115,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -15210,11 +16184,12 @@
    "functions": [
     "scaled(val)",
     "updateWorkspaces()",
+    "onStateUpdated()",
     "onFocusedWorkspaceChanged()",
     "onIsMovingChanged()",
     "onTargetXChanged()"
    ],
-   "lines": 488,
+   "lines": 541,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -15226,8 +16201,11 @@
     "color hasWindowsColor",
     "color emptyColor",
     "var existingWorkspaces",
+    "var theme",
+    "bool raster",
     "var settingsManager",
     "int workspaceCount",
+    "bool lilith",
     "int activeWorkspaceId",
     "bool focusedIsShown",
     "var modeManager",
@@ -15248,6 +16226,11 @@
     "real smokeX",
     "color smokeColor",
     "real pulseScale",
+    "int index",
+    "int tag",
+    "bool shown",
+    "bool occupied",
+    "var tones",
     "int workspaceId"
    ],
    "scripts": [],
@@ -15512,10 +16495,11 @@
     "loadThemeMode()",
     "applyColors(raw)",
     "seedHex(name, fallback)",
+    "rasterTone(s, l, a)",
     "crimsonFaceAlpha(glass)",
     "onLightVariant(c, targetLuma)"
    ],
-   "lines": 506,
+   "lines": 535,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -15529,6 +16513,19 @@
     "bool themeSaveQueued",
     "bool themePropagateQueued",
     "FileView colorsSeed",
+    "bool raster",
+    "color _rasterSeed",
+    "real rasterHue",
+    "real rasterChroma",
+    "color rasterGround",
+    "color rasterFace",
+    "color rasterFaceRaised",
+    "color rasterDeep",
+    "color rasterMuted",
+    "color rasterSecondary",
+    "color rasterText",
+    "color rasterAccent",
+    "color rasterUrgent",
     "string primaryHex",
     "string wallpaperPrimary",
     "string secondaryHex",
@@ -15734,7 +16731,7 @@
     "execInTerminal(terminalCmd, cmd)",
     "terminalArgvPrefix(terminalCmd)"
    ],
-   "lines": 137,
+   "lines": 154,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -15742,6 +16739,7 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool lilith",
     "bool isLua",
     "bool probed",
     "bool settled",
@@ -15991,6 +16989,53 @@
    "scripts": [],
    "shaders": [],
    "signals": [],
+   "singleton": true,
+   "type": "QtObject"
+  },
+  "lib/Lilith.qml": {
+   "commands": [],
+   "functions": [
+    "_lowestBit(mask)",
+    "hasTag(mask, tag)",
+    "send(line)",
+    "view(tag)",
+    "moveToTag(tag)",
+    "focusApp(appId)",
+    "quit()",
+    "setWallpaper(path)",
+    "reloadColors()",
+    "place(x, y, w, h)",
+    "outputNamed(name)",
+    "_apply(state)"
+   ],
+   "lines": 116,
+   "modules": [
+    "QtQuick",
+    "Quickshell",
+    "Quickshell.Io"
+   ],
+   "properties": [
+    "string socketPath",
+    "bool active",
+    "bool connected",
+    "int tagCount",
+    "int activeTags",
+    "int occupiedTags",
+    "int urgentTags",
+    "real zoom",
+    "bool locked",
+    "var outputs",
+    "var clients",
+    "var focusedClient",
+    "int activeTag",
+    "Socket sock",
+    "Timer reconnect"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [
+    "stateUpdated()"
+   ],
    "singleton": true,
    "type": "QtObject"
   },
@@ -16316,6 +17361,31 @@
    "singleton": false,
    "type": "QtObject"
   },
+  "lib/Style.qml": {
+   "commands": [],
+   "functions": [
+    "radius(px)"
+   ],
+   "lines": 27,
+   "modules": [
+    "QtQuick",
+    "Quickshell"
+   ],
+   "properties": [
+    "string requested",
+    "bool raster",
+    "string rasterFont",
+    "string font",
+    "string codeFont",
+    "int rasterCell",
+    "int rule"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": true,
+   "type": "QtObject"
+  },
   "lib/TimerManager.qml": {
    "commands": [],
    "functions": [
@@ -16569,7 +17639,7 @@
     "onKeystroke()",
     "onAuthFailed()"
    ],
-   "lines": 761,
+   "lines": 764,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16729,7 +17799,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 811,
+   "lines": 823,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -16741,6 +17811,7 @@
    ],
    "properties": [
     "var hyprMonitor",
+    "bool lilithFullscreen",
     "bool fullscreenActive",
     "bool fullscreenHidden",
     "bool lockHidden",

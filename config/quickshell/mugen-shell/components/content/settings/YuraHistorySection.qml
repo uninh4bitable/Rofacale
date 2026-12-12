@@ -16,7 +16,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -247,7 +247,7 @@ Rectangle {
             text: "Conversations are stored locally in SQLite. Export keeps a JSON backup; auto-delete prunes idle conversations on the next mugen-ai start."
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.65
             wrapMode: Text.WordWrap
         }
@@ -255,7 +255,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: statsCol.implicitHeight + 16
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: section.theme ? section.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
             border.width: 1
             border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -286,7 +286,7 @@ Rectangle {
                             text: statRow.modelData.k
                             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                             font.pixelSize: 11
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                         }
 
                         Item { Layout.fillWidth: true }
@@ -295,7 +295,7 @@ Rectangle {
                             text: statRow.modelData.v
                             color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                             font.pixelSize: 11
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.weight: Font.Medium
                         }
                     }
@@ -307,7 +307,7 @@ Rectangle {
                     text: "Storage"
                     color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 Text {
@@ -315,7 +315,7 @@ Rectangle {
                     text: section.dbPath || "—"
                     color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.65)
                     font.pixelSize: 10
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: Text.WrapAnywhere
                 }
             }
@@ -327,7 +327,7 @@ Rectangle {
             text: "Auto-delete conversations idle longer than"
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
             font.pixelSize: 11
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         Flow {
@@ -344,7 +344,7 @@ Rectangle {
 
                     width: chipLabel.implicitWidth + 22
                     height: 26
-                    radius: 13
+                    radius: Theme.Style.radius(13)
                     color: presetChip.selected
                         ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                         : (chipMouse.containsMouse ? Qt.rgba(0.55, 0.55, 0.65, 0.30) : Qt.rgba(0.55, 0.55, 0.65, 0.16))
@@ -360,7 +360,7 @@ Rectangle {
                         text: section.retainLabel(presetChip.modelData)
                         color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                         font.pixelSize: 10
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: presetChip.selected ? Font.Medium : Font.Normal
                     }
 
@@ -379,7 +379,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             visible: section.retainDirty || section.saving
-            radius: 10
+            radius: Theme.Style.radius(10)
             enabled: section.retainDirty && !section.saving
             opacity: enabled ? 1.0 : 0.6
             color: applyMouse.containsMouse
@@ -392,7 +392,7 @@ Rectangle {
                 text: section.saving ? "…" : "Apply — restarts mugen-ai"
                 color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
             }
 
@@ -415,7 +415,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
-                radius: 10
+                radius: Theme.Style.radius(10)
                 color: exportMouse.containsMouse ? Qt.rgba(0.55, 0.55, 0.65, 0.32) : Qt.rgba(0.55, 0.55, 0.65, 0.20)
                 border.width: 1
                 border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -426,7 +426,7 @@ Rectangle {
                     text: "Export all"
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 MouseArea {
@@ -441,7 +441,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
-                radius: 10
+                radius: Theme.Style.radius(10)
                 enabled: section.convCount > 0
                 opacity: enabled ? 1.0 : 0.5
                 color: clearMouse.containsMouse ? Qt.rgba(0.85, 0.42, 0.42, 0.30) : Qt.rgba(0.85, 0.42, 0.42, 0.16)
@@ -454,7 +454,7 @@ Rectangle {
                     text: "Clear all"
                     color: Qt.rgba(0.96, 0.79, 0.79, 0.95)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 MouseArea {
@@ -472,7 +472,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: confirmCol.implicitHeight + 16
             visible: section.confirmingClear
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: Qt.rgba(0.85, 0.42, 0.42, 0.12)
             border.width: 1
             border.color: Qt.rgba(0.88, 0.50, 0.50, 0.45)
@@ -493,7 +493,7 @@ Rectangle {
                         + (section.convCount === 1 ? "" : "s") + "? This cannot be undone."
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: Text.WordWrap
                 }
 
@@ -513,7 +513,7 @@ Rectangle {
                     Rectangle {
                         Layout.preferredWidth: 90
                         Layout.preferredHeight: 28
-                        radius: 14
+                        radius: Theme.Style.radius(14)
                         color: deleteMouse.containsMouse ? Qt.rgba(0.85, 0.42, 0.42, 0.55) : Qt.rgba(0.85, 0.42, 0.42, 0.34)
                         border.width: 1
                         border.color: Qt.rgba(0.88, 0.50, 0.50, 0.60)
@@ -524,7 +524,7 @@ Rectangle {
                             text: "Delete all"
                             color: Qt.rgba(0.98, 0.88, 0.88, 0.98)
                             font.pixelSize: 11
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.weight: Font.Medium
                         }
 

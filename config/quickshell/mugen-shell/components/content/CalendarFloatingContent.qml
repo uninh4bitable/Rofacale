@@ -273,7 +273,7 @@ Item {
         id: panel
         anchors.fill: parent
         color: theme && theme.crimsonWallpaper ? "transparent" : Qt.rgba(0.04, 0.03, 0.08, 0.92)
-        radius: 0
+        radius: Theme.Style.radius(0)
         border.width: 0
 
         Keys.onPressed: (event) => {
@@ -342,7 +342,7 @@ Item {
                         font.pixelSize: 30
                         font.weight: Font.Light
                         font.italic: true
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 1
                         opacity: root.gridOpacity
                         transform: Translate { x: root.gridShift }
@@ -375,7 +375,7 @@ Item {
                                     return theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.9)
                                 }
                                 font.pixelSize: 11
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.weight: Font.Light
                             }
                         }
@@ -433,7 +433,7 @@ Item {
                         }
                         color: theme ? theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.55)
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.3
                     }
 
@@ -446,7 +446,7 @@ Item {
                             ? (theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95))
                             : (theme ? theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.55))
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.3
 
                         Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -482,7 +482,7 @@ Item {
                     color: theme ? theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                     font.pixelSize: 16
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     Layout.alignment: Qt.AlignHCenter
                     opacity: root.selectedHeaderOpacity
                     transform: Translate { y: root.selectedHeaderShift }
@@ -525,7 +525,7 @@ Item {
                     textFormat: Text.PlainText
                     color: Qt.rgba(1, 0.5, 0.55, 1)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight

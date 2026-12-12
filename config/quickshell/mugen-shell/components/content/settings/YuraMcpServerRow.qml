@@ -16,7 +16,7 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredHeight: serverBody.implicitHeight + 16
-    radius: 10
+    radius: Theme.Style.radius(10)
     color: serverRow.theme ? serverRow.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
     border.width: 1
     border.color: serverRow.theme ? serverRow.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -38,7 +38,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 8
                 Layout.preferredHeight: 8
-                radius: 4
+                radius: Theme.Style.radius(4)
                 color: serverRow.modelData.disabled
                     ? Qt.rgba(0.6, 0.6, 0.65, 0.7)
                     : serverRow.pending
@@ -52,7 +52,7 @@ Rectangle {
                 text: serverRow.modelData.name
                 color: serverRow.theme ? serverRow.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
             }
 
@@ -68,7 +68,7 @@ Rectangle {
                             : "failed"
                 color: serverRow.theme ? serverRow.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.7
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignRight
@@ -85,7 +85,7 @@ Rectangle {
                 Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
                 Layout.alignment: Qt.AlignVCenter
-                radius: 11
+                radius: Theme.Style.radius(11)
                 color: removeMouse.containsMouse
                     ? Qt.rgba(0.85, 0.4, 0.4, 0.35)
                     : Qt.rgba(0.85, 0.4, 0.4, 0.16)
@@ -96,7 +96,7 @@ Rectangle {
                     text: "×"
                     color: Qt.rgba(0.95, 0.7, 0.7, 0.95)
                     font.pixelSize: 14
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 MouseArea {
@@ -126,7 +126,7 @@ Rectangle {
                 ? Qt.rgba(0.9, 0.55, 0.55, 0.9)
                 : (serverRow.theme ? serverRow.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85))
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: failed ? 0.95 : 0.7
             wrapMode: Text.WordWrap
         }
@@ -154,7 +154,7 @@ Rectangle {
                 text: "Trusted — run this server's tools without an approval prompt"
                 color: serverRow.theme ? serverRow.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: trustPill.on ? 0.85 : 0.6
                 wrapMode: Text.WordWrap
             }

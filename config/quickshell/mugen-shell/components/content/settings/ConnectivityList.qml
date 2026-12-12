@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../../lib" as Theme
 
 Rectangle {
     id: well
@@ -15,7 +16,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: (list.count === 0 ? 40
         : (maxHeight > 0 ? Math.min(list.contentHeight, maxHeight) : list.contentHeight)) + 8
-    radius: 10
+    radius: Theme.Style.radius(10)
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
     border.width: 1
     border.color: theme ? theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -40,7 +41,7 @@ Rectangle {
         text: well.placeholder
         color: well.theme ? well.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65)
         font.pixelSize: 11
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.italic: true
         opacity: 0.65
     }

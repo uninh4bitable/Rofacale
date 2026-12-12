@@ -282,7 +282,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: modeManager.scale(26)
                     Layout.preferredHeight: modeManager.scale(26)
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     color: minusHover.containsMouse
                         ? (theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
                         : (theme ? theme.chipInactiveBg : Qt.rgba(0.45, 0.45, 0.60, 0.10))
@@ -295,7 +295,7 @@ Item {
                         anchors.centerIn: parent
                         width: modeManager.scale(9)
                         height: modeManager.scale(1.6)
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                     }
 
@@ -321,7 +321,7 @@ Item {
                             : (theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95))
                         font.pixelSize: modeManager.scale(26)
                         font.weight: Font.Light
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 1
 
                         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -341,7 +341,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: modeManager.scale(26)
                     Layout.preferredHeight: modeManager.scale(26)
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     color: plusHover.containsMouse
                         ? (theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
                         : (theme ? theme.chipInactiveBg : Qt.rgba(0.45, 0.45, 0.60, 0.10))
@@ -354,7 +354,7 @@ Item {
                         anchors.centerIn: parent
                         width: modeManager.scale(9)
                         height: modeManager.scale(1.6)
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                     }
 
@@ -362,7 +362,7 @@ Item {
                         anchors.centerIn: parent
                         width: modeManager.scale(1.6)
                         height: modeManager.scale(9)
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                     }
 
@@ -387,7 +387,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: modeManager.scale(130)
                 Layout.preferredHeight: modeManager.scale(30)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, startHover.containsMouse ? 0.32 : 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22)
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -398,7 +398,7 @@ Item {
                     color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                     font.pixelSize: modeManager.scale(13)
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.5
                 }
 
@@ -440,7 +440,7 @@ Item {
                     : (theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95))
                 font.pixelSize: modeManager.scale(26)
                 font.weight: Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 1
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.standard } }
@@ -473,7 +473,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: modeManager.scale(80)
                     Layout.preferredHeight: modeManager.scale(30)
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, pauseHover.containsMouse ? 0.32 : 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22)
 
                     Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -484,7 +484,7 @@ Item {
                         color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                         font.pixelSize: modeManager.scale(13)
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.5
                     }
 
@@ -503,7 +503,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: modeManager.scale(60)
                     Layout.preferredHeight: modeManager.scale(30)
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: stopHover.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
                     border.width: 1
                     border.color: theme ? Qt.rgba(theme.textFaint.r, theme.textFaint.g, theme.textFaint.b, 0.35) : Qt.rgba(0.62, 0.62, 0.72, 0.35)
@@ -516,7 +516,7 @@ Item {
                         color: theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                         font.pixelSize: modeManager.scale(13)
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.5
                     }
 
@@ -548,7 +548,7 @@ Item {
                 color: theme ? theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 0.95)
                 font.pixelSize: modeManager.scale(26)
                 font.weight: Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 1
 
                 property real pulseScale: 1.0
@@ -575,7 +575,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: modeManager.scale(130)
                 Layout.preferredHeight: modeManager.scale(30)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, dismissHover.containsMouse ? 0.42 : 0.30) : Qt.rgba(0.65, 0.55, 0.85, 0.30)
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -586,7 +586,7 @@ Item {
                     color: theme ? theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                     font.pixelSize: modeManager.scale(13)
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.5
                 }
 

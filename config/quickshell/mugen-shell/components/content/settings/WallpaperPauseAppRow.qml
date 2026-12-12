@@ -30,7 +30,7 @@ Rectangle {
     readonly property bool showIcon: iconSource !== "" && appIcon.status !== Image.Error
 
     height: 36
-    radius: 6
+    radius: Theme.Style.radius(6)
     color: checked
         ? (theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
         : (rowMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent")
@@ -61,7 +61,7 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 visible: !row.showIcon
-                radius: 4
+                radius: Theme.Style.radius(4)
                 color: Qt.rgba(1, 1, 1, 0.10)
 
                 Text {
@@ -70,7 +70,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     color: row.theme ? row.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                     font.pixelSize: 10
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
             }
         }
@@ -86,7 +86,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: row.theme ? row.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -97,7 +97,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: row.theme ? row.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65)
                 font.pixelSize: 9
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.65
                 elide: Text.ElideRight
             }
@@ -108,7 +108,7 @@ Rectangle {
             Layout.preferredWidth: 36
             Layout.preferredHeight: 20
             Layout.alignment: Qt.AlignVCenter
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: row.checked
                 ? (row.theme ? Qt.rgba(row.theme.accent.r, row.theme.accent.g, row.theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                 : Qt.rgba(0.3, 0.3, 0.36, 0.5)
@@ -121,7 +121,7 @@ Rectangle {
             Rectangle {
                 width: 14
                 height: 14
-                radius: 7
+                radius: Theme.Style.radius(7)
                 color: row.theme ? row.theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                 y: 3
                 x: row.checked ? pill.width - width - 3 : 3

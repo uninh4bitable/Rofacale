@@ -31,7 +31,7 @@ Item {
         anchors.centerIn: parent
         width: modeManager.scale(80)
         height: modeManager.scale(80)
-        radius: modeManager.scale(12)
+        radius: Theme.Style.radius(modeManager.scale(12))
         color: root.hasArt ? "transparent" : Qt.rgba(1, 1, 1, 0.05)
         border.width: root.hasArt ? 0 : 1
         border.color: Qt.rgba(1, 1, 1, 0.12)
@@ -64,7 +64,7 @@ Item {
             maskSource: Rectangle {
                 width: albumArt.width
                 height: albumArt.height
-                radius: artBackground.radius
+                radius: Theme.Style.radius(artBackground.radius)
             }
             visible: root.hasArt
         }

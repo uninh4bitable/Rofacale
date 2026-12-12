@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../lib" as Theme
 
 ColumnLayout {
     id: label
@@ -18,7 +19,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         color: label.theme ? label.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
         font.pixelSize: 12
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.5
         elide: Text.ElideRight
     }
@@ -29,7 +30,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         color: label.theme ? label.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
         font.pixelSize: 10
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         opacity: 0.6
         elide: Text.ElideRight
     }

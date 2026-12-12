@@ -320,14 +320,14 @@ PanelWindow {
             maskSource: Rectangle {
                 width: chatBox.width
                 height: chatBox.height
-                radius: chatBox.panelRadius
+                radius: Theme.Style.radius(chatBox.panelRadius)
             }
         }
 
         UI.MugenSurface {
             anchors.fill: parent
             theme: chatWindow.theme
-            radius: chatBox.panelRadius
+            radius: Theme.Style.radius(chatBox.panelRadius)
         }
 
         Loader {

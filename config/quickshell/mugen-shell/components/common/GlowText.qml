@@ -18,13 +18,13 @@ Text {
     color: Qt.rgba(0.91, 0.91, 0.94, 0.85)
     font.pixelSize: 20
     font.weight: Font.Light
-    font.family: "M PLUS 2"
+    font.family: Theme.Style.font
     font.letterSpacing: 1.5
     
     layer.enabled: !Theme.Motion.gameMode && enableGlow && _glowReady
     layer.effect: Glow {
         samples: root.glowSamples
-        radius: root.glowRadius
+        radius: Theme.Style.radius(root.glowRadius)
         spread: root.glowSpread
         color: root.glowColor
         transparentBorder: true

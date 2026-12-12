@@ -39,7 +39,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: root.scaled(13)
+        radius: Theme.Style.radius(root.scaled(13))
         property color accent: root.urgent
             ? Qt.rgba(0.95, 0.40, 0.45, 1)
             : (root.theme ? root.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -71,7 +71,7 @@ Item {
         opacity: pillHover.containsMouse ? 1.0 : 0.6
         font.pixelSize: root.typo ? root.scaled(root.typo.clockStyle.size * 0.78) : root.scaled(11)
         font.weight: Font.Medium
-        font.family: root.typo ? root.typo.clockStyle.family : "M PLUS 2"
+        font.family: root.typo ? root.typo.clockStyle.family : Theme.Style.font
         font.letterSpacing: 0.5
 
         Behavior on opacity { NumberAnimation { duration: Theme.Motion.fast } }

@@ -2,12 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Qt5Compat.GraphicalEffects
+import "../../lib" as Theme
 
 LockBox {
     id: root
 
     property real cellH: 0
-    property string faceFontFamily: "M PLUS 2"
+    property string faceFontFamily: Theme.Style.font
     property color clockColor: "#f2f3ff"
     property color errorColor: "#ff9db0"
     property string iconsBase: ""

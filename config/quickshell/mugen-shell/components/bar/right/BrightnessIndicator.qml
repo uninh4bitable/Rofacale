@@ -96,7 +96,7 @@ Item {
         anchors.centerIn: parent
         text: brightnessManager ? brightnessManager.brightness : 0
         color: theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
-        font.family: typo ? typo.clockStyle.family : "M PLUS 2"
+        font.family: typo ? typo.clockStyle.family : Theme.Style.font
         font.pixelSize: scaled(typo ? typo.clockStyle.size : 14)
         font.weight: typo ? typo.clockStyle.weight : Font.Normal
         font.letterSpacing: typo ? typo.clockStyle.letterSpacing : 0

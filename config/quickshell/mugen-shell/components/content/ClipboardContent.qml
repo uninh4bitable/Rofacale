@@ -232,7 +232,7 @@ FocusScope {
                     text: "Clipboard"
                     font.pixelSize: root.modeManager.scale(20)
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 1.5
                     color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                 
@@ -250,7 +250,7 @@ FocusScope {
                     Layout.preferredWidth: clearAllButton.animatedWidth
                     Layout.fillWidth: false
                     height: 28
-                    radius: clearAllButton.height / 2
+                    radius: Theme.Style.radius(clearAllButton.height / 2)
 
                     property real baseWidth: clearText.implicitWidth + 24
                     property real animatedWidth: root.history.length > 0 ? baseWidth : 0
@@ -282,7 +282,7 @@ FocusScope {
                                        clearArea.containsMouse ? 1.0 : 0.85)
                         font.pixelSize: 12
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
 
                         Behavior on color {
                             ColorAnimation { duration: Theme.Motion.standard; easing.type: Easing.OutCubic }
@@ -354,7 +354,7 @@ FocusScope {
                     color: (theme ? theme.textFaint : Qt.rgba(0.72, 0.72, 0.82, 0.50))
                     font.pixelSize: 16
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     visible: history.length === 0
                 }
                 
@@ -477,7 +477,7 @@ FocusScope {
                             color: delegateRoot.isActive
                                 ? (theme ? theme.surfaceInsetCardHover : Qt.rgba(0, 0, 0, 0.75))
                                 : (theme ? theme.surfaceInsetCard : Qt.rgba(0, 0, 0, 0.65))
-                            radius: delegateRoot.isActive ? 20 : card.height / 2
+                            radius: Theme.Style.radius(delegateRoot.isActive ? 20 : card.height / 2)
                             border.width: 0
                         
                             Behavior on color {
@@ -497,7 +497,7 @@ FocusScope {
                             layer.enabled: true
                             layer.effect: Glow {
                                 samples: 12
-                                radius: 6
+                                radius: Theme.Style.radius(6)
                                 spread: 0.3
                                 color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.15) : Qt.rgba(0.65, 0.55, 0.85, 0.15)
                                 transparentBorder: true
@@ -532,7 +532,7 @@ FocusScope {
                                         maskSource: Rectangle {
                                             width: thumbImage.width
                                             height: thumbImage.height
-                                            radius: modeManager.scale(8)
+                                            radius: Theme.Style.radius(modeManager.scale(8))
                                         }
                                     }
                                 }
@@ -559,7 +559,7 @@ FocusScope {
                                     text: delegateRoot.modelData ? delegateRoot.modelData.preview : ""
                                     color: (theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                                     font.pixelSize: 14
-                                    font.family: "M PLUS 2"
+                                    font.family: Theme.Style.font
                                     elide: Text.ElideRight
                                 }
                             }

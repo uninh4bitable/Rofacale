@@ -202,7 +202,7 @@ Item {
                     Rectangle {
                         Layout.preferredWidth: root.scaled(226)
                         Layout.fillHeight: true
-                        radius: root.scaled(20)
+                        radius: Theme.Style.radius(root.scaled(20))
                         color: Qt.rgba(1, 1, 1, 0.06)
                         border.width: 1
                         border.color: Qt.rgba(1, 1, 1, 0.12)
@@ -223,7 +223,7 @@ Item {
                                     : root.weatherManager.ready && root.weatherManager.errorText !== "" ? root.weatherManager.errorText
                                     : root.weatherManager.locationName
                                 textFormat: Text.PlainText
-                                font.family: "M PLUS 2"; font.pixelSize: root.scaled(10.5)
+                                font.family: Theme.Style.font; font.pixelSize: root.scaled(10.5)
                                 font.letterSpacing: placeProbe.implicitWidth > width ? 1 : 2.5
                                 font.capitalization: Font.AllUppercase
                                 fontSizeMode: Text.HorizontalFit
@@ -257,7 +257,7 @@ Item {
                                         Layout.preferredHeight: root.scaled(62)
                                         verticalAlignment: Text.AlignVCenter
                                         text: root.showWeather ? Math.round(root.weatherManager.temperature) + "°" : "—"
-                                        font.family: "M PLUS 2"; font.pixelSize: root.scaled(58); font.weight: Font.Light
+                                        font.family: Theme.Style.font; font.pixelSize: root.scaled(58); font.weight: Font.Light
                                         color: root.cFg
                                         layer.enabled: true
                                         layer.effect: Glow { color: root.cGlow; radius: 14; samples: 25; spread: 0.2; transparentBorder: true }
@@ -279,19 +279,19 @@ Item {
                                         : !root.weatherManager.enabled ? "Weather is turned off"
                                         : root.weatherManager.ready ? (root.icons ? root.icons.weatherText(root.weatherManager.weatherCode) : "")
                                         : root.weatherManager.errorText
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(15)
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(15)
                                     color: root.cDim
                                 }
                                 Text {
                                     Layout.topMargin: root.scaled(12)
                                     visible: root.showWeather
                                     text: root.weatherManager ? ("Feels " + Math.round(root.weatherManager.feelsLike) + "°   ·   Humidity " + root.weatherManager.humidity + "%") : ""
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(11.5); color: root.cDim
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(11.5); color: root.cDim
                                 }
                                 Text {
                                     visible: root.showWeather
                                     text: root.weatherManager ? "Wind " + Math.round(root.weatherManager.wind) + " km/h" : ""
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(11.5); color: root.cDim
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(11.5); color: root.cDim
                                 }
                             }
 
@@ -302,7 +302,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: root.scaled(20)
+                        radius: Theme.Style.radius(root.scaled(20))
                         color: Qt.rgba(1, 1, 1, 0.05)
                         border.width: 1
                         border.color: Qt.rgba(1, 1, 1, 0.1)
@@ -314,7 +314,7 @@ Item {
 
                             Text {
                                 text: "24 HOURS"
-                                font.family: "M PLUS 2"; font.pixelSize: root.scaled(10)
+                                font.family: Theme.Style.font; font.pixelSize: root.scaled(10)
                                 font.letterSpacing: 2.5
                                 color: root.cDim
                             }
@@ -330,7 +330,7 @@ Item {
                                 delegate: Rectangle {
                                     width: (ListView.view.width - 6 * ListView.view.spacing) / 7
                                     height: ListView.view.height
-                                    radius: root.scaled(15)
+                                    radius: Theme.Style.radius(root.scaled(15))
                                     color: Qt.rgba(1, 1, 1, 0.06)
                                     border.width: 1
                                     border.color: Qt.rgba(1, 1, 1, 0.1)
@@ -343,7 +343,7 @@ Item {
                                         Text {
                                             Layout.alignment: Qt.AlignHCenter
                                             text: index === 0 ? "Now" : Qt.formatDateTime(new Date(modelData.time), "H")
-                                            font.family: "M PLUS 2"; font.pixelSize: root.scaled(11); color: root.cDim
+                                            font.family: Theme.Style.font; font.pixelSize: root.scaled(11); color: root.cDim
                                         }
                                         Item { Layout.fillHeight: true }
                                         UI.SvgIcon {
@@ -355,13 +355,13 @@ Item {
                                         Text {
                                             Layout.alignment: Qt.AlignHCenter
                                             text: modelData.precip > 0 ? modelData.precip + "%" : ""
-                                            font.family: "M PLUS 2"; font.pixelSize: root.scaled(11); font.weight: Font.Medium; color: root.cAccent2
+                                            font.family: Theme.Style.font; font.pixelSize: root.scaled(11); font.weight: Font.Medium; color: root.cAccent2
                                         }
                                         Item { Layout.fillHeight: true }
                                         Text {
                                             Layout.alignment: Qt.AlignHCenter
                                             text: Math.round(modelData.temp) + "°"
-                                            font.family: "M PLUS 2"; font.pixelSize: root.scaled(14); font.weight: Font.Medium; color: root.cFg
+                                            font.family: Theme.Style.font; font.pixelSize: root.scaled(14); font.weight: Font.Medium; color: root.cFg
                                         }
                                     }
                                 }
@@ -373,7 +373,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: root.scaled(190)
-                    radius: root.scaled(20)
+                    radius: Theme.Style.radius(root.scaled(20))
                     color: Qt.rgba(1, 1, 1, 0.07)
                     border.width: 1
                     border.color: Qt.rgba(1, 1, 1, 0.13)
@@ -400,7 +400,7 @@ Item {
                                         // Noon local: a date-only ISO string parses as UTC, and local midnight can fall in a DST gap.
                                         return Qt.formatDateTime(new Date(Number(ymd[0]), Number(ymd[1]) - 1, Number(ymd[2]), 12), "ddd")
                                     }
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(12.5); color: root.cDim
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(12.5); color: root.cDim
                                 }
                                 UI.SvgIcon {
                                     Layout.alignment: Qt.AlignHCenter
@@ -411,12 +411,12 @@ Item {
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: modelData.precipProb > 0 ? modelData.precipProb + "%" : ""
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(11); font.weight: Font.Medium; color: root.cAccent2
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(11); font.weight: Font.Medium; color: root.cAccent2
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: Math.round(modelData.tempMax) + "°"
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(14); font.weight: Font.Medium; color: root.cFg
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(14); font.weight: Font.Medium; color: root.cFg
                                 }
                                 Item {
                                     Layout.alignment: Qt.AlignHCenter
@@ -425,7 +425,7 @@ Item {
                                     Rectangle {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: root.scaled(6); height: parent.height
-                                        radius: width / 2
+                                        radius: Theme.Style.radius(width / 2)
                                         color: Qt.rgba(1, 1, 1, 0.08)
                                     }
                                     Rectangle {
@@ -434,7 +434,7 @@ Item {
                                         width: root.scaled(6)
                                         y: parent.height * (root.weekMax - modelData.tempMax) / span
                                         height: parent.height * (modelData.tempMax - modelData.tempMin) / span
-                                        radius: width / 2
+                                        radius: Theme.Style.radius(width / 2)
                                         gradient: Gradient {
                                             GradientStop { position: 0.0; color: root.cAccent }
                                             GradientStop { position: 1.0; color: root.cAccent2 }
@@ -444,7 +444,7 @@ Item {
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: Math.round(modelData.tempMin) + "°"
-                                    font.family: "M PLUS 2"; font.pixelSize: root.scaled(12); color: root.cDim
+                                    font.family: Theme.Style.font; font.pixelSize: root.scaled(12); color: root.cDim
                                 }
                             }
                         }

@@ -13,7 +13,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -207,7 +207,7 @@ Rectangle {
             text: "Let external MCP clients (Claude Desktop, Cursor, …) control mugen-shell. External clients skip Yura's confirmation prompts, so writable categories are opt-in."
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.65
             wrapMode: Text.WordWrap
         }
@@ -234,7 +234,7 @@ Rectangle {
                         text: toggleRow.modelData.label
                         color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                     }
@@ -244,7 +244,7 @@ Rectangle {
                         text: toggleRow.modelData.desc
                         color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
                         font.pixelSize: 9
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         opacity: 0.6
                         elide: Text.ElideRight
                     }
@@ -267,7 +267,7 @@ Rectangle {
             text: "Writable categories"
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.letterSpacing: 0.5
             opacity: 0.75
         }
@@ -291,7 +291,7 @@ Rectangle {
                         text: catRow.modelData.label
                         color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                     }
@@ -301,7 +301,7 @@ Rectangle {
                         text: catRow.modelData.desc
                         color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
                         font.pixelSize: 9
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         opacity: 0.6
                         elide: Text.ElideRight
                     }
@@ -325,7 +325,7 @@ Rectangle {
             text: "Unix socket: " + aiBackend.socketPath + " (HTTP path /mcp)\nClaude Desktop config (claude_desktop_config.json):"
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.7
             wrapMode: Text.WordWrap
         }
@@ -334,7 +334,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: snippetText.implicitHeight + 16
             visible: section.exposeEnabled
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: Qt.rgba(0, 0, 0, 0.3)
             border.width: 1
             border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -369,7 +369,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 110
                 Layout.preferredHeight: 28
-                radius: 14
+                radius: Theme.Style.radius(14)
                 enabled: section.canSave
                 opacity: section.canSave ? 1.0 : 0.5
                 color: saveMouse.containsMouse ? Qt.rgba(0.45, 0.65, 0.90, 0.45) : Qt.rgba(0.45, 0.65, 0.90, 0.3)
@@ -380,7 +380,7 @@ Rectangle {
                     text: section.saving ? "…" : "Save & Apply"
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
 

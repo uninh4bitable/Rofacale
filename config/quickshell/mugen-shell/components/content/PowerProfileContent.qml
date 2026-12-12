@@ -92,7 +92,7 @@ Item {
                 height: choices.height
                 contentItem: Item {}
                 background: Rectangle {
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: "transparent"
                     border.width: option.visualFocus ? 1 : 0
                     border.color: root.theme.accent

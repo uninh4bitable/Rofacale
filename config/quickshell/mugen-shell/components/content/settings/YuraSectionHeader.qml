@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../../lib" as Theme
 
 MouseArea {
     id: root
@@ -34,7 +35,7 @@ MouseArea {
             text: root.title
             color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
             font.pixelSize: 12
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.letterSpacing: 0.5
             elide: root.titleElide
         }
@@ -43,7 +44,7 @@ MouseArea {
             text: root.summaryText
             color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
             font.pixelSize: 11
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.italic: root.summaryItalic
             opacity: 0.85
         }
@@ -52,7 +53,7 @@ MouseArea {
             text: root.expanded ? "▴" : "▾"
             color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
             font.pixelSize: 12
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.7
         }
     }

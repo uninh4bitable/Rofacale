@@ -64,7 +64,7 @@ Column {
 
             width: Math.min(toolIcon.width + iconGap + labelText.implicitWidth + hPad * 2, root.width)
             height: Math.max(labelText.implicitHeight, toolIcon.height) + vPad * 2
-            radius: root.modeManager.scale(9)
+            radius: Theme.Style.radius(root.modeManager.scale(9))
 
             property real pulse: 1.0
             opacity: chip.pending ? (Theme.Motion.ambient ? chip.pulse : 0.7) : 1.0
@@ -114,7 +114,7 @@ Column {
                 wrapMode: chip.expanded ? Text.Wrap : Text.NoWrap
                 color: root.theme ? root.theme.textSecondary : Qt.rgba(0.85, 0.85, 0.90, 0.85)
                 font.pixelSize: root.modeManager.scale(11)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.2
             }
 

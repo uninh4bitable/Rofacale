@@ -86,11 +86,37 @@ QtObject {
         return fallback
     }
 
-    readonly property string primaryHex: crimsonWallpaper ? "#dc143c" : wallpaperPrimary
+    // ---- Raster palette (Style.raster: the Lilith session, D15) ----
+    // One hue from the wallpaper on the saturation/lightness ramp measured on the reference
+    // (#0b0304 ground, #220a0a face, #e13a42 text, #fb373b accent). A crimson wallpaper keeps the
+    // reference hue; a dull one keeps its own hue at reduced chroma rather than gaining a new one.
+    readonly property bool raster: Style.raster
+    readonly property color _rasterSeed: Qt.color(wallpaperPrimary)
+    readonly property real rasterHue: crimsonWallpaper || _rasterSeed.hslHue < 0 ? 0.994 : _rasterSeed.hslHue
+    readonly property real rasterChroma: crimsonWallpaper ? 1
+        : Math.max(0.3, Math.min(1, _rasterSeed.hslSaturation * 1.6))
+    function rasterTone(s, l, a) {
+        return Qt.hsla(rasterHue, Math.min(1, s * rasterChroma), l, a === undefined ? 1 : a)
+    }
+    readonly property color rasterGround: rasterTone(0.57, 0.027)
+    readonly property color rasterFace: rasterTone(0.55, 0.075)
+    readonly property color rasterFaceRaised: rasterTone(0.60, 0.12)
+    readonly property color rasterDeep: rasterTone(0.66, 0.21)
+    readonly property color rasterMuted: rasterTone(0.60, 0.38)
+    readonly property color rasterSecondary: rasterTone(0.66, 0.47)
+    readonly property color rasterText: rasterTone(0.73, 0.555)
+    readonly property color rasterAccent: rasterTone(0.96, 0.60)
+    // Urgency stays red-orange on every hue, so it still reads as a warning on a green raster.
+    readonly property color rasterUrgent: Qt.hsla(0.012, 1.0, 0.68, 1)
+
+    readonly property string primaryHex: raster ? String(rasterAccent)
+        : crimsonWallpaper ? "#dc143c" : wallpaperPrimary
     property string wallpaperPrimary: palette.seedHex("primary", "#a68cd9")
-    readonly property string secondaryHex: crimsonWallpaper ? "#ff405a" : wallpaperSecondary
+    readonly property string secondaryHex: raster ? String(rasterText)
+        : crimsonWallpaper ? "#ff405a" : wallpaperSecondary
     property string wallpaperSecondary: palette.seedHex("secondary", "#b8a5e0")
-    readonly property string tertiaryHex: crimsonWallpaper ? "#a50930" : wallpaperTertiary
+    readonly property string tertiaryHex: raster ? String(rasterMuted)
+        : crimsonWallpaper ? "#a50930" : wallpaperTertiary
     property string wallpaperTertiary: palette.seedHex("tertiary", "#c9b8e8")
     
     property FileView wallpaperPalette: FileView {
@@ -110,7 +136,7 @@ QtObject {
     // wallpaper. An explicit bar surface always wins; otherwise the theme supplies the face.
     readonly property color configuredFace: settings && settings.barSurfaceCustom
         ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness, settings.barSurfaceOpacity)
-        : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
+        : raster ? rasterFace : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
 
     property FileView themeModeWatcher: FileView {
         path: palette.themeModeFile
@@ -375,11 +401,13 @@ QtObject {
         return g <= _glassDefaultDark ? g * crimsonBase.a / _glassDefaultDark
             : crimsonBase.a + (g - _glassDefaultDark) * (1 - crimsonBase.a) / (1 - _glassDefaultDark)
     }
-    readonly property color surfaceBaseDark: crimsonWallpaper
+    // Raster faces are opaque: Lilith draws no blur, so a translucent face would show the
+    // wallpaper raw behind text. The glass opacity setting belongs to the glass style.
+    readonly property color surfaceBaseDark: raster ? rasterFace : crimsonWallpaper
         ? Qt.rgba(crimsonBase.r, crimsonBase.g, crimsonBase.b, crimsonFaceAlpha(glassOpacityDark))
         : Qt.rgba(20 / 255, 22 / 255, 26 / 255, glassOpacityDark)
     // Light mode is clear glass; crimson's is a neutral rose grey instead of the lavender one.
-    readonly property color surfaceBaseLight: crimsonWallpaper
+    readonly property color surfaceBaseLight: raster ? rasterFace : crimsonWallpaper
         ? Qt.rgba(0.50, 0.47, 0.48, glassOpacityLight)
         : Qt.rgba(0.50, 0.48, 0.58, glassOpacityLight)
 
@@ -428,7 +456,7 @@ QtObject {
     // Destructive-action red. The dark value is the literal the settings tree used before.
     readonly property color dangerOnDark: Qt.rgba(0.95, 0.55, 0.65, 1.0)
     readonly property color dangerOnLight: Qt.rgba(0.62, 0.10, 0.20, 1.0)
-    property color danger: onLightSurface ? dangerOnLight : dangerOnDark
+    property color danger: onLightSurface ? dangerOnLight : raster ? rasterUrgent : dangerOnDark
 
     readonly property color darkSurfaceBorder: Qt.rgba(0.70, 0.65, 0.90, 0.3)
     readonly property color darkSurfaceGlass: Qt.rgba(0.08, 0.05, 0.15, 0.32)
@@ -457,9 +485,9 @@ QtObject {
     // neutral white and black, so crimson keeps it and light mode works there too. Dark ink over a
     // bright window tint (a light custom bar surface) wins over every palette.
     readonly property bool _crimsonDark: crimsonWallpaper && themeMode !== "light"
-    property color surfaceBorder: crimsonWallpaper ? "#56ffc9d3" : themeMode === "light" ? lightSurfaceBorder : darkSurfaceBorder
-    property color surfaceGlass: _crimsonDark ? "#36160a10" : themeMode === "light" ? lightSurfaceGlass : darkSurfaceGlass
-    property color textPrimary: onLightSurface ? onLightTextPrimary : crimsonWallpaper ? "#fff5f5"
+    property color surfaceBorder: raster ? rasterAccent : crimsonWallpaper ? "#56ffc9d3" : themeMode === "light" ? lightSurfaceBorder : darkSurfaceBorder
+    property color surfaceGlass: raster ? rasterFaceRaised : _crimsonDark ? "#36160a10" : themeMode === "light" ? lightSurfaceGlass : darkSurfaceGlass
+    property color textPrimary: onLightSurface ? onLightTextPrimary : raster ? rasterText : crimsonWallpaper ? "#fff5f5"
         : (themeMode === "light" ? lightTextPrimary : darkTextPrimary)
     // Text renders darker than icons at the same colour, so bar text uses this to sit level.
     property color textPrimaryBright: Qt.rgba(
@@ -467,17 +495,18 @@ QtObject {
         Math.min(1.0, textPrimary.g * 1.05),
         Math.min(1.0, textPrimary.b * 1.05),
         textPrimary.a)
-    property color textSecondary: onLightSurface ? onLightTextSecondary : crimsonWallpaper ? "#e4cfd3"
+    property color textSecondary: onLightSurface ? onLightTextSecondary : raster ? rasterSecondary : crimsonWallpaper ? "#e4cfd3"
         : (themeMode === "light" ? lightTextSecondary : darkTextSecondary)
-    property color textFaint: onLightSurface ? onLightTextFaint : crimsonWallpaper ? "#bca4a9"
+    property color textFaint: onLightSurface ? onLightTextFaint : raster ? rasterMuted : crimsonWallpaper ? "#bca4a9"
         : (themeMode === "light" ? lightTextFaint : darkTextFaint)
-    property color chipInactiveBg: _crimsonDark ? "#281b1216" : themeMode === "light" ? lightChipInactiveBg : darkChipInactiveBg
-    property color chipInactiveBorder: _crimsonDark ? "#65613743" : themeMode === "light" ? lightChipInactiveBorder : darkChipInactiveBorder
-    property color surfaceInsetSubtle: themeMode === "light" ? lightSurfaceInsetSubtle : darkSurfaceInsetSubtle
+    property color chipInactiveBg: raster ? rasterTone(0.60, 0.10) : _crimsonDark ? "#281b1216" : themeMode === "light" ? lightChipInactiveBg : darkChipInactiveBg
+    property color chipInactiveBorder: raster ? rasterDeep : _crimsonDark ? "#65613743" : themeMode === "light" ? lightChipInactiveBorder : darkChipInactiveBorder
+    property color surfaceInsetSubtle: raster ? rasterGround : themeMode === "light" ? lightSurfaceInsetSubtle : darkSurfaceInsetSubtle
     // A window tint is the face the user configured (or the theme's), so cards sit on it in every palette.
-    property color surfaceInsetCard: hasWindowTint ? windowTint
+    // Raster cards are sunk into the ground colour; the face around them carries the frame.
+    property color surfaceInsetCard: raster ? rasterGround : hasWindowTint ? windowTint
         : themeMode === "light" ? lightSurfaceInsetCard : crimsonWallpaper ? crimsonBase : darkSurfaceInsetCard
-    property color surfaceInsetCardHover: _crimsonDark ? "#712e101a" : themeMode === "light" ? lightSurfaceInsetCardHover : darkSurfaceInsetCardHover
+    property color surfaceInsetCardHover: raster ? rasterFaceRaised : _crimsonDark ? "#712e101a" : themeMode === "light" ? lightSurfaceInsetCardHover : darkSurfaceInsetCardHover
 
     property color chipActiveBg: colorAnimator.animatedChipActiveBg
     property color chipActiveBorder: colorAnimator.animatedChipActiveBorder
@@ -488,7 +517,7 @@ QtObject {
     }
 
     // Menus and the group panel sit over unblurred app icons, so they stay dark in light mode too; only the hue follows the wallpaper.
-    readonly property color popupFace: crimsonWallpaper ? "#ae160b10" : themeMode === "light"
+    readonly property color popupFace: raster ? rasterFace : crimsonWallpaper ? "#ae160b10" : themeMode === "light"
         ? Qt.hsla(Math.max(0, accent.hslHue), accent.hslSaturation * 0.3, 0.14, 0.72)
         : Qt.hsla(Math.max(0, accent.hslHue), accent.hslSaturation * 0.55, 0.12, 0.92)
 

@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Qt5Compat.GraphicalEffects
+import "../../lib" as Theme
 
 Item {
     id: root
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color fillColor: "#a68cd9"
     property real cornerRadius: 24
@@ -45,7 +46,7 @@ Item {
             anchors.bottom: parent.bottom
             width: root.width
             height: root.height
-            radius: root.cornerRadius
+            radius: Theme.Style.radius(root.cornerRadius)
             color: root.fillColor
             opacity: 0.32 + root.flash * 0.4
         }

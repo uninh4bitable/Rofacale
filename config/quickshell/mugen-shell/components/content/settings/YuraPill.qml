@@ -21,7 +21,7 @@ Rectangle {
     Layout.preferredWidth: root.pillWidth
     Layout.preferredHeight: root.pillHeight
     Layout.alignment: Qt.AlignVCenter
-    radius: root.pillHeight / 2
+    radius: Theme.Style.radius(root.pillHeight / 2)
 
     color: root.on ? root.onFill : Qt.rgba(0.3, 0.3, 0.36, 0.5)
     border.width: 1
@@ -31,7 +31,7 @@ Rectangle {
     Rectangle {
         width: root.knobSize
         height: root.knobSize
-        radius: root.knobSize / 2
+        radius: Theme.Style.radius(root.knobSize / 2)
         color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
         y: 3
         x: root.on ? root.width - width - 3 : 3

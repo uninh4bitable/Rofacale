@@ -26,14 +26,14 @@ Rectangle {
     implicitWidth: naturalWidth
     implicitHeight: controlHeight
 
-    radius: height / 2
+    radius: Theme.Style.radius(height / 2)
     color: Qt.rgba(1, 1, 1, 0.06)
     border.width: 1
     border.color: Qt.rgba(1, 1, 1, 0.10)
 
     TextMetrics {
         id: labelMetrics
-        font.family: control.typo ? control.typo.fontFamily : "M PLUS 2"
+        font.family: control.typo ? control.typo.fontFamily : Theme.Style.font
         font.pixelSize: control.typo ? control.typo.sizeSmall : 11
         onFontChanged: control.measureSegments()
     }
@@ -56,7 +56,7 @@ Rectangle {
         y: control.inset
         width: control.segmentWidth
         height: control.height - control.inset * 2
-        radius: height / 2
+        radius: Theme.Style.radius(height / 2)
         color: control.theme ? control.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
         opacity: 0.28
 
@@ -84,7 +84,7 @@ Rectangle {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: Qt.rgba(1, 1, 1, 1)
                     opacity: !segment.isCurrent && segmentHover.hovered ? 0.08 : 0.0
 
@@ -97,7 +97,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: segment.label
-                    font.family: control.typo ? control.typo.fontFamily : "M PLUS 2"
+                    font.family: control.typo ? control.typo.fontFamily : Theme.Style.font
                     font.pixelSize: control.typo ? control.typo.sizeSmall : 11
                     color: segment.isCurrent || segmentHover.hovered
                         ? (control.theme ? control.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))

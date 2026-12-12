@@ -105,7 +105,7 @@ Item {
         id: appItem
         anchors.fill: parent
         anchors.margins: 6
-        radius: 15
+        radius: Theme.Style.radius(15)
 
         readonly property color accent: delegateRoot.theme ? delegateRoot.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
         readonly property real faceAlpha: delegateRoot.isCurrent ? 0.12 : 0.06
@@ -290,7 +290,7 @@ Item {
                 textFormat: Text.PlainText
                 color: delegateRoot.theme ? delegateRoot.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                 font.pixelSize: delegateRoot.typo ? delegateRoot.typo.sizeSmall : 11
-                font.family: delegateRoot.typo ? delegateRoot.typo.fontFamily : "M PLUS 2"
+                font.family: delegateRoot.typo ? delegateRoot.typo.fontFamily : Theme.Style.font
 
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../../lib" as Theme
 
 Item {
     id: root
@@ -12,7 +13,7 @@ Item {
     Rectangle {
         id: plate
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: Theme.Style.radius(root.cornerRadius)
         color: Qt.rgba(0.06, 0.06, 0.09, 0.55)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.06)

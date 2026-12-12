@@ -52,7 +52,7 @@ Rectangle {
                 : confirmStrip.toolName
             color: confirmStrip.theme ? confirmStrip.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
             font.pixelSize: confirmStrip.modeManager.scale(13)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.weight: Font.Medium
         }
 
@@ -63,7 +63,7 @@ Rectangle {
             text: confirmStrip.argSummary
             color: confirmStrip.theme ? confirmStrip.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.70)
             font.pixelSize: confirmStrip.modeManager.scale(11)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             elide: Text.ElideRight
         }
 
@@ -71,7 +71,7 @@ Rectangle {
             Layout.preferredWidth: confirmStrip.modeManager.scale(62)
             Layout.preferredHeight: confirmStrip.modeManager.scale(28)
             Layout.alignment: Qt.AlignVCenter
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
             color: denyMouse.containsMouse ? Qt.rgba(0.85, 0.42, 0.42, 0.32) : Qt.rgba(0.85, 0.42, 0.42, 0.16)
             border.width: 1
             border.color: Qt.rgba(0.88, 0.50, 0.50, 0.45)
@@ -82,7 +82,7 @@ Rectangle {
                 text: "Deny"
                 color: Qt.rgba(0.96, 0.79, 0.79, 0.95)
                 font.pixelSize: confirmStrip.modeManager.scale(11)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
 
             MouseArea {
@@ -98,7 +98,7 @@ Rectangle {
             Layout.preferredWidth: confirmStrip.modeManager.scale(78)
             Layout.preferredHeight: confirmStrip.modeManager.scale(28)
             Layout.alignment: Qt.AlignVCenter
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
             color: approveMouse.containsMouse
                 ? (confirmStrip.theme ? Qt.rgba(confirmStrip.theme.glowPrimary.r, confirmStrip.theme.glowPrimary.g, confirmStrip.theme.glowPrimary.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                 : (confirmStrip.theme ? Qt.rgba(confirmStrip.theme.glowPrimary.r, confirmStrip.theme.glowPrimary.g, confirmStrip.theme.glowPrimary.b, 0.32) : Qt.rgba(0.65, 0.55, 0.85, 0.32))
@@ -111,7 +111,7 @@ Rectangle {
                 text: "Approve"
                 color: confirmStrip.theme ? confirmStrip.theme.textPrimary : Qt.rgba(0.96, 0.95, 1.0, 0.98)
                 font.pixelSize: confirmStrip.modeManager.scale(11)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
             }
 

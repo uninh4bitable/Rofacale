@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Qt5Compat.GraphicalEffects
+import "../../lib" as Theme
 
 Item {
     id: root
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color faintTint: Qt.rgba(1, 1, 1, 0.4)
     property real unit: 20

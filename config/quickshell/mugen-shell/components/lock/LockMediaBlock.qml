@@ -1,11 +1,12 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import "../common" as Common
+import "../../lib" as Theme
 
 Item {
     id: root
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color faintTint: Qt.rgba(1, 1, 1, 0.5)
     property string iconsBase: ""
@@ -56,7 +57,7 @@ Item {
         maskSource: Rectangle {
             width: root.width
             height: root.height
-            radius: root.cornerRadius
+            radius: Theme.Style.radius(root.cornerRadius)
         }
 
         Behavior on opacity {
@@ -66,14 +67,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: Theme.Style.radius(root.cornerRadius)
         color: Qt.rgba(0.05, 0.04, 0.08, 0.55)
     }
 
     // The accent stands in until art arrives; a flat panel reads as unfinished.
     Rectangle {
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: Theme.Style.radius(root.cornerRadius)
         opacity: root.localArt === "" ? 1 : 0
         gradient: Gradient {
             orientation: Gradient.Horizontal
@@ -96,7 +97,7 @@ Item {
         id: art
         width: 181 * root.designPx
         height: width
-        radius: 14 * root.designPx
+        radius: Theme.Style.radius(14 * root.designPx)
         color: Qt.rgba(1, 1, 1, 0.08)
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
@@ -119,7 +120,7 @@ Item {
             maskSource: Rectangle {
                 width: art.width
                 height: art.height
-                radius: art.radius
+                radius: Theme.Style.radius(art.radius)
             }
         }
     }
@@ -206,14 +207,14 @@ Item {
                 anchors.rightMargin: 14 * root.designPx
                 anchors.verticalCenter: parent.verticalCenter
                 height: Math.max(2, 3 * root.designPx)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: Qt.rgba(1, 1, 1, 0.15)
 
                 Rectangle {
                     id: played
                     width: parent.width * root.progress
                     height: parent.height
-                    radius: parent.radius
+                    radius: Theme.Style.radius(parent.radius)
                     color: root.accent
 
                     Behavior on width {
@@ -226,7 +227,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(2, 3 * root.designPx)
                     height: 12 * root.designPx
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     color: root.tint
                 }
             }

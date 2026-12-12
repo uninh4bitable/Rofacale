@@ -205,7 +205,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         height: modeManager.scale(3)
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: Qt.rgba(1, 1, 1, sliderMouse.containsMouse || sliderMouse.pressed ? 0.22 : 0.15)
                         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
 
@@ -215,13 +215,13 @@ Item {
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             width: parent.width * slider.ratio
-                            radius: parent.radius
+                            radius: Theme.Style.radius(parent.radius)
                             color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55)
 
                             layer.enabled: true
                             layer.effect: Glow {
                                 samples: 32
-                                radius: 14
+                                radius: Theme.Style.radius(14)
                                 spread: 0.5
                                 color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55)
                                 transparentBorder: true

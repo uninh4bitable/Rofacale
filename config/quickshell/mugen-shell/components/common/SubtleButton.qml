@@ -17,7 +17,7 @@ Rectangle {
 
     implicitWidth: buttonWidth
     implicitHeight: buttonHeight
-    radius: height / 2
+    radius: Theme.Style.radius(height / 2)
     color: buttonMouse.containsMouse ? tintHover : tint
 
     Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -27,7 +27,7 @@ Rectangle {
         text: button.label
         color: button.theme ? button.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
         font.pixelSize: button.fontSize
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.weight: button.fontWeight
     }
 

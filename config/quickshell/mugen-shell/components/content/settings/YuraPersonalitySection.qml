@@ -17,7 +17,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -188,14 +188,14 @@ Rectangle {
                 text: "Name"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
 
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 28
                 color: "transparent"
-                radius: 8
+                radius: Theme.Style.radius(8)
                 border.width: 1
                 border.color: nameInput.activeFocus
                     ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -211,7 +211,7 @@ Rectangle {
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                     selectionColor: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     onTextChanged: section.formName = text
@@ -238,7 +238,7 @@ Rectangle {
                 text: "Tone"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
 
             Row {
@@ -252,7 +252,7 @@ Rectangle {
                         required property string modelData
                         width: 72
                         height: 28
-                        radius: 14
+                        radius: Theme.Style.radius(14)
 
                         readonly property bool isSelected: section.formTone === modelData
 
@@ -275,7 +275,7 @@ Rectangle {
                                 ? (section.theme ? section.theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95))
                                 : (section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90))
                             font.pixelSize: 11
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.weight: toneChip.isSelected ? Font.Medium : Font.Normal
                         }
 
@@ -316,14 +316,14 @@ Rectangle {
             text: "System prompt"
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
             font.pixelSize: 11
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 160
             color: "transparent"
-            radius: 10
+            radius: Theme.Style.radius(10)
             border.width: 1
             border.color: promptInput.activeFocus
                 ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -342,7 +342,7 @@ Rectangle {
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                     selectionColor: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: TextEdit.Wrap
                     background: null
                     padding: 0
@@ -360,7 +360,7 @@ Rectangle {
                 text: section.statusText
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: section.statusText ? 0.85 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.Motion.fast } }
             }
@@ -384,7 +384,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 88
                 Layout.preferredHeight: 28
-                radius: 14
+                radius: Theme.Style.radius(14)
                 enabled: section.canSave
                 color: saveMouse.containsMouse
                     ? Qt.rgba(0.45, 0.65, 0.90, 0.45)
@@ -397,7 +397,7 @@ Rectangle {
                     text: section.saving ? "…" : "Save & Apply"
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
 

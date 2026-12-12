@@ -21,7 +21,7 @@ Item {
     property real hoverOpacity: 1.0
     property int opacityDuration: Theme.Motion.gentle
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property int fontSize: scaled(14)
     property int fontWeight: Font.Normal
     property real letterSpacing: 0

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../ui" as UI
+import "../../../lib" as Theme
 
 Rectangle {
     id: row
@@ -14,7 +15,7 @@ Rectangle {
     default property alias trailing: trailingRow.data
 
     height: 40
-    radius: 6
+    radius: Theme.Style.radius(6)
     color: rowHover.hovered ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
 
     HoverHandler { id: rowHover }
@@ -45,7 +46,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: row.theme ? row.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -60,7 +61,7 @@ Rectangle {
                         ? (row.theme ? row.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1))
                         : (row.theme ? row.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65))
                 font.pixelSize: 9
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: row.hasError ? 1 : (row.active ? 0.9 : 0.65)
                 elide: Text.ElideRight
             }

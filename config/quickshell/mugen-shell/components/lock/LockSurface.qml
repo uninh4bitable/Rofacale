@@ -9,7 +9,7 @@ Item {
     id: root
 
     property var typo
-    readonly property string faceFontFamily: typo ? typo.fontFamily : "M PLUS 2"
+    readonly property string faceFontFamily: typo ? typo.fontFamily : Theme.Style.font
     property var themeRef
 
     property string screenName: ""

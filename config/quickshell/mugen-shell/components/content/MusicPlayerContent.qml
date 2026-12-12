@@ -64,7 +64,7 @@ Item {
                 maskSource: Rectangle {
                     width: bg.width
                     height: bg.height
-                    radius: bg.surfaceRadius
+                    radius: Theme.Style.radius(bg.surfaceRadius)
                 }
                 opacity: bg.artRevealed && bg.art !== ""
                     ? (bg.theme && bg.theme.crimsonWallpaper ? bg.faceAlpha : 1) : 0
@@ -77,7 +77,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: bg.surfaceRadius
+                radius: Theme.Style.radius(bg.surfaceRadius)
                 color: bg.theme && bg.theme.crimsonWallpaper ? "#350b0508" : Qt.rgba(0.05, 0.04, 0.08, 0.68)
             }
         }
@@ -278,7 +278,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         height: modeManager.scale(3)
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: Qt.rgba(1, 1, 1, progressSlider.seekable && (sliderArea.containsMouse || sliderArea.pressed) ? 0.22 : 0.15)
                         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
 
@@ -289,13 +289,13 @@ Item {
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             width: parent.width * progressSlider.ratio
-                            radius: parent.radius
+                            radius: Theme.Style.radius(parent.radius)
                             color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
 
                             layer.enabled: true
                             layer.effect: Glow {
                                 samples: 32
-                                radius: 14
+                                radius: Theme.Style.radius(14)
                                 spread: 0.5
                                 color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
                                 transparentBorder: true
@@ -314,13 +314,13 @@ Item {
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            radius: parent.radius
+                            radius: Theme.Style.radius(parent.radius)
                             color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.55)
 
                             layer.enabled: true
                             layer.effect: Glow {
                                 samples: 24
-                                radius: 5
+                                radius: Theme.Style.radius(5)
                                 spread: 0.65
                                 color: Qt.rgba(root.controlAccent.r, root.controlAccent.g, root.controlAccent.b, 0.45)
                                 transparentBorder: true

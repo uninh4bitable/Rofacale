@@ -41,7 +41,7 @@ Row {
 
         width: btn.mgr.scale(27)
         height: btn.mgr.scale(23)
-        radius: btn.mgr.scale(6)
+        radius: Theme.Style.radius(btn.mgr.scale(6))
         color: btnMouse.containsMouse
             ? (btn.pal ? Qt.rgba(btn.pal.glowPrimary.r, btn.pal.glowPrimary.g, btn.pal.glowPrimary.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
             : (btn.pal ? Qt.rgba(btn.pal.textPrimary.r, btn.pal.textPrimary.g, btn.pal.textPrimary.b, 0.08) : Qt.rgba(0.9, 0.9, 0.95, 0.08))
@@ -65,7 +65,7 @@ Row {
             text: btn.glyph
             color: btn.pal ? btn.pal.accent : Qt.rgba(0.55, 0.85, 0.65, 0.95)
             font.pixelSize: btn.glyphSize
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         MouseArea {
@@ -115,7 +115,7 @@ Row {
         text: root.timestamp
         color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.7)
         font.pixelSize: root.modeManager.scale(10)
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.3
     }
 }

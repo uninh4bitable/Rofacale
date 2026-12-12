@@ -102,7 +102,7 @@ Item {
             id: volumeIcon
             anchors.centerIn: parent
             text: volumeContainer.currentIconText
-            font.family: volumeContainer.typo ? volumeContainer.typo.clockStyle.family : "M PLUS 2"
+            font.family: volumeContainer.typo ? volumeContainer.typo.clockStyle.family : Theme.Style.font
             font.pixelSize: volumeContainer.scaled(volumeContainer.typo ? volumeContainer.typo.clockStyle.size : 14)
             font.weight: volumeContainer.typo ? volumeContainer.typo.clockStyle.weight : Font.Normal
             font.letterSpacing: volumeContainer.typo ? volumeContainer.typo.clockStyle.letterSpacing : 0

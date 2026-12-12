@@ -120,7 +120,7 @@ FocusScope {
                 text: root.title
                 color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                 font.pixelSize: 20
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Light
                 font.letterSpacing: 1.5
                 enableGlow: true
@@ -143,7 +143,7 @@ FocusScope {
                     text: root.emptyText
                     color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.5
                     opacity: 0.7
                 }
@@ -270,7 +270,7 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 8
-                        radius: 16
+                        radius: Theme.Style.radius(16)
                         color: root.theme ? root.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.35)
                         border.width: isCurrent ? 2 : 0
                         border.color: isCurrent
@@ -325,7 +325,7 @@ FocusScope {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: width / 2
+                                radius: Theme.Style.radius(width / 2)
                                 color: card.deleteArmed
                                     ? Qt.rgba(root.theme ? root.theme.dangerOnDark.r : 0.95, root.theme ? root.theme.dangerOnDark.g : 0.55,
                                               root.theme ? root.theme.dangerOnDark.b : 0.65, 0.9)
@@ -383,7 +383,7 @@ FocusScope {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: width / 2
+                                radius: Theme.Style.radius(width / 2)
                                 color: Qt.rgba(0, 0, 0, 0.6)
                             }
 
@@ -430,7 +430,7 @@ FocusScope {
                             anchors.centerIn: thumbImage
                             width: 26
                             height: 26
-                            radius: width / 2
+                            radius: Theme.Style.radius(width / 2)
                             visible: root.videoBadges
                             color: Qt.rgba(0, 0, 0, 0.5)
                             opacity: isCurrent ? 0.95 : 0.6
@@ -466,7 +466,7 @@ FocusScope {
                             anchors.margins: 5
                             width: captionText.implicitWidth + 10
                             height: 16
-                            radius: height / 2
+                            radius: Theme.Style.radius(height / 2)
                             visible: root.videoBadges && card.caption !== ""
                             color: Qt.rgba(0, 0, 0, 0.6)
                             z: 1
@@ -477,7 +477,7 @@ FocusScope {
                                 text: card.caption
                                 color: Qt.rgba(0.95, 0.95, 0.98, 0.92)
                                 font.pixelSize: 9
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.letterSpacing: 0.3
                             }
                         }
@@ -485,7 +485,7 @@ FocusScope {
                         Rectangle {
                             anchors.fill: thumbImage
                             color: root.theme ? root.theme.surfaceGlass : Qt.rgba(0.15, 0.15, 0.20, 0.5)
-                            radius: 10
+                            radius: Theme.Style.radius(10)
                             visible: thumbImage.status === Image.Loading || thumbImage.status === Image.Null
                         }
 
@@ -514,7 +514,7 @@ FocusScope {
                 text: root.count + " " + (root.count === 1 ? root.itemNounSingular : root.itemNoun)
                 color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.6
                 glowColor: root.theme && root.theme.glowPrimary
                     ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.18)

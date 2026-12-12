@@ -34,7 +34,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -117,7 +117,7 @@ Rectangle {
                 text: "Pause for apps"
                 color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.5
                 elide: Text.ElideRight
             }
@@ -126,7 +126,7 @@ Rectangle {
                 text: root.summary()
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.italic: root.pausedCount === 0
                 opacity: 0.85
             }
@@ -135,7 +135,7 @@ Rectangle {
                 text: root.isExpanded ? "▴" : "▾"
                 color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.7
             }
         }
@@ -158,7 +158,7 @@ Rectangle {
             text: "Video wallpapers pause while one of these apps has a window open. Open an app to add it here."
             color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.65
             wrapMode: Text.WordWrap
         }
@@ -167,7 +167,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 28
             color: "transparent"
-            radius: 8
+            radius: Theme.Style.radius(8)
             border.width: 1
             border.color: filterInput.activeFocus
                 ? (root.theme ? root.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -182,7 +182,7 @@ Rectangle {
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                 selectionColor: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 onTextChanged: root.filterText = text
@@ -201,7 +201,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 260
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: root.theme ? root.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
             border.width: 1
             border.color: root.theme ? root.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -231,7 +231,7 @@ Rectangle {
                 text: root.filterText.trim() !== "" ? "No matches" : "No apps open"
                 color: root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.italic: true
                 opacity: 0.65
             }

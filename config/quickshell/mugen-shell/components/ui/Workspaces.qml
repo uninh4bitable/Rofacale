@@ -13,10 +13,18 @@ Item {
     property color emptyColor: Qt.rgba(0.85, 0.85, 0.85, 0.95)
 
     property var existingWorkspaces: []
+    // Colors instance; the raster cells take their tones from it.
+    property var theme: null
+    // Raster (Lilith): numbered cells like the compositor's own tag bar instead of the smoke.
+    readonly property bool raster: Theme.Style.raster
     property var settingsManager: null
     readonly property int workspaceCount: settingsManager ? settingsManager.workspaceCount : 5
 
+    // Lilith tags stand in for Hyprland workspaces (lib/Lilith.qml).
+    readonly property bool lilith: Theme.Lilith.active
+
     property int activeWorkspaceId: {
+        if (lilith) return Math.min(Math.max(Theme.Lilith.activeTag, 1), workspacesRoot.workspaceCount)
         if (!Hyprland.focusedWorkspace) return 1
         let id = Hyprland.focusedWorkspace.id
         if (id < 1) return 1
@@ -24,7 +32,8 @@ Item {
         return id
     }
 
-    readonly property bool focusedIsShown: !Hyprland.focusedWorkspace
+    readonly property bool focusedIsShown: lilith ? Theme.Lilith.activeTag <= workspaceCount
+        : !Hyprland.focusedWorkspace
         || (Hyprland.focusedWorkspace.id >= 1 && Hyprland.focusedWorkspace.id <= workspaceCount)
 
     property var modeManager: null
@@ -38,7 +47,19 @@ Item {
     implicitHeight: scaled(24)
 
     function updateWorkspaces() {
+        if (lilith) {
+            const ids = [];
+            for (let t = 1; t <= Theme.Lilith.tagCount; t++)
+                if (Theme.Lilith.hasTag(Theme.Lilith.occupiedTags, t)) ids.push(t);
+            workspacesRoot.existingWorkspaces = ids;
+            return;
+        }
         workspacesProc.running = true;
+    }
+
+    Connections {
+        target: workspacesRoot.lilith ? Theme.Lilith : null
+        function onStateUpdated() { workspacesRoot.updateWorkspaces() }
     }
 
     Process {
@@ -80,7 +101,7 @@ Item {
 
         command: ["mugen-ai", "hypr", "monitor"]
 
-        running: workspacesRoot.visible && !restartTimer.running
+        running: !workspacesRoot.lilith && workspacesRoot.visible && !restartTimer.running
 
         stdout: SplitParser {
             onRead: data => {
@@ -125,7 +146,7 @@ Item {
         property real targetX: scaled(25) + (workspacesRoot.activeWorkspaceId - 1) * scaled(45)
 
         opacity: workspacesRoot.focusedIsShown ? 1.0 : 0.0
-        visible: opacity > 0.01
+        visible: !workspacesRoot.raster && opacity > 0.01
 
         Behavior on opacity { NumberAnimation { duration: Theme.Motion.drift; easing.type: Easing.InOutCubic } }
 
@@ -395,7 +416,7 @@ Item {
             property bool hasWindows: workspacesRoot.existingWorkspaces.indexOf(workspaceId) !==-1
 
             opacity: isActive ? 0.0 : 1.0
-            visible: opacity > 0.01
+            visible: !workspacesRoot.raster && opacity > 0.01
 
             Behavior on opacity {
                 NumberAnimation {
@@ -459,6 +480,38 @@ Item {
                         running: inactiveSmokeContainer.visible
                     }
                 }
+            }
+        }
+    }
+
+    // Filled accent block for the shown tag, a framed digit for a tag holding windows, a bare
+    // faint digit for an empty one. Cells snap like a terminal; no easing to imitate.
+    Repeater {
+        model: workspacesRoot.raster ? workspacesRoot.workspaceCount : 0
+
+        Rectangle {
+            required property int index
+            readonly property int tag: index + 1
+            readonly property bool shown: workspacesRoot.focusedIsShown && tag === workspacesRoot.activeWorkspaceId
+            readonly property bool occupied: workspacesRoot.existingWorkspaces.indexOf(tag) !== -1
+            readonly property var tones: workspacesRoot.theme
+
+            width: scaled(24)
+            height: scaled(22)
+            x: scaled(25) + index * scaled(45) - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            color: shown && tones ? tones.rasterAccent : "transparent"
+            border.width: occupied && !shown ? Theme.Style.rule : 0
+            border.color: tones ? tones.rasterMuted : "#8c2129"
+
+            Text {
+                anchors.centerIn: parent
+                text: parent.tag
+                font.family: Theme.Style.font
+                font.pixelSize: Theme.Style.rasterCell * 0.75
+                color: !parent.tones ? "#e13a42"
+                    : parent.shown ? parent.tones.rasterGround
+                    : parent.occupied ? parent.tones.rasterText : parent.tones.rasterMuted
             }
         }
     }

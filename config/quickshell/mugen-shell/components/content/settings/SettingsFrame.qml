@@ -68,7 +68,7 @@ Item {
         // The window tints its theme with the configured face, so this is the bar's surface in
         // every palette (crimson included: its face carries the glass and bar surface settings).
         color: frame.theme ? frame.theme.surfaceInsetCard : Qt.rgba(0.05, 0.05, 0.08, 0.92)
-        radius: 0
+        radius: Theme.Style.radius(0)
         border.width: 0
 
         focus: true
@@ -118,7 +118,7 @@ Item {
                     color: frame.theme ? frame.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                     font.pixelSize: 20
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 1.5
                 }
 
@@ -129,7 +129,7 @@ Item {
                     Layout.preferredWidth: 240
                     Layout.preferredHeight: 32
                     color: "transparent"
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     border.width: 1
                     border.color: searchInput.activeFocus
                         ? (frame.theme ? frame.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.6))
@@ -158,7 +158,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             color: frame.theme ? frame.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                             font.pixelSize: 12
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             selectByMouse: true
                             selectionColor: frame.theme ? frame.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                             onTextChanged: frame.query = text
@@ -212,7 +212,7 @@ Item {
                             required property var modelData
                             width: sidebar.width
                             height: 36
-                            radius: 10
+                            radius: Theme.Style.radius(10)
                             property bool selected: frame.selectedCategory === categoryRow.modelData.id
                             property bool danger: categoryRow.modelData.danger === true
                             color: categoryRow.selected
@@ -237,7 +237,7 @@ Item {
                                         : (frame.theme ? frame.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)))
                                 font.pixelSize: 12
                                 font.weight: categoryRow.selected ? Font.Medium : Font.Normal
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.letterSpacing: 0.5
                             }
 
@@ -280,7 +280,7 @@ Item {
 
                         contentItem: Rectangle {
                             implicitWidth: 4
-                            radius: 2
+                            radius: Theme.Style.radius(2)
                             color: frame.theme ? Qt.rgba(frame.theme.glowPrimary.r, frame.theme.glowPrimary.g, frame.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                         }
                     }
@@ -353,7 +353,7 @@ Item {
                             ? "Press Enter to open" : "")
                     color: frame.theme ? frame.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 Connections {

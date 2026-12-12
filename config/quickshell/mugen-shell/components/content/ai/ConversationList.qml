@@ -77,7 +77,7 @@ FocusScope {
                 text: "Yura"
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                 font.pixelSize: modeManager.scale(17)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Normal
                 font.letterSpacing: 1.0
                 font.italic: true
@@ -120,7 +120,7 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: modeManager.scale(36)
-            radius: modeManager.scale(10)
+            radius: Theme.Style.radius(modeManager.scale(10))
             color: newChatMouse.containsMouse
                 ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
                 : Qt.rgba(0.55, 0.55, 0.75, 0.08)
@@ -147,7 +147,7 @@ FocusScope {
                     text: "New chat"
                     color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                     font.pixelSize: modeManager.scale(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                     elide: Text.ElideRight
                 }
@@ -165,7 +165,7 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: modeManager.scale(30)
-            radius: modeManager.scale(10)
+            radius: Theme.Style.radius(modeManager.scale(10))
             visible: root.conversations.length > 0
             color: Qt.rgba(0.55, 0.55, 0.75, 0.08)
             border.color: filterInput.activeFocus
@@ -194,7 +194,7 @@ FocusScope {
                     Layout.fillWidth: true
                     color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                     font.pixelSize: modeManager.scale(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     selectByMouse: true
                     clip: true
 
@@ -220,7 +220,7 @@ FocusScope {
             text: root.visibleConversations.length > 0 ? "Recent" : "No matches"
             color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.6)
             font.pixelSize: modeManager.scale(10)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.letterSpacing: 1.2
             visible: root.conversations.length > 0
         }
@@ -245,7 +245,7 @@ FocusScope {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     height: rowCol.implicitHeight + modeManager.scale(12)
-                    radius: modeManager.scale(8)
+                    radius: Theme.Style.radius(modeManager.scale(8))
                     color: parent.isActive
                         ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
                         : (rowMouse.containsMouse ? Qt.rgba(0.55, 0.55, 0.75, 0.10) : "transparent")
@@ -267,7 +267,7 @@ FocusScope {
                             text: modelData.title && modelData.title.length > 0 ? modelData.title : "New chat"
                             color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                             font.pixelSize: modeManager.scale(12)
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.letterSpacing: 0.2
                             font.italic: !(modelData.title && modelData.title.length > 0)
                             elide: Text.ElideRight
@@ -278,7 +278,7 @@ FocusScope {
                             text: root.relativeTime(modelData.updated_at)
                             color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.55)
                             font.pixelSize: modeManager.scale(9)
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.letterSpacing: 0.4
                         }
                     }
@@ -330,7 +330,7 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: root.modeManager.scale(32)
-            radius: root.modeManager.scale(10)
+            radius: Theme.Style.radius(root.modeManager.scale(10))
             color: settingsMouse.containsMouse
                 ? Qt.rgba(0.55, 0.55, 0.75, 0.10)
                 : "transparent"
@@ -360,7 +360,7 @@ FocusScope {
                         ? (root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                         : (root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.7))
                     font.pixelSize: root.modeManager.scale(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                     elide: Text.ElideRight
 

@@ -12,7 +12,7 @@ Rectangle {
     signal toggleRequested()
 
     height: 32
-    radius: 6
+    radius: Theme.Style.radius(6)
     color: appRow.allowed
         ? (appRow.theme ? Qt.rgba(appRow.theme.accent.r, appRow.theme.accent.g, appRow.theme.accent.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
         : (rowMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent")
@@ -35,7 +35,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: appRow.theme ? appRow.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -46,7 +46,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: appRow.theme ? appRow.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65)
                 font.pixelSize: 9
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.65
                 elide: Text.ElideRight
             }

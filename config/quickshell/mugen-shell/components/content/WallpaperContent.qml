@@ -289,7 +289,7 @@ FocusScope {
                     text: "Wallpaper"
                     color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                     font.pixelSize: modeManager.scale(20)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Light
                     font.letterSpacing: 1.5
                     enableGlow: true
@@ -649,7 +649,7 @@ FocusScope {
                                     : wallpaperManager.wallpapers.length + " wallpapers"))
                         color: countToggle.textColor
                         font.pixelSize: modeManager.scale(10)
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     UI.SvgIcon {

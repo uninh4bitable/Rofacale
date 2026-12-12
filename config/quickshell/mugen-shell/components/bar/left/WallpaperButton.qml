@@ -1,5 +1,6 @@
 import QtQuick
 import "../../common" as Common
+import "../../../lib" as Theme
 
 Common.IconButton {
     id: root
@@ -13,7 +14,7 @@ Common.IconButton {
     iconText: root.icons ? (root.icons.iconData.wallpaper.type === "text" ? root.icons.iconData.wallpaper.value : "") : ""
     iconColor: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
     fontSize: root.typo ? root.typo.clockStyle.size : 14
-    fontFamily: root.typo ? root.typo.clockStyle.family : "M PLUS 2"
+    fontFamily: root.typo ? root.typo.clockStyle.family : Theme.Style.font
     fontWeight: root.typo ? root.typo.clockStyle.weight : Font.Normal
     letterSpacing: root.typo ? root.typo.clockStyle.letterSpacing : 0
 

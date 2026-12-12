@@ -278,7 +278,7 @@ Item {
                         color: theme ? theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.95)
                         font.pixelSize: modeManager.scale(13)
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
@@ -289,7 +289,7 @@ Item {
                         text: root.currentNotification ? root.currentNotification.message : ""
                         color: theme ? theme.textSecondary : Qt.rgba(0.82, 0.82, 0.87, 0.78)
                         font.pixelSize: modeManager.scale(11)
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         elide: Text.ElideRight
                         // A second wrapped line spills past the 70px pill's rounded bottom edge.
                         maximumLineCount: 1

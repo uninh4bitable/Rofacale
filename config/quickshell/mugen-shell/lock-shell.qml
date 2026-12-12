@@ -300,6 +300,8 @@ ShellRoot {
 
     // Raised before the surface exists: the step lands where windows vanish.
     function setLockBlur(on) {
+        // Lilith draws no blur: the raster lock is opaque.
+        if (Theme.Lilith.active) return
         Quickshell.execDetached(["hyprctl", "eval",
             "hl.config({ misc = { session_lock_blur = "
                 + (on ? "true" : "false") + " } })"])
@@ -307,6 +309,7 @@ ShellRoot {
 
     // mugen-lock.sh softened the global radius and handed back the values.
     function restoreDesktopBlur() {
+        if (Theme.Lilith.active) return
         const parts = String(Quickshell.env("MUGEN_LOCK_BLUR_RESTORE"))
             .trim().split(/\s+/)
         if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1]))

@@ -37,7 +37,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: body.implicitHeight + 24
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Lib.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
 
@@ -156,7 +156,7 @@ Rectangle {
 
         width: face.isSource ? 88 : (face.isSeparator ? 22 : 64)
         height: face.host.tileHeight
-        radius: 12
+        radius: Lib.Style.radius(12)
         color: face.isSource || face.isSeparator ? "transparent" : face.host.tileColor
 
         DashedFrame {
@@ -189,7 +189,7 @@ Rectangle {
                 text: "Separator"
                 color: face.host.accent
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Lib.Style.font
                 font.weight: Font.Medium
             }
         }
@@ -212,7 +212,7 @@ Rectangle {
                 text: face.host.labelOf(face.entryId)
                 color: face.host.textSecondary
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Lib.Style.font
             }
         }
     }
@@ -321,7 +321,7 @@ Rectangle {
             text: zone.title
             color: zone.host.textSecondary
             font.pixelSize: 12
-            font.family: "M PLUS 2"
+            font.family: Lib.Style.font
             font.weight: Font.Medium
             font.letterSpacing: 0.4
         }
@@ -330,7 +330,7 @@ Rectangle {
             id: well
             width: zone.width
             height: Math.max(86, tileFlow.implicitHeight + 2 * tileFlow.y)
-            radius: 14
+            radius: Lib.Style.radius(14)
             color: zone.isDropTarget ? zone.host.wellDropColor : zone.host.wellColor
             border.width: 1
             border.color: !zone.isDropTarget ? "transparent"
@@ -362,7 +362,7 @@ Rectangle {
                 text: "Drop icons here"
                 color: zone.host.textFaint
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Lib.Style.font
             }
 
             Rectangle {
@@ -371,7 +371,7 @@ Rectangle {
                 visible: zone.isDropTarget && !zone.isHiddenZone
                 width: 2
                 height: zone.host.tileHeight
-                radius: 1
+                radius: Lib.Style.radius(1)
                 color: zone.host.accent
             }
         }
@@ -393,7 +393,7 @@ Rectangle {
                 text: "Bar icons"
                 color: section.textPrimary
                 font.pixelSize: 14
-                font.family: "M PLUS 2"
+                font.family: Lib.Style.font
                 font.weight: Font.Medium
             }
 
@@ -430,7 +430,7 @@ Rectangle {
             text: "Workspaces stay in the center"
             color: section.textFaint
             font.pixelSize: 12
-            font.family: "M PLUS 2"
+            font.family: Lib.Style.font
         }
 
         Zone {
@@ -461,7 +461,7 @@ Rectangle {
         visible: section.hintText !== "" && section.drag === null
         width: hintLabel.implicitWidth + 16
         height: hintLabel.implicitHeight + 8
-        radius: 8
+        radius: Lib.Style.radius(8)
         color: section.theme ? section.theme.surfaceInsetCard : Qt.rgba(0.05, 0.05, 0.08, 0.92)
         border.width: 1
         border.color: section.lineBorderColor
@@ -472,7 +472,7 @@ Rectangle {
             text: section.hintText
             color: section.textPrimary
             font.pixelSize: 11
-            font.family: "M PLUS 2"
+            font.family: Lib.Style.font
         }
     }
 }

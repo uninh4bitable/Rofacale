@@ -15,7 +15,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? 64 + section.options.length * 36 + 12 : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -72,7 +72,7 @@ Rectangle {
                 text: "Bar Yura model"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Normal
                 font.letterSpacing: 0.5
             }
@@ -82,7 +82,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.italic: section.settingsManager && section.settingsManager.barAiModel === ""
                 opacity: 0.85
             }
@@ -91,7 +91,7 @@ Rectangle {
                 text: section.isExpanded ? "▴" : "▾"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: 0.7
             }
         }
@@ -115,7 +115,7 @@ Rectangle {
                 required property string modelData
                 width: parent ? parent.width : 0
                 height: 32
-                radius: 10
+                radius: Theme.Style.radius(10)
                 color: itemMouse.containsMouse
                     ? (section.theme ? section.theme.chipActiveBg : Qt.rgba(0.45, 0.45, 0.60, 0.25))
                     : "transparent"
@@ -133,7 +133,7 @@ Rectangle {
                         ? (section.theme ? section.theme.accent : Qt.rgba(0.65, 0.85, 1.0, 1.0))
                         : (section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: modelRow.isSelected ? Font.Medium : Font.Normal
                     font.italic: modelData === ""
                 }

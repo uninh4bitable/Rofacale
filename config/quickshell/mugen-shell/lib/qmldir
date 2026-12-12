@@ -1,4 +1,6 @@
 singleton Hypr 1.0 Hypr.qml
+singleton Lilith 1.0 Lilith.qml
+singleton Style 1.0 Style.qml
 singleton CalendarGrid 1.0 CalendarGrid.qml
 singleton CalendarCli 1.0 CalendarCli.qml
 singleton Format 1.0 Format.qml

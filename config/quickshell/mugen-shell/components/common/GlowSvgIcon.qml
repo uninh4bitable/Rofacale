@@ -52,7 +52,7 @@ Item {
     layer.enabled: !Theme.Motion.gameMode && enableGlow && _overlayReady && _glowReady
     layer.effect: Glow {
         samples: root.glowSamples
-        radius: root.glowRadius
+        radius: Theme.Style.radius(root.glowRadius)
         spread: root.glowSpread
         color: root.glowColor
         transparentBorder: true

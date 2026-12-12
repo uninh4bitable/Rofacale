@@ -15,12 +15,14 @@ Item {
     property bool running: true
     property bool ambient: true
     property real edgeAlpha: 0.0
+    // Raster (Lilith): a still framed block in place of the liquid, as a terminal would mark it.
+    readonly property bool raster: Theme.Style.raster
 
     // Shared clock in seconds, gated on visibility so hidden blobs stop churning uniforms.
     property real time: 0
     NumberAnimation on time {
         id: clock
-        running: !Theme.Motion.gameMode && root.running && root.visible
+        running: !Theme.Motion.gameMode && root.running && root.visible && !root.raster
         // Qt rejects paused on a stopped animation and does not re-apply it on restart, hence the clock.running term.
         paused: clock.running && root.ambient && !Theme.Motion.ambient
         loops: Animation.Infinite
@@ -29,8 +31,18 @@ Item {
         duration: 3600000
     }
 
+    Rectangle {
+        visible: root.raster
+        anchors.centerIn: parent
+        width: Math.round(Math.min(root.width, root.height) * 0.62)
+        height: width
+        color: Qt.rgba(root.blobColor.r, root.blobColor.g, root.blobColor.b, root.baseOpacity * 0.3)
+        border.width: Theme.Style.rule
+        border.color: Qt.rgba(root.blobColor.r, root.blobColor.g, root.blobColor.b, root.baseOpacity)
+    }
+
     Repeater {
-        model: root.layers
+        model: root.raster ? 0 : root.layers
 
         ShaderEffect {
             anchors.fill: parent

@@ -244,7 +244,7 @@ Item {
                     text: "Bluetooth"
                     font.pixelSize: modeManager.scale(20)
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 1.5
                     color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
 
@@ -263,7 +263,7 @@ Item {
                     Rectangle {
                         width: 32
                         height: 32
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: bluetoothManager.isPowered
                             ? Qt.rgba(0.45, 0.75, 0.55, powerToggleArea.containsMouse ? 0.4 : 0.3)
                             : Qt.rgba(0.75, 0.45, 0.45, powerToggleArea.containsMouse ? 0.4 : 0.3)
@@ -334,7 +334,7 @@ Item {
                         Layout.preferredWidth: animatedWidth
                         Layout.fillWidth: false
                         height: 32
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: root.theme && root.theme.crimsonWallpaper
                             ? (scanArea.containsMouse ? root.theme.chipActiveBorder : root.theme.chipActiveBg)
                             : Qt.rgba(0.45, 0.65, 0.90, scanArea.containsMouse ? 0.4 : 0.3)
@@ -436,7 +436,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: modeManager.scale(200)
                     Layout.preferredHeight: modeManager.scale(32)
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: !root.showAvailableDevices
                         ? Qt.rgba(0.45, 0.65, 0.90, myDevicesTabArea.containsMouse ? 0.4 : 0.3)
                         : (theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3))
@@ -451,7 +451,7 @@ Item {
                         color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                         font.pixelSize: 12
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     MouseArea {
@@ -470,7 +470,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: modeManager.scale(200)
                     Layout.preferredHeight: modeManager.scale(32)
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: root.showAvailableDevices
                         ? Qt.rgba(0.45, 0.65, 0.90, nearbyTabArea.containsMouse ? 0.4 : 0.3)
                         : (theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3))
@@ -485,7 +485,7 @@ Item {
                         color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                         font.pixelSize: 12
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     MouseArea {
@@ -515,7 +515,7 @@ Item {
                     text: "Bluetooth is turned off"
                     color: (theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70))
                     font.pixelSize: 14
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     opacity: bluetoothManager.isPowered ? 0.0 : 1.0
                     visible: opacity > 0.01
 
@@ -658,7 +658,7 @@ Item {
                     color: (theme ? theme.textFaint : Qt.rgba(0.72, 0.72, 0.82, 0.50))
                     font.pixelSize: 14
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     opacity: (bluetoothManager.pairedDevices.length === 0 && bluetoothManager.isPowered && !root.showAvailableDevices) ? 1.0 : 0.0
                     visible: opacity > 0.01
 
@@ -676,7 +676,7 @@ Item {
                     color: (theme ? theme.textFaint : Qt.rgba(0.72, 0.72, 0.82, 0.50))
                     font.pixelSize: 14
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     opacity: (bluetoothManager.availableDevices.length === 0 && bluetoothManager.isPowered && root.showAvailableDevices && !bluetoothManager.isScanning) ? 1.0 : 0.0
                     visible: opacity > 0.01
 

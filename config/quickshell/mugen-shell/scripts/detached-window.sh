@@ -16,9 +16,25 @@ window_is_open() {
     pgrep -f "$1" >/dev/null 2>&1
 }
 
+# Lilith holds each new window until a region is dragged for it; a shell window instead asks to
+# be centred on the focused output at its own size (WINDOW_SIZE="W H"), so it opens like it does
+# under Hyprland. Does nothing outside Lilith or without a size.
+window_place() {
+    [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" && -n "${WINDOW_SIZE:-}" ]] || return 0
+    local w h geo
+    read -r w h <<< "$WINDOW_SIZE"
+    geo=$(lilithctl state 2>/dev/null | jq -r --argjson w "$w" --argjson h "$h" '
+        (.outputs | map(select(.focused)) | first // .[0]) as $o
+        | if $o == null then empty else
+          "\($o.x + (($o.width - $w) / 2 | floor)) \($o.y + (($o.height - $h) / 2 | floor)) \($w) \($h)" end') || return 0
+    [[ -n "$geo" ]] && lilithctl place $geo >/dev/null 2>&1
+    return 0
+}
+
 # Returns once the child has exec'd: until then it carries this script's argv and pgrep cannot see it.
 window_launch() {
     local shell_path=$1 pid argv deadline=$((SECONDS + 5))
+    window_place
     setsid nohup quickshell -p "$shell_path" -d >/dev/null 2>&1 9>&- &
     pid=$!
     disown 2>/dev/null || true

@@ -12,6 +12,10 @@ case "$ACTION" in
         ;;
 esac
 
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
+    exec lilithctl dpms "$ACTION"
+fi
+
 # A Lua Hyprland config evaluates `hyprctl dispatch` args as Lua and rejects the legacy string form.
 IS_LUA=0
 if [[ "${HYPR_CONFIG_LUA:-}" == "1" ]]; then

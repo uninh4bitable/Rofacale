@@ -253,7 +253,7 @@ Item {
                     text: "WiFi"
                     font.pixelSize: modeManager.scale(20)
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 1.5
                     color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                     
@@ -272,7 +272,7 @@ Item {
                     Rectangle {
                         width: 32
                         height: 32
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: wifiManager.isPowered
                             ? Qt.rgba(0.45, 0.75, 0.55, powerToggleArea.containsMouse ? 0.4 : 0.3)
                             : Qt.rgba(0.75, 0.45, 0.45, powerToggleArea.containsMouse ? 0.4 : 0.3)
@@ -343,7 +343,7 @@ Item {
                         Layout.preferredWidth: animatedWidth
                         Layout.fillWidth: false
                         height: 32
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
                         color: root.theme && root.theme.crimsonWallpaper
                             ? (refreshArea.containsMouse ? root.theme.chipActiveBorder : root.theme.chipActiveBg)
                             : Qt.rgba(0.45, 0.65, 0.90, refreshArea.containsMouse ? 0.4 : 0.3)
@@ -453,7 +453,7 @@ Item {
                 Layout.preferredWidth: modeManager.scale(420)
                 Layout.preferredHeight: modeManager.scale(60)
                 color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-                radius: 16
+                radius: Theme.Style.radius(16)
                 
                 opacity: wifiManager.isPowered ? 1.0 : 0.0
                 visible: true  // stays visible to reserve layout space
@@ -468,7 +468,7 @@ Item {
                 layer.enabled: true
                 layer.effect: Glow {
                     samples: 24
-                    radius: 12
+                    radius: Theme.Style.radius(12)
                     spread: 0.5
                     color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.20) : Qt.rgba(0.65, 0.55, 0.85, 0.20)
                     transparentBorder: true
@@ -497,14 +497,14 @@ Item {
                             color: (theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                             font.pixelSize: 16
                             font.weight: Font.Medium
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                         }
                         
                         Text {
                             text: wifiManager.isConnected ? ("Signal: " + wifiManager.signalStrength + "%") : "Not connected to any network"
                             color: (theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70))
                             font.pixelSize: 12
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                         }
                     }
                 }
@@ -520,7 +520,7 @@ Item {
                     text: "WiFi is turned off"
                     color: (theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70))
                     font.pixelSize: 14
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     opacity: wifiManager.isPowered ? 0.0 : 1.0
                     visible: opacity > 0.01
                     
@@ -655,7 +655,7 @@ Item {
                             Rectangle {
                                 width: 8
                                 height: 8
-                                radius: 4
+                                radius: Theme.Style.radius(4)
                                 color: theme ? theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
                                 
                                 property real dotOpacity: 0.3
@@ -691,7 +691,7 @@ Item {
                     color: (theme ? theme.textFaint : Qt.rgba(0.72, 0.72, 0.82, 0.50))
                     font.pixelSize: 14
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     opacity: (wifiManager.availableNetworks.length === 0 && wifiManager.isPowered && !wifiManager.isRefreshing) ? 1.0 : 0.0
                     visible: opacity > 0.01 && wifiManager.isPowered
                     

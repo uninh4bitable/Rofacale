@@ -12,7 +12,7 @@ Rectangle {
 
     Layout.preferredWidth: pillText.implicitWidth + 20
     Layout.preferredHeight: 24
-    radius: 12
+    radius: Theme.Style.radius(12)
     z: 3
     color: pillArea.containsMouse
         ? (theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
@@ -33,7 +33,7 @@ Rectangle {
         color: pill.theme ? pill.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
         font.pixelSize: 11
         font.weight: Font.Medium
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.3
     }
 

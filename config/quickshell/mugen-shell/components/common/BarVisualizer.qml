@@ -67,7 +67,7 @@ Row {
                 property real targetY: (parent.height - root.minBarHeight) / 2
                 y: targetY
                 property real currentLevel: 0
-                radius: root.barWidth / 2
+                radius: Theme.Style.radius(root.barWidth / 2)
                 
                 // 80ms bridges frames of the 60fps feed; 120ms reads as sluggish.
                 Behavior on height {

@@ -3,12 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import "../content" as Content
+import "../../lib" as Theme
 
 LockBox {
     id: root
 
     property real cellH: 0
-    property string faceFontFamily: "M PLUS 2"
+    property string faceFontFamily: Theme.Style.font
     property color clockColor: "#f2f3ff"
     property color subtleColor: Qt.rgba(235 / 255, 238 / 255, 1, 0.55)
     property color accentColor: "#a68cd9"
@@ -27,7 +28,7 @@ LockBox {
 
     Rectangle {
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: Theme.Style.radius(root.cornerRadius)
         gradient: Gradient {
             GradientStop {
                 position: 0
@@ -52,7 +53,7 @@ LockBox {
     Rectangle {
         id: weatherMask
         anchors.fill: parent
-        radius: root.cornerRadius
+        radius: Theme.Style.radius(root.cornerRadius)
         color: "white"
         antialiasing: true
         visible: false

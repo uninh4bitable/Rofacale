@@ -232,13 +232,13 @@ Item {
             anchors.rightMargin: root.s(12)
             anchors.verticalCenter: parent.verticalCenter
             height: root.s(6)
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
             color: root.inkAt(0.08)
 
             // The whole gradient, faint, shows where the value can go.
             Rectangle {
                 anchors.fill: parent
-                radius: parent.radius
+                radius: Theme.Style.radius(parent.radius)
                 opacity: 0.24
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
@@ -259,7 +259,7 @@ Item {
             Rectangle {
                 width: track.width
                 height: track.height
-                radius: track.radius
+                radius: Theme.Style.radius(track.radius)
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: slider.c0 }
@@ -276,7 +276,7 @@ Item {
             Behavior on growT { enabled: root.springy; SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.005 } }
             width: root.s(16)
             height: width
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             anchors.verticalCenter: track.verticalCenter
             x: track.x + (track.width - width) * slider.ratio
             scale: 1 + 0.16 * growT
@@ -290,7 +290,7 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width + 2
                 height: width
-                radius: width / 2
+                radius: Theme.Style.radius(width / 2)
                 color: Qt.rgba(0, 0, 0, 0.28)
                 z: -1
             }
@@ -298,7 +298,7 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width + root.s(10)
                 height: width
-                radius: width / 2
+                radius: Theme.Style.radius(width / 2)
                 color: Qt.rgba(handle.color.r, handle.color.g, handle.color.b, 0.2 * handle.growT)
                 z: -2
             }
@@ -364,7 +364,7 @@ Item {
 
         implicitWidth: Math.max(label.implicitWidth, input.implicitWidth) + root.s(26)
         implicitHeight: root.s(28)
-        radius: height / 2
+        radius: Theme.Style.radius(height / 2)
         color: root.inkAt(chipArea.containsMouse || editing ? 0.13 : 0.07)
         border.width: 1
         border.color: editing ? root.selectionColor : root.inkAt(chipArea.containsMouse ? 0.22 : 0.13)
@@ -457,7 +457,7 @@ Item {
         Behavior on scale { NumberAnimation { duration: Theme.Motion.fast; easing.type: Theme.Motion.easeOut } }
 
         background: Rectangle {
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
             color: Qt.rgba(pill.tint.r, pill.tint.g, pill.tint.b, pill.down ? 0.2 : pill.hovered ? 0.13 : 0.05)
             border.width: 1
             border.color: Qt.rgba(pill.tint.r, pill.tint.g, pill.tint.b, pill.visualFocus ? 0.7 : pill.hovered ? 0.34 : 0.17)
@@ -473,7 +473,7 @@ Item {
             color: pill.danger ? root.mixColor(root.textSecondary, root.dangerColor, pill.hovered ? 0.9 : 0.6)
                 : pill.hovered ? root.textPrimary : root.textSecondary
             font.pixelSize: root.s(12)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.weight: Font.Medium
             font.letterSpacing: 0.3
             Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -513,7 +513,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.s(34)
                 height: root.s(20)
-                radius: height / 2
+                radius: Theme.Style.radius(height / 2)
                 color: sw.checked ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, sw.hovered ? 0.62 : 0.5)
                     : root.inkAt(sw.hovered ? 0.15 : 0.09)
                 border.width: 1
@@ -525,7 +525,7 @@ Item {
                 Rectangle {
                     width: root.s(14)
                     height: width
-                    radius: width / 2
+                    radius: Theme.Style.radius(width / 2)
                     anchors.verticalCenter: parent.verticalCenter
                     x: root.s(3) + (swTrack.width - width - root.s(6)) * Math.max(0, Math.min(1, sw.t))
                     color: sw.checked ? Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 1) : root.textSecondary
@@ -540,7 +540,7 @@ Item {
                 text: sw.text
                 color: sw.hovered ? root.textPrimary : root.textSecondary
                 font.pixelSize: root.s(12)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.3
                 Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
             }
@@ -558,14 +558,14 @@ Item {
         Layout.preferredWidth: root.labelColumn
         color: root.textSecondary
         font.pixelSize: root.s(12)
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.3
     }
 
     component Hint: Text {
         color: root.textTertiary
         font.pixelSize: root.s(11)
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.3
     }
 
@@ -645,7 +645,7 @@ Item {
             // A hairline frame, so each preview reads as a tile on the glass, not a loose picture.
             Rectangle {
                 anchors.fill: parent
-                radius: preview.radius
+                radius: Theme.Style.radius(preview.radius)
                 color: "transparent"
                 border.width: 1
                 border.color: root.inkAt(card.selected ? 0.22 : card.hovered ? 0.24 : 0.1)
@@ -661,7 +661,7 @@ Item {
                 anchors.margins: root.s(4)
                 width: root.s(16)
                 height: width
-                radius: width / 2
+                radius: Theme.Style.radius(width / 2)
                 color: root.photoGlass
                 border.width: 1
                 border.color: root.photoEdge
@@ -683,7 +683,7 @@ Item {
                         Rectangle {
                             width: root.s(4)
                             height: width
-                            radius: width / 2
+                            radius: Theme.Style.radius(width / 2)
                             x: slider.width * slider.modelData - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             color: root.photoInk
@@ -702,7 +702,7 @@ Item {
             text: root.profileNames[card.modelData] || card.modelData
             color: card.selected || card.hovered ? root.textPrimary : root.textSecondary
             font.pixelSize: root.s(12)
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.weight: card.selected ? Font.DemiBold : Font.Normal
             font.letterSpacing: 0.3
             Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -793,7 +793,7 @@ Item {
                         text: "night light"
                         color: root.textPrimary
                         font.pixelSize: root.s(17)
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: Font.Light
                         font.letterSpacing: 1.5
                         glowColor: Qt.rgba(root.glowColor.r, root.glowColor.g, root.glowColor.b, 0.4)
@@ -817,7 +817,7 @@ Item {
                                 anchors.centerIn: parent
                                 width: root.s(14)
                                 height: width
-                                radius: width / 2
+                                radius: Theme.Style.radius(width / 2)
                                 color: Qt.rgba(parent.dot.r, parent.dot.g, parent.dot.b, 0.2)
                                 opacity: root.engine.nightActive ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.Motion.standard } }
@@ -826,7 +826,7 @@ Item {
                                 anchors.centerIn: parent
                                 width: root.s(6)
                                 height: width
-                                radius: width / 2
+                                radius: Theme.Style.radius(width / 2)
                                 color: parent.dot
                                 Behavior on color { ColorAnimation { duration: Theme.Motion.standard } }
                             }
@@ -836,7 +836,7 @@ Item {
                             text: root.phaseLine
                             color: root.textPrimary
                             font.pixelSize: root.s(12)
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.weight: Font.Medium
                             font.letterSpacing: 0.3
                         }
@@ -845,7 +845,7 @@ Item {
                             visible: root.nextLine !== ""
                             implicitWidth: Math.max(2, root.s(3))
                             implicitHeight: implicitWidth
-                            radius: implicitWidth / 2
+                            radius: Theme.Style.radius(implicitWidth / 2)
                             color: root.textDisabled
                         }
 
@@ -855,7 +855,7 @@ Item {
                             text: root.nextLine
                             color: root.textTertiary
                             font.pixelSize: root.s(12)
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.letterSpacing: 0.3
                             elide: Text.ElideRight
                         }
@@ -885,7 +885,7 @@ Item {
                             visible: root.engine.online
                             implicitWidth: root.s(10)
                             implicitHeight: implicitWidth
-                            radius: implicitWidth / 2
+                            radius: Theme.Style.radius(implicitWidth / 2)
                             color: root.engine.kelvinColor(kelvinRow.shownKelvin)
                             border.width: 1
                             border.color: root.inkAt(0.3)
@@ -981,7 +981,7 @@ Item {
                         height: choices.height
                         contentItem: Item {}
                         background: Rectangle {
-                            radius: height / 2
+                            radius: Theme.Style.radius(height / 2)
                             color: "transparent"
                             border.width: option.visualFocus ? 1 : 0
                             border.color: root.selectionColor
@@ -1070,7 +1070,7 @@ Item {
                     text: "Colour profile"
                     color: root.textPrimary
                     font.pixelSize: root.s(12)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                     font.letterSpacing: 0.4
                 }
@@ -1122,12 +1122,12 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: root.s(Theme.Motion.radiusSmall) + ring.pad
+                        radius: Theme.Style.radius(root.s(Theme.Motion.radiusSmall) + ring.pad)
                         color: Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.14)
                     }
                     Rectangle {
                         anchors.fill: parent
-                        radius: root.s(Theme.Motion.radiusSmall) + ring.pad
+                        radius: Theme.Style.radius(root.s(Theme.Motion.radiusSmall) + ring.pad)
                         color: "transparent"
                         border.width: Math.max(1, root.s(1.5))
                         border.color: root.selectionColor
@@ -1151,7 +1151,7 @@ Item {
                     visible: ring.visible
                     width: root.s(14)
                     height: Math.max(2, root.s(2.5))
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     x: ring.slideX + (cards.cardWidth - width) / 2
                     y: cards.cardHeight + cards.labelGap + cards.labelHeight + root.s(3)
                     color: root.accentColor
@@ -1278,7 +1278,7 @@ Item {
                     anchors.rightMargin: -root.s(12)
                     anchors.topMargin: -root.s(10)
                     anchors.bottomMargin: -root.s(10)
-                    radius: root.s(Theme.Motion.radiusCard)
+                    radius: Theme.Style.radius(root.s(Theme.Motion.radiusCard))
                     color: root.theme ? root.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
                     border.width: 1
                     border.color: root.inkAt(0.06)
@@ -1294,7 +1294,7 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: root.s(6)
                         implicitHeight: implicitWidth
-                        radius: implicitWidth / 2
+                        radius: Theme.Style.radius(implicitWidth / 2)
                         color: root.backendHealthy ? root.textTertiary : root.dangerColor
                     }
 

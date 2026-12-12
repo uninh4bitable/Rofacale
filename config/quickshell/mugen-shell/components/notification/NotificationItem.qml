@@ -23,7 +23,7 @@ Rectangle {
     width: parent ? parent.width : 0
     height: shouldCollapseHeight ? 0 : (isExpanded && !notificationItem.isRemoving ? contentColumn.implicitHeight + 24 : 65)
     color: theme ? theme.surfaceInsetCard : Qt.rgba(0, 0, 0, 0.65)
-    radius: isExpanded ? 20 : 32.5
+    radius: Theme.Style.radius(isExpanded ? 20 : 32.5)
     border.width: 0
     clip: true
     
@@ -142,7 +142,7 @@ Rectangle {
     layer.enabled: true
     layer.effect: Glow {
         samples: 12
-        radius: 6
+        radius: Theme.Style.radius(6)
         spread: 0.3
         color: theme ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.15) : Qt.rgba(0.65, 0.55, 0.85, 0.15)
         transparentBorder: true
@@ -227,7 +227,7 @@ Rectangle {
                 color: (theme ? theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.90))
                 font.pixelSize: 14
                 font.weight: Font.Medium
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 elide: notificationItem.showFullText ? Text.ElideNone : Text.ElideRight
                 maximumLineCount: notificationItem.showFullText ? 999 : 1
                 wrapMode: notificationItem.showFullText ? Text.WordWrap : Text.NoWrap
@@ -239,7 +239,7 @@ Rectangle {
                 color: Qt.rgba(0.72, 0.72, 0.82, 0.60)
                 font.pixelSize: 11
                 font.weight: Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
         }
         
@@ -249,7 +249,7 @@ Rectangle {
             color: Qt.rgba(0.80, 0.80, 0.85, 0.75)
             font.pixelSize: 12
             font.weight: Font.Light
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             wrapMode: notificationItem.showFullText ? Text.WordWrap : Text.NoWrap
             elide: notificationItem.showFullText ? Text.ElideNone : Text.ElideRight
             maximumLineCount: notificationItem.showFullText ? 999 : 1
@@ -297,7 +297,7 @@ Rectangle {
                 border.color: theme
                     ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, openBtnArea.containsMouse ? 0.65 : 0.3)
                     : Qt.rgba(0.65, 0.55, 0.85, openBtnArea.containsMouse ? 0.65 : 0.3)
-                radius: 12
+                radius: Theme.Style.radius(12)
                 z: 3
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -310,7 +310,7 @@ Rectangle {
                     color: theme ? theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
                     font.pixelSize: 11
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                 }
 
@@ -334,7 +334,7 @@ Rectangle {
                 border.color: dismissBtnArea.containsMouse
                     ? Qt.rgba(1, 0.5, 0.55, 0.6)
                     : Qt.rgba(0.55, 0.55, 0.62, 0.3)
-                radius: 12
+                radius: Theme.Style.radius(12)
                 z: 3
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
@@ -349,7 +349,7 @@ Rectangle {
                         : Qt.rgba(0.75, 0.75, 0.8, 0.85)
                     font.pixelSize: 11
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
 
                     Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }

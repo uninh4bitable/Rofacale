@@ -255,7 +255,11 @@ Item {
         let keep = action !== null && !notificationManager.invokeAction(notif.key, action)
         // Hyprland's focus_on_activate is off, so the app's own activation only marks it urgent.
         if (notif.desktopEntry && notif.desktopEntry.length > 0) {
-            launchAppProcess.command = invoked
+            // Lilith: focus by app id (switches tag and pans it into view), else launch the entry.
+            launchAppProcess.command = Theme.Lilith.active
+                ? ["sh", "-c", "lilithctl focus \"$1\" >/dev/null || { [ \"$2\" = launch ] && exec gtk-launch \"$1\"; }",
+                   "sh", notif.desktopEntry, invoked ? "" : "launch"]
+                : invoked
                 ? ["mugen-ai", "hypr", "focus-or-launch", "--no-launch", "--", notif.desktopEntry]
                 : ["mugen-ai", "hypr", "focus-or-launch", "--", notif.desktopEntry]
             launchAppProcess.running = true
@@ -415,7 +419,7 @@ Item {
                     text: "Notifications"
                     font.pixelSize: modeManager.scale(20)
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 1.5
                     color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                     
@@ -437,7 +441,7 @@ Item {
                         color: notificationManager.notificationsEnabled
                             ? Qt.rgba(0.45, 0.75, 0.55, toggleArea.containsMouse ? 0.4 : 0.3)
                             : Qt.rgba(0.75, 0.45, 0.45, toggleArea.containsMouse ? 0.4 : 0.3)
-                        radius: height / 2
+                        radius: Theme.Style.radius(height / 2)
 
                         Behavior on color {
                             ColorAnimation {
@@ -518,7 +522,7 @@ Item {
                             width: clearAllText.implicitWidth + 24
                             height: 28
                             color: Qt.rgba(0.90, 0.45, 0.55, clearAllArea.containsMouse ? 0.3 : 0.2)
-                            radius: height / 2
+                            radius: Theme.Style.radius(height / 2)
                             opacity: clearAllSlot.shown ? 1.0 : 0.0
 
                             Behavior on opacity {
@@ -542,7 +546,7 @@ Item {
                                 color: Qt.rgba(0.95, 0.55, 0.65, clearAllArea.containsMouse ? 1.0 : 0.85)
                                 font.pixelSize: 12
                                 font.weight: Font.Medium
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                         
                                 Behavior on color {
                                     ColorAnimation {
@@ -579,7 +583,7 @@ Item {
                     color: (theme ? theme.textFaint : Qt.rgba(0.72, 0.72, 0.82, 0.50))
                     font.pixelSize: 16
                     font.weight: Font.Light
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     visible: notificationListModel.count === 0
                 }
                 
@@ -701,7 +705,7 @@ Item {
                             anchors.centerIn: parent
                             width: 40
                             height: 40
-                            radius: 20
+                            radius: Theme.Style.radius(20)
                             color: theme ? theme.surfaceInsetCardHover : Qt.rgba(0, 0, 0, 0.7)
                         }
                         

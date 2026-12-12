@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../lib" as Theme
 
 RowLayout {
     id: row
@@ -24,7 +25,7 @@ RowLayout {
         text: row.label
         color: row.rowTheme ? row.rowTheme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
         font.pixelSize: 12
-        font.family: "M PLUS 2"
+        font.family: Theme.Style.font
         font.letterSpacing: 0.5
     }
 

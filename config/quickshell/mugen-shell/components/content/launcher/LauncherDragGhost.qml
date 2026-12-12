@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../lib" as Theme
 
 Item {
     id: ghost
@@ -17,13 +18,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.topMargin: 10
-        radius: 15
+        radius: Theme.Style.radius(15)
         color: Qt.rgba(0, 0, 0, 0.45)
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: 15
+        radius: Theme.Style.radius(15)
         color: Qt.rgba(1, 1, 1, 0.12)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.18)
@@ -52,7 +53,7 @@ Item {
                 textFormat: Text.PlainText
                 color: ghost.theme ? ghost.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                 font.pixelSize: ghost.typo ? ghost.typo.sizeSmall : 11
-                font.family: ghost.typo ? ghost.typo.fontFamily : "M PLUS 2"
+                font.family: ghost.typo ? ghost.typo.fontFamily : Theme.Style.font
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2

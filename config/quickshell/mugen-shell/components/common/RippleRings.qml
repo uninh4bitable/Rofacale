@@ -22,7 +22,7 @@ Item {
             anchors.centerIn: parent
             width: rings.ringSize
             height: rings.ringSize
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             color: "transparent"
             border.width: rings.borderWidth
             border.color: rings.color

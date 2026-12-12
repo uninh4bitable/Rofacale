@@ -23,7 +23,7 @@ Item {
         id: container
         anchors.left: parent.left
         anchors.right: parent.right
-        radius: modeManager.scale(8)
+        radius: Theme.Style.radius(modeManager.scale(8))
         color: Qt.rgba(0.04, 0.03, 0.10, 0.55)
         border.color: Qt.rgba(0.55, 0.55, 0.75, 0.18)
         border.width: 1
@@ -49,7 +49,7 @@ Item {
                     text: root.lang || "code"
                     color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.7)
                     font.pixelSize: modeManager.scale(10)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.6
                 }
 
@@ -79,7 +79,7 @@ Item {
                         layer.enabled: copyMouse.containsMouse || container.justCopied
                         layer.effect: Glow {
                             samples: 14
-                            radius: 6
+                            radius: Theme.Style.radius(6)
                             spread: 0.25
                             color: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.7) : Qt.rgba(0.65, 0.55, 0.85, 0.7)
                             transparentBorder: true

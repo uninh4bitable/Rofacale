@@ -25,7 +25,7 @@ Rectangle {
     color: deviceItem.isHighlighted
         ? (theme ? theme.surfaceInsetCardHover : Qt.rgba(0, 0, 0, 0.75))
         : (theme ? theme.surfaceInsetCard : Qt.rgba(0, 0, 0, 0.65))
-    radius: deviceItem.isHighlighted ? 18 : height / 2
+    radius: Theme.Style.radius(deviceItem.isHighlighted ? 18 : height / 2)
     border.width: deviceItem.isHighlighted ? 1 : 0
     border.color: theme
         ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.5)
@@ -37,7 +37,7 @@ Rectangle {
     layer.enabled: true
     layer.effect: Glow {
         samples: 12
-        radius: 6
+        radius: Theme.Style.radius(6)
         spread: 0.3
         color: deviceItem.theme ? Qt.rgba(deviceItem.theme.glowPrimary.r, deviceItem.theme.glowPrimary.g, deviceItem.theme.glowPrimary.b, 0.15) : Qt.rgba(0.65, 0.55, 0.85, 0.15)
         transparentBorder: true
@@ -72,7 +72,7 @@ Rectangle {
                 text: deviceItem.modelData.name || deviceItem.modelData.address
                 color: (deviceItem.theme ? deviceItem.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                 font.pixelSize: 14
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 elide: Text.ElideRight
             }
 
@@ -89,14 +89,14 @@ Rectangle {
                     ? (deviceItem.theme ? deviceItem.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70))
                     : (deviceItem.theme ? deviceItem.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9))
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
         }
 
         Rectangle {
             width: 80
             height: 28
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
             color: {
                 if (!pairButtonArea.enabled) {
                     return Qt.rgba(0.5, 0.5, 0.5, 0.2)
@@ -125,7 +125,7 @@ Rectangle {
                 color: (deviceItem.theme ? deviceItem.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 opacity: pairButtonArea.enabled && !deviceItem.modelData.paired ? 1.0 : 0.5
             }
 

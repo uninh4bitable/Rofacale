@@ -14,7 +14,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -144,7 +144,7 @@ Rectangle {
             text: "Read-only status. Edit models, host, or base_url via the Edit toml button in Personality, then Restart AI."
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.65
             wrapMode: Text.WordWrap
         }
@@ -157,7 +157,7 @@ Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
                 Layout.preferredHeight: providerBody.implicitHeight + 16
-                radius: 10
+                radius: Theme.Style.radius(10)
                 color: section.theme ? section.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
                 border.width: 1
                 border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -179,7 +179,7 @@ Rectangle {
                         Rectangle {
                             Layout.preferredWidth: 8
                             Layout.preferredHeight: 8
-                            radius: 4
+                            radius: Theme.Style.radius(4)
                             color: providerRow.modelData.active
                                 ? Qt.rgba(0.45, 0.85, 0.55, 0.95)
                                 : Qt.rgba(0.85, 0.45, 0.45, 0.7)
@@ -189,7 +189,7 @@ Rectangle {
                             text: providerRow.modelData.name
                             color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                             font.pixelSize: 12
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.weight: Font.Medium
                         }
 
@@ -199,7 +199,7 @@ Rectangle {
                             text: providerRow.modelData.keyLabel
                             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70)
                             font.pixelSize: 10
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             opacity: 0.7
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignRight
@@ -211,7 +211,7 @@ Rectangle {
                         text: providerRow.modelData.detail
                         color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
                         font.pixelSize: 10
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         opacity: 0.75
                         elide: Text.ElideRight
                     }
@@ -222,7 +222,7 @@ Rectangle {
                         text: (providerRow.modelData.models || []).join("  ·  ")
                         color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
                         font.pixelSize: 10
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         opacity: 0.65
                         wrapMode: Text.WordWrap
                     }
@@ -242,7 +242,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 96
                 Layout.preferredHeight: 28
-                radius: 14
+                radius: Theme.Style.radius(14)
                 color: refreshMouse.containsMouse
                     ? Qt.rgba(0.55, 0.55, 0.65, 0.32)
                     : Qt.rgba(0.55, 0.55, 0.65, 0.22)
@@ -253,7 +253,7 @@ Rectangle {
                     text: "Refresh"
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
 

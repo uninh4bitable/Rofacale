@@ -6,7 +6,7 @@ import "../../lib" as Theme
 Item {
     id: root
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color faintTint: Qt.rgba(1, 1, 1, 0.35)
     property color accent: "#a68cd9"
@@ -96,7 +96,7 @@ Item {
 
             width: root.designPx * (1.1 + seedSize * 2.3)
             height: width
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             color: "#ffffff"
             x: inset + seedX * (root.width - width - inset * 2)
                 + Math.sin(root.driftTime + seedPhase) * root.designPx * 3
@@ -111,7 +111,7 @@ Item {
 
         width: root.designPx * 38
         height: root.designPx * 1.1
-        radius: height / 2
+        radius: Theme.Style.radius(height / 2)
         opacity: 0
         rotation: 24
         transformOrigin: Item.Center

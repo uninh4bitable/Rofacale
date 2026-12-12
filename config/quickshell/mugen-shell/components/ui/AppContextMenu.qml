@@ -145,7 +145,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.Motion.radiusCard
+        radius: Theme.Style.radius(Theme.Motion.radiusCard)
         color: menuRoot.theme ? menuRoot.theme.popupFace : Qt.rgba(0.05, 0.03, 0.10, 0.85)
         border.width: 1
         border.color: menuRoot.theme ? menuRoot.theme.surfaceBorder : Qt.rgba(0.70, 0.65, 0.90, 0.3)
@@ -183,7 +183,7 @@ FocusScope {
                 Rectangle {
                     visible: !entry.isSep && entry.index === menuRoot.currentIndex
                     anchors.fill: parent
-                    radius: Theme.Motion.radiusSmall
+                    radius: Theme.Style.radius(Theme.Motion.radiusSmall)
                     color: entry.isDanger
                         ? Qt.rgba(0.90, 0.45, 0.55, 0.22)
                         : (menuRoot.theme
@@ -205,7 +205,7 @@ FocusScope {
                         ? menuRoot.dangerColor
                         : (menuRoot.theme ? menuRoot.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                     font.pixelSize: menuRoot.typo ? menuRoot.typo.sizeNormal : 13
-                    font.family: menuRoot.typo ? menuRoot.typo.fontFamily : "M PLUS 2"
+                    font.family: menuRoot.typo ? menuRoot.typo.fontFamily : Theme.Style.font
                 }
 
                 MouseArea {

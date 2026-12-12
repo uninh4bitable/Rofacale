@@ -1,5 +1,6 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
+import "../../lib" as Theme
 
 Rectangle {
     id: root
@@ -16,13 +17,13 @@ Rectangle {
     signal activated()
 
     color: "transparent"
-    radius: modeManager.scale(18)
+    radius: Theme.Style.radius(modeManager.scale(18))
 
     Rectangle {
         anchors.fill: parent
         anchors.margins: root.imageInset
         color: root.theme ? root.theme.surfaceGlass : Qt.rgba(0.15, 0.15, 0.20, 0.5)
-        radius: root.modeManager.scale(18)
+        radius: Theme.Style.radius(root.modeManager.scale(18))
         border.width: root.isAddCell ? root.modeManager.scale(2) : 0
         border.color: root.theme
             ? Qt.rgba(root.theme.accent.r, root.theme.accent.g, root.theme.accent.b, 0.45)
@@ -84,7 +85,7 @@ Rectangle {
         maskSource: Rectangle {
             width: thumb.width
             height: thumb.height
-            radius: root.modeManager.scale(18)
+            radius: Theme.Style.radius(root.modeManager.scale(18))
         }
     }
 
@@ -94,7 +95,7 @@ Rectangle {
         anchors.margins: root.modeManager.scale(10)
         width: root.modeManager.scale(24)
         height: root.modeManager.scale(24)
-        radius: root.modeManager.scale(12)
+        radius: Theme.Style.radius(root.modeManager.scale(12))
         color: Qt.rgba(0, 0, 0, 0.7)
         visible: !root.isAddCell && root.isVideo
 
@@ -111,7 +112,7 @@ Rectangle {
         color: "transparent"
         border.width: root.selected && !root.isAddCell ? root.modeManager.scale(2) : 0
         border.color: root.theme ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
-        radius: root.modeManager.scale(18)
+        radius: Theme.Style.radius(root.modeManager.scale(18))
     }
 
     MouseArea {

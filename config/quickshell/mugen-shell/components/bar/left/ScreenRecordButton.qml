@@ -45,7 +45,7 @@ Common.IconButton {
         anchors.centerIn: parent
         width: Math.round(7 * root.u)
         height: width
-        radius: width / 2
+        radius: Theme.Style.radius(width / 2)
         color: root.recordRed
         opacity: root.isRecording ? 1 : (root.recState === "finalizing" ? 0.55 : root.recState === "starting" ? 0.8 : 0)
         scale: entry * breath
@@ -74,7 +74,7 @@ Common.IconButton {
         anchors.centerIn: parent
         width: Math.round(13 * root.u)
         height: width
-        radius: width / 2
+        radius: Theme.Style.radius(width / 2)
         color: Qt.rgba(root.recordRed.r, root.recordRed.g, root.recordRed.b, 0.22)
         opacity: root.isRecording ? 0.35 + 0.65 * (liveDot.breath - 1) / 0.2 : 0
         visible: opacity > 0.01
@@ -98,7 +98,7 @@ Common.IconButton {
             Rectangle {
                 width: Math.max(2, Math.round(2.4 * root.u))
                 height: Math.round(8 * root.u)
-                radius: width / 2
+                radius: Theme.Style.radius(width / 2)
                 color: root.pausedTint
             }
         }

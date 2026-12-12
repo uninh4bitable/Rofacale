@@ -6,7 +6,7 @@ import "../../lib" as Theme
 Item {
     id: root
 
-    property string fontFamily: "M PLUS 2"
+    property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color faintTint: Qt.rgba(1, 1, 1, 0.35)
     property color accent: "#a68cd9"
@@ -138,7 +138,7 @@ Item {
                         anchors.centerIn: parent
                         width: 20 * root.designPx
                         height: width
-                        radius: 6 * root.designPx
+                        radius: Theme.Style.radius(6 * root.designPx)
                         color: dayCell.isToday ? root.accent : "transparent"
 
                         Text {
@@ -159,7 +159,7 @@ Item {
                         anchors.bottom: parent.bottom
                         width: 3 * root.designPx
                         height: width
-                        radius: width / 2
+                        radius: Theme.Style.radius(width / 2)
                         color: root.accent
                         visible: dayCell.modelData.inMonth && !dayCell.isToday
                             && root.eventDays[dayCell.modelData.key] === true

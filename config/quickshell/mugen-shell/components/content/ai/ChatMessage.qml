@@ -96,7 +96,7 @@ Item {
                     text: "older messages are outside the context window"
                     color: delegateRoot.theme ? delegateRoot.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.6)
                     font.pixelSize: delegateRoot.modeManager.scale(10)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.5
                 }
 
@@ -143,7 +143,7 @@ Item {
                 height: (delegateRoot.isEditing
                     ? userEdit.implicitHeight
                     : userText.height - trailingLeading) + vPad * 2
-                radius: delegateRoot.modeManager.scale(14)
+                radius: Theme.Style.radius(delegateRoot.modeManager.scale(14))
                 color: delegateRoot.theme ? delegateRoot.theme.chipActiveBg : Qt.rgba(0.45, 0.45, 0.60, 0.20)
                 border.color: delegateRoot.isEditing
                     ? (delegateRoot.theme ? delegateRoot.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9))
@@ -168,7 +168,7 @@ Item {
                     wrapMode: Text.WordWrap
                     color: delegateRoot.theme ? delegateRoot.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: delegateRoot.modeManager.scale(14)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                     lineHeight: 1.4
                 }
@@ -187,7 +187,7 @@ Item {
                         ? Qt.rgba(delegateRoot.theme.glowPrimary.r, delegateRoot.theme.glowPrimary.g, delegateRoot.theme.glowPrimary.b, 0.35)
                         : Qt.rgba(0.65, 0.55, 0.85, 0.35)
                     font.pixelSize: delegateRoot.modeManager.scale(14)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
 
                     function restoreDraft() {
@@ -271,7 +271,7 @@ Item {
                             text: delegateRoot.reasoningLabel
                             color: delegateRoot.theme ? delegateRoot.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.6)
                             font.pixelSize: delegateRoot.modeManager.scale(10)
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             font.italic: true
                             font.letterSpacing: 0.4
                         }
@@ -291,7 +291,7 @@ Item {
                     textFormat: Text.PlainText
                     color: delegateRoot.theme ? delegateRoot.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.6)
                     font.pixelSize: delegateRoot.modeManager.scale(11)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: Text.Wrap
                 }
             }
@@ -329,7 +329,7 @@ Item {
                     wrapMode: Text.WordWrap
                     color: delegateRoot.theme ? delegateRoot.theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95)
                     font.pixelSize: delegateRoot.modeManager.scale(14)
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.3
                     lineHeight: 1.5
                     linkColor: delegateRoot.theme ? delegateRoot.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1.0)

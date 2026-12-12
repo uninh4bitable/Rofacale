@@ -59,7 +59,7 @@ Item {
             iconText: musicButtonWrapper.icons ? (musicButtonWrapper.icons.iconData.music.type === "text" ? musicButtonWrapper.icons.iconData.music.value : "") : ""
             iconColor: musicButtonWrapper.baseColor
             fontSize: musicButtonWrapper.typo ? musicButtonWrapper.typo.clockStyle.size : 14
-            fontFamily: musicButtonWrapper.typo ? musicButtonWrapper.typo.clockStyle.family : "M PLUS 2"
+            fontFamily: musicButtonWrapper.typo ? musicButtonWrapper.typo.clockStyle.family : Theme.Style.font
             fontWeight: musicButtonWrapper.typo ? musicButtonWrapper.typo.clockStyle.weight : Font.Normal
             letterSpacing: musicButtonWrapper.typo ? musicButtonWrapper.typo.clockStyle.letterSpacing : 0
 

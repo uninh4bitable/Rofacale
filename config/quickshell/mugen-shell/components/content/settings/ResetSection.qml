@@ -14,7 +14,7 @@ Rectangle {
     width: parent ? parent.width : 420
     implicitHeight: layout.implicitHeight + 40
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: Qt.rgba(section.danger.r, section.danger.g, section.danger.b, 0.25)
 
@@ -38,7 +38,7 @@ Rectangle {
             color: theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
             font.pixelSize: 14
             font.weight: Font.Medium
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
         }
 
         Text {
@@ -47,7 +47,7 @@ Rectangle {
             color: theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.80)
             font.pixelSize: 11
             font.weight: Font.Light
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             wrapMode: Text.WordWrap
             lineHeight: 1.4
         }
@@ -60,7 +60,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: resetText.implicitWidth + 28
                 Layout.preferredHeight: 32
-                radius: 16
+                radius: Theme.Style.radius(16)
                 color: section.armed
                     ? Qt.rgba(section.danger.r, section.danger.g, section.danger.b,
                               resetMouseArea.containsMouse ? 0.42 : 0.30)
@@ -79,7 +79,7 @@ Rectangle {
                     color: section.danger
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.letterSpacing: 0.5
                 }
 
@@ -106,7 +106,7 @@ Rectangle {
                 text: section.armed ? "Click again within 5 s to confirm" : ""
                 color: theme ? theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.65)
                 font.pixelSize: 11
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.italic: true
                 visible: section.armed
             }

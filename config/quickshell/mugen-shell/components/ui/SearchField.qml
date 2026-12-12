@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../ui" as UI
+import "../../lib" as Theme
 
 Rectangle {
     id: root
@@ -41,7 +42,7 @@ Rectangle {
     color: "transparent"
     border.color: root.theme ? root.theme.surfaceBorder : Qt.rgba(0.70, 0.65, 0.90, 0.3)
     border.width: root.borderWidth
-    radius: height / 2
+    radius: Theme.Style.radius(height / 2)
     z: 20
     
     RowLayout {
@@ -72,7 +73,7 @@ Rectangle {
             
             color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
             font.pixelSize: root.textSize
-            font.family: root.typo ? root.typo.fontFamily : "M PLUS 2"
+            font.family: root.typo ? root.typo.fontFamily : Theme.Style.font
             
             selectByMouse: true
             selectionColor: root.theme ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.4)

@@ -25,7 +25,7 @@ Flickable {
         width: 4
         contentItem: Rectangle {
             implicitWidth: 4
-            radius: 2
+            radius: Theme.Style.radius(2)
             color: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
         }
     }
@@ -45,7 +45,7 @@ Flickable {
 
                 width: parent.width
                 height: 40
-                radius: 10
+                radius: Theme.Style.radius(10)
                 color: rowHover.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.025)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, rowHover.containsMouse ? 0.10 : 0.05)
@@ -86,7 +86,7 @@ Flickable {
                         font.pixelSize: 12
                         font.weight: eventRow.modelData.time ? Font.Medium : Font.Light
                         font.italic: !eventRow.modelData.time
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.4
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -104,7 +104,7 @@ Flickable {
                         Layout.leftMargin: 2
                         color: root.theme ? root.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                         font.pixelSize: 13
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -142,7 +142,7 @@ Flickable {
             text: "Nothing scheduled"
             color: root.theme ? root.theme.textFaint : Qt.rgba(0.55, 0.55, 0.6, 1)
             font.pixelSize: 12
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.italic: true
             width: parent.width
             horizontalAlignment: Text.AlignHCenter

@@ -14,7 +14,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: (section.isExpanded ? 120 : 64) + 52
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: false
@@ -57,7 +57,7 @@ Rectangle {
                     text: "Animation speed"
                     color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Normal
                     font.letterSpacing: 0.5
                 }
@@ -70,7 +70,7 @@ Rectangle {
                     }
                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     font.weight: Font.Medium
                 }
             }
@@ -119,7 +119,7 @@ Rectangle {
                 delegate: Rectangle {
                     width: Math.max(animText.implicitWidth + 24, 80)
                     height: 36
-                    radius: 8
+                    radius: Theme.Style.radius(8)
                     property bool isCurrent: section.settingsManager && section.settingsManager.animationSpeed === modelData
 
                     color: animMouseArea.containsMouse
@@ -143,7 +143,7 @@ Rectangle {
                             ? (section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                             : (section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.70))
                         font.pixelSize: 12
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.weight: isCurrent ? Font.Medium : Font.Normal
                     }
 
@@ -171,7 +171,7 @@ Rectangle {
 
                     contentItem: Rectangle {
                         implicitWidth: 4
-                        radius: 2
+                        radius: Theme.Style.radius(2)
                         color: section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                     }
                 }
@@ -188,7 +188,7 @@ Rectangle {
                 text: "Reduce motion"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Normal
                 font.letterSpacing: 0.5
             }

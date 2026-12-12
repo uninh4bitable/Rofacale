@@ -14,7 +14,7 @@ Rectangle {
     width: parent ? parent.width : 420
     height: section.isExpanded ? expandedHeight : 64
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     clip: true
@@ -136,7 +136,7 @@ Rectangle {
             text: "Facts Yura saved about you; every entry is shown to her each turn. Ask her to remember or forget things in chat, or prune here."
             color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.60)
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             opacity: 0.65
             wrapMode: Text.WordWrap
         }
@@ -147,7 +147,7 @@ Rectangle {
             text: "Nothing saved yet."
             color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.65)
             font.pixelSize: 11
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             font.italic: true
         }
 
@@ -159,7 +159,7 @@ Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
                 Layout.preferredHeight: memRowLayout.implicitHeight + 12
-                radius: 10
+                radius: Theme.Style.radius(10)
                 color: section.theme ? section.theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.3)
                 border.width: 1
                 border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.12)
@@ -184,7 +184,7 @@ Rectangle {
                             textFormat: Text.PlainText
                             color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
                             font.pixelSize: 11
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             wrapMode: Text.WordWrap
                         }
 
@@ -193,7 +193,7 @@ Rectangle {
                                 + Qt.formatDateTime(new Date(memRow.modelData.created_at * 1000), "yyyy-MM-dd")
                             color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                             font.pixelSize: 9
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                         }
                     }
 
@@ -203,7 +203,7 @@ Rectangle {
                             ? Qt.rgba(0.95, 0.45, 0.45, 0.95)
                             : (section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60))
                         font.pixelSize: 12
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
 
                         MouseArea {
                             id: memDeleteArea
@@ -229,7 +229,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: clearLabel.implicitWidth + 24
                 Layout.preferredHeight: 26
-                radius: 13
+                radius: Theme.Style.radius(13)
                 color: section.confirmingClear
                     ? Qt.rgba(0.85, 0.3, 0.3, 0.35)
                     : Qt.rgba(0.85, 0.3, 0.3, clearArea.containsMouse ? 0.22 : 0.12)
@@ -244,7 +244,7 @@ Rectangle {
                     text: section.confirmingClear ? "Really delete all?" : "Clear all"
                     color: Qt.rgba(0.98, 0.75, 0.75, 0.95)
                     font.pixelSize: 10
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 MouseArea {

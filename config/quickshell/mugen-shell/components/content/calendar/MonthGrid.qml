@@ -53,7 +53,7 @@ GridLayout {
                 anchors.topMargin: 4
                 width: 28
                 height: 28
-                radius: 14
+                radius: Theme.Style.radius(14)
                 color: cellHover.containsMouse && !cell.isToday && !cell.isSelected
                     ? Qt.rgba(1, 1, 1, 0.06)
                     : "transparent"
@@ -78,7 +78,7 @@ GridLayout {
                 opacity: cell.isCurrentMonth ? 1.0 : 0.45
                 font.pixelSize: 13
                 font.weight: cell.isToday || cell.isSelected ? Font.Medium : Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
 
             Rectangle {
@@ -87,7 +87,7 @@ GridLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 4
                 height: 4
-                radius: 2
+                radius: Theme.Style.radius(2)
                 color: root.theme ? root.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
                 visible: cell.hasEvents && cell.isCurrentMonth
                 opacity: 0.8

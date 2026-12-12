@@ -67,10 +67,21 @@ Item {
     Behavior on colorC { ColorAnimation { duration: Theme.Motion.slow; easing.type: Easing.InOutCubic } }
     Behavior on colorD { ColorAnimation { duration: Theme.Motion.slow; easing.type: Easing.InOutCubic } }
 
+    // Raster (Lilith): a flat opaque face, as in the reference terminals; no mesh, no clock.
+    readonly property bool raster: Theme.Style.raster
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.raster
+        radius: Theme.Style.radius(root.surfaceRadius)
+        color: root.theme ? root.theme.rasterFace : "#130607"
+        opacity: root.faceAlpha
+    }
+
     property real time: 0
     NumberAnimation on time {
         id: clock
-        running: root.running && root.visible
+        running: root.running && root.visible && !root.raster
         paused: clock.running && !Theme.Motion.ambient
         loops: Animation.Infinite
         from: 0
@@ -80,6 +91,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
+        visible: !root.raster
         blending: true
         // Only the mesh: overlays such as the album art stay as opaque as their own alpha says.
         opacity: root.faceAlpha

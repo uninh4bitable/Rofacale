@@ -8,6 +8,9 @@ Rectangle {
     // Crimson faces are matte: no border by default and no glass fade on the bar. The face colour
     // itself is baseColor in every palette, so a custom bar surface or glass opacity applies.
     readonly property bool matte: !!theme && theme.crimsonWallpaper
+    // Raster (Lilith): an opaque square face framed by a 1 px rule in the accent, like the
+    // focused window border of the compositor.
+    readonly property bool raster: Theme.Style.raster
 
     readonly property color darkBase: theme ? theme.surfaceBaseDark : Qt.rgba(20/255, 22/255, 26/255, 0.82)
     readonly property color darkBorderColor: Qt.rgba(0.35, 0.35, 0.40, 0.40)
@@ -17,11 +20,11 @@ Rectangle {
 
     readonly property color defaultBase: (theme && theme.themeMode === "light") ? lightBase : darkBase
     property color baseColor: defaultBase
-    property color borderColor: theme && theme.crimsonWallpaper ? theme.surfaceBorder : (theme && theme.themeMode === "light") ? lightBorderColor : darkBorderColor
+    property color borderColor: raster && theme ? theme.surfaceBorder : theme && theme.crimsonWallpaper ? theme.surfaceBorder : (theme && theme.themeMode === "light") ? lightBorderColor : darkBorderColor
 
     property real baseRadius: 24
     // Users of the surface that expose a border setting bind this; the rest get the palette default.
-    property bool showBorder: !matte
+    property bool showBorder: raster || !matte
 
     // Stacked translucent layers trend opaque and swing mid-fade; pinning the pair to baseColor.a keeps the blur behind steady.
     function baseOpacityUnder(backdropOpacity) {
@@ -32,8 +35,8 @@ Rectangle {
     }
 
     color: "transparent"
-    radius: baseRadius
-    border.width: showBorder ? 1 : 0
+    radius: Theme.Style.radius(baseRadius)
+    border.width: showBorder ? Theme.Style.rule : 0
     border.color: borderColor
 
     Behavior on borderColor {
@@ -44,7 +47,7 @@ Rectangle {
         id: baseLayer
         anchors.fill: parent
         anchors.margins: surface.border.width
-        radius: Math.max(0, surface.radius - surface.border.width)
+        radius: Theme.Style.radius(Math.max(0, surface.radius - surface.border.width))
         color: surface.baseColor
         opacity: surface.baseOpacityUnder(moduleBackgroundLoader.opacity)
 

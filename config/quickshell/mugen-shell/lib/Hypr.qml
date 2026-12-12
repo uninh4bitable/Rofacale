@@ -4,15 +4,19 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Every Hyprland dispatch must route through here: under a Lua config Hyprland evaluates
-// the argument as Lua, so the legacy string form is rejected and hl.dsp.* is required.
+// Every compositor dispatch must route through here. Under Hyprland with a Lua config the
+// argument is evaluated as Lua, so the legacy string form is rejected and hl.dsp.* is required.
+// Under Lilith (docs/LILITH.md) commands go to its control socket (Lilith.qml) and programs are
+// started detached by the shell itself.
 Item {
     id: root
+
+    readonly property bool lilith: Lilith.active
 
     // Only children Hyprland spawns inherit this; the bar comes from systemd, so the probe is what settles it.
     property bool isLua: Quickshell.env("HYPR_CONFIG_LUA") === "1"
     property bool probed: false
-    readonly property bool settled: root.isLua || root.probed
+    readonly property bool settled: root.lilith || root.isLua || root.probed
     property var deferred: []
 
     function whenSettled(fn) {
@@ -32,6 +36,10 @@ Item {
     }
 
     function exec(cmd) {
+        if (root.lilith) {
+            Quickshell.execDetached(["sh", "-c", cmd])
+            return
+        }
         root.whenSettled(() => root.isLua
             ? Hyprland.dispatch("hl.dsp.exec_cmd(\"" + root.esc(cmd) + "\")")
             : Hyprland.dispatch("exec " + cmd))
@@ -39,17 +47,26 @@ Item {
 
     // Reads isLua now; callers own the Process, so build the argv inside whenSettled.
     function execArgv(cmd) {
+        if (root.lilith) return ["sh", "-c", cmd]
         if (root.isLua) return ["hyprctl", "dispatch", "hl.dsp.exec_cmd(\"" + root.esc(cmd) + "\")"]
         return ["hyprctl", "dispatch", "exec", cmd]
     }
 
     function workspace(id) {
+        if (root.lilith) {
+            Lilith.view(id)
+            return
+        }
         root.whenSettled(() => root.isLua
             ? Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })")
             : Hyprland.dispatch("workspace " + id))
     }
 
     function exit() {
+        if (root.lilith) {
+            Lilith.quit()
+            return
+        }
         root.whenSettled(() => root.isLua
             ? Hyprland.dispatch("hl.dsp.exit()")
             : Hyprland.dispatch("exit"))
@@ -58,7 +75,7 @@ Item {
     Process {
         id: probe
         command: ["hyprctl", "systeminfo"]
-        running: true
+        running: !root.lilith
         stdout: SplitParser {
             onRead: line => {
                 if (line.indexOf("configProvider:") !== -1 && line.split(":")[1].trim() === "lua") {

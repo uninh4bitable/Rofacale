@@ -30,7 +30,7 @@ Rectangle {
     width: parent ? parent.width : 420
     implicitHeight: body.implicitHeight + 24
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
 
@@ -155,7 +155,7 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
                         color: "transparent"
-                        radius: 8
+                        radius: Theme.Style.radius(8)
                         border.width: 1
                         border.color: passwordInput.activeFocus
                             ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
@@ -172,7 +172,7 @@ Rectangle {
                                 ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.4)
                                 : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                             font.pixelSize: 12
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             verticalAlignment: TextInput.AlignVCenter
                             echoMode: item.reveal ? TextInput.Normal : TextInput.Password
                             clip: true
@@ -269,7 +269,7 @@ Rectangle {
                 text: section.networks.length === 1 ? "1 network nearby" : section.networks.length + " networks nearby"
                 color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                 font.pixelSize: 10
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.3
                 wrapMode: Text.WordWrap
             }
@@ -294,7 +294,7 @@ Rectangle {
             textFormat: Text.PlainText
             color: section.danger
             font.pixelSize: 10
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             wrapMode: Text.WordWrap
         }
     }

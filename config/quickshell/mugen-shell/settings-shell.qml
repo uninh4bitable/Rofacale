@@ -198,7 +198,7 @@ ShellRoot {
         id: blurPreviewTimer
         interval: 50
         onTriggered: {
-            if (!root.pendingBlurPreview || blurPreviewProcess.running) return
+            if (Theme.Lilith.active || !root.pendingBlurPreview || blurPreviewProcess.running) return
             blurPreviewProcess.command = ["hyprctl", "eval", root.blurLua(root.pendingBlurPreview)]
             root.pendingBlurPreview = null
             blurPreviewProcess.running = true

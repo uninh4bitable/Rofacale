@@ -41,7 +41,7 @@ ColumnLayout {
         border.color: titleInput.activeFocus
             ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
             : Qt.rgba(1, 1, 1, 0.10)
-        radius: 10
+        radius: Theme.Style.radius(10)
 
         Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
         Behavior on border.color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -56,7 +56,7 @@ ColumnLayout {
             color: root.theme ? root.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
             selectionColor: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
             font.pixelSize: 13
-            font.family: "M PLUS 2"
+            font.family: Theme.Style.font
             verticalAlignment: TextInput.AlignVCenter
             clip: true
 
@@ -67,7 +67,7 @@ ColumnLayout {
                 color: root.theme ? root.theme.textFaint : Qt.rgba(0.5, 0.5, 0.55, 1)
                 font.pixelSize: 13
                 font.italic: true
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
             }
 
             Keys.onReturnPressed: root.submitRequested()
@@ -91,7 +91,7 @@ ColumnLayout {
                 : timeInput.activeFocus
                     ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                     : Qt.rgba(1, 1, 1, 0.10)
-            radius: 10
+            radius: Theme.Style.radius(10)
             opacity: root.allDay ? 0.4 : 1
 
             Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -108,7 +108,7 @@ ColumnLayout {
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
                 selectionColor: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4)
                 font.pixelSize: 13
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 verticalAlignment: TextInput.AlignVCenter
                 maximumLength: 5
 
@@ -133,7 +133,7 @@ ColumnLayout {
                     color: root.theme ? root.theme.textFaint : Qt.rgba(0.5, 0.5, 0.55, 1)
                     font.pixelSize: 13
                     font.italic: true
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
                 Keys.onReturnPressed: root.submitRequested()
@@ -151,7 +151,7 @@ ColumnLayout {
             border.color: root.allDay
                 ? (root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.55) : Qt.rgba(0.65, 0.55, 0.85, 0.55))
                 : Qt.rgba(1, 1, 1, 0.10)
-            radius: 10
+            radius: Theme.Style.radius(10)
 
             Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
             Behavior on border.color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -164,7 +164,7 @@ ColumnLayout {
                     : (root.theme ? root.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85))
                 font.pixelSize: 11
                 font.weight: root.allDay ? Font.Medium : Font.Light
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.5
 
                 Behavior on color { ColorAnimation { duration: Theme.Motion.fast } }
@@ -186,7 +186,7 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 70
             Layout.preferredHeight: 38
-            radius: 10
+            radius: Theme.Style.radius(10)
             color: root.theme
                 ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, addHover.containsMouse ? 0.42 : 0.30)
                 : Qt.rgba(0.65, 0.55, 0.85, addHover.containsMouse ? 0.42 : 0.30)
@@ -200,7 +200,7 @@ ColumnLayout {
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.95, 0.95, 1.0, 0.95)
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.5
             }
 

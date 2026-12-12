@@ -57,6 +57,11 @@ print("} } })")
 }
 
 apply() {
+    # Lilith draws no blur: keep the file for the Hyprland session, skip the reload.
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
+        write_blur_lua "$(blur_params "${1:-}")"
+        return
+    fi
     local params
     params=$(blur_params "${1:-}")
     write_blur_lua "$params"

@@ -69,7 +69,7 @@ Item {
             y: 6.25 * unit
             width: 6.833 * unit * Math.max(0, Math.min(1, root.percentage / 100))
             height: 3.5 * unit
-            radius: 0.5 * unit
+            radius: Theme.Style.radius(0.5 * unit)
             color: root.tint
         }
     }
@@ -79,7 +79,7 @@ Item {
         anchors.centerIn: batteryIcon
         text: root.percentage
         color: root.tint
-        font.family: root.typo ? root.typo.clockStyle.family : "M PLUS 2"
+        font.family: root.typo ? root.typo.clockStyle.family : Theme.Style.font
         font.pixelSize: root.scaled(root.typo ? root.typo.clockStyle.size : 14)
         font.weight: root.typo ? root.typo.clockStyle.weight : Font.Normal
         font.letterSpacing: root.typo ? root.typo.clockStyle.letterSpacing : 0
@@ -94,7 +94,7 @@ Item {
         text: root.percentage + "%"
         color: root.tint
         opacity: root.low ? 1.0 : 0.85
-        font.family: root.typo ? root.typo.systemInfoStyle.family : "M PLUS 2"
+        font.family: root.typo ? root.typo.systemInfoStyle.family : Theme.Style.font
         font.pixelSize: root.scaled(root.typo ? root.typo.systemInfoStyle.size : 11)
         font.weight: root.typo ? root.typo.weightRegular : Font.Normal
         font.letterSpacing: root.typo ? root.typo.systemInfoStyle.letterSpacing : 0

@@ -23,7 +23,7 @@ Rectangle {
 
     width: parent ? parent.width : 420
     color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: 20
+    radius: Theme.Style.radius(20)
     border.width: 1
     border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
     height: layout.implicitHeight + 24
@@ -161,7 +161,7 @@ Rectangle {
                 text: "Keyboard shortcuts"
                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
                 font.pixelSize: 12
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.letterSpacing: 0.5
             }
 
@@ -172,7 +172,7 @@ Rectangle {
                     property bool selected: section.mode === modelData.id
                     width: modeLabel.implicitWidth + 20
                     height: 24
-                    radius: 12
+                    radius: Theme.Style.radius(12)
                     color: selected
                         ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
                         : Qt.rgba(1, 1, 1, 0.04)
@@ -185,7 +185,7 @@ Rectangle {
                             ? (section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95))
                             : (section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85))
                         font.pixelSize: 11
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     MouseArea {
@@ -212,7 +212,7 @@ Rectangle {
                     property bool selected: section.referenceCategory === modelData.id
                     width: refLabel.implicitWidth + 16
                     height: 22
-                    radius: 11
+                    radius: Theme.Style.radius(11)
                     color: selected
                         ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
                         : "transparent"
@@ -225,7 +225,7 @@ Rectangle {
                         text: modelData.label
                         color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
                         font.pixelSize: 10
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                     MouseArea {
@@ -258,7 +258,7 @@ Rectangle {
                         color: section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
                         font.pixelSize: 11
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.5
                         bottomPadding: 4
                     }
@@ -274,7 +274,7 @@ Rectangle {
                             Rectangle {
                                 Layout.preferredWidth: Math.max(keyText.implicitWidth + 14, 40)
                                 Layout.preferredHeight: 20
-                                radius: 5
+                                radius: Theme.Style.radius(5)
                                 color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.12) : Qt.rgba(0.65, 0.55, 0.85, 0.12)
                                 border.width: 1
                                 border.color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.3) : Qt.rgba(0.65, 0.55, 0.85, 0.3)
@@ -286,7 +286,7 @@ Rectangle {
                                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.9)
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
-                                    font.family: "M PLUS 2"
+                                    font.family: Theme.Style.font
                                 }
                             }
 
@@ -295,7 +295,7 @@ Rectangle {
                                 text: modelData.desc
                                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
                                 font.pixelSize: 12
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 elide: Text.ElideRight
                             }
 
@@ -304,7 +304,7 @@ Rectangle {
                                 text: "custom"
                                 color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                                 font.pixelSize: 10
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.italic: true
                             }
 
@@ -313,7 +313,7 @@ Rectangle {
                                 text: "fixed"
                                 color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                                 font.pixelSize: 10
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 font.italic: true
                             }
                         }
@@ -331,7 +331,7 @@ Rectangle {
                     text: "Rebind by editing keybind-overrides.lua, e.g. return { keys = { [\"panel.launcher\"] = \"SUPER + K\" } }, then reload Hyprland. Rows marked fixed can't be rebound there."
                     color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                     font.pixelSize: 10
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     wrapMode: Text.WordWrap
                 }
 
@@ -367,7 +367,7 @@ Rectangle {
                         color: section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
                         font.pixelSize: 11
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                         font.letterSpacing: 0.5
                         bottomPadding: 4
                     }
@@ -383,7 +383,7 @@ Rectangle {
                             Rectangle {
                                 Layout.preferredWidth: refKeyText.implicitWidth + 14
                                 Layout.preferredHeight: 20
-                                radius: 5
+                                radius: Theme.Style.radius(5)
                                 color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.12) : Qt.rgba(0.65, 0.55, 0.85, 0.12)
                                 border.width: 1
                                 border.color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.3) : Qt.rgba(0.65, 0.55, 0.85, 0.3)
@@ -395,7 +395,7 @@ Rectangle {
                                     color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.9)
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
-                                    font.family: "M PLUS 2"
+                                    font.family: Theme.Style.font
                                 }
                             }
 
@@ -404,7 +404,7 @@ Rectangle {
                                 text: modelData.desc
                                 color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
                                 font.pixelSize: 12
-                                font.family: "M PLUS 2"
+                                font.family: Theme.Style.font
                                 elide: Text.ElideRight
                             }
                         }

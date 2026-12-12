@@ -45,7 +45,7 @@ Rectangle {
     color: (rowHover.hovered || root.isCurrentItem)
         ? (theme ? theme.surfaceInsetCardHover : Qt.rgba(0, 0, 0, 0.75))
         : (theme ? theme.surfaceInsetCard : Qt.rgba(0, 0, 0, 0.65))
-    radius: root.isExpanded ? 20 : (root.isHighlighted ? 16 : height / 2)
+    radius: Theme.Style.radius(root.isExpanded ? 20 : (root.isHighlighted ? 16 : height / 2))
     border.width: root.isHighlighted ? 1 : 0
     border.color: theme
         ? Qt.rgba(theme.glowPrimary.r, theme.glowPrimary.g, theme.glowPrimary.b, 0.5)
@@ -58,7 +58,7 @@ Rectangle {
     layer.enabled: true
     layer.effect: Glow {
         samples: 12
-        radius: 6
+        radius: Theme.Style.radius(6)
         spread: 0.3
         color: root.theme ? Qt.rgba(root.theme.glowPrimary.r, root.theme.glowPrimary.g, root.theme.glowPrimary.b, 0.15) : Qt.rgba(0.65, 0.55, 0.85, 0.15)
         transparentBorder: true
@@ -136,7 +136,7 @@ Rectangle {
                     text: root.modelData && root.modelData.ssid ? root.modelData.ssid : ""
                     color: (theme ? theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90))
                     font.pixelSize: 14
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     elide: Text.ElideRight
                 }
 
@@ -144,7 +144,7 @@ Rectangle {
                     text: root.modelData && root.modelData.signal !== undefined ? (root.modelData.signal + "%") : ""
                     color: (theme ? theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.70))
                     font.pixelSize: 12
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                 }
 
             Item {
@@ -215,7 +215,7 @@ Rectangle {
                     color: "transparent"
                     border.color: root.theme ? root.theme.surfaceBorder : Qt.rgba(0.70, 0.65, 0.90, 0.3)
                     border.width: 1
-                    radius: 8
+                    radius: Theme.Style.radius(8)
 
                     RowLayout {
                         anchors.fill: parent
@@ -229,7 +229,7 @@ Rectangle {
 
                             color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
                             font.pixelSize: 14
-                            font.family: "M PLUS 2"
+                            font.family: Theme.Style.font
                             echoMode: showPasswordButton.checked ? TextInput.Normal : TextInput.Password
 
                             selectByMouse: true
@@ -292,7 +292,7 @@ Rectangle {
                     id: connectButton
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32
-                    radius: height / 2
+                    radius: Theme.Style.radius(height / 2)
                     color: root.theme ? (connectMouseArea.containsMouse ? Qt.lighter(root.theme.accent, 1.15) : root.theme.accent) : Qt.rgba(0.65, 0.55, 0.85, connectMouseArea.containsMouse ? 0.4 : 0.3)
 
                     signal clicked()
@@ -317,7 +317,7 @@ Rectangle {
                         color: (theme ? theme.textPrimary : Qt.rgba(0.95, 0.93, 0.98, 0.95))
                         font.pixelSize: 13
                         font.weight: Font.Medium
-                        font.family: "M PLUS 2"
+                        font.family: Theme.Style.font
                     }
 
                         MouseArea {
@@ -337,7 +337,7 @@ Rectangle {
                     text: root.wifiManager.connectionError
                     color: Qt.rgba(0.90, 0.45, 0.55, 1.0)
                     font.pixelSize: 11
-                    font.family: "M PLUS 2"
+                    font.family: Theme.Style.font
                     horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     visible: root.showsError

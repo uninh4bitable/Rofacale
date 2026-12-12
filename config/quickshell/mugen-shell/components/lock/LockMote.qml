@@ -1,4 +1,5 @@
 import QtQuick
+import "../../lib" as Theme
 
 Rectangle {
     id: root
@@ -35,7 +36,7 @@ Rectangle {
 
     width: Math.max(2, root.orbSize * 0.024)
     height: width
-    radius: width / 2
+    radius: Theme.Style.radius(width / 2)
     color: root.orbBase
     visible: progress < 1
     opacity: Math.min(1, (1 - progress) * 2.4) * 0.4

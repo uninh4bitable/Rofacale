@@ -252,7 +252,7 @@ FocusScope {
             Layout.preferredWidth: modeManager.scale(72)
             Layout.preferredHeight: modeManager.scale(26)
             Layout.alignment: Qt.AlignVCenter
-            radius: height / 2
+            radius: Theme.Style.radius(height / 2)
 
             readonly property bool on: root.currentThinking
 
@@ -271,7 +271,7 @@ FocusScope {
                 text: thinkingPill.on ? "Think ON" : "Think OFF"
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95)
                 font.pixelSize: modeManager.scale(10)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Medium
                 opacity: thinkingPill.on ? 1.0 : 0.7
                 Behavior on opacity { NumberAnimation { duration: Theme.Motion.fast } }
@@ -386,7 +386,7 @@ FocusScope {
                 Layout.alignment: Qt.AlignHCenter
                 text: "What's on your mind?"
                 font.pixelSize: modeManager.scale(20)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.italic: true
                 font.weight: Font.Light
                 font.letterSpacing: 0.8
@@ -502,7 +502,7 @@ FocusScope {
             anchors.rightMargin: modeManager.scale(2)
             width: modeManager.scale(32)
             height: width
-            radius: width / 2
+            radius: Theme.Style.radius(width / 2)
             z: 2
             opacity: (root.userScrolled && !chatList.atYEnd) ? 1.0 : 0.0
             visible: opacity > 0
@@ -590,7 +590,7 @@ FocusScope {
                     : "No model yet"
                 color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.9)
                 font.pixelSize: modeManager.scale(16)
-                font.family: "M PLUS 2"
+                font.family: Theme.Style.font
                 font.weight: Font.Light
                 font.italic: true
                 font.letterSpacing: 0.8
@@ -607,7 +607,7 @@ FocusScope {
                 textFormat: Text.PlainText
                 color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.7)
                 font.pixelSize: modeManager.scale(12)
-                font.family: !root.aiAvailable ? "monospace" : "M PLUS 2"
+                font.family: !root.aiAvailable ? "monospace" : Theme.Style.font
                 lineHeight: 1.4
             }
         }

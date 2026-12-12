@@ -49,7 +49,7 @@ Item {
             layer.enabled: true
             layer.effect: Glow {
                 color: root.glowC
-                radius: 5
+                radius: Theme.Style.radius(5)
                 samples: 11
                 spread: 0.15
                 transparentBorder: true
@@ -60,7 +60,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -root.scaled(1)
             text: root.weatherManager ? Math.round(root.weatherManager.temperature) + "°" : ""
-            font.family: root.typo ? root.typo.clockStyle.family : "M PLUS 2"
+            font.family: root.typo ? root.typo.clockStyle.family : Theme.Style.font
             font.pixelSize: root.scaled(15)
             font.weight: Font.Medium
             color: root.theme ? root.theme.textPrimaryBright : Qt.rgba(0.92, 0.92, 0.96, 0.9)

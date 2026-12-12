@@ -102,7 +102,7 @@ Item {
         FastBlur {
             anchors.fill: image
             source: image
-            radius: art.softness
+            radius: Theme.Style.radius(art.softness)
         }
     }
 
