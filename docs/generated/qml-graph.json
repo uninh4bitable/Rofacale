@@ -17942,7 +17942,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 827,
+   "lines": 833,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -17954,6 +17954,7 @@
    ],
    "properties": [
     "var hyprMonitor",
+    "string outputName",
     "bool lilithFullscreen",
     "bool fullscreenActive",
     "bool fullscreenHidden",

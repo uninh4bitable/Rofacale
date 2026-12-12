@@ -36,10 +36,16 @@ PanelWindow {
     readonly property var hyprMonitor: barWindow.screen && !Theme.Lilith.active
         ? Hyprland.monitorFor(barWindow.screen)
         : null
+    // The bar's output by name, not through barWindow.screen: hiding the window for a fullscreen
+    // app re-notifies `screen` synchronously, which re-entered lilithFullscreen (binding loop).
+    readonly property string outputName: {
+        const s = screenByName(settingsManager.initialDisplayMonitor)
+        return s ? s.name : ""
+    }
     // Under Lilith: a fullscreen window shown on this output's active tags.
     readonly property bool lilithFullscreen: {
-        if (!Theme.Lilith.active || !barWindow.screen) return false
-        const out = Theme.Lilith.outputNamed(barWindow.screen.name)
+        if (!Theme.Lilith.active || barWindow.outputName === "") return false
+        const out = Theme.Lilith.outputNamed(barWindow.outputName)
         if (!out) return false
         for (const c of Theme.Lilith.clients)
             if (c.fullscreen && c.output === out.name && (c.tags & out.active)) return true
