@@ -1,15 +1,17 @@
 //! lilithctl: talk to the Lilith control socket.
 //!
 //!   lilithctl <request> [args...]   send one request, print the reply
-//!   lilithctl subscribe             print a JSON state line now and after every change
+//!   lilithctl subscribe             stream state, camera and bookmark events
 //!
 //! Requests are documented in compositor/lilith/patches (src/ipc.h) and docs/LILITH.md.
-//! Exit status: 0 ok or JSON reply, 1 "err" reply, 2 usage, 3 compositor not reachable.
+//! Exit status: 0 ok or JSON reply, 1 "err" reply, 2 usage, 3 unavailable or empty slot.
+
+mod bookmarks;
 
 use std::env;
 use std::ffi::OsString;
 use std::fs;
-use std::io::{self, BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,6 +20,9 @@ const USAGE: &str = "usage: lilithctl [--socket PATH] <request> [args...]
 requests: subscribe | state | activewindow | view N | toggleview N | tag N | toggletag N
           focus APP_ID | focus-title TITLE | place X Y W H (geometry of the next new window)
           close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
+          camera [--output NAME] | camera-goto X Y ZOOM [--output NAME]
+          mark save N [NAME] | mark go N | mark delete N | mark rename N NAME | mark list (N = 1..9)
+          bookmarks-changed save|delete|rename N (sent automatically after a successful write)
           bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
           reload-colors | wallpaper PATH|none | debug (window internals, for bug reports) | quit";
 
@@ -62,19 +67,21 @@ fn run(args: Vec<String>) -> Result<ExitCode, String> {
         println!("{USAGE}");
         return Ok(ExitCode::from(if request.is_empty() { 2 } else { 0 }));
     }
-    let line = request.join(" ");
-    if line.contains('\n') {
-        return Err("a request is one line".into());
+    let connect = |line: &str| {
+        let path = socket
+            .clone()
+            .or_else(socket_path)
+            .ok_or("lilith is not running (no control socket found)")?;
+        let stream = UnixStream::connect(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        send(stream, line)
+    };
+    if request[0] == "mark" {
+        return bookmarks::run(&request[1..], &bookmarks::directory()?, |line| {
+            read_reply(&mut connect(line)?)
+        });
     }
-    let path = socket
-        .or_else(socket_path)
-        .ok_or("lilith is not running (no control socket found)")?;
-    let mut stream = UnixStream::connect(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    stream
-        .write_all(format!("{line}\n").as_bytes())
-        .map_err(|e| e.to_string())?;
-
-    let mut reader = BufReader::new(stream);
+    let line = request_line(&request)?;
+    let mut reader = connect(&line)?;
     let stdout = io::stdout();
     let mut out = stdout.lock();
     let mut reply = String::new();
@@ -114,19 +121,59 @@ fn run(args: Vec<String>) -> Result<ExitCode, String> {
             out.write_all(reply.as_bytes()).map_err(|e| e.to_string())?;
         }
     }
-    reader.read_line(&mut reply).map_err(|e| e.to_string())?;
-    let reply = reply.trim_end();
-    if reply.is_empty() {
-        return Err("no reply (compositor closed the connection)".into());
-    }
-    if let Some(why) = reply.strip_prefix("err") {
-        eprintln!("lilithctl: {}", why.trim_start());
-        return Ok(ExitCode::from(1));
-    }
-    if reply != "ok" {
+    let reply = read_reply(&mut reader)?;
+    if reply != "ok" && !reply.starts_with("err") {
         let _ = writeln!(out, "{reply}");
     }
-    Ok(ExitCode::SUCCESS)
+    Ok(reply_status(&reply))
+}
+
+fn request_line(request: &[String]) -> Result<String, String> {
+    let required = match request[0].as_str() {
+        "camera" => 1,
+        "camera-goto" => 4,
+        _ => return Ok(request.join(" ")),
+    };
+    let args = request.get(..required).ok_or(USAGE)?;
+    let mut line = args.join(" ");
+    match &request[required..] {
+        [] => {}
+        [flag, name] if flag == "--output" && !name.trim().is_empty() => {
+            line.push(' ');
+            line.push_str(name);
+        }
+        _ => return Err(USAGE.into()),
+    }
+    Ok(line)
+}
+
+fn send<S: Read + Write>(mut stream: S, line: &str) -> Result<BufReader<S>, String> {
+    if line.contains(['\n', '\r', '\0']) {
+        return Err("a request is one line".into());
+    }
+    stream
+        .write_all(format!("{line}\n").as_bytes())
+        .map_err(|e| e.to_string())?;
+    Ok(BufReader::new(stream))
+}
+
+fn read_reply(reader: &mut impl BufRead) -> Result<String, String> {
+    let mut reply = String::new();
+    reader.read_line(&mut reply).map_err(|e| e.to_string())?;
+    if reply.trim_end().is_empty() {
+        return Err("no reply (compositor closed the connection)".into());
+    }
+    reply.truncate(reply.trim_end().len());
+    Ok(reply)
+}
+
+fn reply_status(reply: &str) -> ExitCode {
+    if let Some(why) = reply.strip_prefix("err") {
+        eprintln!("lilithctl: {}", why.trim_start());
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    }
 }
 
 fn main() -> ExitCode {
@@ -142,55 +189,57 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::net::UnixListener;
-    use std::thread;
+    use std::os::fd::OwnedFd;
 
-    fn serve(reply: &'static str) -> (PathBuf, thread::JoinHandle<String>) {
-        let dir = env::temp_dir().join(format!(
-            "lilithctl-test-{}-{}",
-            std::process::id(),
-            reply.len()
-        ));
-        let _ = fs::create_dir_all(&dir);
-        let path = dir.join("lilith.test.sock");
-        let _ = fs::remove_file(&path);
-        let listener = UnixListener::bind(&path).unwrap();
-        let handle = thread::spawn(move || {
-            let (stream, _) = listener.accept().unwrap();
-            let mut reader = BufReader::new(stream);
-            let mut line = String::new();
-            reader.read_line(&mut line).unwrap();
-            reader.get_mut().write_all(reply.as_bytes()).unwrap();
-            line
-        });
-        (path, handle)
-    }
-
-    fn call(path: &std::path::Path, req: &[&str]) -> ExitCode {
-        let mut v = vec!["--socket".to_string(), path.display().to_string()];
-        v.extend(req.iter().map(|s| s.to_string()));
-        run(v).unwrap()
+    fn exchange(args: &[&str], reply: &str) -> (String, ExitCode) {
+        let args: Vec<_> = args.iter().map(|s| s.to_string()).collect();
+        let (a, b) = UnixStream::pair().unwrap();
+        let mut server = BufReader::new(fs::File::from(OwnedFd::from(a)));
+        let mut client = send(
+            fs::File::from(OwnedFd::from(b)),
+            &request_line(&args).unwrap(),
+        )
+        .unwrap();
+        let mut line = String::new();
+        server.read_line(&mut line).unwrap();
+        writeln!(server.get_mut(), "{reply}").unwrap();
+        (line, reply_status(&read_reply(&mut client).unwrap()))
     }
 
     #[test]
     fn joins_arguments_into_one_request_line() {
-        let (path, server) = serve("ok\n");
         assert_eq!(
-            call(&path, &["spawn", "foot", "-e", "true"]),
-            ExitCode::SUCCESS
+            exchange(&["spawn", "foot", "-e", "true"], "ok"),
+            ("spawn foot -e true\n".into(), ExitCode::SUCCESS)
         );
-        assert_eq!(server.join().unwrap(), "spawn foot -e true\n");
     }
 
     #[test]
     fn err_reply_is_exit_1() {
-        let (path, server) = serve("err none\n");
-        assert_eq!(call(&path, &["focus", "nothing"]), ExitCode::from(1));
-        server.join().unwrap();
+        assert_eq!(
+            exchange(&["focus", "nothing"], "err none").1,
+            ExitCode::from(1)
+        );
+    }
+
+    #[test]
+    fn camera_output_syntax() {
+        assert_eq!(
+            exchange(&["camera", "--output", "DP-1"], "{}").0,
+            "camera DP-1\n"
+        );
+        assert_eq!(
+            exchange(
+                &["camera-goto", "-4", "2", "0.75", "--output", "DP-1"],
+                "ok"
+            )
+            .0,
+            "camera-goto -4 2 0.75 DP-1\n"
+        );
     }
 
     #[test]
     fn rejects_multiline_requests() {
-        assert!(run(vec!["spawn".into(), "a\nquit".into()]).is_err());
+        assert!(send(io::Cursor::new(Vec::new()), "spawn a\nquit").is_err());
     }
 }

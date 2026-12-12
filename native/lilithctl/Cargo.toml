@@ -7,5 +7,6 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
-# std only: a one-shot client started from key bindings and scripts, so start-up cost is all.
 [dependencies]
+# Preserve out-of-range numbers until validation so only the affected slot is dropped.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
