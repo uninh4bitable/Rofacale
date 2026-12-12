@@ -349,7 +349,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: rasterClock.digitsText
                             cell: Math.max(3, Math.floor(Math.min(
-                                parent.parent.width * 0.84 / rasterClock.cellsWide,
+                                parent.parent.width * 0.84 / (rasterClock.cellsWide * aspect),
                                 parent.parent.height * 0.5 / 5)))
                             color: root.accentColor
                         }

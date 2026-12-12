@@ -51,7 +51,7 @@ ShellRoot {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(root.now, settingsManager.clockShow24Hour ? "HH:mm" : "hh:mm")
                 // 17 cells across for HH:MM; keep the cells whole pixels.
-                cell: Math.max(4, Math.floor(Math.min(clockWindow.width * 0.8 / 17,
+                cell: Math.max(4, Math.floor(Math.min(clockWindow.width * 0.8 / (17 * aspect),
                                                       clockWindow.height * 0.5 / 5)))
                 color: Theme.Style.raster ? themeColors.rasterAccent : themeColors.accent
             }
