@@ -19,6 +19,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PREFIX="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 SANDBOX="${SANDBOX:-${XDG_CACHE_HOME:-$HOME/.cache}/lilith-sandbox}"
 REAL_RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+REAL_DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 ENV_FILE="$SANDBOX/env"
 
 # Intel render node: the sandbox never wakes the discrete GPU.
@@ -47,6 +48,19 @@ start() {
   if [[ -d "$HOME/.config/mugen-shell" && ! -d "$SANDBOX/config/mugen-shell" ]]; then
     cp -a "$HOME/.config/mugen-shell" "$SANDBOX/config/"
   fi
+  # Private data dir: the shell's theme export writes GTK and icon themes there. Fonts and
+  # desktop entries are only read, so they are linked from the real one.
+  mkdir -p "$SANDBOX/data"
+  for s in fonts applications; do
+    [[ -e "$REAL_DATA/$s" && ! -e "$SANDBOX/data/$s" ]] && ln -s "$REAL_DATA/$s" "$SANDBOX/data/$s"
+  done
+  # The wallpaper's palette, so the shell is themed as it would be in the session.
+  if [[ -f "$HOME/.cache/mugen-shell/colors.json" && ! -f "$SANDBOX/cache/mugen-shell/colors.json" ]]; then
+    mkdir -p "$SANDBOX/cache/mugen-shell/wallp"
+    cp "$HOME/.cache/mugen-shell/colors.json" "$SANDBOX/cache/mugen-shell/"
+    cp "$HOME/.cache/mugen-shell/wallp/shell-palette" "$HOME/.cache/mugen-shell/wallp/current_wallpaper_path.txt" \
+      "$SANDBOX/cache/mugen-shell/wallp/" 2>/dev/null || true
+  fi
   local startup="$SANDBOX/startup.sh"
   cat > "$startup" << EOF
 #!/usr/bin/env bash
@@ -57,8 +71,8 @@ EOF
   chmod +x "$startup"
   (
     export XDG_RUNTIME_DIR="$SANDBOX/run" XDG_CONFIG_HOME="$SANDBOX/config" \
-      XDG_CACHE_HOME="$SANDBOX/cache" XDG_STATE_HOME="$SANDBOX/state" \
-      XDG_CURRENT_DESKTOP=lilith XDG_SESSION_TYPE=wayland \
+      XDG_CACHE_HOME="$SANDBOX/cache" XDG_STATE_HOME="$SANDBOX/state" XDG_DATA_HOME="$SANDBOX/data" \
+      XDG_CURRENT_DESKTOP=Lilith XDG_SESSION_TYPE=wayland \
       WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 \
       WLR_RENDER_DRM_DEVICE="$(render_node)" \
       PATH="$PREFIX/bin:$REPO/native/target/release:$PATH"
@@ -77,7 +91,7 @@ EOF
 
 client_env() {
   [[ -s "$ENV_FILE" ]] || { echo "sandbox not running" >&2; exit 1; }
-  echo "export XDG_RUNTIME_DIR='$SANDBOX/run' XDG_CONFIG_HOME='$SANDBOX/config' XDG_CACHE_HOME='$SANDBOX/cache' XDG_STATE_HOME='$SANDBOX/state' XDG_CURRENT_DESKTOP=lilith"
+  echo "export XDG_RUNTIME_DIR='$SANDBOX/run' XDG_CONFIG_HOME='$SANDBOX/config' XDG_CACHE_HOME='$SANDBOX/cache' XDG_STATE_HOME='$SANDBOX/state' XDG_DATA_HOME='$SANDBOX/data' XDG_CURRENT_DESKTOP=Lilith"
   sed 's/^/export /' "$ENV_FILE"
   echo "export PATH='$PREFIX/bin:$REPO/native/target/release:'\"\$PATH\""
   echo "unset DISPLAY HYPRLAND_INSTANCE_SIGNATURE"

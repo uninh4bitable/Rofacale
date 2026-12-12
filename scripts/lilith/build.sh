@@ -2,7 +2,8 @@
 # Build the Lilith session stack into a user prefix, without root (docs/LILITH.md).
 #   scripts/lilith/build.sh deps      wlroots 0.19, tllist, fcft, foot (pinned in upstream.env)
 #   scripts/lilith/build.sh lilith    upstream lilith + compositor/lilith/patches + our config
-#   scripts/lilith/build.sh all       both
+#   scripts/lilith/build.sh fonts     Gallant Raster Term (BSD-2) into ~/.local/share/fonts
+#   scripts/lilith/build.sh all       deps, lilith and fonts
 #   scripts/lilith/build.sh rollback  put the previous lilith binary back
 # The prefix is private to this session: binaries carry an rpath to it, nothing touches /usr.
 set -euo pipefail
@@ -96,17 +97,31 @@ build_lilith() {
   log "installed $PREFIX/bin/lilith"
 }
 
+# The rice's typeface. Fetched at the pinned commit rather than vendored: one binary less in
+# the repo, and its licence travels with it.
+install_fonts() {
+  log "Gallant Raster Term ${GALLANT_COMMIT:0:7}"
+  fetch gallant "$GALLANT_URL" "$GALLANT_COMMIT"
+  local dest="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/gallant"
+  mkdir -p "$dest"
+  install -m 644 "$SRC/gallant/gallant.ttf" "$dest/GallantRasterTerm.ttf"
+  install -m 644 "$SRC/gallant/LICENSE" "$dest/LICENSE"
+  fc-cache -f "$dest" > /dev/null
+  fc-list : family | grep -qx 'Gallant Raster Term' && log "font registered"
+}
+
 case "${1:-all}" in
   deps) build_deps ;;
   lilith) build_lilith ;;
-  all) build_deps && build_lilith ;;
+  fonts) install_fonts ;;
+  all) build_deps && build_lilith && install_fonts ;;
   rollback)
     [[ -x "$PREFIX/bin/lilith.prev" ]] || { echo "no previous lilith binary" >&2; exit 1; }
     cp -f "$PREFIX/bin/lilith.prev" "$PREFIX/bin/lilith"
     log "restored previous lilith"
     ;;
   *)
-    echo "usage: $0 deps|lilith|all|rollback" >&2
+    echo "usage: $0 deps|lilith|fonts|all|rollback" >&2
     exit 2
     ;;
 esac

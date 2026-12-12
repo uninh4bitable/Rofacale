@@ -1,0 +1,99 @@
+{
+  "label": "hyprland-baseline",
+  "compositor": "Hyprland",
+  "seconds": 60,
+  "date": "2026-12-12T02:18:14Z",
+  "processes": [
+    {
+      "name": "xdg-desktop-por",
+      "cpu_pct": 0.03,
+      "rss_mib": 17,
+      "pss_mib": 4
+    },
+    {
+      "name": "xdg-desktop-por",
+      "cpu_pct": 0.00,
+      "rss_mib": 29,
+      "pss_mib": 9
+    },
+    {
+      "name": "Xwayland",
+      "cpu_pct": 0.19,
+      "rss_mib": 141,
+      "pss_mib": 62
+    },
+    {
+      "name": "xdg-desktop-por",
+      "cpu_pct": 0.02,
+      "rss_mib": 35,
+      "pss_mib": 8
+    },
+    {
+      "name": "awww-daemon",
+      "cpu_pct": 0.00,
+      "rss_mib": 2,
+      "pss_mib": 0
+    },
+    {
+      "name": "mugen-ai",
+      "cpu_pct": 0.00,
+      "rss_mib": 19,
+      "pss_mib": 16
+    },
+    {
+      "name": "Hyprland",
+      "cpu_pct": 14.14,
+      "rss_mib": 219,
+      "pss_mib": 130
+    },
+    {
+      "name": "quickshell:yura-shell.qml",
+      "cpu_pct": 0.00,
+      "rss_mib": 186,
+      "pss_mib": 91
+    },
+    {
+      "name": "wl-paste",
+      "cpu_pct": 0.00,
+      "rss_mib": 2,
+      "pss_mib": 0
+    },
+    {
+      "name": "wl-paste",
+      "cpu_pct": 0.00,
+      "rss_mib": 2,
+      "pss_mib": 0
+    },
+    {
+      "name": "hyprpolkitagent",
+      "cpu_pct": 0.00,
+      "rss_mib": 105,
+      "pss_mib": 34
+    },
+    {
+      "name": "mugen-display",
+      "cpu_pct": 0.00,
+      "rss_mib": 3,
+      "pss_mib": 0
+    },
+    {
+      "name": "quickshell:mugen-shell",
+      "cpu_pct": 26.16,
+      "rss_mib": 359,
+      "pss_mib": 251
+    }
+  ],
+  "session": {
+    "cpu_pct": 40.54,
+    "rss_mib": 1119,
+    "pss_mib": 605
+  },
+  "system": {
+    "cpu_busy_pct": 16.54,
+    "mem_used_mib": 10132,
+    "intel_rc6_pct": 3.6,
+    "nvidia_awake_pct": 100,
+    "nvidia_w": 4.21,
+    "battery_w": 0.00
+  }
+}
