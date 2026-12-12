@@ -50,7 +50,9 @@ QtObject {
     property color fallbackAccent: Qt.rgba(0.65, 0.55, 0.85, 0.9)
     property color artAccent: fallbackAccent
     property bool hasArtAccent: false
-    readonly property color accentColor: hasArtAccent ? artAccent : fallbackAccent
+    // Off in the raster style, whose one-hue palette an album colour would break.
+    property bool followArt: true
+    readonly property color accentColor: hasArtAccent && followArt ? artAccent : fallbackAccent
 
     property real position: 0
     property real duration: 0

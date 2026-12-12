@@ -445,7 +445,12 @@ ShellRoot {
         unit: settingsManager.weatherUnit
     }
 
-    Managers.MusicPlayerManager { id: musicPlayerManager }
+    Managers.MusicPlayerManager {
+        id: musicPlayerManager
+        // Glass keeps the lock's own lavender fallback; raster takes its one hue.
+        fallbackAccent: Theme.Style.raster ? colors.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
+        followArt: !Theme.Style.raster
+    }
     Managers.CavaManager {
         id: cava
 
@@ -672,7 +677,8 @@ ShellRoot {
                 texturesBase: Quickshell.shellDir + "/assets/textures"
                 cavaManager: cava
 
-                weatherPalette: weatherManager.ready
+                // The raster lock keeps its one hue: no per-weather sky behind the tile.
+                weatherPalette: weatherManager.ready && !Theme.Style.raster
                     ? icons.weatherPalette(icons.weatherType(
                         weatherManager.weatherCode, weatherManager.isDay))
                     : null

@@ -330,7 +330,42 @@ Item {
                     cornerRadius: root.boxRadius
                     opacity: root.columnReveal(0)
 
+                    // Raster: tty-clock block digits over an ISO date, as in the reference.
+                    Column {
+                        id: rasterClock
+                        visible: Theme.Style.raster
+                        anchors.centerIn: parent
+                        spacing: Math.round(digits.cell * 0.8)
+
+                        readonly property string digitsText: root.timeText.replace(/[^0-9:]/g, "")
+                        readonly property int cellsWide: {
+                            let n = 0
+                            for (const ch of digitsText) n += (ch === ":" ? 1 : 3) + 1
+                            return Math.max(1, n - 1)
+                        }
+
+                        Common.RasterDigits {
+                            id: digits
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: rasterClock.digitsText
+                            cell: Math.max(3, Math.floor(Math.min(
+                                parent.parent.width * 0.84 / rasterClock.cellsWide,
+                                parent.parent.height * 0.5 / 5)))
+                            color: root.accentColor
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            // Re-read with every tick so the date turns over at midnight.
+                            text: { root.timeText; return Qt.formatDate(new Date(), "yyyy-MM-dd") }
+                            color: root.clockColor
+                            font.family: Theme.Style.font
+                            font.pixelSize: Theme.Style.rasterCell * 0.75
+                        }
+                    }
+
                     Text {
+                        visible: !Theme.Style.raster
                         anchors.centerIn: parent
                         width: parent.width * 0.86
                         text: root.timeText
