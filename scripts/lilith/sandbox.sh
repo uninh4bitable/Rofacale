@@ -118,11 +118,15 @@ case "${1:-}" in
   env) client_env ;;
   run)
     shift
-    eval "$(client_env)"
+    # client_env fails inside $(...), which eval would swallow: the command would then run
+    # against the real desktop.
+    env=$(client_env) || exit 1
+    eval "$env"
     exec "$@"
     ;;
   shot)
-    eval "$(client_env)"
+    env=$(client_env) || exit 1
+    eval "$env"
     grim "${2:?file}"
     ;;
   stop)
