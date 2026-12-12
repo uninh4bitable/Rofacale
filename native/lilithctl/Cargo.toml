@@ -1,0 +1,11 @@
+[package]
+name = "lilithctl"
+version = "0.1.0"
+description = "Client for the Lilith compositor control socket (compositor/lilith patch 0001)"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# std only: a one-shot client started from key bindings and scripts, so start-up cost is all.
+[dependencies]

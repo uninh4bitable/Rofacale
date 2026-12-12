@@ -1,0 +1,177 @@
+/*
+ * Key and mouse bindings for the Mugen Shell session on Lilith.
+ * Binding format: { modifiers, key, function, argument }
+ * The first matching entry in keys[] wins.
+ *
+ * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction, tags) and the
+ * Mugen Shell / Hyprland keymap the user already knows (panels, apps, media keys).
+ * Where both claimed a key, the Mugen binding stays and the canvas action moves:
+ *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
+ *   zoom to fit         Super+Z        ->  Super+Shift+Z (Super+Z is the user's SONE toggle)
+ *   close window        Super+C        ->  Super+Backspace (Super+C is the calendar)
+ *   terminal            Super+Q        ->  Super+Return (Super+Q is the user's browser)
+ * The full table is in docs/LILITH.md.
+ */
+
+/* Main modifier: Super (Logo) key. */
+#define MODKEY WLR_MODIFIER_LOGO
+#define ALT_MODKEY WLR_MODIFIER_ALT  /* secondary modifier: Alt */
+
+/* Generates the four tag bindings for one number key:
+ *   MODKEY + KEY                  view tag
+ *   MODKEY + Ctrl + KEY           toggle tag visibility in the current view
+ *   MODKEY + Shift + SKEY         move the focused window to the tag
+ *   MODKEY + Ctrl + Shift + SKEY  toggle the tag on the focused window
+ * KEY is the number key, SKEY its shifted symbol (US layout), TAG is 0-based. */
+#define TAGKEYS(KEY,SKEY,TAG) \
+	{ MODKEY,                    KEY,            view,            {.ui = 1 << TAG} }, \
+	{ MODKEY|WLR_MODIFIER_CTRL,  KEY,            toggleview,      {.ui = 1 << TAG} }, \
+	{ MODKEY|WLR_MODIFIER_SHIFT, SKEY,           tag,             {.ui = 1 << TAG} }, \
+	{ MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT,SKEY,toggletag, {.ui = 1 << TAG} }
+
+/* Helper: run a shell command string via /bin/sh -c, e.g. SHCMD("cmd | cmd"). */
+#define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
+
+/* The Lilith session runs its own copy of the shell (manifest component mugen-lilith),
+ * so the Hyprland session keeps the last known-good one. */
+#define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-lilith"
+#define PANEL(name) SHCMD(SHELLDIR "/scripts/mugen-shell-ipc.sh " name)
+#define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
+/* Focus an app if it is open (switching tag and panning it into view), else start it:
+ * the canvas counterpart of the Hyprland special-workspace toggles. */
+#define RAISE(appid, cmd) SHCMD("lilithctl focus " appid " >/dev/null 2>&1 || exec " cmd)
+
+static const char *termcmd[] = { "foot", NULL };  /* terminal */
+
+/* Keyboard bindings. */
+static const Key keys[] = {
+	/* --- Apps --- */
+	{ MODKEY,                    XKB_KEY_Return,      spawn,            {.v = termcmd} },  /* Super+Return: terminal */
+	{ MODKEY,                    XKB_KEY_q,           spawn,            SHCMD("exec zen-browser") },  /* Super+Q: browser (user override) */
+	{ MODKEY,                    XKB_KEY_n,           spawn,            SHCMD("exec thunar") },  /* Super+N: file manager */
+	{ MODKEY,                    XKB_KEY_d,           spawn,            RAISE("legcord", "legcord --ozone-platform=wayland") },  /* Super+D: Legcord */
+	{ MODKEY,                    XKB_KEY_z,           spawn,            RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SHCMD("exec foot -a clock -T clock tty-clock -sc -C 1") },  /* Super+Shift+D: raster clock window (rice) */
+
+	/* --- Mugen Shell panels --- */
+	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
+	{ MODKEY,                    XKB_KEY_space,       spawn,            PANEL("launcher") },
+	{ MODKEY,                    XKB_KEY_w,           spawn,            PANEL("wallpaper") },
+	{ MODKEY,                    XKB_KEY_m,           spawn,            PANEL("music") },
+	{ MODKEY,                    XKB_KEY_u,           spawn,            PANEL("volume") },
+	{ MODKEY,                    XKB_KEY_v,           spawn,            PANEL("clipboard") },
+	{ MODKEY,                    XKB_KEY_t,           spawn,            PANEL("notification") },
+	{ MODKEY,                    XKB_KEY_y,           spawn,            PANEL("ai") },
+	{ MODKEY,                    XKB_KEY_s,           spawn,            PANEL("screenshot-gallery") },
+	{ MODKEY,                    XKB_KEY_i,           spawn,            PANEL("wifi") },
+	{ MODKEY,                    XKB_KEY_e,           spawn,            PANEL("bluetooth") },
+	{ MODKEY,                    XKB_KEY_p,           spawn,            PANEL("powermenu") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_W,           spawn,            PANEL("weather") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_T,           spawn,            PANEL("timer") },
+	{ MODKEY,                    XKB_KEY_c,           spawn,            SCRIPT("toggle-calendar.sh") },
+	{ MODKEY,                    XKB_KEY_comma,       spawn,            SCRIPT("toggle-settings.sh") },
+	{ MODKEY,                    XKB_KEY_slash,       spawn,            SCRIPT("toggle-settings.sh keybinds") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Y,           spawn,            SHCMD("exec qs -p " SHELLDIR "/yura-shell.qml ipc call yura toggle") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_I,           spawn,            SCRIPT("idle_inhibitor.sh") },
+	{ MODKEY,                    XKB_KEY_g,           spawn,            SCRIPT("game-mode.sh") },
+
+	/* --- Windows --- */
+	{ MODKEY,                    XKB_KEY_BackSpace,   killclient,       {0} },  /* Super+Backspace: close */
+	{ MODKEY,                    XKB_KEY_f,           togglefullscreen, {0} },  /* Super+F: fullscreen */
+	{ MODKEY,                    XKB_KEY_Tab,         focusstackcenter, {.i = +1} },  /* Super+Tab: next window, centred */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_ISO_Left_Tab, focusstackcenter, {.i = -1} },  /* Super+Shift+Tab: previous window */
+	{ MODKEY,                    XKB_KEY_o,           centerwindow,     {0} },  /* Super+O: centre the view on the focused window */
+	/* Focus by direction (0 = up, 1 = left, 2 = down, 3 = right): vim keys and arrows. */
+	{ MODKEY,                    XKB_KEY_k,           focusdir,         {.ui = 0} },
+	{ MODKEY,                    XKB_KEY_h,           focusdir,         {.ui = 1} },
+	{ MODKEY,                    XKB_KEY_j,           focusdir,         {.ui = 2} },
+	{ MODKEY,                    XKB_KEY_l,           focusdir,         {.ui = 3} },
+	{ MODKEY,                    XKB_KEY_Up,          focusdir,         {.ui = 0} },
+	{ MODKEY,                    XKB_KEY_Left,        focusdir,         {.ui = 1} },
+	{ MODKEY,                    XKB_KEY_Down,        focusdir,         {.ui = 2} },
+	{ MODKEY,                    XKB_KEY_Right,       focusdir,         {.ui = 3} },
+
+	/* --- Canvas --- */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Z,           zoomfit,          {0} },  /* Super+Shift+Z: zoom out until every window fits */
+	{ MODKEY,                    XKB_KEY_equal,       zoom,             {.f = +0.25f} },  /* Super+=: zoom in */
+	{ MODKEY,                    XKB_KEY_minus,       zoom,             {.f = -0.25f} },  /* Super+-: zoom out */
+	{ MODKEY,                    XKB_KEY_Home,        homecanvas,       {0} },  /* Super+Home: canvas home */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Left,        movecanvas,       {.i = 0} },  /* Super+Shift+arrows: pan the canvas */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Right,       movecanvas,       {.i = 1} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Up,          movecanvas,       {.i = 2} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Down,        movecanvas,       {.i = 3} },
+	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
+
+	/* --- Tags --- */
+	{ MODKEY,                    XKB_KEY_0,           view,             {.ui = ~0} },  /* Super+0: show all tags */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_parenright,  tag,              {.ui = ~0} },  /* Super+Shift+0: window on all tags */
+	TAGKEYS(          XKB_KEY_1, XKB_KEY_exclam,                        0),
+	TAGKEYS(          XKB_KEY_2, XKB_KEY_at,                            1),
+	TAGKEYS(          XKB_KEY_3, XKB_KEY_numbersign,                    2),
+	TAGKEYS(          XKB_KEY_4, XKB_KEY_dollar,                        3),
+	TAGKEYS(          XKB_KEY_5, XKB_KEY_percent,                       4),
+	TAGKEYS(          XKB_KEY_6, XKB_KEY_asciicircum,                   5),
+	TAGKEYS(          XKB_KEY_7, XKB_KEY_ampersand,                     6),
+	TAGKEYS(          XKB_KEY_8, XKB_KEY_asterisk,                      7),
+	TAGKEYS(          XKB_KEY_9, XKB_KEY_parenleft,                     8),
+	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },  /* Super+.: next monitor */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_greater,     tagmon,           {.i = WLR_DIRECTION_RIGHT} },  /* Super+Shift+.: window to next monitor */
+
+	/* --- Screenshots (Mugen scripts) --- */
+	{ 0,                         XKB_KEY_Print,       spawn,            SCRIPT("take-screenshot.sh screen") },
+	{ MODKEY,                    XKB_KEY_F12,         spawn,            SCRIPT("take-screenshot.sh screen") },
+	{ WLR_MODIFIER_SHIFT,        XKB_KEY_Print,       spawn,            SCRIPT("take-screenshot.sh region") },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F12,         spawn,            SCRIPT("take-screenshot.sh region") },
+	{ WLR_MODIFIER_CTRL,         XKB_KEY_Print,       spawn,            PANEL("screenshot-menu") },
+	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_F12,         spawn,            PANEL("screenshot-menu") },
+
+	/* --- Media keys: same scripts and on-screen panels as the Hyprland session --- */
+	{ 0, XKB_KEY_XF86AudioRaiseVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh up && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioLowerVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh down && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioMute,         spawn, SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioMicMute,      spawn, SHCMD("pactl set-source-mute @DEFAULT_SOURCE@ toggle && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86MonBrightnessUp,   spawn, SHCMD("brightnessctl --class backlight set +5% && " SHELLDIR "/scripts/mugen-shell-ipc.sh open brightness") },
+	{ 0, XKB_KEY_XF86MonBrightnessDown, spawn, SHCMD("brightnessctl --class backlight -n set 5%- && " SHELLDIR "/scripts/mugen-shell-ipc.sh open brightness") },
+	{ 0, XKB_KEY_XF86AudioPlay,         spawn, SHCMD("exec playerctl play-pause") },
+	{ 0, XKB_KEY_XF86AudioNext,         spawn, SHCMD("exec playerctl next") },
+	{ 0, XKB_KEY_XF86AudioPrev,         spawn, SHCMD("exec playerctl previous") },
+
+	/* Emergency exit; the normal way out is the power menu (Super+P). */
+	{ WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT, XKB_KEY_Terminate_Server, quit, {0} },
+/* Ctrl+Alt+F1..F12: switch to the virtual terminal n. */
+#define CHVT(n) { WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT,XKB_KEY_XF86Switch_VT_##n, chvt, {.ui = (n)} }
+	CHVT(1), CHVT(2), CHVT(3), CHVT(4), CHVT(5), CHVT(6),
+	CHVT(7), CHVT(8), CHVT(9), CHVT(10), CHVT(11), CHVT(12),
+};
+
+/* Mouse bindings. Format: { click target, modifiers, button, function, argument }
+ * Targets: ClkClient = window, ClkRoot = empty canvas, ClkTagBar = tag buttons,
+ * ClkStatus = status area of the bar. SCROLL_UP/SCROLL_DOWN are the scroll wheel. */
+static const Button buttons[] = {
+	{ ClkClient, MODKEY, BTN_LEFT,   moveresize,     {.ui = CurMove} },  /* Super+left drag on a window: move it */
+	{ ClkClient, MODKEY, BTN_RIGHT,  moveresize,     {.ui = CurResize} },  /* Super+right drag on a window: resize it */
+	{ ClkClient, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on a window: pan the canvas */
+	{ ClkRoot, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on empty canvas: pan the canvas */
+	{ ClkRoot, 0, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* left drag on empty canvas: pan the canvas */
+	{ ClkRoot, 0, BTN_RIGHT, spawn, {.v = termcmd} },  /* right click on empty canvas: open terminal */
+	{ ClkTagBar, 0,         BTN_LEFT,   view,       {0} },  /* left click on a tag: view it */
+	{ ClkTagBar, 0,         BTN_RIGHT,  toggleview, {0} },  /* right click on a tag: toggle it in the current view */
+	{ ClkTagBar, MODKEY,    BTN_LEFT,   tag,        {0} },  /* Super+left click on a tag: move the focused window there */
+	{ ClkTagBar, MODKEY,    BTN_RIGHT,  toggletag,  {0} },  /* Super+right click on a tag: toggle the tag on the focused window */
+	{ ClkClient, MODKEY, SCROLL_UP,   zoom, {.f = +0.25f} },  /* Super+scroll up over a window: zoom in */
+	{ ClkClient, MODKEY, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* Super+scroll down over a window: zoom out */
+	{ ClkRoot, MODKEY, SCROLL_UP,   zoom, {.f = +0.25f} },  /* Super+scroll up over empty canvas: zoom in */
+	{ ClkRoot, MODKEY, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* Super+scroll down over empty canvas: zoom out */
+	{ ClkRoot, 0, SCROLL_UP,   zoom, {.f = +0.25f} },  /* scroll up over empty canvas: zoom in */
+	{ ClkRoot, 0, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* scroll down over empty canvas: zoom out */
+};
+/* Graphics tablet pen buttons. Format: { button, state, function, argument }.
+ * The single placeholder entry below binds nothing. */
+static const TabletButton tabletbuttons[] = {
+	{ 0,            0,                     NULL,       {0} }
+};
+
+/* Graphics tablet pad buttons, same format. Placeholder entry only; binds nothing. */
+static const TabletPadButton tabletpadbuttons[] = {
+	{ 0,            0,                     NULL,       {0} }
+};

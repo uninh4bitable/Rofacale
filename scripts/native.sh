@@ -12,7 +12,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/native/Cargo.toml"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 # binary  user unit restarted after an update
-BINARIES=("mugen-display:mugen-display.service")
+BINARIES=("mugen-display:mugen-display.service" "lilithctl:")
 
 need_cargo() {
   command -v cargo > /dev/null || { echo "cargo not found (pacman -S rust)" >&2; exit 1; }
@@ -20,7 +20,7 @@ need_cargo() {
 
 restart_unit() {
   local unit=$1
-  [[ -n "${DOTFILES_TEST:-}" ]] && return 0
+  [[ -z "$unit" || -n "${DOTFILES_TEST:-}" ]] && return 0
   if systemctl --user is-active --quiet "$unit" 2> /dev/null; then
     systemctl --user restart "$unit" && echo "  restarted $unit"
   fi
