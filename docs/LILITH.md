@@ -77,7 +77,9 @@ sudo mkinitcpio -P    # nvidia is in the initramfs; then reboot
   Ctrl+Alt+F3, log in, `sudo rm /etc/X11/xorg.conf.d/20-igpu-only.conf`, `sudo systemctl restart sddm`.
 
 Check: `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` reads `suspended` a few
-seconds after the session starts with nothing on HDMI. Plugging a monitor in needs a new Lilith
+seconds after the session starts with nothing on HDMI. Verified 2026-12-12 after installing both files and
+rebooting: "Runtime D3 status: Enabled (fine-grained)", `suspended` in every sample, no process
+holding the dGPU (SDDM's Xorg included), 0 W (`bench-lilith-real-dgpu-off.json`; it was 4.2-4.7 W). Plugging a monitor in needs a new Lilith
 login (the DRM device list is chosen at start).
 
 ## Go back to Hyprland

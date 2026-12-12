@@ -56,9 +56,9 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
   on fullscreen fixed; wallpaper warning math (patch 0011); Mesa-only EGL while HDMI is empty
   (the dGPU was held by Lilith and every EGL app); big-JPEG raster render 526 -> 241 MiB;
   Super+Escape also saves shell memory; app icons in the raster palette.
-- Waiting on the user: root step for NVIDIA sleep (docs/LILITH.md "NVIDIA power": modprobe
-  RTD3 + Intel-only Xorg for SDDM + mkinitcpio, reboot), then check runtime_status=suspended;
-  a Lilith re-login to load patch 0011, the debug key and the EGL setting.
+- Done 2026-12-12 13:51 (user ran the root step, rebooted): NVIDIA RTD3 enabled, dGPU
+  `suspended` with nothing holding it, 0 W; Lilith with patches 0001-0011 and Mesa-only EGL loaded.
+  Installed system files: /etc/modprobe.d/nvidia-rtd3.conf, /etc/X11/xorg.conf.d/20-igpu-only.conf.
 - Not done, by decision: wallpaper picker previews stay in colour (the colour of the next
   wallpaper decides the next palette; tinting it with the current hue would hide that).
   Still open: more ASCII elements in panels; i915 "Atomic commit failed: busy" (sporadic,

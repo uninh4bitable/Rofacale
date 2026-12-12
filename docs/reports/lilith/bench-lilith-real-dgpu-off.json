@@ -1,0 +1,87 @@
+{
+  "label": "lilith-real-dgpu-off",
+  "compositor": "lilith",
+  "seconds": 60,
+  "date": "2026-12-12T17:55:29Z",
+  "processes": [
+    {
+      "name": "mugen-ai",
+      "cpu_pct": 0.00,
+      "rss_mib": 17,
+      "pss_mib": 14
+    },
+    {
+      "name": "lilith",
+      "cpu_pct": 2.98,
+      "rss_mib": 73,
+      "pss_mib": 37
+    },
+    {
+      "name": "mugen-display",
+      "cpu_pct": 0.00,
+      "rss_mib": 3,
+      "pss_mib": 0
+    },
+    {
+      "name": "quickshell:mugen-shell",
+      "cpu_pct": 7.38,
+      "rss_mib": 216,
+      "pss_mib": 155
+    },
+    {
+      "name": "quickshell:yura-shell",
+      "cpu_pct": 0.02,
+      "rss_mib": 134,
+      "pss_mib": 84
+    },
+    {
+      "name": "wl-paste",
+      "cpu_pct": 0.00,
+      "rss_mib": 2,
+      "pss_mib": 0
+    },
+    {
+      "name": "wl-paste",
+      "cpu_pct": 0.00,
+      "rss_mib": 2,
+      "pss_mib": 0
+    },
+    {
+      "name": "hyprpolkitagent",
+      "cpu_pct": 0.00,
+      "rss_mib": 64,
+      "pss_mib": 30
+    },
+    {
+      "name": "Xwayland",
+      "cpu_pct": 0.00,
+      "rss_mib": 57,
+      "pss_mib": 27
+    },
+    {
+      "name": "xdg-desktop-por",
+      "cpu_pct": 0.00,
+      "rss_mib": 16,
+      "pss_mib": 5
+    },
+    {
+      "name": "xdg-desktop-por",
+      "cpu_pct": 0.00,
+      "rss_mib": 28,
+      "pss_mib": 11
+    }
+  ],
+  "session": {
+    "cpu_pct": 10.38,
+    "rss_mib": 612,
+    "pss_mib": 363
+  },
+  "system": {
+    "cpu_busy_pct": 0.51,
+    "mem_used_mib": 1518,
+    "intel_rc6_pct": 54.2,
+    "nvidia_awake_pct": 0,
+    "nvidia_w": 0.00,
+    "battery_w": 0.00
+  }
+}
