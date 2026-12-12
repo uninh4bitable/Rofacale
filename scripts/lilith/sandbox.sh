@@ -61,6 +61,22 @@ start() {
     cp "$HOME/.cache/mugen-shell/wallp/shell-palette" "$HOME/.cache/mugen-shell/wallp/current_wallpaper_path.txt" \
       "$SANDBOX/cache/mugen-shell/wallp/" 2>/dev/null || true
   fi
+  # matugen writes the shell's colors.json through a template; the sandbox gets that template
+  # only, aimed at its own cache (the real config also reloads Hyprland and rewrites app themes).
+  local tpl="$HOME/.config/matugen/templates/quickshell-colors.json"
+  if [[ -f "$tpl" && ! -f "$SANDBOX/config/matugen/config.toml" ]]; then
+    mkdir -p "$SANDBOX/config/matugen"
+    printf '[config]\n\n[templates.quickshell-json]\ninput_path = %s\noutput_path = %s\n' \
+      "'$tpl'" "'$SANDBOX/cache/mugen-shell/colors.json'" > "$SANDBOX/config/matugen/config.toml"
+  fi
+  # foot takes includes only as absolute or ~/ paths, so the sandbox's copy of foot.ini points at
+  # the sandbox's colours instead of the real ones.
+  if [[ ! -f "$SANDBOX/config/foot/foot.ini" ]]; then
+    mkdir -p "$SANDBOX/config/foot"
+    sed "s|^include=~/.config/foot/colors.ini|include=$SANDBOX/config/foot/colors.ini|" \
+      "$REPO/config/foot/foot.ini" > "$SANDBOX/config/foot/foot.ini"
+    [[ -f "$SANDBOX/config/foot/colors.ini" ]] || cp "$REPO/config/foot/colors.ini" "$SANDBOX/config/foot/"
+  fi
   local startup="$SANDBOX/startup.sh"
   cat > "$startup" << EOF
 #!/usr/bin/env bash

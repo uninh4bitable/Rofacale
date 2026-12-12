@@ -3,7 +3,11 @@
 # with the same apps open, for the comparison in docs/LILITH.md. Read-only: /proc and /sys,
 # plus nvidia-smi only while the NVIDIA GPU is already awake (querying it would wake it).
 #
-#   scripts/lilith/session-bench.sh [-d SECONDS] [-l LABEL] [-o FILE.json]
+#   scripts/lilith/session-bench.sh [-d SECONDS] [-l LABEL] [-o FILE.json] [-r PID]
+#
+# -r limits the sample to PID and its descendants, e.g. the headless sandbox's compositor
+# (scripts/lilith/sandbox.sh) while the real desktop keeps running beside it. A process tree,
+# not a session id: quickshell starts a session of its own.
 #
 # Session processes: the compositor, Xwayland, every quickshell, and the desktop daemons
 # (mugen-display, mugen-ai, awww, mpvpaper, idle and polkit agents, portals). Per process:
@@ -12,12 +16,13 @@
 # battery drain when discharging.
 set -euo pipefail
 
-dur=60 label=- out=""
-while getopts 'd:l:o:' opt; do
+dur=60 label=- out="" root=""
+while getopts 'd:l:o:r:' opt; do
   case "$opt" in
     d) dur=$OPTARG ;;
     l) label=$OPTARG ;;
     o) out=$OPTARG ;;
+    r) root=$OPTARG ;;
     *) exit 2 ;;
   esac
 done
@@ -25,9 +30,24 @@ done
 hz=$(getconf CLK_TCK)
 names='^(Hyprland|lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
 
+declare -A inside=()
+if [[ -n "$root" ]]; then
+  # Breadth-first over the parent links; ps gives them in one consistent snapshot.
+  declare -A kids=()
+  while read -r pid ppid; do kids[$ppid]+=" $pid"; done < <(ps -eo pid=,ppid=)
+  queue=("$root")
+  while ((${#queue[@]})); do
+    cur=${queue[0]} queue=("${queue[@]:1}")
+    inside[$cur]=1
+    for k in ${kids[$cur]:-}; do queue+=("$k"); done
+  done
+fi
+
 mapfile -t pids < <(for p in /proc/[0-9]*; do
   c=$(cat "$p/comm" 2> /dev/null) || continue
-  [[ "$c" =~ $names ]] && echo "${p#/proc/}"
+  [[ "$c" =~ $names ]] || continue
+  [[ -z "$root" || -n "${inside[${p#/proc/}]:-}" ]] || continue
+  echo "${p#/proc/}"
 done)
 ((${#pids[@]})) || { echo "no session processes found" >&2; exit 1; }
 
@@ -81,7 +101,9 @@ for p in "${pids[@]}"; do
   [[ -r "/proc/$p/stat" ]] || continue
   c=$(cat "/proc/$p/comm")
   cmd=$(tr '\0' ' ' < "/proc/$p/cmdline" | cut -c1-80)
-  [[ "$c" == quickshell || "$c" == qs ]] && c="quickshell:$(grep -oE '(-c [^ ]+|[^ /]+\.qml)' <<< "$cmd" | head -1 | sed 's/^-c //')"
+  # Named by config (-c NAME), entry file (x.qml) or config directory (-p DIR, as the sandbox runs it).
+  [[ "$c" == quickshell || "$c" == qs ]] &&
+    c="quickshell:$(sed -nE 's/.*-c ([^ ]+).*/\1/p; t; s/.*\/([^ /]+)\.qml.*/\1/p; t; s/.*-p ([^ ]+).*/\1/p' <<< "$cmd" | sed 's/.*\///' | head -1)"
   cpu=$(awk -v a="${t0[$p]}" -v b="$(cpu_ticks "$p")" -v hz="$hz" -v t="$elapsed" 'BEGIN{printf "%.2f", (b-a)/hz/t*100}')
   read -r rss pss < <(awk '/^Rss:/{r=$2} /^Pss:/{p=$2} END{print r+0, p+0}' "/proc/$p/smaps_rollup" 2> /dev/null || echo "0 0")
   rows+="$(printf '%s\t%s\t%s\t%s\n' "$c" "$cpu" "$((rss / 1024))" "$((pss / 1024))")"$'\n'
