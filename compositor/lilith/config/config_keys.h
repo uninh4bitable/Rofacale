@@ -34,7 +34,7 @@
 
 /* The Lilith session runs its own copy of the shell (manifest component mugen-lilith),
  * so the Hyprland session keeps the last known-good one. */
-#define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-lilith"
+#define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-shell"
 #define PANEL(name) SHCMD(SHELLDIR "/scripts/mugen-shell-ipc.sh " name)
 #define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
 /* Focus an app if it is open (switching tag and panning it into view), else start it:

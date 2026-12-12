@@ -6,7 +6,12 @@
  */
 
 /* --- Tag (workspace) switching --- */
-#define animatetag   1  /* 1 = animate tag switches, 0 = switch instantly */
+/* Game Mode switches these off at runtime (`lilithctl animations off`); inertia stays,
+ * it is physics rather than decoration. */
+#define LILITH_RUNTIME_ANIMATIONS 1
+static int animations = 1;
+
+#define animatetag   animations  /* 1 = animate tag switches, 0 = switch instantly */
 #define tagstyle     2  /* 0 = whole view slides, 1 = old windows fade out in place, 2 = old windows play the close animation and new ones the open animation */
 #define tagduration  0.4  /* length of the tag switch animation */
 #define tagbezier    ".28,.67,.28,1.04"  /* easing curve of the tag switch animation */
@@ -28,19 +33,19 @@
 #define inertiastalems    100  /* no glide if the pointer was idle for this many ms before release */
 
 /* --- Canvas panning (homecanvas, movecanvas, centering windows, ...) --- */
-#define animatecanvas 1  /* 1 = animate canvas movement, 0 = jump instantly */
+#define animatecanvas animations  /* 1 = animate canvas movement, 0 = jump instantly */
 #define canvasduration 0.7  /* length of the canvas pan animation */
 #define canvasbezier ".28,.67,.28,1.04"  /* easing curve of the canvas pan animation */
 
 /* --- Window close animation: the window shrinks and fades out --- */
-#define animateclose   1  /* 1 = enabled, 0 = windows vanish instantly */
+#define animateclose   animations  /* 1 = enabled, 0 = windows vanish instantly */
 #define closeduration  0.4  /* animation length */
 #define closebezier    ".28,.67,.28,1.04"  /* easing curve */
 #define closescale     0.8  /* final size relative to the original (1.0 = no shrink) */
 #define closealpha     0.0  /* final opacity (0.0 = fully transparent) */
 
 /* --- Window open animation: the window grows and fades in --- */
-#define animateopen   1  /* 1 = enabled, 0 = windows appear instantly */
+#define animateopen   animations  /* 1 = enabled, 0 = windows appear instantly */
 #define openduration  0.4  /* animation length */
 #define openbezier    ".28,.67,.28,1.04"  /* easing curve */
 #define openscale     0.8  /* starting size relative to the final size */
@@ -49,7 +54,7 @@
 /* --- Canvas zoom --- */
 #define ZOOMMIN 0.3  /* smallest allowed zoom factor (0.3 = 30%); also used to warn when the wallpaper is too small */
 #define ZOOMMAX 1  /* largest allowed zoom factor (1 = 100%) */
-#define animatezoom 1.5  /* non-zero = animate zoom changes, 0 = instant (only used as an on/off switch) */
+#define animatezoom (animations ? 1.5 : 0)  /* non-zero = animate zoom changes, 0 = instant (only used as an on/off switch) */
 #define zoomduration 0.55  /* length of the zoom animation */
 #define zoombezier ".22,1.3,.36,1.0"  /* easing curve (y > 1 gives a slight overshoot) */
 #define movecanvasmouse_multiplier_is_affected_by_zoom 0  /* 1 = mouse canvas dragging is divided by the zoom factor, 0 = raw pointer distance */
