@@ -57,6 +57,25 @@ if [[ -z "${WLR_DRM_DEVICES:-}" ]]; then
   [[ -n "$devices" ]] && export WLR_DRM_DEVICES="$devices"
 fi
 
+# libglvnd loads every EGL vendor in every EGL client, Lilith included, so the NVIDIA driver
+# holds the dGPU open even when nothing renders or shows on it and it can never suspend.
+# While no output of ours is on an NVIDIA card, EGL is Mesa only; Vulkan, VA-API and
+# `prime-run` (GLX) still reach the dGPU (an EGL app: `env -u __EGL_VENDOR_LIBRARY_FILENAMES`).
+drm_uses_nvidia() {
+  local dev
+  local -a list
+  IFS=: read -ra list <<< "${WLR_DRM_DEVICES:-}"
+  [[ ${#list[@]} -gt 0 ]] || return 0
+  for dev in "${list[@]}"; do
+    [[ "$(cat "/sys/class/drm/$(basename "$(realpath "$dev")")/device/vendor" 2>/dev/null)" == 0x10de ]] && return 0
+  done
+  return 1
+}
+mesa_egl=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+if [[ -z "${__EGL_VENDOR_LIBRARY_FILENAMES:-}" && -r "$mesa_egl" ]] && ! drm_uses_nvidia; then
+  export __EGL_VENDOR_LIBRARY_FILENAMES="$mesa_egl"
+fi
+
 # Host-only additions (other GPUs, debugging): KEY=value lines, kept out of the repo.
 if [[ -r "$CONF/session.local" ]]; then
   set -a

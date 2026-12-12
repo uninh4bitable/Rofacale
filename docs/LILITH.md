@@ -10,8 +10,8 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 10 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/00{01..10}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 11 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/00{01..11}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
@@ -55,6 +55,30 @@ greeter). Each start is logged to `~/.local/state/lilith/session.log` (the previ
 and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
 polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
 (`mugen-shell`, `mugen-display`, `mugen-ai`) are started for this session and stopped with it.
+
+## NVIDIA power (optional, needs root)
+
+The panel is on the Intel GPU; the GTX 1650 only drives the HDMI port. While nothing is plugged
+there, `session.sh` limits EGL to Mesa (`__EGL_VENDOR_LIBRARY_FILENAMES`), so neither Lilith nor
+EGL apps open the NVIDIA driver; Vulkan games, VA-API and `prime-run` (GLX) still use the dGPU,
+and an EGL app can with `env -u __EGL_VENDOR_LIBRARY_FILENAMES prime-run app`. Two system pieces
+also hold it awake (measured: P8, 4.7 W, while idle) and need root once:
+
+```bash
+sudo install -m644 compositor/lilith/system/nvidia-rtd3.conf /etc/modprobe.d/
+sudo install -m644 compositor/lilith/system/20-igpu-only.conf /etc/X11/xorg.conf.d/
+sudo mkinitcpio -P    # nvidia is in the initramfs; then reboot
+```
+
+- `nvidia-rtd3.conf`: runtime D3 is off by default on Turing ("Runtime D3 status: Disabled by
+  default" in `/proc/driver/nvidia/gpus/*/power`).
+- `20-igpu-only.conf`: SDDM's X server stays up for the whole session and loaded the NVIDIA
+  driver as an extra GPU. Also applies under Hyprland. If the login screen stays black:
+  Ctrl+Alt+F3, log in, `sudo rm /etc/X11/xorg.conf.d/20-igpu-only.conf`, `sudo systemctl restart sddm`.
+
+Check: `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` reads `suspended` a few
+seconds after the session starts with nothing on HDMI. Plugging a monitor in needs a new Lilith
+login (the DRM device list is chosen at start).
 
 ## Go back to Hyprland
 
@@ -187,6 +211,11 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   zoom). Zen (minimum 500x495) then drew at its minimum, spilling out of a 186x214 frame, and
   looked frozen. Patch 0008 clamps every resize to the minimum. Super+Escape still saves a
   `lilithctl debug` dump if a window ever stops repainting again.
-- Not yet verified on the real panel: gamma Night Light, NVIDIA runtime suspend with the external
-  display unplugged, idle/DPMS, and the session-wide measurements (the sandbox numbers are
-  headless).
+- Verified on the real panel (2026-12-12): gamma Night Light on eDP-1 (2000 K hold and release
+  through `mugen-display`). Idle chain in the sandbox: hypridle locks (lock.secure) and turns the
+  output off via `lilithctl dpms`; it stays off while the shell's idle inhibitor is on.
+- Fixed (2026-12-12): binding loop on the bar's `lilithFullscreen` when a window went fullscreen
+  (hiding the bar re-notified `screen`); it now reads the output by name.
+- Seen on the real panel: occasional `Atomic commit failed: Device or resource busy` from the i915
+  driver (a burst of ~90 in one minute, else a few per minute); each is one dropped frame.
+  Not tied to Night Light commits; cause not found yet.

@@ -8,10 +8,11 @@ cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 shell="$cfg/quickshell/mugen-shell"
 
 # Lilith kills this script when it exits: that is the moment to end the session's units.
-# LILITH_SOCKET is dropped from the user manager so a later Hyprland session never sees it.
+# LILITH_SOCKET and the Mesa-only EGL list (session.sh) are dropped from the user manager so a
+# later Hyprland session never sees them.
 cleanup() {
   systemctl --user stop graphical-session.target
-  systemctl --user unset-environment LILITH_SOCKET
+  systemctl --user unset-environment LILITH_SOCKET __EGL_VENDOR_LIBRARY_FILENAMES
   exit 0
 }
 trap cleanup TERM INT HUP
@@ -21,6 +22,12 @@ systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD HYPR
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP \
   XDG_SESSION_TYPE XDG_SESSION_DESKTOP LILITH_SOCKET LILITH_PALETTE PATH TERMINFO_DIRS \
   QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME GDK_BACKEND MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT
+# Services (polkit agent, portals) must follow the compositor's EGL choice, or they wake the dGPU.
+if [[ -n "${__EGL_VENDOR_LIBRARY_FILENAMES:-}" ]]; then
+  dbus-update-activation-environment --systemd __EGL_VENDOR_LIBRARY_FILENAMES
+else
+  systemctl --user unset-environment __EGL_VENDOR_LIBRARY_FILENAMES
+fi
 
 # Same order as the Hyprland hook: a bar stuck at its start limit is reset, then the session
 # target pulls graphical-session.target (which refuses a manual start) and its units.
