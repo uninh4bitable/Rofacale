@@ -20,7 +20,10 @@ write_state() {
 write_state "$next"
 # Lilith has no blur or shadows; Game Mode there stops its animations (inertia stays).
 if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
-    if ! lilithctl animations "$next" >/dev/null; then
+    # The opposite of the Game Mode state: Game Mode on means animations off.
+    anim=on
+    if [[ $next == on ]]; then anim=off; fi
+    if ! lilithctl animations "$anim" >/dev/null; then
         write_state "$old"
         notify-send "Game Mode" "Could not apply the change in Lilith." || true
         exit 1
