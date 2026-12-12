@@ -222,6 +222,13 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   output off via `lilithctl dpms`; it stays off while the shell's idle inhibitor is on.
 - Fixed (2026-12-12): binding loop on the bar's `lilithFullscreen` when a window went fullscreen
   (hiding the bar re-notified `screen`); it now reads the output by name.
+- Shell memory (2026-12-12): systemd's "memory peak" of `mugen-shell.service` reached 1.5-1.7 GB
+  in two sessions. It counts the whole cgroup (quickshell, page cache, GPU buffers and every
+  helper it starts), not quickshell alone, which stays near 360 MiB (`VmHWM`) and did not grow
+  over 8 wallpaper changes, zoom and the picker in the sandbox. The largest helper was the raster
+  wallpaper render of a big still (8K JPEG: 526 MiB in ImageMagick); a JPEG over twice the output
+  is now decoded at that size (241 MiB, same cells within 1/255). The exact 1.7 GB spike was not
+  reproduced; Super+Escape now also saves the shell's cgroup memory and the largest processes.
 - Seen on the real panel: occasional `Atomic commit failed: Device or resource busy` from the i915
   driver (a burst of ~90 in one minute, else a few per minute); each is one dropped frame.
   Not tied to Night Light commits; cause not found yet.

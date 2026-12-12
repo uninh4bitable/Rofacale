@@ -57,7 +57,7 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F,           spawn,            SHCMD("exec foot -a fetch -T fetch --hold fastfetch") },  /* Super+Shift+F: system info */
 	/* Super+Escape: save window internals, state and a screenshot to ~/.local/state/lilith for a
 	 * bug report. Keys keep working when windows stop repainting, so this still runs then. */
-	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
+	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; echo; systemctl --user show mugen-shell.service -p MemoryCurrent -p MemoryPeak; grep -E '^(anon|file|shmem|kernel) ' /sys/fs/cgroup$(cut -d: -f3 /proc/$(systemctl --user show -p MainPID --value mugen-shell.service)/cgroup)/memory.stat; ps -eo rss=,comm= --sort=-rss | head -12; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
 
 	/* --- Mugen Shell panels --- */
 	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
