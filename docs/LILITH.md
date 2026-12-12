@@ -170,7 +170,9 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
 - Night Light on Lilith is gamma-based: temperature and brightness work; saturation (a CTM
   feature) does not.
 - Lilith's own bar is off; Super+B shows it as a fallback if the shell is down.
-- foot reads its colours at start: open windows keep the old palette until reopened.
+- foot reads `colors.ini` only at start; open windows are re-tinted live with OSC 4/10/11/12/17/19
+  sequences (as pywal does). A program that resets the palette (OSC 104/110/111) gets the
+  colours foot started with.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
 - Fixed (2026-12-12): Lilith let a drag shrink a window below its declared minimum (at any

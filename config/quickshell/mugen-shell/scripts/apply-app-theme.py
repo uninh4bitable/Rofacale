@@ -14,7 +14,7 @@ writes three things from them:
 
 In the raster style (the Lilith session, docs/LILITH.md) the payload also carries a `raster` set,
 and the same tones go to the compositor's palette (~/.config/lilith/palette, applied live with
-`lilithctl reload-colors`), to foot (~/.config/foot/colors.ini, read by new terminals) and to a
+`lilithctl reload-colors`), to foot (~/.config/foot/colors.ini for new terminals, OSC sequences for open ones) and to a
 raster rendering of a still wallpaper (duotone in the palette plus scanlines), shown by Lilith's
 own canvas wallpaper so it keeps following zoom and pan.
 
@@ -764,24 +764,87 @@ def tone(c, lightness):
     return "%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
 
 
-def write_foot(r):
+def foot_colors(r):
     """foot's colours: one hue on a lightness ramp, as on the reference terminals."""
     x = {k: v.lstrip("#")[:6] for k, v in r.items() if isinstance(v, str) and v.startswith("#")}
     regular = [x["background"], x["urgent"], x["secondary"], x["accent"], x["muted"],
                x["foreground"], x["secondary"], x["foreground"]]
     bright = [x["deep"], tone(r["urgent"], 0.78), tone(r["secondary"], 0.62), tone(r["accent"], 0.70),
               x["secondary"], x["accent"], tone(r["foreground"], 0.68), tone(r["accent"], 0.84)]
+    return {"background": x["surface"], "foreground": x["foreground"], "cursor": x["accent"],
+            "cursor-text": x["surface"], "selection-background": x["deep"],
+            "selection-foreground": x["accent"], "urls": x["accent"],
+            "palette": [c.lstrip("#")[:6] for c in regular + bright]}
+
+
+def write_foot(r):
+    f = foot_colors(r)
     lines = ["# Written by Mugen Shell (apply-app-theme.py) from the raster palette.",
              "[colors-dark]",
-             "background=%s" % x["surface"],
-             "foreground=%s" % x["foreground"],
-             "cursor=%s %s" % (x["surface"], x["accent"]),
-             "selection-background=%s" % x["deep"],
-             "selection-foreground=%s" % x["accent"],
-             "urls=%s" % x["accent"]]
-    lines += ["regular%d=%s" % (i, c) for i, c in enumerate(regular)]
-    lines += ["bright%d=%s" % (i, c) for i, c in enumerate(bright)]
-    return atomic_write(os.path.join(CONFIG, "foot", "colors.ini"), "\n".join(lines) + "\n")
+             "background=%s" % f["background"],
+             "foreground=%s" % f["foreground"],
+             "cursor=%s %s" % (f["cursor-text"], f["cursor"]),
+             "selection-background=%s" % f["selection-background"],
+             "selection-foreground=%s" % f["selection-foreground"],
+             "urls=%s" % f["urls"]]
+    lines += ["regular%d=%s" % (i, c) for i, c in enumerate(f["palette"][:8])]
+    lines += ["bright%d=%s" % (i, c) for i, c in enumerate(f["palette"][8:])]
+    changed = atomic_write(os.path.join(CONFIG, "foot", "colors.ini"), "\n".join(lines) + "\n")
+    if changed:
+        retint_foot(f)
+    return changed
+
+
+def foot_ttys():
+    """The terminals of foot windows in this Wayland session (same runtime dir and display):
+    the tty of each such foot process's direct children."""
+    want = {k: os.environ.get(k, "") for k in ("XDG_RUNTIME_DIR", "WAYLAND_DISPLAY")}
+    foots, ttys = set(), set()
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open("/proc/%s/comm" % pid) as fh:
+                if fh.read().strip() != "foot":
+                    continue
+            with open("/proc/%s/environ" % pid, "rb") as fh:
+                env = dict(kv.split(b"=", 1) for kv in fh.read().split(b"\0") if b"=" in kv)
+            if all(env.get(k.encode(), b"").decode(errors="replace") == v for k, v in want.items()):
+                foots.add(pid)
+        except OSError:
+            pass
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open("/proc/%s/stat" % pid) as fh:
+                ppid = fh.read().rsplit(")", 1)[1].split()[1]
+            if ppid in foots:
+                tty = os.readlink("/proc/%s/fd/0" % pid)
+                if tty.startswith("/dev/pts/"):
+                    ttys.add(tty)
+        except (OSError, IndexError):
+            pass
+    return sorted(ttys)
+
+
+def retint_foot(f):
+    """foot reads colors.ini only at start. Open windows take the new palette through OSC 4
+    (palette), 10/11 (text, ground), 12 (cursor) and 17/19 (selection), written to their
+    terminals as pywal does: the terminal consumes the sequences, nothing is shown."""
+    st = "\033\\"
+    seq = "".join("\033]4;%d;#%s%s" % (i, c, st) for i, c in enumerate(f["palette"]))
+    seq += "\033]10;#%s%s\033]11;#%s%s\033]12;#%s%s\033]17;#%s%s\033]19;#%s%s" % (
+        f["foreground"], st, f["background"], st, f["cursor"], st,
+        f["selection-background"], st, f["selection-foreground"], st)
+    data = seq.encode()
+    for tty in foot_ttys():
+        try:
+            fd = os.open(tty, os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
+        except OSError:
+            continue
+        try:
+            os.write(fd, data)
+        except OSError:
+            pass
+        finally:
+            os.close(fd)
 
 
 def write_cava(r):
