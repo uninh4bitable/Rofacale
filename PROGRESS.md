@@ -25,6 +25,22 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
+Built, configured and tested in the headless sandbox; not deployed, not merged, nothing
+published. Guide `docs/LILITH.md`; decisions D15â€“D17; Hyprland untouched.
+- Done: Lilith + wlroots 0.19/fcft/foot in `~/.local/opt/lilith` (4 patches), `lilithctl`,
+  session scripts, raster style across the shell, one palette (shell, Lilith, foot, cava,
+  GTK/Qt, ASCII wallpaper incl. video shader), gamma Night Light, sandbox + bench tools.
+- Needs the user (each step asks first): `./deploy.sh --apply -c lilith -c foot -c mugen-shell`
+  + `make native-install APPLY=1`; first real login from a TTY (`~/.config/lilith/session.sh`);
+  `sudo install` of `compositor/lilith/lilith-mugen.desktop` for SDDM; package
+  `xdg-desktop-portal-wlr`.
+- To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI
+  unplugged, idle/DPMS through hypridle, `session-bench.sh` in the real session against
+  `docs/reports/lilith/bench-hyprland-baseline.json`.
+- Open design work: settings window and launcher icons in raster (icons are still full
+  colour), ASCII elements in more panels, wallpaper picker previews in raster.
+
 ## Next steps
 
 1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.

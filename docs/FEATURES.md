@@ -4,6 +4,19 @@ Features added or reworked locally on top of upstream Mugen Shell (see `UPSTREAM
 list and upstream's own feature documentation for everything else). Paths are relative to
 `config/quickshell/mugen-shell/`.
 
+## Lilith session (raster style)
+A second session on the Lilith infinite-canvas compositor, with Hyprland kept for recovery; the
+same shell tree switches to the raster look of the reference rice there. Start/return, keys,
+colour, wallpapers, measurements and limits: `docs/LILITH.md`; decisions D15–D17.
+
+- Socket client `lib/Lilith.qml` (tags, windows, focus, placement, DPMS, palette, wallpaper,
+  animations) and `lilithctl` (Rust, `native/lilithctl`) replace hyprctl on Lilith.
+- `lib/Style.qml`: Gallant Raster Term, square 1 px-ruled opaque faces, no blur or glow; block
+  digit clocks (`components/common/RasterDigits.qml`, lock screen, `clock-shell.qml`).
+- One palette from the wallpaper's hue for the shell, Lilith, foot, cava, GTK/Qt and an ASCII-art
+  wallpaper (stills rendered once, videos through `assets/shaders/raster-wallpaper.glsl`).
+- Night Light through wlr-gamma-control in `mugen-display` when Lilith has no CTM protocol.
+
 ## Game Mode
 `SUPER+G` or the bar button (`components/bar/right/GameModeButton.qml`) toggles
 `scripts/game-mode.sh`, which writes `$XDG_RUNTIME_DIR/mugen-game-mode` and runs

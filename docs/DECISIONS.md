@@ -91,3 +91,33 @@ trades one resource for another, the trade is measured and written down; a frame
 regression rejects it (both bar layer shrink attempts were; report 2026-12-10). Native
 helpers stay Rust (D12, mandatory for every new native backend, daemon, client or utility); an
 existing script backend is ported to Rust only where profiling shows a meaningful cost.
+
+### D15 — One shell, two looks: glass on Hyprland, raster on Lilith (2026-12-11)
+The Lilith session runs the same Mugen Shell tree as Hyprland, not a fork: one deploy, one set of
+scripts, `hypridle.conf` and paths shared, and Hyprland stays the recovery session with its own
+look. `lib/Style.qml` picks the visual language at run time: raster under Lilith (or with
+`MUGEN_STYLE=raster`), glass otherwise. Raster is the reference rice's: opaque square faces framed
+by a 1 px accent rule, Gallant Raster Term, block digits, no blur, glow, mesh or liquid. Font
+families and corner radii go through Style tokens; colours through `Colors.qml`, whose raster
+palette is one wallpaper hue on the lightness ramp measured on the reference. Settings still win
+over the palette (D13): an explicit bar surface colour applies; the glass opacity slider does not,
+because Lilith draws no blur and a translucent raster face would show the wallpaper raw.
+
+### D16 — The shell's palette is the session's palette (2026-12-11)
+In the raster style the shell is the single source of colour. Its theme export
+(`AppThemeExport.qml` → `apply-app-theme.py`) writes the same tones to Lilith (runtime palette
+file + `lilithctl reload-colors`, patch 0001), to foot (`colors.ini`), to cava, to the wallpaper
+(ASCII art as on the reference, rendered once per wallpaper and palette and shown on Lilith's
+canvas so it keeps zoom/pan parallax; videos get the same rows from a GPU shader in mpv whose
+parameters change over IPC) and, as before, to GTK and Qt. Nothing restarts the compositor.
+Matugen stays the wallpaper analyser; the rice's pywal compiled into the binary is not used.
+
+### D17 — Lilith is controlled through one socket, extended by small patches (2026-12-11)
+Mugen needs state (tags, focus, fullscreen) and commands (focus, place, dpms, palette,
+wallpaper, animations). Lilith only prints status to its start-up command's stdin, so patch
+0001 adds a line-based control socket with a coalesced JSON state stream; `lilithctl` (Rust) is
+the CLI, `lib/Lilith.qml` the shell side. Compositor changes are kept to that socket and two bug
+fixes (monitor-rule modes, separate natural scrolling), as patches against a pinned commit.
+The GPU policy is the session script's: render on the iGPU, add the dGPU only while a display
+is wired to it, so on the internal panel the NVIDIA GPU can runtime-suspend.
+

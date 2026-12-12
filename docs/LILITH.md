@@ -1,0 +1,165 @@
+# Lilith session
+
+Lilith (https://github.com/ohto121/lilith) is a dwl-based Wayland compositor with an infinite
+canvas: zoom, pan with inertia, snapping, floating windows and its own animations. This repo runs
+Mugen Shell on it in the raster look of the reference rice (ceapeapea/lilith-dotfiles), and keeps
+Hyprland as the recovery session with the glass look. Why it is built this way: `docs/DECISIONS.md`
+D15–D17.
+
+## Pieces
+
+| Piece | Where | Notes |
+|---|---|---|
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 4 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/000{1..4}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch |
+| Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
+| Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
+| Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
+| Shell | same `config/quickshell/mugen-shell` | `lib/Lilith.qml` (socket), `lib/Style.qml` (raster/glass) |
+| Terminal | `config/foot/foot.ini` + `colors.ini` | Gallant Raster Term 13, colours written by the shell |
+| Portals | `config/xdg-desktop-portal/lilith-portals.conf` | gtk, wlr for screenshots/screencast |
+| Night Light | `native/mugen-display` | wlr-gamma-control on Lilith (CTM on Hyprland) |
+
+## Build and install (no root)
+
+```bash
+scripts/lilith/build.sh all          # deps + lilith + Gallant font, into ~/.local/opt/lilith
+make native && make native-install APPLY=1   # lilithctl, mugen-display with gamma support
+./deploy.sh --apply -c lilith -c foot -c mugen-shell
+```
+
+`scripts/lilith/build.sh rollback` puts the previous compositor binary back. Build dependencies are
+in `packages/packages.tsv` (section "Lilith session"); `xdg-desktop-portal-wlr` is needed for
+screenshots and screen sharing in other apps and is not installed yet.
+
+## Start Lilith
+
+From a text console (Ctrl+Alt+F3, log in):
+
+```bash
+~/.config/lilith/session.sh
+```
+
+From the display manager: install the session entry once (needs root):
+
+```bash
+sudo install -m644 compositor/lilith/lilith-mugen.desktop /usr/share/wayland-sessions/
+```
+
+and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
+polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
+(`mugen-shell`, `mugen-display`, `mugen-ai`) are started for this session and stopped with it.
+
+## Go back to Hyprland
+
+Nothing was removed: log out of Lilith (power menu, Super+P → log out, or Ctrl+Alt+Backspace) and
+pick Hyprland at the login screen, or run `start-hyprland` from a console. The shell detects the
+compositor at start-up and comes back in the glass look; scripts take the Hyprland path whenever
+`XDG_CURRENT_DESKTOP` is not Lilith, so a stale socket variable cannot misroute them.
+
+## Keys (Super = mod)
+
+| Keys | Action |
+|---|---|
+| Super+Return / right click on empty canvas | foot |
+| Super+R, Super+Space | launcher |
+| Super+W / M / U / V / T / Y / S / I / E / P | wallpaper, music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
+| Super+C, Super+, | calendar, settings |
+| Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
+| Super+G | Game Mode (also turns Lilith's animations off) |
+| Super+Backspace, Super+F | close, fullscreen |
+| Super+Tab, Super+O | next window (centred), centre on focused window |
+| Super+hjkl / arrows | focus by direction |
+| Super+=/-, scroll on empty canvas | zoom |
+| Super+Shift+Z, Super+Home | zoom to fit all windows, canvas home |
+| drag on empty canvas, Super+Shift+arrows | pan (with inertia) |
+| Super+1…9, Super+Shift+1…9 | tag view, move window to tag |
+| Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
+
+Super+D and Super+Z focus Legcord / SONE when open (panning to them), else start them: the canvas
+counterpart of Hyprland's special workspaces.
+
+## Colour
+
+One palette for everything (D16). On a wallpaper change matugen gives the hue; the shell builds
+the raster ramp from it and exports it: Lilith's borders and bar (`~/.config/lilith/palette`,
+reloaded live), foot (`~/.config/foot/colors.ini`, new windows), cava (`~/.config/cava/raster.conf`,
+reloaded live), GTK/Qt (as on Hyprland), and the wallpaper itself, rendered as ASCII art on Lilith's
+canvas so it keeps the zoom/pan parallax. Nothing restarts.
+
+How the three settings that used to fight the dynamic palette behave in raster:
+
+- **Crimson Red**: a red wallpaper keeps selecting the crimson palette; raster takes its hue
+  (0.994) at full chroma, which is the reference's colour. Any other wallpaper gives its own hue on
+  the same lightness ramp.
+- **Power profile** (bar button and its panel): drawn from the theme's accent and text colours;
+  the selector is a solid block in the accent instead of the liquid, and follows the hue too.
+- **Night Light**: on Lilith `mugen-display` uses wlr-gamma-control ramps, below the palette:
+  it warms the whole output and never rewrites theme colours, so it cannot fight them.
+- An explicit bar surface colour in Settings still wins (D13), drawn opaque in raster (D15).
+
+## Wallpapers
+
+The reference wallpaper is ASCII art: rows of characters whose ink follows the picture. Both
+kinds of wallpaper get that look in raster, about 104 text rows on any output.
+
+- Stills: shown by Lilith itself (stb_image, GPU texture, zoom/pan parallax). In raster they are
+  rendered once per wallpaper, palette and output size into `~/.cache/mugen-shell/wallp/raster.png`
+  (Gallant glyphs, ImageMagick + Python, about 0.3–0.4 s on 1080p; cached after that).
+  `MUGEN_STYLE=glass` shows them untouched.
+- Videos and GIFs: mpvpaper, unchanged from Hyprland, plus a one-pass GLSL shader
+  (`assets/shaders/raster-wallpaper.glsl`) drawing the same ASCII rows with built-in 4x6 glyphs.
+  A palette change updates its parameters over mpv's IPC without a restart. Decoding uses VA-API
+  on the Intel GPU (`hwdec=vaapi-copy`), so a video wallpaper does not wake the NVIDIA GPU.
+- Pause: the shell's WallpaperPlayback pauses mpv while a window is fullscreen (or one of the
+  apps chosen in settings is open) and in Game Mode, as on Hyprland; on Lilith it reads the
+  windows from the compositor's socket. mpv presents at the video's own frame rate and draws
+  nothing while paused.
+- Colour from representative frames: a video's palette comes from five frames spread over its
+  length (10 %, 30 % … 90 %), side by side, instead of the first frame alone, which is often a
+  fade or a title. The frames are taken in parallel with the bridge frame, so the switch is not
+  slower (0.46 s for a 6 s 1080p clip, 0.99 s for a GIF, both under the bridge frame's time).
+- A video wallpaper sits on the background layer, below the canvas: it does not follow zoom/pan.
+
+## Measuring
+
+`scripts/lilith/session-bench.sh -d 60 -l NAME -o docs/reports/lilith/bench-NAME.json` inside the
+session, idle, with the same apps open. `docs/reports/lilith/bench-hyprland-baseline.json` is the
+Hyprland reference; run the same command once in Lilith and compare the "session total" rows.
+`-r PID` limits the sample to one process tree (the headless sandbox).
+
+Samples so far (60 s idle each; CPU is % of one core, memory in MiB; files in `docs/reports/lilith/`):
+
+| Sample | Shell CPU / RSS / PSS | Compositor CPU / RSS / PSS | Session total CPU / RSS / PSS |
+|---|---|---|---|
+| Hyprland, live desktop, glass (`bench-hyprland-baseline.json`) | 26.16 / 359 / 251 | 14.14 / 219 / 130 | 40.54 / 1119 / 605 |
+| Lilith, headless sandbox, raster (`bench-lilith-headless-raster.json`) | 5.89 / 289 / 176 | 1.73 / 124 / 55 | 7.62 / 413 / 231 |
+| Lilith, headless sandbox, glass (`bench-lilith-headless-glass.json`) | 10.46 / 296 / 182 | 1.91 / 98 / 29 | 12.37 / 394 / 211 |
+
+- Comparable: the two sandbox rows (same compositor, wallpaper and conditions; only the style
+  differs). The raster style costs the shell 44 % less CPU than glass at idle (5.89 vs 10.46 %),
+  with the same memory within 7 MiB. One run each.
+- Not comparable: Hyprland against the sandbox. The sandbox has one headless output, no apps,
+  no Xwayland, no Yura or polkit agent and no real scan-out; the Hyprland row is the live
+  desktop. Whether the Lilith session uses less than Hyprland is only shown by running
+  `session-bench.sh` in the real Lilith session with the same apps open; that is still pending.
+
+## Development sandbox
+
+`scripts/lilith/sandbox.sh start --shell config/quickshell/mugen-shell` runs a headless Lilith with
+its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside the live desktop;
+`run CMD…`, `shot FILE.png`, `stop`. Nothing it does reaches the real configuration.
+
+## Known limits
+
+- No blur, by design and because Lilith has none; the glass opacity slider does not apply in raster.
+- No foreign-toplevel protocol: the shell's window list comes from Lilith's socket instead.
+- Night Light on Lilith is gamma-based: temperature and brightness work; saturation (a CTM
+  feature) does not.
+- Lilith's own bar is off; Super+B shows it as a fallback if the shell is down.
+- foot reads its colours at start: open windows keep the old palette until reopened.
+- A still's characters are in the image, so at deep zoom they scale with it.
+- Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
+- Not yet verified on the real panel: gamma Night Light, NVIDIA runtime suspend with the external
+  display unplugged, idle/DPMS, and the session-wide measurements (the sandbox numbers are
+  headless).

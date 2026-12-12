@@ -37,6 +37,48 @@
    "via": "import"
   },
   {
+   "from": "clock-shell.qml",
+   "rel": "instantiates",
+   "to": "components/common/RasterDigits.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "references",
+   "to": "components/common/RasterDigits.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "instantiates",
+   "to": "lib/Colors.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "references",
+   "to": "lib/Colors.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "instantiates",
+   "to": "lib/SettingsManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "references",
+   "to": "lib/SettingsManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "clock-shell.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/BarPanels.qml",
    "rel": "instantiates",
    "to": "components/content/AiAssistantContent.qml",
@@ -979,6 +1021,12 @@
    "via": "import"
   },
   {
+   "from": "components/bar/right/IdleInhibitorToggle.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/right/NightLightButton.qml",
    "rel": "singleton",
    "to": "lib/DisplayBackend.qml",
@@ -1030,6 +1078,12 @@
    "from": "components/bar/right/NotificationIcon.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/NotificationIcon.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2971,6 +3025,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/SymbioteSelector.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/TimerContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
@@ -3040,6 +3100,12 @@
    "from": "components/content/VolumeContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/VolumeContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -5877,6 +5943,18 @@
   {
    "from": "components/lock/LockSurface.qml",
    "rel": "instantiates",
+   "to": "components/common/RasterDigits.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockSurface.qml",
+   "rel": "references",
+   "to": "components/common/RasterDigits.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockSurface.qml",
+   "rel": "instantiates",
    "to": "components/lock/LockBox.qml",
    "via": "same-dir"
   },
@@ -6463,6 +6541,12 @@
    "via": "import"
   },
   {
+   "from": "components/ui/TraySymbiote.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/ui/Workspaces.qml",
    "rel": "instantiates",
    "to": "components/common/BlobEffect.qml",
@@ -6838,6 +6922,12 @@
    "from": "lock-shell.qml",
    "rel": "references",
    "to": "lib/SettingsManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "lock-shell.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -7553,6 +7643,23 @@
    "singleton": false,
    "type": "ShellRoot"
   },
+  "clock-shell.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 69,
+   "modules": [
+    "QtQuick",
+    "Quickshell"
+   ],
+   "properties": [
+    "date now"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "ShellRoot"
+  },
   "components/bar/AutoHide.qml": {
    "commands": [],
    "functions": [
@@ -8032,7 +8139,7 @@
    "functions": [
     "scaled(v)"
    ],
-   "lines": 81,
+   "lines": 82,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -8257,7 +8364,7 @@
     "startBlink()",
     "onIsInhibitedChanged()"
    ],
-   "lines": 150,
+   "lines": 151,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -8364,7 +8471,7 @@
    "functions": [
     "scaled(v)"
    ],
-   "lines": 124,
+   "lines": 125,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -8663,7 +8770,7 @@
     "clear()",
     "promote()"
    ],
-   "lines": 127,
+   "lines": 128,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -8914,6 +9021,32 @@
    "signals": [],
    "singleton": false,
    "type": "RiggedIcon"
+  },
+  "components/common/RasterDigits.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 74,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "string text",
+    "real cell",
+    "real aspect",
+    "real cellWidth",
+    "real gap",
+    "color color",
+    "real spacing",
+    "var glyphs",
+    "var cells",
+    "real contentWidth",
+    "var modelData"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "Item"
   },
   "components/common/RecordRig.qml": {
    "commands": [],
@@ -9557,7 +9690,7 @@
     "clearDeviceErrors()",
     "onCurrentModeChanged()"
    ],
-   "lines": 708,
+   "lines": 704,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -10025,7 +10158,7 @@
     "openNotification(notif)",
     "toggleNotificationsAndPreview()"
    ],
-   "lines": 788,
+   "lines": 784,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -10366,7 +10499,7 @@
     "centerOf(i)",
     "press(index)"
    ],
-   "lines": 223,
+   "lines": 245,
    "modules": [
     "QtQuick"
    ],
@@ -10390,6 +10523,7 @@
     "color refBody",
     "var refTones",
     "var tones",
+    "bool raster",
     "bool springy",
     "int restIndex",
     "real restX",
@@ -10415,6 +10549,8 @@
     "real pulse",
     "real pulsePhase",
     "real pulseX",
+    "int index",
+    "bool chosen",
     "int index",
     "string modelData",
     "size areaSize",
@@ -10519,7 +10655,7 @@
     "onIsMutedChanged()",
     "onMicMutedChanged()"
    ],
-   "lines": 741,
+   "lines": 743,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -10733,7 +10869,7 @@
     "onIsConnectingChanged()",
     "onCurrentModeChanged()"
    ],
-   "lines": 721,
+   "lines": 717,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -13981,7 +14117,7 @@
     "skipEntry()",
     "startExit()"
    ],
-   "lines": 699,
+   "lines": 734,
    "modules": [
     "QtQuick"
    ],
@@ -14102,6 +14238,8 @@
     "int chargeLength",
     "bool passwordHintShown",
     "bool noticeShown",
+    "string digitsText",
+    "int cellsWide",
     "var modelData"
    ],
    "scripts": [],
@@ -14680,7 +14818,7 @@
     "updatePosition()",
     "seek(seconds)"
    ],
-   "lines": 610,
+   "lines": 612,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -14710,6 +14848,7 @@
     "color fallbackAccent",
     "color artAccent",
     "bool hasArtAccent",
+    "bool followArt",
     "color accentColor",
     "real position",
     "real duration",
@@ -16042,7 +16181,7 @@
     "follow()",
     "advance(dt: real)"
    ],
-   "lines": 165,
+   "lines": 180,
    "modules": [
     "QtQuick"
    ],
@@ -16061,6 +16200,7 @@
     "color accentColor",
     "Item content",
     "real contentMargin",
+    "bool raster",
     "bool springy",
     "real fan",
     "var tipFan",
@@ -16088,6 +16228,7 @@
     "TraySpring ctrl2Channel",
     "TraySpring ctrl3Channel",
     "bool shown",
+    "real along",
     "alias contentTexture"
    ],
    "scripts": [],
@@ -16496,10 +16637,12 @@
     "applyColors(raw)",
     "seedHex(name, fallback)",
     "rasterTone(s, l, a)",
+    "toggleFace(on, hover)",
+    "toggleInk(on, hover)",
     "crimsonFaceAlpha(glass)",
     "onLightVariant(c, targetLuma)"
    ],
-   "lines": 535,
+   "lines": 553,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -17639,7 +17782,7 @@
     "onKeystroke()",
     "onAuthFailed()"
    ],
-   "lines": 764,
+   "lines": 770,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -17799,7 +17942,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 823,
+   "lines": 827,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",

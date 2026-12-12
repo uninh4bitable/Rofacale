@@ -43,6 +43,35 @@ next to it (`SIL Open Font License.txt`).
 52978516212), a work of the U.S. federal government in the public domain:
 https://commons.wikimedia.org/wiki/File:Sunset_at_Fort_Ord_National_Monument_(52978516212).jpg
 
+## Lilith compositor — GPL-3.0-or-later
+`compositor/lilith/` holds patches against, and configuration headers derived from, Lilith
+(https://github.com/ohto121/lilith, commit pinned in `upstream.env`), © 2026 wh1tepearl, umix11.
+Lilith derives from dwl, dwm, sway and tinywl, whose notices ship as `LICENSE.dwl`, `LICENSE.dwm`,
+`LICENSE.sway` and `LICENSE.tinywl` in its source tree. The patches and headers are distributed
+under the same GPL-3.0-or-later. `scripts/lilith/build.sh` builds the compositor from the pinned
+upstream source; no Lilith binary is committed.
+
+## Lilith rice by ceapeapea — no license stated
+https://github.com/ceapeapea/lilith-dotfiles (commit pinned in `upstream.env`) carries no license
+file, so no file of its own is copied. The configuration headers under `compositor/lilith/config/`
+are Lilith's (GPL, above; `config_animation.h` is unchanged upstream), with values chosen to match
+the rice's look: its colour roles, borders and spawn-region style, and Gallant Raster Term at 13 pt
+in foot. Credit to ceapeapea for the look this session follows.
+
+## wlroots 0.19 — MIT; fcft, foot — MIT
+Built from pinned upstream tags into `~/.local/opt/lilith` by `scripts/lilith/build.sh`;
+not redistributed here. wlroots © 2017–2023 Drew DeVault, Jari Vetoniemi and contributors;
+fcft and foot © 2019 Daniel Eklöf.
+
+## Gallant Raster Term — BSD-2-Clause
+Installed by `scripts/lilith/build.sh fonts` from https://github.com/NanoBillion/gallant (commit
+pinned in `upstream.env`) together with its `LICENSE`, © 2025 Jens Schweikhardt; derived from the
+Sun Gallant console font distributed with FreeBSD. Not redistributed here.
+
+## wlr-gamma-control-unstable-v1 protocol — MIT-style (X11)
+`native/mugen-display/protocols/wlr-gamma-control-unstable-v1.xml`, © 2015 Giulio Camuffo,
+© 2018 Simon Ser; the permission notice is kept inside the file.
+
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
 - `hand-of-evil` cursor theme: license unknown; `user-overrides.lua` only uses it if you installed it.
