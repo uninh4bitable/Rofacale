@@ -10,8 +10,8 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 9 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/000{1..9}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 10 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/00{01..10}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
@@ -175,6 +175,10 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   colours foot started with.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
+- Fixed (2026-12-12): the compositor crashed (SIGSEGV in `popup_zoom_commit`) when a window's
+  menu or tooltip was closed while zoomed in or out: Lilith freed its record of the popup only
+  with the popup's surface, which a client (Zen) may keep. Patch 0010; reproduced
+  deterministically in the sandbox with a minimal client, fixed binary survives.
 - Fixed (2026-12-12): after closing a shell panel (wallpaper picker, launcher…) the keyboard
   stayed on the always-mapped bar, so terminals stopped taking input while the mouse still
   worked in other windows. Lilith only gave the keyboard back when a layer unmapped; patch 0009

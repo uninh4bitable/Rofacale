@@ -47,6 +47,9 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
   the keyboard stayed on the bar after its panel closed (patch 0009, confirmed in the sandbox
   with and without the fix via `lilithctl debug` kbfocus). Open foot windows now also follow
   the palette live (OSC sequences). Needs a Lilith re-login.
+- Fifth real session crashed (11:15, SIGSEGV in popup_zoom_commit, Zen and Xwayland followed).
+  Use-after-free of a destroyed xdg popup at zoom != 1; patch 0010, reproduced and verified
+  in the sandbox. Needs a Lilith re-login.
 - Next: log in again and confirm a terminal opens; then the real bench
   (`scripts/lilith/session-bench.sh -d 60 -l lilith-real`), Night Light on eDP-1, dGPU suspend.
 - To verify on hardware: gamma Night Light on eDP-1, NVIDIA runtime suspend with HDMI

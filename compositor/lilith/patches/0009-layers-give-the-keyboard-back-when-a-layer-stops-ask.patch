@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dev <dev@localhost>
 Date: Sat, 12 Dec 2026 10:54:04 -0400
-Subject: [PATCH 9/9] layers: give the keyboard back when a layer stops asking
- for it
+Subject: [PATCH 09/10] layers: give the keyboard back when a layer stops
+ asking for it
 
 A layer surface that becomes keyboard-interactive takes the keyboard (exclusive_focus), but
 only its unmap handed it back. A surface can drop keyboard interactivity while staying mapped:
