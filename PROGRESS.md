@@ -87,6 +87,49 @@ decisions D15–D17; Hyprland keeps its glass look (checked live after the deplo
   quickshell stays ~360 MiB and did not grow in the sandbox. Not reproduced; the next
   Super+Escape dump shows the split if it recurs.
 
+### Canvas shell (branch `migration/lilith`), 2026-12-12 evening — in progress, not deployed
+Goal: Mugen Shell native to one infinite canvas, VXWM-style bar (D18, docs/LILITH.md "One canvas").
+Split: Astra (Codex `gpt-6.3-astra`, high) owns `compositor/lilith/**` + `native/lilithctl/**`;
+Claude owns QML, docs, integration, tests. Nothing installed live; sandbox binary is
+`~/.local/opt/lilith/bin/lilith.canvas` (`LILITH_BIN=lilith.canvas`), live `lilith` untouched.
+- Contracts: patch 0012 camera (`camera`, `camera-goto X Y Z [OUT]`, event
+  `{"event":"camera",output,x,y,zoom,moving}` ≤30/s + exact trailing; state outputs carry
+  `cam_x/cam_y`; translation in canvas offset, zoom_pan centre-anchored so zoom 1 ⇒ pan 0).
+  0013 virtual input devices set seat caps (sandbox clicks). 0014 `bookmarks-changed ACTION N`
+  → `{"event":"bookmarks",action,slot}`. `TAGCOUNT 1`, Super+1-9 go / +Shift save / +Ctrl delete
+  via `lilithctl mark …`; file `$XDG_STATE_HOME/lilith/bookmarks.json` (v1, atomic, lilithctl only).
+- QML: `windows/Bar.qml` `canvasBar` (bottom, content width, mask `surfaceHit`, grow instantly /
+  shrink eased, no workspaces); `ModeManager.compact*`; `BarSection side:"canvas"` +
+  `BarLayoutRules.canvasOrder`; `components/bar/canvas/Canvas{Coords,Clock}.qml`;
+  `content/BookmarksContent.qml` (mode `bookmarks`); `lib/CanvasBookmarks.qml`; `Lilith.qml`
+  camera + bookmarks signal; TrayMenu `upward` (mirrored shape, pages flipped back); settings
+  hide blur/workspaces/bar geometry/icon editor/glass opacity on Lilith; Keyboard list from
+  `assets/keybinds/lilith.json`; neutral raster ramp from `wallpaper-palette.py` colourfulness.
+- Verified in sandbox (virtual pointer `~/.local/src/lilith-stack/test-clients/vinput`): bar
+  geometry, hover/click, click-through beside strip, panels/notifications grow upward, camera
+  indicator live during goto, mark save/go/list/missing (exit 3), neutral and crimson palettes.
+- 0015 refreshes the pointer when a layer moves/resizes under it (tray menu stayed open after
+  that). Verified by clicks: tray menu upward (raster font), bookmark menu travel/save/save
+  here/delete/origin, `[mark N saved]` after reload, `[no mark N]`, lock rect in monitor coords.
+  Astra review (9 findings, P1×5 P2×4) all fixed: strict schema = lilithctl's, travel via
+  `lilithctl mark go` (fresh file, output fallback), saved() after reload, reload on reconnect,
+  actions NoFocus, `bookmarks` mode only on Lilith, cameraMoving reset per output, canvas
+  reveal strip only under the strip, lock IPC y/exitY.
+- Bench (sandbox, 30 s, same driver; JSON in `docs/reports/lilith/bench-canvas-sandbox-*`):
+  session CPU idle 5.28→0.42 %, panels 12.3→11.35 %, pan/zoom 2.64→1.19 %, theme 5.47→4.91 %,
+  bookmarks 5.41 % (new). Live wallpaper cannot run in the sandbox (mpvpaper needs the user
+  bus): measure in the real session after deploy.
+- Not tested: rename by typing (no virtual keyboard in the kit), Escape after a click, real
+  144 Hz frame pacing, multi-monitor.
+- DEPLOYED 2026-12-12 15:43 with the user's OK: shell (backup `20261212T154243-119269-deploy`),
+  lilithctl + mugen-display (`make native-install`), lilith 4acbf28+15 (`lilith.prev` kept).
+  Live shell did NOT switch: a hot reload fired mid-copy (qmldir before CanvasBookmarks.qml),
+  failed, and Quickshell stopped picking up changes; the old generation keeps running. Takes
+  effect at the next Lilith login (new compositor + new shell together, by design). Pending
+  after login: check the bar live, Super+1-9 marks, live-wallpaper bench, 144 Hz pacing.
+  Rollback: `scripts/lilith/build.sh rollback`, `make native-rollback APPLY=1`,
+  `make rollback ID=20261212T154243-119269-deploy APPLY=1` (shell), then re-login.
+
 ## Next steps
 
 1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.

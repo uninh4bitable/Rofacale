@@ -1,0 +1,33 @@
+{
+  "label": "after-marks",
+  "compositor": "lilith",
+  "seconds": 30,
+  "date": "2026-12-12T19:27:26Z",
+  "processes": [
+    {
+      "name": "lilith",
+      "cpu_pct": 1.22,
+      "rss_mib": 73,
+      "pss_mib": 33
+    },
+    {
+      "name": "quickshell:mugen-shell",
+      "cpu_pct": 4.19,
+      "rss_mib": 243,
+      "pss_mib": 160
+    }
+  ],
+  "session": {
+    "cpu_pct": 5.41,
+    "rss_mib": 316,
+    "pss_mib": 193
+  },
+  "system": {
+    "cpu_busy_pct": 1.05,
+    "mem_used_mib": 6418,
+    "intel_rc6_pct": 53.1,
+    "nvidia_awake_pct": 0,
+    "nvidia_w": 0.00,
+    "battery_w": 0.00
+  }
+}

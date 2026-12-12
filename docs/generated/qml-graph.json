@@ -117,6 +117,18 @@
   {
    "from": "components/bar/BarPanels.qml",
    "rel": "instantiates",
+   "to": "components/content/BookmarksContent.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarPanels.qml",
+   "rel": "references",
+   "to": "components/content/BookmarksContent.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarPanels.qml",
+   "rel": "instantiates",
    "to": "components/content/BrightnessContent.qml",
    "via": "import"
   },
@@ -309,6 +321,12 @@
   {
    "from": "components/bar/BarPanels.qml",
    "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarPanels.qml",
+   "rel": "singleton",
    "to": "lib/Motion.qml",
    "via": "import"
   },
@@ -321,6 +339,30 @@
   {
    "from": "components/bar/BarSection.qml",
    "rel": "instantiates",
+   "to": "components/bar/canvas/CanvasClock.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/canvas/CanvasClock.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
+   "to": "components/bar/canvas/CanvasCoords.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/canvas/CanvasCoords.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
    "to": "components/bar/left/ClockDate.qml",
    "via": "import"
   },
@@ -436,6 +478,18 @@
    "from": "components/bar/BarSection.qml",
    "rel": "references",
    "to": "components/bar/right/AirplaneToggle.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
+   "to": "components/bar/right/BatteryIndicator.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/right/BatteryIndicator.qml",
    "via": "import"
   },
   {
@@ -616,6 +670,48 @@
    "from": "components/bar/TimerAlertSound.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasClock.qml",
+   "rel": "singleton",
+   "to": "lib/Format.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasClock.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasClock.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasCoords.qml",
+   "rel": "singleton",
+   "to": "lib/CanvasBookmarks.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasCoords.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasCoords.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/CanvasCoords.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -2029,6 +2125,30 @@
    "via": "import"
   },
   {
+   "from": "components/content/BookmarksContent.qml",
+   "rel": "singleton",
+   "to": "lib/CanvasBookmarks.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BookmarksContent.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BookmarksContent.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BookmarksContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/BrightnessContent.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
@@ -3004,6 +3124,12 @@
    "from": "components/content/SettingsFloatingContent.qml",
    "rel": "references",
    "to": "components/content/settings/YuraEnabledSection.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/SettingsFloatingContent.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "import"
   },
   {
@@ -4114,6 +4240,12 @@
    "from": "components/content/settings/BarLayoutSection.qml",
    "rel": "references",
    "to": "components/common/Switch.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/settings/BarLayoutSection.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "import"
   },
   {
@@ -6571,6 +6703,12 @@
    "via": "import"
   },
   {
+   "from": "components/ui/TrayMenu.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/ui/TrayMenuSurface.qml",
    "rel": "instantiates",
    "to": "components/ui/TraySplineSpan.qml",
@@ -6751,6 +6889,12 @@
    "via": "same-dir"
   },
   {
+   "from": "lib/CanvasBookmarks.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "same-dir"
+  },
+  {
    "from": "lib/Colors.qml",
    "rel": "singleton",
    "to": "lib/JsonStore.qml",
@@ -6801,7 +6945,19 @@
   {
    "from": "lib/Keybinds.qml",
    "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/Keybinds.qml",
+   "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/ModeManager.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "same-dir"
   },
   {
@@ -6814,6 +6970,12 @@
    "from": "lib/ModeManager.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "lib/ModeManager.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "same-dir"
   },
   {
@@ -7768,7 +7930,7 @@
   "components/bar/BarPanels.qml": {
    "commands": [],
    "functions": [],
-   "lines": 414,
+   "lines": 437,
    "modules": [
     "QtQuick"
    ],
@@ -7796,6 +7958,8 @@
     "var aiItem",
     "var launcherItem",
     "var wifiItem",
+    "var bookmarksItem",
+    "bool open",
     "var modeManagerRef",
     "var iconsRef",
     "var themeRef",
@@ -7884,7 +8048,7 @@
     "scaled(val)",
     "reportAvailable(id, available)"
    ],
-   "lines": 329,
+   "lines": 363,
    "modules": [
     "Qt.labs.qmlmodels",
     "QtQuick",
@@ -7915,6 +8079,7 @@
     "bool aiThinking",
     "bool aiPanelOpen",
     "var unavailable",
+    "bool canvas",
     "var ids",
     "var shownSeparators",
     "var _orbOwner",
@@ -8023,6 +8188,59 @@
    "signals": [],
    "singleton": false,
    "type": "Item"
+  },
+  "components/bar/canvas/CanvasClock.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 64,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls",
+    "QtQuick.Layouts",
+    "Quickshell"
+   ],
+   "properties": [
+    "var theme",
+    "var modeManager",
+    "var settingsManager",
+    "bool seconds",
+    "bool h24"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "AbstractButton"
+  },
+  "components/bar/canvas/CanvasCoords.qml": {
+   "commands": [],
+   "functions": [
+    "flash(text)",
+    "onSaved(slot)",
+    "onBookmarkMissing(slot)",
+    "onCameraMovingChanged()"
+   ],
+   "lines": 77,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls",
+    "QtQuick.Layouts"
+   ],
+   "properties": [
+    "var theme",
+    "var modeManager",
+    "int cell",
+    "string coords",
+    "string note",
+    "bool open",
+    "real textWidth",
+    "real heldWidth"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "AbstractButton"
   },
   "components/bar/left/ClockDate.qml": {
    "commands": [],
@@ -9811,6 +10029,48 @@
    "singleton": false,
    "type": "Item"
   },
+  "components/content/BookmarksContent.qml": {
+   "commands": [],
+   "functions": [
+    "fmt(v)",
+    "zoomText(z)",
+    "travel(slot)",
+    "saveHere(slot)",
+    "startRename(slot)",
+    "commitRename(slot, text)",
+    "handleKey(event)"
+   ],
+   "lines": 310,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls"
+   ],
+   "properties": [
+    "var modeManager",
+    "var theme",
+    "var marks",
+    "int cell",
+    "int rowHeight",
+    "int pad",
+    "var requiredBarSize",
+    "bool open",
+    "int editing",
+    "int index",
+    "int slot",
+    "var mark",
+    "bool filled",
+    "bool editingThis",
+    "string label"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [
+    "focusReleased()",
+    "activated()"
+   ],
+   "singleton": false,
+   "type": "Item"
+  },
   "components/content/BrightnessContent.qml": {
    "commands": [],
    "functions": [
@@ -10299,7 +10559,7 @@
     "onNotificationUpdated(entry)",
     "onCurrentModeChanged()"
    ],
-   "lines": 338,
+   "lines": 341,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10528,7 +10788,7 @@
     "openCategory(id)",
     "sectionFor(type)"
    ],
-   "lines": 304,
+   "lines": 313,
    "modules": [
     "QtQuick"
    ],
@@ -10545,6 +10805,7 @@
     "string timerSoundsDir",
     "string initialCategory",
     "bool hasAirplane",
+    "bool lilith",
     "var categories"
    ],
    "scripts": [],
@@ -12141,7 +12402,7 @@
    "functions": [
     "bump()"
    ],
-   "lines": 109,
+   "lines": 111,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -12761,7 +13022,7 @@
     "bump()",
     "commit()"
    ],
-   "lines": 83,
+   "lines": 85,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -16006,7 +16267,7 @@
     "smooth(x)",
     "entryLabel(entry)",
     "canSelect(entry)",
-    "rowInk(top, rowHeight)",
+    "rowInk(rowTop, rowHeight)",
     "locate()",
     "present(item)",
     "toggle(item)",
@@ -16020,12 +16281,13 @@
     "containsScenePoint(x, y)",
     "handleKey(event)",
     "contains(point: point)",
+    "labelSize(px)",
     "resetSelection()",
     "activate(entry)",
     "selectStep(start, step)",
     "navigate(key, modifiers)"
    ],
-   "lines": 488,
+   "lines": 512,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -16037,6 +16299,7 @@
     "Item barSurface",
     "real maxMenuHeight",
     "bool available",
+    "bool upward",
     "Item owner",
     "bool opened",
     "bool engaged",
@@ -16053,7 +16316,10 @@
     "real bottomPad",
     "real menuHeight",
     "real targetHeight",
+    "real pageBoxHeight",
     "real switchInk",
+    "bool raster",
+    "string labelFamily",
     "var app",
     "bool keyboardSelection",
     "Item parentPage",
@@ -16641,6 +16907,7 @@
     "_catalogEntry(id)",
     "_isKnown(id)",
     "itemsOf(v)",
+    "canvasIds()",
     "sectionIds(items, side)",
     "shownSeparators(ids, unavailable)",
     "_entries(items, keep)",
@@ -16651,14 +16918,15 @@
     "hidden(items, itemIndex)",
     "withSeparator(items, side, position)"
    ],
-   "lines": 189,
+   "lines": 200,
    "modules": [
     "QtQuick"
    ],
    "properties": [
     "var catalog",
     "string separatorId",
-    "var _defaultOrder"
+    "var _defaultOrder",
+    "var canvasOrder"
    ],
    "scripts": [],
    "shaders": [],
@@ -16695,6 +16963,47 @@
    "scripts": [],
    "shaders": [],
    "signals": [],
+   "singleton": true,
+   "type": "QtObject"
+  },
+  "lib/CanvasBookmarks.qml": {
+   "commands": [
+    "lilithctl"
+   ],
+   "functions": [
+    "mark(slot)",
+    "_valid(m)",
+    "_parse(text)",
+    "_load(text)",
+    "_ctl(args)",
+    "go(slot)",
+    "save(slot, name)",
+    "remove(slot)",
+    "rename(slot, name)",
+    "firstFree()",
+    "onBookmarksChanged(action, slot)",
+    "onConnectedChanged()"
+   ],
+   "lines": 117,
+   "modules": [
+    "QtQuick",
+    "Quickshell",
+    "Quickshell.Io"
+   ],
+   "properties": [
+    "bool active",
+    "string path",
+    "var slots",
+    "int count",
+    "var _pendingSaved",
+    "Connections _relay",
+    "FileView file"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [
+    "saved(int slot)"
+   ],
    "singleton": true,
    "type": "QtObject"
   },
@@ -16737,7 +17046,7 @@
     "crimsonFaceAlpha(glass)",
     "onLightVariant(c, targetLuma)"
    ],
-   "lines": 553,
+   "lines": 564,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -16754,6 +17063,8 @@
     "bool raster",
     "color _rasterSeed",
     "real rasterHue",
+    "real wallpaperColourfulness",
+    "real rasterNeutral",
     "real rasterChroma",
     "color rasterGround",
     "color rasterFace",
@@ -17192,9 +17503,10 @@
    "functions": [
     "_parse()"
    ],
-   "lines": 32,
+   "lines": 36,
    "modules": [
     "QtQuick",
+    "Quickshell",
     "Quickshell.Io"
    ],
    "properties": [
@@ -17242,11 +17554,15 @@
     "quit()",
     "setWallpaper(path)",
     "reloadColors()",
+    "home()",
+    "cameraGoto(x, y, zoom, output)",
     "place(x, y, w, h)",
     "outputNamed(name)",
-    "_apply(state)"
+    "_apply(state)",
+    "_setCamera(x, y, zoom, moving)",
+    "_applyCamera(msg)"
    ],
-   "lines": 116,
+   "lines": 151,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -17261,6 +17577,10 @@
     "int occupiedTags",
     "int urgentTags",
     "real zoom",
+    "string cameraOutput",
+    "real cameraX",
+    "real cameraY",
+    "bool cameraMoving",
     "bool locked",
     "var outputs",
     "var clients",
@@ -17272,7 +17592,8 @@
    "scripts": [],
    "shaders": [],
    "signals": [
-    "stateUpdated()"
+    "stateUpdated()",
+    "bookmarksChanged(string action, int slot)"
    ],
    "singleton": true,
    "type": "QtObject"
@@ -17314,7 +17635,7 @@
     "safeSwitch(modeName)",
     "safeOpen(modeName)"
    ],
-   "lines": 200,
+   "lines": 233,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -17328,13 +17649,21 @@
     "bool scaleFloored",
     "real scaleFactor",
     "int designBarHeight",
+    "bool compact",
+    "real compactContentWidth",
+    "int compactHeight",
+    "int compactGap",
+    "int compactText",
+    "int compactDesignHeight",
     "real barScaleFactor",
+    "int compactSide",
     "var normalBarSize",
     "var currentBarSize",
     "var currentModeInstance",
     "var currentSurfaceBackground",
     "bool wantsKeyboard",
     "var knownModes",
+    "var _modes",
     "string ipcFile",
     "FileView ipcWatcher"
    ],
@@ -17344,7 +17673,8 @@
    "shaders": [],
    "signals": [
     "interaction()",
-    "launcherQueryRequested(string text, bool append)"
+    "launcherQueryRequested(string text, bool append)",
+    "bookmarkMissing(int slot)"
    ],
    "singleton": false,
    "type": "QtObject"
@@ -18032,12 +18362,13 @@
     "screenByName(name)",
     "restoreClosedSurface()",
     "onCurrentModeChanged()",
+    "onFocusReleased()",
     "onInteraction()",
     "rect()",
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 833,
+   "lines": 956,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -18048,6 +18379,7 @@
     "Quickshell.Wayland"
    ],
    "properties": [
+    "bool canvasBar",
     "var hyprMonitor",
     "string outputName",
     "bool lilithFullscreen",
@@ -18061,13 +18393,19 @@
     "bool aiQuiet",
     "bool wifiQuiet",
     "bool autoCloseEligible",
+    "bool up",
     "real trayTop",
     "real collarBottom",
+    "real farEdge",
     "int targetHeight",
     "Component defaultModuleBackground",
     "var pal",
     "var themeRef",
     "point lastScene",
+    "bool stepGrow",
+    "real leftEased",
+    "real rightEased",
+    "int sidePadding",
     "bool isFirstShow",
     "alias notificationManager"
    ],

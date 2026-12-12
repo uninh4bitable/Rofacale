@@ -123,3 +123,15 @@ patches against a pinned commit.
 The GPU policy is the session script's: render on the iGPU, add the dGPU only while a display
 is wired to it, so on the internal panel the NVIDIA GPU can runtime-suspend.
 
+### D18 — One canvas: camera bookmarks replace tags; the bar is a strip (2026-12-12)
+Under Lilith the desktop is one infinite canvas. Tags stay an internal detail (`TAGCOUNT 1`); the
+shell shows no workspaces and Super+1…9 recall camera bookmarks instead of tags (Shift saves,
+Ctrl deletes). Patch 0012 gives the compositor a camera (canvas point under the output centre,
+in canvas pixels, plus zoom): `camera`, `camera-goto` (pan and zoom animated together with
+Lilith's own curves, interruptible) and a coalesced `camera` event (≤ 30/s while moving, one
+exact trailing event at rest). Bookmarks are a file owned by `lilithctl` alone (atomic writes,
+schema version, corrupt files set aside), announced through the socket so the shell never polls;
+the shell travels over the socket directly. A bookmark is a camera, never a window layout:
+nothing moves, hides or restores windows. The bar follows VXWM's: one strip at the bottom centre,
+as wide as its content, raster text, the camera as `[x y]` (a click opens the bookmark menu);
+panels and the tray grow upward from it. Hyprland keeps the glass top bar and its workspaces.

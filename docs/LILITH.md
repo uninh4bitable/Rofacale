@@ -10,10 +10,10 @@ D15–D17.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 11 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/00{01..11}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 15 patches + our `config.h` |
+| Patches | `compositor/lilith/patches/00{01..15}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash; canvas camera (query, animated goto, events) for bookmarks; virtual input devices advertise seat capabilities; bookmark changes broadcast to subscribers; the pointer is refreshed when a layer moves or resizes under it |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
-| Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`… (`lilithctl --help`) |
+| Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`, `camera`, `mark`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
 | Shell | same `config/quickshell/mugen-shell` | `lib/Lilith.qml` (socket), `lib/Style.qml` (raster/glass) |
 | Terminal | `config/foot/foot.ini` + `colors.ini` | Gallant Raster Term 13, colours written by the shell |
@@ -105,7 +105,7 @@ compositor at start-up and comes back in the glass look; scripts take the Hyprla
 | Super+=/-, scroll on empty canvas | zoom |
 | Super+Shift+Z, Super+Home | zoom to fit all windows, canvas home |
 | drag on empty canvas, Super+Shift+arrows | pan (with inertia) |
-| Super+1…9, Super+Shift+1…9 | tag view, move window to tag |
+| Super+1…9 / Super+Shift+1…9 / Super+Ctrl+1…9 | go to / save / delete canvas bookmark N |
 | Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
@@ -117,6 +117,34 @@ New windows open in the middle of the view at their own size (`spawninteractive 
 region is drawn for it on the canvas, which reads as a frozen desktop to anyone not expecting it.
 To get that back, set `spawninteractive = 1` in `compositor/lilith/config/config_appearance.h`
 and rebuild (`scripts/lilith/build.sh lilith`).
+
+## One canvas, bookmarks and the bar
+
+Everything lives on one canvas (D18). Lilith's tags remain inside the compositor (`TAGCOUNT 1`)
+and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-fit are unchanged.
+
+- **Camera.** The camera of an output is the canvas point under its centre, in canvas pixels
+  (x right, y down; Super+Home is `[x0 y0]`), plus the zoom. `lilithctl camera` prints it;
+  `lilithctl camera-goto X Y ZOOM` flies there with Lilith's own pan and zoom curves (instant
+  with animations off, e.g. Game Mode). Subscribers of the socket get
+  `{"event":"camera","output","x","y","zoom","moving"}` at most ~30 times a second while it
+  moves and one exact event when it stops.
+- **Bookmarks.** Nine slots in `${XDG_STATE_HOME:-~/.local/state}/lilith/bookmarks.json`
+  (`{"version":1,"marks":[{slot,name,x,y,zoom,output,width,height,saved}]}`), written only by
+  `lilithctl mark save|delete|rename` (atomic; a corrupt file is moved to `bookmarks.json.bad`),
+  each write announced as `{"event":"bookmarks","action","slot"}`. `mark go N` uses the saved
+  output when it still exists, else the focused one; an empty slot changes nothing and the bar
+  shows `[no mark N]`. Saving over a slot keeps its name unless a new one is given. A bookmark
+  is a camera position: windows are never moved, hidden or restored, and closed apps do not
+  come back.
+- **Bar.** One strip at the bottom centre, as wide as its content (28 px at 1x, Gallant 22 px):
+  `[x y]` camera, volume, Night Light, Game Mode, power profile, battery, notifications, screen
+  recorder, tray, clock (date on hover). The layer spans the output but only the strip takes
+  input. Clicking `[x y]` opens the bookmark menu: travel, save here (overwrite), rename,
+  delete, origin. Panels and the tray menu grow upward from the strip. Wallpaper, screenshots,
+  music and brightness have no permanent button (Super+W / S / M, brightness keys).
+  Settings hides what has no effect here: blur, workspaces, bar size/radius/margins, the
+  icon layout editor and the glass opacity.
 
 ## Colour
 
@@ -131,6 +159,11 @@ How the three settings that used to fight the dynamic palette behave in raster:
 - **Crimson Red**: a red wallpaper keeps selecting the crimson palette; raster takes its hue
   (0.994) at full chroma, which is the reference's colour. Any other wallpaper gives its own hue on
   the same lightness ramp.
+- **Grey wallpapers** go neutral. Matugen always proposes a coloured primary, so
+  `wallpaper-palette.py` also records how colourful the picture really is (mean saturation of
+  its lit pixels, `wallpaper colourfulness=0.049` in `wallp/shell-palette`). Below ~0.05 the
+  ramp loses its tint and text and accent lift toward light grey, as in the VXWM captures;
+  from ~0.44 up the hue is kept in full. A cache without the figure changes nothing.
 - **Power profile** (bar button and its panel): drawn from the theme's accent and text colours;
   the selector is a solid block in the accent instead of the liquid, and follows the hue too.
 - **Night Light**: on Lilith `mugen-display` uses wlr-gamma-control ramps, below the palette:
