@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../lib" as Theme
+import "../../common" as Common
 
 Item {
     id: ghost
@@ -40,6 +41,9 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 sourceSize: Qt.size(96, 96)
+                // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
+                layer.enabled: Theme.Style.raster && !!ghost.theme
+                layer.effect: Common.RasterTint { theme: ghost.theme }
                 source: {
                     if (!ghost.app || !ghost.app.icon) return ""
                     let paths = ghost.iconResolver.resolveIconPath(ghost.app.icon)

@@ -207,6 +207,10 @@ Item {
                     asynchronous: true
                     sourceSize: Qt.size(96, 96)
 
+                    // Raster style: icons are ink of the palette's hue, like every other glyph.
+                    layer.enabled: Theme.Style.raster
+                    layer.effect: Common.RasterTint { theme: delegateRoot.theme }
+
                     onStatusChanged: {
                         if (status === Image.Error) {
                             currentPathIndex++
@@ -244,6 +248,10 @@ Item {
                         }
                     }
 
+                    // One pass for the four member icons.
+                    layer.enabled: Theme.Style.raster && visible
+                    layer.effect: Common.RasterTint { theme: delegateRoot.theme }
+
                     Repeater {
                         model: delegateRoot.isGroup ? Math.min(4, delegateRoot.currentData.members.length) : 0
 
@@ -269,6 +277,8 @@ Item {
                     text: "\uD83D\uDCE6"
                     font.pixelSize: 40
                     visible: false
+                    layer.enabled: Theme.Style.raster && visible
+                    layer.effect: Common.RasterTint { theme: delegateRoot.theme }
 
                     scale: delegateRoot.isCurrent ? 1.15 : 1.0
                     z: 1

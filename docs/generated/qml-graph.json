@@ -1963,6 +1963,12 @@
    "via": "import"
   },
   {
+   "from": "components/content/AppLauncherContent.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/BluetoothContent.qml",
    "rel": "instantiates",
    "to": "components/common/GlowText.qml",
@@ -2386,6 +2392,18 @@
    "from": "components/content/NotificationContent.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationPopupContent.qml",
+   "rel": "instantiates",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationPopupContent.qml",
+   "rel": "references",
+   "to": "components/common/RasterTint.qml",
    "via": "import"
   },
   {
@@ -3892,6 +3910,18 @@
    "from": "components/content/gallery/MediaGallery.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/launcher/LauncherDragGhost.qml",
+   "rel": "instantiates",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/launcher/LauncherDragGhost.qml",
+   "rel": "references",
+   "to": "components/common/RasterTint.qml",
    "via": "import"
   },
   {
@@ -6183,6 +6213,18 @@
   {
    "from": "components/notification/NotificationItem.qml",
    "rel": "instantiates",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/notification/NotificationItem.qml",
+   "rel": "references",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/notification/NotificationItem.qml",
+   "rel": "instantiates",
    "to": "components/notification/NotificationPill.qml",
    "via": "same-dir"
   },
@@ -6256,6 +6298,18 @@
    "from": "components/ui/AppItemDelegate.qml",
    "rel": "references",
    "to": "components/common/BlobEffect.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/AppItemDelegate.qml",
+   "rel": "instantiates",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/AppItemDelegate.qml",
+   "rel": "references",
+   "to": "components/common/RasterTint.qml",
    "via": "import"
   },
   {
@@ -6459,6 +6513,18 @@
   {
    "from": "components/ui/Tray.qml",
    "rel": "instantiates",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/Tray.qml",
+   "rel": "references",
+   "to": "components/common/RasterTint.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/Tray.qml",
+   "rel": "instantiates",
    "to": "components/ui/TraySpring.qml",
    "via": "same-dir"
   },
@@ -6472,6 +6538,12 @@
    "from": "components/ui/Tray.qml",
    "rel": "singleton",
    "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/ui/Tray.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
    "via": "import"
   },
   {
@@ -9048,6 +9120,29 @@
    "singleton": false,
    "type": "Item"
   },
+  "components/common/RasterTint.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 14,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "var theme",
+    "color deep",
+    "color mid",
+    "color accent",
+    "real levels"
+   ],
+   "scripts": [],
+   "shaders": [
+    "raster-icon.frag",
+    "raster-icon.frag.qsb"
+   ],
+   "signals": [],
+   "singleton": false,
+   "type": "ShaderEffect"
+  },
   "components/common/RecordRig.qml": {
    "commands": [],
    "functions": [],
@@ -9619,7 +9714,7 @@
     "onCurrentModeChanged()",
     "forwardKeyToSearch(event)"
    ],
-   "lines": 977,
+   "lines": 978,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -10204,7 +10299,7 @@
     "onNotificationUpdated(entry)",
     "onCurrentModeChanged()"
    ],
-   "lines": 334,
+   "lines": 338,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -11705,7 +11800,7 @@
   "components/content/launcher/LauncherDragGhost.qml": {
    "commands": [],
    "functions": [],
-   "lines": 65,
+   "lines": 69,
    "modules": [
     "QtQuick"
    ],
@@ -15380,7 +15475,7 @@
   "components/notification/NotificationItem.qml": {
    "commands": [],
    "functions": [],
-   "lines": 439,
+   "lines": 443,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -15488,7 +15583,7 @@
     "firstIconPath(app)",
     "loadIcon()"
    ],
-   "lines": 378,
+   "lines": 388,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -15868,7 +15963,7 @@
     "activatePrimary()",
     "togglePinned()"
    ],
-   "lines": 309,
+   "lines": 312,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",

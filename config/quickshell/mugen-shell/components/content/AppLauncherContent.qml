@@ -808,6 +808,7 @@ FocusScope {
                 }
                 color: root.theme ? root.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
                 font.pixelSize: root.typo ? root.typo.sizeSmall : 11
+                font.family: root.typo ? root.typo.fontFamily : Theme.Style.font
                 opacity: 0.7
             }
         }

@@ -149,6 +149,9 @@ RowLayout {
                 sourceSize.height: height * 2
                 smooth: true
                 opacity: trayMouse.containsMouse || trayDelegate.activeFocus || trayDelegate.isMenuOwner ? 1 : 0.75
+                // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
+                layer.enabled: Theme.Style.raster && !!root.theme
+                layer.effect: Common.RasterTint { theme: root.theme }
                 readonly property real hoverScale: Theme.Motion.reduced ? 1 : trayMouse.containsMouse ? 1.25 : trayDelegate.isMenuOwner ? 1.1 : 1
                 transform: Scale {
                     origin.x: trayIcon.width / 2

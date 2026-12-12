@@ -4,6 +4,7 @@ import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 import "../../lib" as Theme
 import "../ui" as UI
+import "../common" as Common
 
 Rectangle {
     id: notificationItem
@@ -193,6 +194,9 @@ Rectangle {
                     asynchronous: true
                     cache: false
                     visible: status === Image.Ready
+                    // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
+                    layer.enabled: Theme.Style.raster && !!notificationItem.theme
+                    layer.effect: Common.RasterTint { theme: notificationItem.theme }
                     source: {
                         if (parent.directImage.length > 0 && !parent.imageFailed) return parent.directImage
                         if (parent.iconPaths.length > 0 && parent.currentPathIndex < parent.iconPaths.length) {

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../ui" as UI
 import "../../lib" as Theme
+import "../common" as Common
 
 Item {
     id: root
@@ -239,6 +240,9 @@ Item {
                         asynchronous: true
                         cache: false
                         visible: status === Image.Ready
+                        // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
+                        layer.enabled: Theme.Style.raster && !!root.theme
+                        layer.effect: Common.RasterTint { theme: root.theme }
                         source: {
                             if (parent.directImage.length > 0 && !parent.imageFailed) return parent.directImage
                             if (parent.iconPaths.length > 0 && parent.currentPathIndex < parent.iconPaths.length) {
