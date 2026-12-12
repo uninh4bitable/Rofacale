@@ -2,7 +2,8 @@
 Description=Mugen Display Engine (Night Light and colour profiles)
 After=graphical-session.target
 PartOf=graphical-session.target
-# The engine drives Hyprland's CTM protocol; outside a Wayland session there is nothing to drive.
+# The engine drives Hyprland's CTM protocol, or wlr-gamma-control on Lilith; outside a Wayland
+# session there is nothing to drive.
 ConditionEnvironment=WAYLAND_DISPLAY
 StartLimitIntervalSec=60
 StartLimitBurst=6
@@ -13,7 +14,7 @@ ExecStart=%h/.local/bin/mugen-display daemon
 # On a crash the compositor drops our CTM to identity, so a restart only re-applies it.
 Restart=on-failure
 RestartSec=2
-# Session-local and unprivileged: it needs nothing beyond the Wayland and Hyprland sockets.
+# Session-local and unprivileged: it needs nothing beyond the Wayland (and Hyprland) sockets.
 NoNewPrivileges=yes
 LockPersonality=yes
 RestrictRealtime=yes

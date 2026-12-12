@@ -1022,6 +1022,7 @@ impl Daemon {
             },
             "backend": {
                 "ctm": self.wl.state.status.as_str(),
+                "backend": self.wl.state.backend.as_str(),
                 "protocolVersion": self.wl.state.version,
                 "outputs": outputs,
                 "shader": self.shader_status.as_str(),
