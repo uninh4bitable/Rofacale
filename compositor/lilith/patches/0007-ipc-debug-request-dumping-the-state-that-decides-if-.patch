@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dev <dev@localhost>
 Date: Sat, 12 Dec 2026 10:23:24 -0400
-Subject: [PATCH 07/10] ipc: debug request dumping the state that decides if a
+Subject: [PATCH 07/11] ipc: debug request dumping the state that decides if a
  window shows and repaints
 
 "debug" replies with text lines closed by "end": cursor mode, pending spawn geometry, frames
