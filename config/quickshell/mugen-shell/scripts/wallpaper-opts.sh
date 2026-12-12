@@ -94,3 +94,50 @@ wallpaper_adjusted_still() {
   fi
   return 0
 }
+
+# ---- Lilith (docs/LILITH.md) ----
+# Lilith draws stills on its own canvas wallpaper, which follows zoom and pan; awww-daemon would be
+# a second, static wallpaper layer. This awww stands in for the calls in change-wallpaper.sh and
+# wallp-restore.sh, so their flow (bridge frames, reapply) is unchanged. In the raster style the
+# still is shown already rendered in the palette, and videos get the same look from a GPU shader.
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
+  _wp_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+  _wp_raster=1
+  [[ "${MUGEN_STYLE:-}" == glass ]] && _wp_raster=0
+
+  lilith_show_still() {
+    if (( _wp_raster )) && python3 "$_wp_dir/apply-app-theme.py" --raster-wallpaper "$1" >/dev/null 2>&1; then
+      return 0
+    fi
+    lilithctl wallpaper "$1" >/dev/null
+  }
+
+  awww() {
+    local a path=""
+    case "${1:-}" in
+      query) return 0 ;;
+      img)
+        shift
+        # Option values ("crop", "000000", durations) are never files; the image is.
+        for a in "$@"; do
+          if [[ "$a" != -* && -f "$a" ]]; then path=$a; break; fi
+        done
+        [[ -n "$path" ]] || return 1
+        lilith_show_still "$path"
+        ;;
+      *) return 0 ;;
+    esac
+  }
+
+  # Decode on the iGPU that renders the session: auto-copy picks NVDEC first when CUDA is present,
+  # which wakes the discrete GPU for a wallpaper. VA-API on the render device keeps it asleep.
+  MPV_OPTS=${MPV_OPTS/hwdec=auto-copy/hwdec=vaapi-copy}
+
+  if (( _wp_raster )); then
+    _wp_shader_opts="$(python3 "$_wp_dir/apply-app-theme.py" --mpv-shader-opts - 2>/dev/null || true)"
+    if [[ -n "$_wp_shader_opts" ]]; then
+      MPV_OPTS+=" glsl-shaders=$_wp_dir/../assets/shaders/raster-wallpaper.glsl glsl-shader-opts=$_wp_shader_opts"
+    fi
+    unset _wp_shader_opts
+  fi
+fi

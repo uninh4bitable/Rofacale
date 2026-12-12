@@ -384,6 +384,24 @@ if is_image "$WALLPAPER_ABS"; then
   debug_log "Image wallpaper set successfully"
 
 elif is_video "$WALLPAPER_ABS"; then
+  # The palette of a video comes from five frames spread over its length, side by side: the first
+  # frame alone is often a fade-in or a title card. Input seeking lands on keyframes, so this
+  # decodes five frames, not the video. The thumb is only ever read as a palette source.
+  representative_frames() {
+    local video=$1 out=$2 dur i t chains="" labels=""
+    local -a inputs=()
+    dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$video" 2>/dev/null) || return 1
+    [[ "$dur" =~ ^[0-9]+(\.[0-9]+)?$ ]] || return 1
+    for i in 0 1 2 3 4; do
+      t=$(awk -v d="$dur" -v i="$i" 'BEGIN { printf "%.3f", d * (0.1 + 0.2 * i) }')
+      inputs+=(-ss "$t" -i "$video")
+      chains+="[$i:v]scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2,setsar=1[f$i];"
+      labels+="[f$i]"
+    done
+    ffmpeg -nostdin -y -v error "${inputs[@]}" -filter_complex "${chains}${labels}hstack=inputs=5" \
+      -frames:v 1 -compression_level 1 -update 1 "$out" >/dev/null 2>&1
+  }
+
   echo "Setting video wallpaper: $WALLPAPER_ABS"
   debug_log "Setting video wallpaper: $WALLPAPER_ABS"
 
@@ -391,12 +409,20 @@ elif is_video "$WALLPAPER_ABS"; then
   # apply-theme-mode.sh repaints from whatever thumb is here, so a stale one would outlive this video.
   rm -f "$FIRST_FRAME" "$THUMB_FILE"
   if command -v ffmpeg >/dev/null 2>&1; then
+    # In parallel with the first frame below, which takes as long, so the switch is not delayed.
+    representative_frames "$WALLPAPER_ABS" "$THUMB_DIR/palette-frames.png" &
+    frames_job=$!
     first_frame_vf="$(wallpaper_adjust_filter)"
     # The transition waits on this: decoding and PNG-compressing a 4K frame twice takes about a second.
     ffmpeg -nostdin -y -v error -i "$WALLPAPER_ABS" -filter_complex \
       "[0:v]split=2[t][f];[t]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x00000000[thumb];[f]${first_frame_vf:-null}[first]" \
       -map '[thumb]' -frames:v 1 -compression_level 1 -update 1 "$THUMB_FILE" \
       -map '[first]' -frames:v 1 -compression_level 1 -update 1 "$FIRST_FRAME" >/dev/null 2>&1 || rm -f "$FIRST_FRAME" "$THUMB_FILE"
+    if wait "$frames_job" && [[ -f "$THUMB_FILE" ]]; then
+      mv -f "$THUMB_DIR/palette-frames.png" "$THUMB_FILE"
+    else
+      rm -f "$THUMB_DIR/palette-frames.png"
+    fi
   fi
 
   if command -v matugen >/dev/null 2>&1 && [[ -f "$THUMB_FILE" ]]; then

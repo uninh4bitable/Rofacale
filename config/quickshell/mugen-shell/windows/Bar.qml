@@ -306,6 +306,7 @@ PanelWindow {
     Managers.MusicPlayerManager {
         id: musicPlayerManager
         fallbackAccent: theme.accent
+        followArt: !Theme.Style.raster
         positionWanted: modeManager.isMode("music")
     }
 
@@ -413,7 +414,10 @@ PanelWindow {
     Managers.WallpaperPlayback {
         id: wallpaperPlayback
         settingsManager: settingsManager
-        toplevels: ToplevelManager.toplevels.values
+        // Lilith has no foreign-toplevel protocol; its socket state carries the same two facts.
+        toplevels: Theme.Lilith.active
+            ? Theme.Lilith.clients.map(c => ({ fullscreen: c.fullscreen === true, appId: c.app_id }))
+            : ToplevelManager.toplevels.values
         videoPath: wallpaperManager.isVideoFile(wallpaperManager.currentWallpaperPath) ? wallpaperManager.currentWallpaperPath : ""
     }
 

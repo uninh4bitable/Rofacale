@@ -748,6 +748,8 @@ def lilithctl(*args):
 def write_lilith(r):
     lines = ["# Written by Mugen Shell (apply-app-theme.py); `lilithctl reload-colors` applies it."]
     lines += ["%s = %s" % (k, r[k]) for k in LILITH_KEYS]
+    # Not a compositor colour (Lilith skips unknown names): the video shader's middle tone.
+    lines.append("deep = %s" % r["deep"])
     changed = atomic_write(os.path.join(CONFIG, "lilith", "palette"), "\n".join(lines) + "\n")
     if changed and in_lilith():
         lilithctl("reload-colors")
@@ -782,6 +784,23 @@ def write_foot(r):
     return atomic_write(os.path.join(CONFIG, "foot", "colors.ini"), "\n".join(lines) + "\n")
 
 
+def write_cava(r):
+    """The visualizer window (Super+Shift+V on Lilith): solid accent bars on the terminal's own
+    ground, like the reference. A separate file: the Hyprland session keeps its cava config."""
+    accent = r["accent"].lstrip("#")[:6]
+    text = "\n".join([
+        "# Written by Mugen Shell (apply-app-theme.py) from the raster palette.",
+        "[general]", "framerate = 60", "bar_width = 2", "bar_spacing = 1",
+        "sensitivity = 75", "autosens = 1", "",
+        "[output]", "method = noncurses", "",
+        "[color]", "background = default", "foreground = '#%s'" % accent, "",
+        "[smoothing]", "monstercat = 1", "noise_reduction = 77", ""])
+    if atomic_write(os.path.join(CONFIG, "cava", "raster.conf"), text):
+        # SIGUSR1 makes a running cava reread its config; none running is fine.
+        subprocess.run(["pkill", "-USR1", "-x", "cava"], stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
 def output_size():
     """Largest output of the running Lilith, so the rendering is made once at native size."""
     try:
@@ -794,35 +813,128 @@ def output_size():
     return 1920, 1080
 
 
+# Characters from empty to full, as the reference wallpaper draws its picture: each cell shows
+# the glyph whose ink matches the cell's brightness, in a colour that rises with it.
+ASCII_RAMP = " .,:;!ilI$#@"
+# Gallant's one-pixel strokes put little ink in a cell, so the levels rise steeply (gamma) and
+# the ground under the glyphs carries part of the brightness, as on the reference.
+ASCII_GAMMA = 0.35
+ASCII_GROUND = 0.2
+# A thin outline thickens the strokes to the weight of the reference's characters, and an
+# S-curve on the picture keeps its blacks black and its highlights at the accent.
+ASCII_BOLD = 0.3
+# Text rows on the screen: the reference packs about a hundred, 10 px each on 1080p.
+ASCII_ROWS = 104
+ASCII_CONTRAST = "5x50%"
+
+
+def magick_gray(args, expect):
+    """Run ImageMagick and return its 8-bit grey raster (`gray:-`), or None."""
+    try:
+        out = subprocess.run(["magick", *args, "-depth", "8", "gray:-"], check=True, timeout=60,
+                             capture_output=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out if len(out) == expect else None
+
+
+def ascii_tiles(cw, ch):
+    """One cw x ch tile per ramp level: the glyph's ink at the level's brightness on a faint
+    ground of the same level, so the picture still reads between the characters."""
+    font = subprocess.run(["fc-match", "-f", "%{file}", "Gallant Raster Term"],
+                          capture_output=True, text=True, check=False).stdout.strip()
+    n = len(ASCII_RAMP)
+    args = ["-size", "%dx%d" % (n * cw, ch), "xc:black", "-fill", "white", "-gravity", "NorthWest"]
+    if font:
+        args += ["-font", font]
+    args += ["-pointsize", str(ch), "-stroke", "white", "-strokewidth", str(ASCII_BOLD)]
+    for i, c in enumerate(ASCII_RAMP):
+        if c != " ":
+            args += ["-annotate", "+%d+0" % (i * cw), c]
+    strip = magick_gray(args, n * cw * ch)
+    if strip is None:
+        return None
+    tiles = []
+    for i in range(n):
+        v = ((i + 1) / n) ** ASCII_GAMMA
+        rows = []
+        for y in range(ch):
+            row = strip[y * n * cw + i * cw:y * n * cw + (i + 1) * cw]
+            rows.append(bytes(min(255, int(v * (ASCII_GROUND * 255 + (1 - ASCII_GROUND) * ink)))
+                              for ink in row))
+        tiles.append(rows)
+    return tiles
+
+
 def raster_wallpaper(src, r, size):
-    """Duotone of `src` from the ground to the accent through the deep tone, with a scanline
-    every third row. Made once per wallpaper, palette and output size, so showing it costs the
-    compositor nothing beyond any still."""
+    """`src` as ASCII art in the raster palette, as on the reference: Gallant glyphs on a cell
+    grid, ground to accent through the deep tone. Made once per wallpaper, palette and output
+    size, so showing it costs the compositor nothing beyond any still."""
     out = os.path.join(CACHE, "mugen-shell", "wallp", "raster.png")
-    key = json.dumps([src, os.path.getmtime(src), r["background"], r["deep"], r["accent"], size])
+    w, h = size
+    ch = max(8, round(h / ASCII_ROWS))
+    cw = max(4, round(ch * 12 / 22))      # Gallant's cell is 12 x 22
+    cols, rows = w // cw, h // ch
+    key = json.dumps([src, os.path.getmtime(src), r["background"], r["deep"], r["accent"], size,
+                      ASCII_RAMP, ASCII_GAMMA, ASCII_GROUND, ASCII_BOLD, ASCII_CONTRAST, cw, ch])
     try:
         with open(out + ".key") as f:
             if f.read() == key and os.path.exists(out):
                 return out
     except OSError:
         pass
-    w, h = size
+    # Brightness per cell: cover the output, then average each cell's area.
+    lum = magick_gray([src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
+                       "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
+                       "-sigmoidal-contrast", ASCII_CONTRAST, "-filter", "Box", "-resize", "%dx%d!" % (cols, rows)], cols * rows)
+    tiles = ascii_tiles(cw, ch)
+    if lum is None or tiles is None:
+        return None
+    n = len(ASCII_RAMP)
+    pic = bytearray()
+    for cy in range(rows):
+        levels = [tiles[min(n - 1, v * n // 256)] for v in lum[cy * cols:(cy + 1) * cols]]
+        for y in range(ch):
+            pic += b"".join(t[y] for t in levels)
     g, d, a = (r[k][:7] for k in ("background", "deep", "accent"))
     tmp = out + ".tmp.png"
-    cmd = ["magick", src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
-           "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
+    cmd = ["magick", "-size", "%dx%d" % (cols * cw, rows * ch), "-depth", "8", "gray:-",
+           "-background", "black", "-gravity", "center", "-extent", "%dx%d" % (w, h),
            "(", "-size", "1x128", "gradient:%s-%s" % (g, d), "-size", "1x128",
-           "gradient:%s-%s" % (d, a), "-append", ")", "-clut",
-           "(", "-size", "1x3", "xc:white", "xc:white", "xc:gray58", "-append",
-           "-write", "mpr:scan", "+delete", "-size", "%dx%d" % (w, h), "tile:mpr:scan", ")",
-           "-compose", "Multiply", "-composite", "-depth", "8", tmp]
+           "gradient:%s-%s" % (d, a), "-append", ")", "-clut", "-depth", "8", tmp]
     try:
-        subprocess.run(cmd, check=True, timeout=60, capture_output=True)
+        subprocess.run(cmd, input=bytes(pic), check=True, timeout=60, capture_output=True)
     except (OSError, subprocess.SubprocessError):
         return None
     os.replace(tmp, out)
     atomic_write(out + ".key", key)
     return out
+
+
+def shader_opts(r):
+    """glsl-shader-opts for assets/shaders/raster-wallpaper.glsl."""
+    out = []
+    for name in ("background", "deep", "accent"):
+        red, green, blue, _ = rgba(r[name])
+        key = "ground" if name == "background" else name
+        out += ["%s_r=%.4f" % (key, red), "%s_g=%.4f" % (key, green), "%s_b=%.4f" % (key, blue)]
+    return ",".join(out)
+
+
+def retint_video(r):
+    """A running video wallpaper takes the new palette through mpv's IPC, without a restart."""
+    sock = os.path.join(CACHE, "mugen-shell", "wallp", "mpvpaper.sock")
+    if not os.path.exists(sock):
+        return
+    import socket
+    msg = json.dumps({"command": ["set_property", "glsl-shader-opts", shader_opts(r)]}) + "\n"
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
+            c.settimeout(1)
+            c.connect(sock)
+            c.sendall(msg.encode())
+    except OSError:
+        pass
 
 
 def write_wallpaper(r):
@@ -832,6 +944,7 @@ def write_wallpaper(r):
     if not in_lilith() or not src or not os.path.isfile(src):
         return None
     if src.lower().endswith(VIDEO_SUFFIXES):
+        retint_video(r)
         lilithctl("wallpaper", "none")
         return "wallpaper: video, canvas wallpaper off"
     out = raster_wallpaper(src, r, output_size())
@@ -843,6 +956,24 @@ def write_wallpaper(r):
 def main():
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"),
                          "mugen-shell", "app-theme.json")
+    # wallpaper-opts.sh, under Lilith: show a still (or a video's bridge frame) at once, rendered
+    # with the palette last exported; the export re-renders it if the new wallpaper moves the hue.
+    if len(sys.argv) == 3 and sys.argv[1] in ("--raster-wallpaper", "--mpv-shader-opts"):
+        try:
+            with open(cache) as f:
+                r = json.load(f).get("raster")
+        except (OSError, ValueError):
+            r = None
+        if not isinstance(r, dict):
+            return 1
+        if sys.argv[1] == "--mpv-shader-opts":
+            print(shader_opts(r))
+            return 0
+        out = raster_wallpaper(sys.argv[2], r, output_size())
+        if not out:
+            return 1
+        lilithctl("wallpaper", out)
+        return 0
     if len(sys.argv) == 2 and sys.argv[1] == "--reapply":
         with open(cache) as f:
             raw = f.read()
@@ -866,6 +997,7 @@ def main():
     if isinstance(t.get("raster"), dict):
         write_lilith(t["raster"])
         write_foot(t["raster"])
+        write_cava(t["raster"])
         msg = write_wallpaper(t["raster"])
         if msg:
             print(msg)
