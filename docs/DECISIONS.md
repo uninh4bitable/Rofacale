@@ -165,3 +165,11 @@ A grab uses the same mapping outside the buffer. X11 menus use the offset from t
 X root position, which can differ from its current position on the canvas. Independent
 override-redirect windows and fullscreen clients retain native coordinates.
 Regression checks are in `scripts/lilith/test-canvas.sh` and `scripts/lilith/test-fullscreen.sh`.
+
+### D22 — Lilith resolves contacts during window inertia (2026-12-13)
+Patch 0030 sweeps managed windows in canvas coordinates after a throw. All windows share
+the exponential decay clock, so each flight is linear in integrated time. The first contact
+transfers normal momentum according to window area. Touching chains settle together and
+stationary monitors skip the solver. Existing overlaps, pointer grabs, magnetic resizing
+and camera motion retain their own semantics. Non-floating and sticky X11 windows stay
+fixed on impact. Run `scripts/lilith/test-inertia.sh` to exercise the solver without a display.
