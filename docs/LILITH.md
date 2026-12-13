@@ -105,6 +105,7 @@ compositor at start-up and comes back in the glass look; scripts take the Hyprla
 | Super+=/-, scroll on empty canvas | zoom |
 | Super+Shift+Z, Super+Home | zoom to fit all windows, canvas home |
 | drag on empty canvas, Super+Shift+arrows | pan (with inertia) |
+| Super+drag a window, Super+Ctrl+drag | move it, pushing what is in its way (D23); move it over the others |
 | Super+1…9 / Super+Shift+1…9 / Super+Ctrl+1…9 | go to / save / delete canvas bookmark N |
 | Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
@@ -116,7 +117,8 @@ New windows open in the middle of the view at their own size (`spawninteractive 
 0005). Upstream Lilith instead keeps every new window hidden, with a crosshair cursor, until a
 region is drawn for it on the canvas, which reads as a frozen desktop to anyone not expecting it.
 To get that back, set `spawninteractive = 1` in `compositor/lilith/config/config_appearance.h`
-and rebuild (`scripts/lilith/build.sh lilith`).
+and rebuild (`scripts/lilith/build.sh lilith`). A window that opens over others keeps its place
+and pushes them out of its way (patch 0031); `inertiaevict 0` in `config_animation.h` turns that off.
 
 ## One canvas, bookmarks and the bar
 

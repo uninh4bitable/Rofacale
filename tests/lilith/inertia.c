@@ -175,6 +175,374 @@ translated(void)
 	compare(a, ref, N(a));
 }
 
+static Glide
+fixed(double x, double y, double w, double h)
+{
+	Glide g = box(x, y, w, h, 0, 0);
+	g.mass = 0;
+	return g;
+}
+
+static double
+right(const Glide *g)
+{
+	return g->axis[0].p + g->axis[0].size;
+}
+
+/* What the compositor does on a pointer event: shove, then put the held
+ * window exactly where the pointer says, whatever stopped it in the sweep. */
+static bool
+hold(Glide *a, size_t n, size_t h, double x, double y, double ux, double uy)
+{
+	Glide orig[16];
+	bool moved;
+
+	assert(n <= N(orig));
+	moved = glide_shove(a, orig, n, h, x - a[h].axis[0].p, y - a[h].axis[1].p, ux, uy);
+	a[h].axis[0].p = x;
+	a[h].axis[1].p = y;
+	return moved;
+}
+
+/* Only pairs that did not overlap at the start may overlap at the end. */
+static void
+no_new_overlap(const Glide *before, const Glide *after, size_t n, size_t skip)
+{
+	for (size_t i = 0; i < n; i++)
+		for (size_t j = i + 1; j < n; j++)
+			if (i != skip && j != skip && !glide_overlap(&before[i], &before[j]))
+				assert(glide_overlap(&after[i], &after[j]) < 1e-6);
+}
+
+static void
+shove(void)
+{
+	Glide o[8];
+	/* A slow push moves the neighbour exactly as far as the pusher reaches into it,
+	 * at the pusher's speed, and keeps its own sideways glide. */
+	Glide a[] = {box(0, 0, 100, 100, 0, 0), box(110, 0, 50, 100, 0, 77)};
+	assert(hold(a, 2, 0, 30, 0, 45, 0));
+	CLOSE(a[1].axis[0].p, 130);
+	CLOSE(a[1].axis[1].p, 0);
+	CLOSE(a[1].axis[0].v, 45);
+	CLOSE(a[1].axis[1].v, 77);
+	/* Moving away, holding still or along the contact pushes nothing. */
+	assert(!hold(a, 2, 0, 0, 0, -45, 0));
+	assert(!hold(a, 2, 0, 0, 0, 0, 0));
+	assert(!hold(a, 2, 0, 30, 0, 45, 0));
+	assert(hold(a, 2, 0, 40, 0, 45, 0));
+	assert(!hold(a, 2, 0, 40, 40, 0, 300));
+	CLOSE(a[1].axis[0].p, 140);
+	CLOSE(a[1].axis[1].p, 0);
+
+	/* A faster neighbour keeps its speed. One coming back is turned around
+	 * at most to the pusher's speed, and never pushed back into it. */
+	Glide b[] = {box(0, 0, 100, 100, 0, 0), box(100, 0, 50, 100, 900, 0)};
+	assert(hold(b, 2, 0, 10, 0, 300, 0));
+	CLOSE(b[1].axis[0].v, 900);
+	b[1].axis[0].v = -300;
+	assert(hold(b, 2, 0, 20, 0, 120, 0));
+	CLOSE(b[1].axis[0].v, 120);
+	b[1].axis[0].v = -300;
+	assert(hold(b, 2, 0, 30, 0, -50, 0));
+	CLOSE(b[1].axis[0].v, 0);
+
+	/* A thin window crossed in a single event is carried, not tunnelled. */
+	Glide c[] = {box(0, 0, 100, 100, 0, 0), box(150, 30, 2, 40, 0, 0)};
+	assert(hold(c, 2, 0, 500, 0, 2400, 0));
+	CLOSE(c[1].axis[0].p, 600);
+	assert(!glide_overlap(&c[0], &c[1]));
+
+	/* A chain closes up behind the pusher and stops where the push ends. */
+	Glide d[] = {
+		box(0, 0, 100, 100, 0, 0), box(105, 0, 50, 100, 0, 0),
+		box(160, -20, 50, 100, 0, 0), box(300, 0, 50, 100, 0, 0),
+	};
+	Glide before[N(d)];
+	for (size_t i = 0; i < N(d); i++)
+		before[i] = d[i];
+	assert(hold(d, N(d), 0, 100, 0, 600, 0));
+	CLOSE(d[1].axis[0].p, 200);
+	CLOSE(d[2].axis[0].p, 250);
+	CLOSE(d[3].axis[0].p, 300);
+	CLOSE(d[3].axis[0].v, 0);
+	CLOSE(d[2].axis[0].v, 600);
+	no_new_overlap(before, d, N(d), N(d));
+
+	/* Against a fixed window the row stops and the pointer still wins:
+	 * the held window overlaps instead of moving the fixed one. */
+	Glide e[] = {box(0, 0, 100, 100, 0, 0), box(110, 0, 50, 100, 0, 0), fixed(170, 0, 10, 100)};
+	assert(hold(e, 3, 0, 100, 0, 600, 0));
+	CLOSE(e[1].axis[0].p, 120);
+	CLOSE(e[2].axis[0].p, 170);
+	/* The next frame settles the press against the fixed window. */
+	e[0].mass = 0;
+	glide_step(e, 3, 1.0 / 60, 0.4, 20);
+	CLOSE(e[1].axis[0].p, 120);
+	CLOSE(e[1].axis[0].v, 0);
+	/* That overlap is now pre-existing: further moves leave it alone. */
+	assert(!hold(e, 3, 0, 110, 0, 600, 0));
+	CLOSE(e[1].axis[0].p, 120);
+
+	/* A window already under the held one stays there. */
+	Glide f[] = {box(0, 0, 100, 100, 0, 0), box(50, 50, 100, 100, 0, 0)};
+	assert(!hold(f, 2, 0, 20, 0, 300, 0));
+	CLOSE(f[1].axis[0].p, 50);
+
+	/* Sliding past a corner: the neighbour moves only while it is touched,
+	 * within one sub-step. In contact from x 105 until the held window's top
+	 * passes y 10, it would stop at 110 exactly. */
+	Glide g[] = {box(0, 0, 100, 100, 0, 0), box(105, -60, 50, 70, 0, 0)};
+	assert(hold(g, 2, 0, 20, 20, 200, 200));
+	assert(g[1].axis[0].p >= 110 - 1e-9 && g[1].axis[0].p <= 110 + GLIDE_SHOVE_STEP);
+	CLOSE(g[1].axis[1].p, -60);
+
+	/* Diagonal pushes move a neighbour along the contact normal only. */
+	Glide h[] = {box(0, 0, 100, 100, 0, 0), box(104, 40, 50, 50, 0, 0)};
+	assert(hold(h, 2, 0, 24, 16, 300, 200));
+	CLOSE(h[1].axis[0].p, 124);
+	CLOSE(h[1].axis[1].p, 40);
+	CLOSE(h[1].axis[0].v, 300);
+	CLOSE(h[1].axis[1].v, 0);
+	(void)o;
+}
+
+static void
+shove_events(void)
+{
+	/* One large event and many small ones end in the same place. */
+	Glide one[] = {box(0, 0, 100, 100, 0, 0), box(130, 10, 40, 60, 0, 0), box(190, 0, 30, 100, 0, 0)};
+	Glide many[N(one)];
+	for (size_t i = 0; i < N(one); i++)
+		many[i] = one[i];
+	assert(hold(one, N(one), 0, 160, 0, 900, 0));
+	for (int x = 1; x <= 160; x++)
+		hold(many, N(many), 0, x, 0, 900, 0);
+	compare(one, many, N(one));
+	CLOSE(one[1].axis[0].p, 260);
+	CLOSE(one[2].axis[0].p, 300);
+
+	/* Rubbing back and forth never builds up speed. */
+	Glide r[] = {box(0, 0, 100, 100, 0, 0), box(100, 0, 50, 50, 0, 0)};
+	for (int i = 0; i < 200; i++) {
+		hold(r, 2, 0, r[0].axis[0].p + 3, 0, 300, 0);
+		assert(fabs(r[1].axis[0].v) <= 300 + 1e-9);
+		r[0].mass = 0;
+		glide_step(r, 2, 0.001, 0.4, 20);
+		r[0].mass = 100 * 100;
+		hold(r, 2, 0, r[0].axis[0].p - 2, 0, -300, 0);
+		assert(fabs(r[1].axis[0].v) <= 300 + 1e-9);
+		assert(r[0].axis[0].p + 100 <= r[1].axis[0].p + 1e-9);
+	}
+
+	/* Far from the origin the result is the same, to rounding. */
+	Glide near[] = {box(0, 0, 100, 100, 0, 0), box(110, 30, 50, 40, 0, 0)};
+	Glide far[] = {box(-4e6, 3e6, 100, 100, 0, 0), box(-4e6 + 110, 3e6 + 30, 50, 40, 0, 0)};
+	hold(near, 2, 0, 37, 11, 500, 150);
+	hold(far, 2, 0, -4e6 + 37, 3e6 + 11, 500, 150);
+	assert(fabs(far[1].axis[0].p + 4e6 - near[1].axis[0].p) < 1e-6);
+	assert(fabs(far[1].axis[1].p - 3e6 - near[1].axis[1].p) < 1e-6);
+
+	/* Dialogs and shell windows are ghosts: the held window passes over them. */
+	Glide g[] = {box(0, 0, 100, 100, 0, 0), box(120, 0, 50, 50, 0, 0)};
+	g[1].ghost = true;
+	assert(!hold(g, 2, 0, 80, 0, 600, 0));
+	CLOSE(g[1].axis[0].p, 120);
+}
+
+static void
+run_to_rest(Glide *a, size_t n, int hz)
+{
+	for (int frame = 0; frame < 30 * hz; frame++)
+		if (!glide_step(a, n, 1.0 / hz, 0.4, 20))
+			return;
+	assert(!"never came to rest");
+}
+
+static void
+driven(void)
+{
+	int rates[] = {60, 30, 75, 144, 240};
+	Glide ref[3];
+	for (size_t r = 0; r < N(rates); r++) {
+		/* A driven body covers exactly L at v0 = L / tau + cutoff and carries
+		 * a row along at its own speed, without a bounce. */
+		Glide a[] = {
+			box(0, 0, 100, 100, 300 / 0.4 + 20, 0),
+			box(150, 20, 100, 60, 0, 0), box(260, -30, 100, 60, 0, 0),
+		};
+		a[0].driven = true;
+		run_to_rest(a, N(a), rates[r]);
+		CLOSE(a[0].axis[0].p, 300);
+		CLOSE(a[1].axis[0].p, 400);
+		CLOSE(a[2].axis[0].p, 500);
+		CLOSE(energy(a, N(a)), 0);
+		if (r == 0) {
+			for (size_t i = 0; i < N(a); i++)
+				ref[i] = a[i];
+		} else
+			compare(a, ref, N(a));
+	}
+	/* Irregular frame lengths agree with a single run to rest. */
+	Glide x[] = {box(0, 0, 100, 100, 0, 640), box(30, 150, 60, 60, 0, 0), box(-50, 240, 90, 40, 0, -100)};
+	Glide y[N(x)];
+	double steps[] = {0.006, 0.033, 0.002, 0.017, 0.042, 0.1, 0.25};
+	x[0].driven = true;
+	for (size_t i = 0; i < N(x); i++)
+		y[i] = x[i];
+	glide_step(x, N(x), INFINITY, 0.4, 20);
+	for (int i = 0; i < 40; i++)
+		glide_step(y, N(y), steps[i % N(steps)], 0.4, 20);
+	compare(x, y, N(x));
+
+	/* A fixed window stops a driven body, and its receivers never pass it. */
+	Glide w[] = {box(0, 0, 100, 100, 1000, 0), box(120, 0, 30, 100, 0, 0), fixed(250, -100, 20, 300)};
+	w[0].driven = true;
+	glide_step(w, 3, INFINITY, 0.4, 20);
+	CLOSE(w[1].axis[0].p, 220);
+	CLOSE(w[0].axis[0].p, 120);
+
+	/* Driven bodies meeting head-on stop; one catching up carries the other. */
+	Glide h[] = {box(0, 0, 100, 100, 800, 0), box(150, 0, 100, 100, -800, 0)};
+	h[0].driven = h[1].driven = true;
+	glide_step(h, 2, INFINITY, 0.4, 20);
+	CLOSE(right(&h[0]), h[1].axis[0].p);
+	CLOSE(h[0].axis[0].p, 25);
+	Glide c[] = {box(0, 0, 100, 100, 900, 0), box(110, 0, 100, 100, 100, 0)};
+	c[0].driven = c[1].driven = true;
+	glide_step(c, 2, INFINITY, 0.4, 20);
+	CLOSE(right(&c[0]), c[1].axis[0].p);
+	CLOSE(c[0].axis[0].p, (900 - 20) * 0.4);
+
+	/* A ghost neither stops nor is moved by anything. */
+	Glide g[] = {box(0, 0, 100, 100, 500, 0), box(150, 0, 100, 100, 0, 0)};
+	g[0].driven = true;
+	g[1].ghost = true;
+	glide_step(g, 2, INFINITY, 0.4, 20);
+	CLOSE(g[0].axis[0].p, (500 - 20) * 0.4);
+	CLOSE(g[1].axis[0].p, 150);
+}
+
+/* Plan every overlapped body, run to rest, then check s kept its place and is clear. */
+static void
+evict_all(Glide *a, size_t n, size_t s)
+{
+	Glide tmp[16], before[16];
+
+	for (size_t i = 0; i < n; i++)
+		before[i] = a[i];
+	for (size_t i = 0; i < n; i++)
+		glide_evict(a, tmp, n, i, s, 0.4, 20);
+	run_to_rest(a, n, 144);
+	CLOSE(a[s].axis[0].p, before[s].axis[0].p);
+	CLOSE(a[s].axis[1].p, before[s].axis[1].p);
+	no_new_overlap(before, a, n, s);
+}
+
+static void
+evict(void)
+{
+	Glide tmp[8];
+	/* Partial overlap leaves through the nearer side, by exactly the overlap. */
+	Glide a[] = {box(0, 0, 200, 200, 0, 0), box(150, 40, 100, 100, 0, 0)};
+	assert(!glide_evict(a, tmp, 2, 0, 0, 0.4, 20));
+	assert(glide_evict(a, tmp, 2, 1, 0, 0.4, 20));
+	CLOSE(a[1].axis[0].v, 50 / 0.4 + 20);
+	CLOSE(a[1].axis[1].v, 0);
+	run_to_rest(a, 2, 60);
+	CLOSE(a[1].axis[0].p, 200);
+	CLOSE(a[1].axis[1].p, 40);
+
+	/* Coincident centres resolve the same way every time: the shorter axis,
+	 * then +x before -x and +y before -y. */
+	Glide b[] = {box(0, 0, 300, 200, 0, 0), box(0, 0, 300, 200, 0, 0)};
+	assert(glide_evict(b, tmp, 2, 1, 0, 0.4, 20));
+	CLOSE(b[1].axis[1].v, 200 / 0.4 + 20);
+	Glide b2[] = {box(0, 0, 200, 200, 0, 0), box(80, 80, 40, 40, 0, 0)};
+	assert(glide_evict(b2, tmp, 2, 1, 0, 0.4, 20));
+	CLOSE(b2[1].axis[0].v, 120 / 0.4 + 20);
+	evict_all(b2, 2, 0);
+	CLOSE(b2[1].axis[0].p, 200);
+
+	/* A large window behind the near side makes the longer free exit cheaper. */
+	Glide c[] = {box(0, 0, 200, 200, 0, 0), box(150, 50, 100, 100, 0, 0), box(255, -100, 400, 400, 0, 0)};
+	assert(glide_evict(c, tmp, 3, 1, 0, 0.4, 20));
+	assert(c[1].axis[0].v == 0 && c[1].axis[1].v > 0);
+	evict_all(c, 3, 0);
+	CLOSE(c[2].axis[0].p, 255);
+
+	/* With room, the near side still wins and the neighbour is carried along. */
+	Glide d[] = {box(0, 0, 200, 200, 0, 0), box(150, 50, 100, 100, 0, 0), box(255, 60, 40, 40, 0, 0)};
+	evict_all(d, 3, 0);
+	CLOSE(d[1].axis[0].p, 200);
+	CLOSE(d[2].axis[0].p, 300);
+
+	/* A fixed window rules out the side it blocks. */
+	Glide e[] = {box(0, 0, 200, 200, 0, 0), box(150, 40, 100, 100, 0, 0), fixed(250, -500, 10, 1000)};
+	assert(glide_evict(e, tmp, 3, 1, 0, 0.4, 20));
+	assert(e[1].axis[0].v == 0);
+	evict_all(e, 3, 0);
+
+	/* Boxed in by fixed windows, nothing moves at all. */
+	Glide f[] = {
+		box(0, 0, 200, 200, 0, 0), box(150, 40, 100, 100, 0, 0),
+		fixed(250, -500, 10, 1000), fixed(-500, 140, 1000, 10), fixed(-500, 30, 1000, 10),
+		fixed(-60, -500, 10, 1000),
+	};
+	assert(!glide_evict(f, tmp, N(f), 1, 0, 0.4, 20));
+	assert(f[1].axis[0].v == 0 && f[1].axis[1].v == 0);
+
+	/* A window already leaving keeps its course and only speeds up. */
+	Glide g[] = {box(0, 0, 200, 200, 0, 0), box(150, 40, 100, 100, 0, 60)};
+	g[1].driven = true;
+	assert(glide_evict(g, tmp, 2, 1, 0, 0.4, 20));
+	CLOSE(g[1].axis[1].v, 160 / 0.4 + 20);
+	CLOSE(g[1].axis[0].v, 0);
+
+	/* Ghosts are neither sent away nor in the way. */
+	Glide h[] = {box(0, 0, 200, 200, 0, 0), box(150, 40, 100, 100, 0, 0)};
+	h[1].ghost = true;
+	assert(!glide_evict(h, tmp, 2, 1, 0, 0.4, 20));
+
+	/* Several windows under a new one, a chain beyond them, and a second
+	 * window opening over the first one while everything is still moving. */
+	Glide s[] = {
+		box(400, 300, 600, 400, 0, 0), box(350, 250, 300, 200, 0, 0), box(700, 500, 400, 300, 0, 0),
+		box(380, 620, 250, 150, 0, 0), box(1110, 520, 200, 200, 0, 0), box(-400, 280, 300, 300, 0, 0),
+	};
+	evict_all(s, N(s), 0);
+	for (size_t i = 1; i < N(s); i++)
+		assert(glide_overlap(&s[0], &s[i]) < 1e-6);
+	Glide t[] = {
+		box(0, 0, 300, 200, 0, 0), box(250, 0, 200, 200, 0, 0), box(0, 0, 300, 200, 0, 0),
+	};
+	Glide tb[N(t)];
+	for (size_t i = 0; i < N(t); i++)
+		tb[i] = t[i];
+	glide_evict(t, tmp, 2, 1, 0, 0.4, 20);
+	glide_step(t, 2, 0.05, 0.4, 20);
+	for (size_t i = 0; i < 3; i++)
+		glide_evict(t, tmp, 3, i, 2, 0.4, 20);
+	run_to_rest(t, 3, 60);
+	CLOSE(t[2].axis[0].p, 0);
+	assert(glide_overlap(&t[0], &t[2]) < 1e-6 && glide_overlap(&t[1], &t[2]) < 1e-6);
+	no_new_overlap(tb, t, 3, 2);
+
+	/* The second window must not send the first one onto the window still
+	 * leaving it: that pair overlaps, so no sweep would keep them apart. */
+	Glide u[] = {box(0, 0, 420, 320, 0, 0), box(50, 20, 400, 300, 0, 0), box(0, 0, 420, 320, 0, 0)};
+	glide_evict(u, tmp, 2, 1, 0, 0.4, 20);
+	CLOSE(u[1].axis[1].v, 300 / 0.4 + 20);
+	glide_step(u, 2, 0.05, 0.4, 20);
+	assert(glide_overlap(&u[0], &u[1]) > 0);
+	for (size_t i = 0; i < 2; i++)
+		glide_evict(u, tmp, 3, i, 2, 0.4, 20);
+	assert(u[0].axis[1].v < 0);
+	run_to_rest(u, 3, 60);
+	assert(glide_overlap(&u[0], &u[1]) < 1e-6);
+	assert(glide_overlap(&u[0], &u[2]) < 1e-6 && glide_overlap(&u[1], &u[2]) < 1e-6);
+}
+
 int
 main(void)
 {
@@ -184,5 +552,11 @@ main(void)
 	contacts();
 	translated();
 	puts("PASS inertial window collisions");
+	shove();
+	shove_events();
+	puts("PASS drag shoves");
+	driven();
+	evict();
+	puts("PASS spawn evictions");
 	return 0;
 }

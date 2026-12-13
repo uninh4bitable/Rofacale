@@ -31,6 +31,9 @@ static int animations = 1;
 #define inertiaminspeed   20  /* speed (px/s) below which the glide stops */
 #define inertiawindowms   100  /* only pointer samples from the last N ms are used to estimate the release velocity */
 #define inertiastalems    100  /* no glide if the pointer was idle for this many ms before release */
+#define inertiashove      1  /* 1 = a Super+dragged window pushes the windows in its way (Super+Ctrl+drag never does) */
+#define inertiaevict      1  /* 1 = a new window pushes the windows it opens over out of its way */
+#define inertiaghostappid "org.quickshell"  /* app id of shell windows: like dialogs, they never collide */
 
 /* --- Canvas panning (homecanvas, movecanvas, centering windows, ...) --- */
 #define animatecanvas animations  /* 1 = animate canvas movement, 0 = jump instantly */

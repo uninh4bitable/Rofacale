@@ -146,7 +146,8 @@ static const Key keys[] = {
  * Targets: ClkClient = window, ClkRoot = empty canvas, ClkTagBar = tag buttons,
  * ClkStatus = status area of the bar. SCROLL_UP/SCROLL_DOWN are the scroll wheel. */
 static const Button buttons[] = {
-	{ ClkClient, MODKEY, BTN_LEFT,   moveresize,     {.ui = CurMove} },  /* Super+left drag on a window: move it */
+	{ ClkClient, MODKEY, BTN_LEFT,   moveresize,     {.ui = CurMove} },  /* Super+left drag on a window: move it, pushing the windows in its way */
+	{ ClkClient, MODKEY|WLR_MODIFIER_CTRL, BTN_LEFT, moveover, {.ui = CurMove} },  /* Super+Ctrl+left drag on a window: move it over the others */
 	{ ClkClient, MODKEY, BTN_RIGHT,  moveresize,     {.ui = CurResize} },  /* Super+right drag on a window: resize it */
 	{ ClkClient, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on a window: pan the canvas */
 	{ ClkRoot, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on empty canvas: pan the canvas */

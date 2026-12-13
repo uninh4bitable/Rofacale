@@ -173,3 +173,15 @@ transfers normal momentum according to window area. Touching chains settle toget
 stationary monitors skip the solver. Existing overlaps, pointer grabs, magnetic resizing
 and camera motion retain their own semantics. Non-floating and sticky X11 windows stay
 fixed on impact. Run `scripts/lilith/test-inertia.sh` to exercise the solver without a display.
+
+### D23 — Held and new windows push the others through the same solver (2026-12-13)
+Patch 0031 extends the 0030 solver rather than adding a second one. A Super-dragged window
+is a driven body: each motion event sweeps its path without friction, and what it meets
+moves with it, at most at the smoothed velocity a release would measure. Contacts with a
+driven body are inelastic, so a push neither bounces nor builds up speed. Super+Ctrl+drag
+passes over windows. On its first placement only, a new toplevel keeps its box, and each
+window it covers glides out through the side planned on a copy of the scene: the side that
+frees it, adds no overlap and sweeps the least area. The plan ignores the camera, so zoom
+and position cannot change it; coincident windows leave along the shorter axis. Dialogs
+with a parent and shell windows never collide. `scripts/lilith/test-physics.sh` checks both
+in the headless sandbox.
