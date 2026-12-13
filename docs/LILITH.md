@@ -30,7 +30,7 @@ make native && make native-install APPLY=1   # lilithctl, mugen-display with gam
 
 `scripts/lilith/build.sh rollback` puts the previous compositor binary back. Build dependencies are
 in `packages/packages.tsv` (section "Lilith session"); `xdg-desktop-portal-wlr` is needed for
-screenshots and screen sharing in other apps and is not installed yet.
+screenshots and screen sharing in other apps.
 
 ## Start Lilith
 
@@ -240,6 +240,10 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   colours foot started with.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
+  Patch 0028 enables `ext-image-copy-capture-v1` for monitors. With only legacy screencopy,
+  [portal 0.8.4 can freeze after one frame](https://github.com/emersion/xdg-desktop-portal-wlr/pull/399).
+  To test, share an animated window on the monitor and check for motion on the receiving end.
+  A successful portal session or a static preview alone cannot verify continuous capture.
 - Fixed (2026-12-12): the compositor crashed (SIGSEGV in `popup_zoom_commit`) when a window's
   menu or tooltip was closed while zoomed in or out: Lilith freed its record of the popup only
   with the popup's surface, which a client (Zen) may keep. Patch 0010; reproduced
