@@ -148,6 +148,33 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
 - Installed with the user's OK (`lilith.prev` = 4acbf28+15). Pending after login: check in a
   real game (Sober) and XWayland. Rollback: `scripts/lilith/build.sh rollback`, then re-login.
 
+### lilith-gaming — fullscreen and gaming (patches 0017–0026), 2026-12-12 — installed, active from the next Lilith login
+(owner: claude; Astra wrote 0017–0019 and reviewed the series three times.) Committed on this branch.
+- Input lag on the iGPU: the installed build re-commits a frame on every flip, so a flip is
+  always pending and each game frame waits one extra refresh (+6.9 ms at 144 Hz). Sandbox,
+  40 fps fullscreen client, commit→present: installed 8.1 ms mean / p90 14.4 → 1.15 / 1.5.
+  0017 submits only when the scene changed (idle: 2 commits in 2 s).
+- Live log: ~500 `Atomic commit failed: EBUSY` a minute in normal use (browser, video), each a
+  dropped frame. Root cause in i915 unproven (needs drm.debug, root). 0023 retries after 1 ms,
+  then one refresh, then waits for damage.
+- 0018 scan-out report and native fullscreen geometry; 0019 wp_tearing_control (async flips only
+  while the client is scanned out directly); 0020 windowed confine/warp through the camera.
+- X11: 0021/0024/0026 fullscreen requested before map survives (wlroots 0.19 rewrites
+  _NET_WM_STATE at MapNotify; read on map_request over a threaded, 50 ms-bounded, XFixes-
+  TERMINATE connection); override-redirect grabs confine; lazy Xwayland still exits.
+- 0022/0025: Super+Tab from a fullscreen game (Plasma-like: fullscreen sits above only while it
+  is focustop; D19), nothing constrained or hit-tested below the lock screen, OR geometry follows
+  set_geometry, popup-correct confine, retry/tearing backoff, Wayland-only build compiles.
+- Shell (not deployed yet): critical notifications pass fullscreen suppression; sound follows.
+- Tests: `scripts/lilith/test-fullscreen.sh PREFIX` T1–T12 all pass (headless; clients kill by
+  pid only). Clients: plock (`PLOCK_LAT`, `PLOCK_TEAR`), vinput (`key super+tab`), xgrab.
+- Not verified: real DRM (scan-out, async flips on i915, EBUSY rate), a real game, VRR (panel
+  EDID has fixed 144/60 Hz modes only: not applicable). The cycle-3 fixes (0026) are tested,
+  not re-reviewed (review limit reached).
+- Installed with the user's OK (`lilith.prev` = 4acbf28+16). Rollback: `scripts/lilith/build.sh
+  rollback`, then re-login. Next, after re-login: play on the iGPU and dGPU, then `lilithctl
+  debug` mon `commit_failures`/`direct_scanout`/`tearing`; count EBUSY in the session log.
+
 ## Next steps
 
 1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.
