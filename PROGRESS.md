@@ -176,18 +176,19 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   for the display GPU's own; `lilithctl scanout native|on|off` switches at runtime (D19).
   Sandbox: NVIDIA vkcube foreign=1 composited, Intel foreign=0, pacing 16.2 ms, T1–T12 pass.
 - 0027 live: judder unchanged, also with all scan-out off (`WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`
-  in the host-only `~/.config/lilith/session.local`, a diagnostic to remove once settled). Live
+  in the host-only `~/.config/lilith/session.local`; removed again 2026-12-12). Live
   loop never stalled (>5 ms). `__NV_DISABLE_EXPLICIT_SYNC=1` made mouse look fluid (user), with
   a residual unevenness. Cause: wlroots applies explicit-sync commits on submission (D20); every
   NVIDIA commit arrives submitted, unsignalled. Fix: `compositor/wlroots/patches/0001` (sandbox:
   heavy NVIDIA client gets a new frame on 223–243 of 240 refreshes vs 176–213; T1–T12 pass).
-- Not verified: the wlroots patch live; async flips on i915. VRR not applicable (panel EDID:
+- Verified live 2026-12-12 (user, 30+ min on the dGPU): mouse look fluid without the env var;
+  rare, near-imperceptible hitches left (likely 62–80 fps held 2 or 3 refreshes at a fixed
+  144 Hz). Not verified: async flips on i915. VRR not applicable (panel EDID:
   fixed 144/60 Hz). 0026, 0027 and the wlroots patch are tested, not reviewed.
 - Installed with the user's OK: Lilith 4acbf28+27 (`lilith.prev` = +26; `build.sh rollback`)
   and the patched wlroots (previous one kept as `lib/libwlroots-0.19.so.prev`; rollback: copy it
-  back). Both take effect at the next login. Next: NVIDIA game without
-  `__NV_DISABLE_EXPLICIT_SYNC`; if smooth, drop the session.local scan-out line; if a residual
-  unevenness stays, measure pacing (62–80 fps on a fixed 144 Hz panel). Handoff:
+  back). Live since the 22:54 login; the scan-out diagnostic is gone from the next login.
+  Handoff:
   `local/handoff/lilith-nvidia-judder.md` (gitignored, this host).
 
 ## Next steps
