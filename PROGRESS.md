@@ -191,7 +191,7 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   Handoff:
   `local/handoff/lilith-nvidia-judder.md` (gitignored, this host).
 
-### Canvas capture, projection and window physics (patches 0028–0033), 2026-12-13 — 0032 installed and live; 0033 built and tested, not installed
+### Canvas capture, projection and window physics (patches 0028–0033), 2026-12-13 — 0033 installed, active from the next Lilith login
 (owner: claude; Astra wrote 0030 and the collision handoff; 0028–0029 predate it.) Committed on
 this branch.
 - 0028: monitors offer ext-image-copy-capture (portal-wlr 0.8.4 froze after one frame on legacy
@@ -223,7 +223,9 @@ this branch.
   push speed (suspected, not reproduced; release throws share it).
 - 0033 (series 0001–0033 through `build.sh`, scratch prefix): solver tests with 9/9 mutations
   caught, the 20 physics runs, `monitors`, `region` (×3), canvas and fullscreen all pass.
-  Not installed: waits for the user's OK.
+- Installed with the user's OK 2026-12-13 19:51: Lilith 4acbf28+33 (`lilith.prev` = +32, +31
+  kept as `lilith.prev.pre-order.*`, +30 as `lilith.prev.pre-carry.*`; `build.sh rollback`).
+  All suites pass on the installed binary; the running session keeps +32 until it restarts.
 - Sandbox checks, 2026-12-13 (not physical hardware):
   - Two outputs (`SANDBOX_OUTPUTS=2`, scenario `monitors`): a burst on the second output ends
     apart, centred on that output; a drag on the first does not touch the second's windows.
@@ -235,8 +237,8 @@ this branch.
     places it where it mapped and pushes too.
   - Continuous portal capture (0028): see docs/LILITH.md, known limits. Still worth one live
     check with a real receiver (browser or OBS).
-- Not verified on hardware: a second physical monitor. Old backups removed 2026-12-13; kept
-  `lilith.prev` (+31) and `lilith.prev.pre-carry.*` (+30). Handoff:
+- Not verified on hardware: a second physical monitor; +33 live (next login). Old backups
+  removed 2026-12-13. Handoff:
   `local/handoff/lilith-window-physics.md` (gitignored, this host).
 
 ## Next steps
