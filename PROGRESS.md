@@ -148,7 +148,7 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
 - Installed with the user's OK (`lilith.prev` = 4acbf28+15). Pending after login: check in a
   real game (Sober) and XWayland. Rollback: `scripts/lilith/build.sh rollback`, then re-login.
 
-### lilith-gaming — fullscreen and gaming (patches 0017–0026), 2026-12-12 — installed, active from the next Lilith login
+### lilith-gaming — fullscreen and gaming (patches 0017–0027), 2026-12-12 — 0027 installed, active from the next Lilith login
 (owner: claude; Astra wrote 0017–0019 and reviewed the series three times.) Committed on this branch.
 - Input lag on the iGPU: the installed build re-commits a frame on every flip, so a flip is
   always pending and each game frame waits one extra refresh (+6.9 ms at 144 Hz). Sandbox,
@@ -169,12 +169,17 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   suppression; sound follows.
 - Tests: `scripts/lilith/test-fullscreen.sh PREFIX` T1–T12 all pass (headless; clients kill by
   pid only). Clients: plock (`PLOCK_LAT`, `PLOCK_TEAR`), vinput (`key super+tab`), xgrab.
-- Not verified: real DRM (scan-out, async flips on i915, EBUSY rate), a real game, VRR (panel
-  EDID has fixed 144/60 Hz modes only: not applicable). The cycle-3 fixes (0026) are tested,
-  not re-reviewed (review limit reached).
-- Installed with the user's OK (`lilith.prev` = 4acbf28+16). Rollback: `scripts/lilith/build.sh
-  rollback`, then re-login. Next, after re-login: play on the iGPU and dGPU, then `lilithctl
-  debug` mon `commit_failures`/`direct_scanout`/`tearing`; count EBUSY in the session log.
+- Live (0017–0026): iGPU input lag gone (user, Roblox); EBUSY ~123 in 15 min, all retried.
+  NVIDIA (PRIME) games judder when the camera moves: sampled live, CS2 and TotK were scanned out
+  directly the whole time (no failures, no tearing, ~105 commits/s). 0027 composites buffers
+  another GPU exported (dmabuf `exp_name` ≠ the output swapchain's) and keeps direct scan-out
+  for the display GPU's own; `lilithctl scanout native|on|off` switches at runtime (D19).
+  Sandbox: NVIDIA vkcube foreign=1 composited, Intel foreign=0, pacing 16.2 ms, T1–T12 pass.
+- Not verified: 0027 on real DRM (does compositing remove the judder?), async flips on i915.
+  VRR not applicable (panel EDID: fixed 144/60 Hz). 0026 and 0027 are tested, not reviewed.
+- Installed with the user's OK (`lilith.prev` = 4acbf28+26). Rollback: `scripts/lilith/build.sh
+  rollback`, then re-login. Next, after re-login: CS2 on the dGPU; if smooth, `lilithctl scanout
+  on` mid-game should bring the judder back and `scanout native` remove it.
 
 ## Next steps
 

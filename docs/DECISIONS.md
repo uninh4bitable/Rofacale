@@ -140,7 +140,10 @@ panels and the tray grow upward from it. Hyprland keeps the glass top bar and it
 A frame is submitted only when the scene changed, never re-committed on every flip: a flip that
 is always pending makes every game frame wait one more refresh (measured +7 ms). Rejected commits
 are retried after 1 ms, then once more after a refresh. Async (tearing) flips are used only when
-the client asked through wp_tearing_control and is scanned out directly. A fullscreen window
+the client asked through wp_tearing_control and is scanned out directly. Only buffers that the
+display GPU exported are scanned out directly: a PRIME buffer from the NVIDIA card is composited
+by the Intel GPU, as Hyprland and Plasma do: while it was scanned out, CS2 juddered whenever its
+camera moved. `lilithctl scanout on|off|native` overrides this for comparisons. A fullscreen window
 covers its monitor only while it is the focused window there: Super+Tab, a notification action or
 `lilithctl focus` shows the other window above the game, which stays fullscreen behind it.
 Pointer constraints follow keyboard focus, and nothing is constrained while the session is locked.
