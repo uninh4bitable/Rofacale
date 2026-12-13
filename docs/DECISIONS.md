@@ -156,3 +156,12 @@ the mouse turned it, and `__NV_DISABLE_EXPLICIT_SYNC=1` removed most of it. In t
 loading the NVIDIA card: 176–213 of 240 refreshes showed a new frame, 223–243 with the patch.
 `compositor/wlroots/patches/0001` waits for the signal, as KWin, Hyprland and Smithay do;
 `scripts/lilith/build.sh deps` applies the patches after fetching the pinned tag.
+
+### D21 — Lilith projects surface trees in the compositor (2026-12-13)
+Patch 0029 keeps xdg geometry, subsurfaces and popup offsets in native units. Lilith projects
+the clipped buffer edges on camera changes and after wlroots processes each surface commit.
+Picking inverts the resulting integer destination before checking the surface input region.
+A grab uses the same mapping outside the buffer. X11 menus use the offset from the owner's
+X root position, which can differ from its current position on the canvas. Independent
+override-redirect windows and fullscreen clients retain native coordinates.
+Regression checks are in `scripts/lilith/test-canvas.sh` and `scripts/lilith/test-fullscreen.sh`.
