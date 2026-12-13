@@ -108,7 +108,7 @@ QtObject {
     // (its keys and panel) keep their bindings but no permanent button. The glass bar's layout
     // editor (sides, order, hidden items) does not apply and is not offered on Lilith.
     readonly property var canvasOrder: ["coords", "volume", "night-light", "game-mode", "battery",
-        "battery-level", "notifications", "recorder", "tray", "timer", "canvas-clock"]
+        "notifications", "recorder", "tray", "timer", "canvas-clock"]
 
     function canvasIds() {
         return canvasOrder
