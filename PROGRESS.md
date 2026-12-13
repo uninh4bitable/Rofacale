@@ -191,6 +191,26 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   Handoff:
   `local/handoff/lilith-nvidia-judder.md` (gitignored, this host).
 
+### Canvas capture, projection and window physics (patches 0028–0031), 2026-12-13 — 0031 installed, active from the next Lilith login
+(owner: claude; Astra wrote 0030 and the collision handoff; 0028–0029 predate it.) Committed on
+this branch.
+- 0028: monitors offer ext-image-copy-capture (portal-wlr 0.8.4 froze after one frame on legacy
+  screencopy). 0029: surface trees are projected before rendering and picking (D21).
+- 0030: thrown windows exchange momentum (D22). 0031: a Super-dragged window shoves the windows
+  in its way and Super+Ctrl+drag passes over them; a new window pushes the ones it opens over
+  out of its way, once, on its first placement (D23). Dialogs with a parent and shell windows
+  never collide.
+- Tests: `scripts/lilith/test-inertia.sh` (solver, also under ASan/UBSan),
+  `scripts/lilith/test-physics.sh PREFIX` (13 sandbox scenarios, 2 more with animations),
+  `test-canvas.sh` and `test-fullscreen.sh`: all pass on the installed build. vinput (test
+  clients, outside the repo) gained `mods MASK` and `rel DX DY STEPS MS`.
+- Installed with the user's OK 2026-12-13 17:46: Lilith 4acbf28+31 (`lilith.prev` = +30, +29
+  kept as `lilith.prev.pre-shove.*`; `build.sh rollback`). The session running since 16:25 is
+  still +30.
+- Not verified: the feel with a physical high-rate mouse and real apps, games on the GPUs,
+  several monitors, `spawninteractive = 1`, continuous portal capture (0028). Handoff:
+  `../dotfiles/COLLISION_HANDOFF.md` (main worktree, untracked).
+
 ## Next steps
 
 1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.
