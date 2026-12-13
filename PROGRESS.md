@@ -201,7 +201,7 @@ this branch.
   out of its way, once, on its first placement (D23). Dialogs with a parent and shell windows
   never collide.
 - Tests: `scripts/lilith/test-inertia.sh` (solver, also under ASan/UBSan),
-  `scripts/lilith/test-physics.sh PREFIX` (14 sandbox scenarios, 3 more with animations),
+  `scripts/lilith/test-physics.sh PREFIX` (15 sandbox scenarios, 4 more with animations),
   `test-canvas.sh` and `test-fullscreen.sh`: all pass on the installed build. vinput (test
   clients, outside the repo) gained `mods MASK` and `rel DX DY STEPS MS`.
 - Installed with the user's OK 2026-12-13 17:46: Lilith 4acbf28+31 (+29 kept as
@@ -211,11 +211,12 @@ this branch.
   overlapping pair never touches in a sweep. 0032 carries it; `burst` (sandbox) and the solver
   test reproduce it on +31 and pass on +32, whose quick runs end as slow ones do.
 - Installed with the user's OK 2026-12-13 18:14: Lilith 4acbf28+32 (`lilith.prev` = +31, +30
-  kept as `lilith.prev.pre-carry.*`; `build.sh rollback`). All four suites pass on it; the
-  session running since 17:57 is still +31.
-- Not verified: the feel with a physical high-rate mouse and real apps, games on the GPUs,
-  several monitors, `spawninteractive = 1`, continuous portal capture (0028). Handoff:
-  `../dotfiles/COLLISION_HANDOFF.md` (main worktree, untracked).
+  kept as `lilith.prev.pre-carry.*`; `build.sh rollback`). All four suites pass on it.
+- Verified live with +32 (user, 2026-12-13): quick runs of terminals no longer stack; games
+  play perfectly. Sandbox `close`: a window closing while it leaves settles cleanly.
+- Not verified: several monitors, `spawninteractive = 1`, continuous portal capture (0028),
+  an independent review of 0031–0032. Handoff: `local/handoff/lilith-window-physics.md`
+  (gitignored, this host).
 
 ## Next steps
 
