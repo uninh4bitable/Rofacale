@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Notifications
 import "../../lib" as Theme
 
 QtObject {
@@ -10,6 +11,9 @@ QtObject {
     property int unreadCount: 0
     property bool notificationsEnabled: settingsManager ? settingsManager.notificationsEnabled : true
     property var settingsManager
+    // Set by the bar while a fullscreen client covers its output and the user chose to keep
+    // ordinary notifications off the screen: those stay silent too. Critical ones still chime.
+    property bool holdOrdinary: false
     signal notificationReceived(var notification)
     signal notificationUpdated(var notification)
     // Emitted before the action runs: invoking it can free the notification and its hints.
@@ -39,6 +43,7 @@ QtObject {
             image: n.image || "",
             actions: n.actions || [],
             resident: n.resident === true,
+            critical: n.urgency === NotificationUrgency.Critical,
             // Kept in the list, but no popup, chime or unread badge: the screen recorder's
             // "started" notice would otherwise land in the first seconds of every video.
             quiet: !!(n.hints && n.hints["x-mugen-quiet"] === true)
@@ -81,7 +86,8 @@ QtObject {
         if (!n.lastGeneration && !newNotif.quiet) {
             root.unreadCount++
             root.notificationReceived(newNotif)
-            playSound()
+            if (!root.holdOrdinary || newNotif.critical)
+                playSound()
         }
         save()
     }

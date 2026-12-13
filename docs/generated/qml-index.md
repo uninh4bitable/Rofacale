@@ -788,10 +788,10 @@ Files: 287 · edges: 1310 · singletons: 20
 
 ### components/content/NotificationPopupContent.qml
 
-- root: `Item` · 341 lines
+- root: `Item` · 343 lines
 - modules: QtQuick, QtQuick.Layouts
 - properties: `var modeManager`, `var notificationManager`, `var settingsManager`, `bool fullscreenActive`, `var theme`, `var icons`, `var requiredBarSize`, `var currentNotification`, `int repopCooldownMs`, `var hiddenAt`, `bool popupWasOpen`, `var iconPaths`, `int currentPathIndex`, `string directImage`, `bool imageFailed`
-- functions: `markHidden(key)`, `restartAutoClose()`, `suppressed()`, `show(notification)`, `onNotificationReceived(notification)`, `onNotificationUpdated(entry)`, `onCurrentModeChanged()`
+- functions: `markHidden(key)`, `restartAutoClose()`, `suppressed(notification)`, `show(notification)`, `onNotificationReceived(notification)`, `onNotificationUpdated(entry)`, `onCurrentModeChanged()`
 - uses: [components/common/RasterTint.qml] (instantiates, import), [components/common/RasterTint.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/IconResolver.qml] (instantiates, import), [lib/IconResolver.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
@@ -2050,9 +2050,9 @@ Files: 287 · edges: 1310 · singletons: 20
 
 ### components/managers/NotificationManager.qml
 
-- root: `QtObject` · 347 lines
-- modules: QtQuick, Quickshell, Quickshell.Io
-- properties: `var notifications`, `int unreadCount`, `bool notificationsEnabled`, `var settingsManager`, `string soundsDir`, `string stateFile`, `real readAt`, `int keySeq`, `var pendingRefresh`, `bool stateRead`, `bool saveQueued`, `real soundThrottleMs`, `real lastSoundAt`, `Process soundPlayProcess`, `Timer timeUpdateTimer`, `Process saveProcess`, `Timer saveDebounce`, `Process readProcess`, `string output`
+- root: `QtObject` · 353 lines
+- modules: QtQuick, Quickshell, Quickshell.Io, Quickshell.Services.Notifications
+- properties: `var notifications`, `int unreadCount`, `bool notificationsEnabled`, `var settingsManager`, `bool holdOrdinary`, `string soundsDir`, `string stateFile`, `real readAt`, `int keySeq`, `var pendingRefresh`, `bool stateRead`, `bool saveQueued`, `real soundThrottleMs`, `real lastSoundAt`, `Process soundPlayProcess`, `Timer timeUpdateTimer`, `Process saveProcess`, `Timer saveDebounce`, `Process readProcess`, `string output`
 - signals: `notificationReceived(var notification)`, `notificationUpdated(var notification)`, `actionInvoked(var notification, string identifier, var hints)`
 - functions: `newKey()`, `fieldsFrom(n)`, `addNotification(n)`, `scheduleRefresh(key)`, `flushRefresh()`, `forgetSource(key)`, `release(notif)`, `invokeAction(key, action)`, `defaultAction(notif)`, `playSound()`, `updateTimeLabels()`, `removeNotification(key)`, `clearAll()`, `clearArrivedBefore(cutoff)`, `markAllAsRead()`, `save()`, `persistableImage(url)`, `applyFromJson(jsonString)`
 - uses: [lib/JsonStore.qml] (singleton, import), [lib/Paths.qml] (singleton, import)
@@ -2647,7 +2647,7 @@ Files: 287 · edges: 1310 · singletons: 20
 
 ### windows/Bar.qml
 
-- root: `PanelWindow` · 956 lines
+- root: `PanelWindow` · 957 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Hyprland, Quickshell.Io, Quickshell.Services.SystemTray, Quickshell.Wayland
 - properties: `bool canvasBar`, `var hyprMonitor`, `string outputName`, `bool lilithFullscreen`, `bool fullscreenActive`, `bool fullscreenHidden`, `bool lockHidden`, `bool barHidden`, `bool aiThinking`, `var trayService`, `bool trayWantsKeys`, `bool aiQuiet`, `bool wifiQuiet`, `bool autoCloseEligible`, `bool up`, `real trayTop`, `real collarBottom`, `real farEdge`, `int targetHeight`, `Component defaultModuleBackground`, `var pal`, `var themeRef`, `point lastScene`, `bool stepGrow`, `real leftEased`, `real rightEased`, `int sidePadding`, `bool isFirstShow`, `alias notificationManager`
 - functions: `screenByName(name)`, `restoreClosedSurface()`, `onCurrentModeChanged()`, `onFocusReleased()`, `onInteraction()`, `rect()`, `hide(pid: int)`, `restore()`

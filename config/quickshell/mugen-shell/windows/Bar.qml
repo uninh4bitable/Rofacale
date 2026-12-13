@@ -529,6 +529,7 @@ PanelWindow {
     Managers.NotificationManager {
         id: notificationManager
         settingsManager: settingsManager
+        holdOrdinary: barWindow.fullscreenActive && settingsManager.notificationSuppressOnFullscreen
     }
 
     UI.TrayMenu {

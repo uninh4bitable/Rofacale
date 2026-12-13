@@ -57,17 +57,19 @@ Item {
         }
     }
 
-    function suppressed() {
+    function suppressed(notification) {
         if (!notificationManager.notificationsEnabled) {
             return true
         }
-        // Held back from the screen only; the notification is already in the list.
+        // Held back from the screen only; the notification is already in the list. A critical
+        // one (low battery, a failing disk) still shows over a fullscreen game.
         return root.fullscreenActive && root.settingsManager
             && root.settingsManager.notificationSuppressOnFullscreen
+            && !(notification && notification.critical)
     }
 
     function show(notification) {
-        if (suppressed()) {
+        if (suppressed(notification)) {
             return
         }
 
@@ -93,7 +95,7 @@ Item {
         }
 
         function onNotificationUpdated(entry) {
-            if (root.suppressed()) {
+            if (root.suppressed(entry)) {
                 return
             }
             if (root.currentNotification && root.currentNotification.key === entry.key

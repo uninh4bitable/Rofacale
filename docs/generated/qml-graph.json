@@ -10553,13 +10553,13 @@
    "functions": [
     "markHidden(key)",
     "restartAutoClose()",
-    "suppressed()",
+    "suppressed(notification)",
     "show(notification)",
     "onNotificationReceived(notification)",
     "onNotificationUpdated(entry)",
     "onCurrentModeChanged()"
    ],
-   "lines": 341,
+   "lines": 343,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -15264,17 +15264,19 @@
     "persistableImage(url)",
     "applyFromJson(jsonString)"
    ],
-   "lines": 347,
+   "lines": 353,
    "modules": [
     "QtQuick",
     "Quickshell",
-    "Quickshell.Io"
+    "Quickshell.Io",
+    "Quickshell.Services.Notifications"
    ],
    "properties": [
     "var notifications",
     "int unreadCount",
     "bool notificationsEnabled",
     "var settingsManager",
+    "bool holdOrdinary",
     "string soundsDir",
     "string stateFile",
     "real readAt",
@@ -18368,7 +18370,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 956,
+   "lines": 957,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
