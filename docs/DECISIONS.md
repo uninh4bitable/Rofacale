@@ -135,3 +135,12 @@ the shell travels over the socket directly. A bookmark is a camera, never a wind
 nothing moves, hides or restores windows. The bar follows VXWM's: one strip at the bottom centre,
 as wide as its content, raster text, the camera as `[x y]` (a click opens the bookmark menu);
 panels and the tray grow upward from it. Hyprland keeps the glass top bar and its workspaces.
+
+### D19 — Lilith fullscreen for games: present on damage, Plasma-like stacking (2026-12-12)
+A frame is submitted only when the scene changed, never re-committed on every flip: a flip that
+is always pending makes every game frame wait one more refresh (measured +7 ms). Rejected commits
+are retried after 1 ms, then once more after a refresh. Async (tearing) flips are used only when
+the client asked through wp_tearing_control and is scanned out directly. A fullscreen window
+covers its monitor only while it is the focused window there: Super+Tab, a notification action or
+`lilithctl focus` shows the other window above the game, which stays fullscreen behind it.
+Pointer constraints follow keyboard focus, and nothing is constrained while the session is locked.
