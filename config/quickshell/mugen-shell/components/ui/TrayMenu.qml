@@ -29,7 +29,10 @@ Item {
     readonly property real shoulder: scaled(motion.tuning.shoulderWidth)
     readonly property real preferredWidth: scaled(242)
     readonly property real availableWidth: Math.max(0, width - 2 * (face.corner + shoulder))
-    readonly property real targetWidth: Math.min(availableWidth, Math.max(preferredWidth, width / 3),
+    // Raster menus take the width of their entries: on the canvas strip a third of the bar
+    // cut most labels short.
+    readonly property real targetWidth: Math.min(availableWidth,
+        raster ? Number.POSITIVE_INFINITY : Math.max(preferredWidth, width / 3),
         Math.max(preferredWidth, pages.currentItem ? pages.currentItem.implicitWidth : 0))
     readonly property real menuWidth: Math.min(availableWidth, motion.menuWidth)
     readonly property real topPad: scaled(6)
@@ -263,7 +266,7 @@ Item {
     // bold, its pixels smear.
     readonly property bool raster: Theme.Style.raster
     readonly property string labelFamily: raster ? Theme.Style.rasterFont : metropolisBold.name
-    function labelSize(px) { return raster ? Theme.Style.rasterCell : menu.scaled(px) }
+    function labelSize(px) { return raster ? Theme.Style.rasterText : menu.scaled(px) }
 
     FontMetrics { id: labelMetrics; font.family: menu.labelFamily; font.bold: !menu.raster; font.pixelSize: menu.labelSize(13) }
     FontMetrics {
@@ -288,7 +291,7 @@ Item {
             readonly property bool reachable: !nested || !!(menu.canSelect(parentEntry)
                 && parentEntry.hasChildren && parentPage.reachable && parentPage.entries.indexOf(parentEntry) >= 0)
             onReachableChanged: if (!reachable) Qt.callLater(menu.restoreValidPage)
-            readonly property real rowHeight: Math.max(menu.scaled(30), menu.raster ? Theme.Style.rasterCell + 6 : 0)
+            readonly property real rowHeight: menu.raster ? Theme.Style.rasterText + 8 : menu.scaled(30)
             readonly property real separatorHeight: menu.scaled(7)
             readonly property string caption: nested && handle ? "‹  " + menu.entryLabel(handle)
                 : app ? app.title || app.id : ""
@@ -298,7 +301,9 @@ Item {
                     const padding = menu.scaled(30 + (entry.icon ? 21 : 0) + (entry.hasChildren || entry.checkState ? 12 : 0))
                     widest = Math.max(widest, labelMetrics.advanceWidth(menu.entryLabel(entry)) + padding)
                 }
-                return Math.ceil(widest)
+                // A raster menu is exactly as wide as its widest label, which Text then elides by a
+                // glyph; one cell of slack keeps it whole.
+                return Math.ceil(widest + (menu.raster ? labelMetrics.averageCharacterWidth : 0))
             }
             // Some apps publish the new page over D-Bus after the pointer has moved.
             implicitHeight: opener.children ? titleRow.height + entries.reduce((h, entry) =>

@@ -16289,7 +16289,7 @@
     "selectStep(start, step)",
     "navigate(key, modifiers)"
    ],
-   "lines": 512,
+   "lines": 517,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -17936,7 +17936,7 @@
    "functions": [
     "radius(px)"
    ],
-   "lines": 27,
+   "lines": 30,
    "modules": [
     "QtQuick",
     "Quickshell"
@@ -17948,6 +17948,7 @@
     "string font",
     "string codeFont",
     "int rasterCell",
+    "int rasterText",
     "int rule"
    ],
    "scripts": [],
