@@ -12,7 +12,8 @@
 #   scripts/lilith/sandbox.sh stop
 #
 # SANDBOX (default $XDG_CACHE_HOME/lilith-sandbox) holds everything. The headless output
-# is 1920x1080 like the laptop panel (monrules in compositor/lilith/config.h).
+# is 1920x1080 like the laptop panel (monrules in compositor/lilith/config.h); SANDBOX_OUTPUTS=2
+# adds a second one to its right.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -89,7 +90,7 @@ EOF
     export XDG_RUNTIME_DIR="$SANDBOX/run" XDG_CONFIG_HOME="$SANDBOX/config" \
       XDG_CACHE_HOME="$SANDBOX/cache" XDG_STATE_HOME="$SANDBOX/state" XDG_DATA_HOME="$SANDBOX/data" \
       XDG_CURRENT_DESKTOP=Lilith XDG_SESSION_TYPE=wayland \
-      WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 \
+      WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS="${SANDBOX_OUTPUTS:-1}" WLR_LIBINPUT_NO_DEVICES=1 \
       WLR_RENDER_DRM_DEVICE="$(render_node)" \
       PATH="$PREFIX/bin:$REPO/native/target/release:$PATH"
     unset WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE LILITH_SOCKET

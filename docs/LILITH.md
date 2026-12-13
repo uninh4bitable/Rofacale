@@ -229,6 +229,12 @@ Samples so far (60 s idle each; CPU is % of one core, memory in MiB; files in `d
 `scripts/lilith/sandbox.sh start --shell config/quickshell/mugen-shell` runs a headless Lilith with
 its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside the live desktop;
 `run CMD…`, `shot FILE.png`, `stop`. Nothing it does reaches the real configuration.
+`SANDBOX_OUTPUTS=2` adds a second 1920x1080 output to the right of the first.
+
+Regression suites (`PREFIX` holds the `bin/lilith` under test): `test-inertia.sh`,
+`test-physics.sh PREFIX [SCENARIO…]`, `test-canvas.sh PREFIX`, `test-fullscreen.sh PREFIX`.
+Their Wayland and X11 test clients live in `tests/lilith/clients` (Rust, locked dependencies)
+and `scripts/lilith/test-clients.sh` builds them offline on first use.
 
 ## Known limits
 
@@ -246,6 +252,10 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
   [portal 0.8.4 can freeze after one frame](https://github.com/emersion/xdg-desktop-portal-wlr/pull/399).
   To test, share an animated window on the monitor and check for motion on the receiving end.
   A successful portal session or a static preview alone cannot verify continuous capture.
+  Checked 2026-12-13 in the sandbox (GPU renderer, portal-wlr 0.8.4, a private PipeWire and
+  WirePlumber with no device monitors): a ScreenCast session on +32 streamed 299 frames in
+  about 6 s while a window was dragged; the same build without 0028's two managers streamed
+  exactly 1. Under the pixman renderer portal-wlr refuses legacy screencopy outright.
 - Fixed (2026-12-12): the compositor crashed (SIGSEGV in `popup_zoom_commit`) when a window's
   menu or tooltip was closed while zoomed in or out: Lilith freed its record of the popup only
   with the popup's surface, which a client (Zen) may keep. Patch 0010; reproduced

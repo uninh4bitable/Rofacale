@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Window physics in the headless 1920x1080 sandbox: drag shoves, spawn evictions, the
 # exclusions and a throw from 0030. A fresh sandbox per scenario.
-#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]   (spawn, twice, burst and close run again
-#   with animations on at the end)
-# Clients: plock and vinput (with "mods" and "rel DX DY STEPS MS") from
-# ~/.local/src/lilith-stack/test-clients; quickshell for a shell window.
+#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]
+# With no SCENARIO, all of them run, then spawn, twice, burst and close again with animations
+# on. "region" is not in that list: it needs a build with spawninteractive = 1.
+# Clients: plock and vinput from tests/lilith/clients (test-clients.sh); quickshell for a
+# shell window.
 set -euo pipefail
 export LILITH_PREFIX="${1:?prefix with bin/lilith}"
 shift
-tc="${LILITH_SRC:-$HOME/.local/src/lilith-stack}/test-clients"
+tc=$("$(dirname "$0")/test-clients.sh")
 sandbox="$(dirname "$0")/sandbox.sh"
 out=$(mktemp -d "${TMPDIR:-/tmp}/lilith-physics.XXXXXXXX")
 export WLR_RENDERER="${WLR_RENDERER:-pixman}" QT_QUICK_BACKEND=software
@@ -47,7 +48,7 @@ win() { # win [X Y W H]: one plock window, placed or centred
 gesture() { "$sandbox" run "$tc/vinput/target/release/vinput" "$@" & gpid=$!; }
 finish() { wait "$gpid"; gpid=; }
 rest() {
-  for _ in {1..160}; do [[ "$(clock)" == 0 ]] && return; sleep 0.05; done
+  for _ in {1..160}; do [[ "$(clock | sort -u)" == 0 ]] && return; sleep 0.05; done
   fail "inertia clock never returned to zero"
 }
 fail() { echo "FAIL $scenario: $*" >&2; geoms >&2; exit 1; }
@@ -65,7 +66,11 @@ ge() { (($1 >= $2)) || { echo "  got $1, want >= $2" >&2; return 1; }; }
 within() { (($1 >= $2 && $1 <= $3)) || { echo "  got $1, want $2..$3" >&2; return 1; }; }
 start() {
   export SANDBOX="$out/$scenario"
-  "$sandbox" start > /dev/null
+  local outputs=1
+  [[ $scenario == monitors ]] && outputs=2
+  # vinput's absolute positions are scaled from this extent onto the whole layout.
+  export VINPUT_EXTENT="$((1920 * outputs))x1080"
+  SANDBOX_OUTPUTS=$outputs "$sandbox" start > /dev/null
   ctl animations "${1:-off}" > /dev/null
   "$sandbox" run "$tc/vinput/target/release/vinput" "move 30 30"
 }
@@ -185,6 +190,63 @@ run() {
       win
       rest
       check "overlap after a spawn following the close" apart ;;
+    region) # needs a build with spawninteractive = 1: nothing moves while the region is
+      # drawn; the window then keeps the region and pushes what it covers. A plain click
+      # (too small a region) shows the window where it mapped, and it pushes too.
+      win 556 236 808 608
+      "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
+      pids+=($!)
+      for _ in {1..80}; do (($(geoms | wc -l) == 2)) && break; sleep 0.025; done
+      sleep 0.3
+      check "moved while the region was not drawn yet" is "$(at 0 2) $(clock)" "556 236 0"
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 700 300" "down" "rel 400 300 25 8" "up"
+      rest
+      check "the window did not keep its region" is "$(geoms | sed -n 2p)" "700 300 400 300"
+      check "overlap after a drawn region" apart
+      "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
+      pids+=($!)
+      for _ in {1..80}; do (($(geoms | wc -l) == 3)) && break; sleep 0.025; done
+      sleep 0.3
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 960 540" "click"
+      rest
+      check "overlap after a click instead of a region" apart ;;
+    monitors) # two outputs side by side, each with its own canvas and inertia clock
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 2800 500"
+      for _ in {1..7}; do
+        "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
+        pids+=($!)
+        sleep 0.15
+      done
+      for _ in {1..120}; do (($(geoms | wc -l) >= 7)) && break; sleep 0.05; done
+      rest
+      check "overlap after a burst on the second output" apart
+      check "the newest window left the second output's centre" is "$(at 6 2)" "2476 236"
+      local second
+      second=$(geoms | tr '\n' ' ')
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 500 500"
+      win 60 290 270 260; win 480 290 270 260
+      gesture "move 170 420" "mods 64" "wait 20" "down" "rel 300 0 30 8" "wait 800" "up" "mods 0"
+      sleep 0.75
+      check "held window left the pointer on the first output" is "$(at 7 2)" "360 290"
+      check "the first output's neighbour was not shoved" ge "$(at 8)" 630
+      finish; rest
+      check "the second output's windows moved" is "$(geoms | head -7 | tr '\n' ' ')" "$second" ;;
+    stale) # Super+click on a fullscreen window starts no grab: afterwards that window
+      # must still be pushed like any other, not held as a fixed obstacle
+      win 556 236 808 608
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 960 540" "mods 64" "wait 20" "down" "rel 40 0 4 8" "wait 300" "up" "mods 0"
+      rest
+      local was
+      was=$(at 0 2)
+      ctl fullscreen > /dev/null
+      sleep 0.3
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 960 540" "mods 64" "wait 20" "click" "mods 0"
+      ctl fullscreen > /dev/null
+      sleep 0.3
+      check "fullscreen was not left" is "$(at 0 2)" "$was"
+      win 556 236 808 608
+      rest
+      check "overlap with the window Super+clicked in fullscreen" apart ;;
     quiet) # stacked on purpose, then camera moves and a focus click: nothing moves
       win 60 290 270 260; win 480 290 270 260
       "$sandbox" run "$tc/vinput/target/release/vinput" "move 170 420" "mods 68" "wait 20" "down" "rel 300 0 30 8" "wait 150" "up" "mods 0"
@@ -219,10 +281,9 @@ EOF
 }
 
 echo "Physics test output in $out"
-all=(drag zoom slow magnet over thin throw spawn partial multi twice burst close quiet shell)
+all=(drag zoom slow magnet over thin throw spawn partial multi twice burst close stale quiet shell)
 for s in "${@:-${all[@]}}"; do run "$s"; done
 # The open animation makes the new window a body while its copy animates.
-run spawn on
-run twice on
-run burst on
-run close on
+if (($# == 0)); then
+  for s in spawn twice burst close; do run "$s" on; done
+fi

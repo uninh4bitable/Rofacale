@@ -191,7 +191,7 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   Handoff:
   `local/handoff/lilith-nvidia-judder.md` (gitignored, this host).
 
-### Canvas capture, projection and window physics (patches 0028–0032), 2026-12-13 — 0032 installed, active from the next Lilith login
+### Canvas capture, projection and window physics (patches 0028–0033), 2026-12-13 — 0032 installed and live; 0033 built and tested, not installed
 (owner: claude; Astra wrote 0030 and the collision handoff; 0028–0029 predate it.) Committed on
 this branch.
 - 0028: monitors offer ext-image-copy-capture (portal-wlr 0.8.4 froze after one frame on legacy
@@ -201,9 +201,9 @@ this branch.
   out of its way, once, on its first placement (D23). Dialogs with a parent and shell windows
   never collide.
 - Tests: `scripts/lilith/test-inertia.sh` (solver, also under ASan/UBSan),
-  `scripts/lilith/test-physics.sh PREFIX` (15 sandbox scenarios, 4 more with animations),
-  `test-canvas.sh` and `test-fullscreen.sh`: all pass on the installed build. vinput (test
-  clients, outside the repo) gained `mods MASK` and `rel DX DY STEPS MS`.
+  `scripts/lilith/test-physics.sh PREFIX` (16 sandbox scenarios, 4 more with animations;
+  `monitors` and `region` on demand), `test-canvas.sh` and `test-fullscreen.sh`. Test clients
+  are versioned in `tests/lilith/clients` (vinput gained `mods MASK` and `rel DX DY STEPS MS`).
 - Installed with the user's OK 2026-12-13 17:46: Lilith 4acbf28+31 (+29 kept as
   `lilith.prev.pre-shove.*`); live from the 17:57 login.
 - 2026-12-13 18:00, live: opening terminals quickly left two pairs stacked (user recording).
@@ -214,9 +214,30 @@ this branch.
   kept as `lilith.prev.pre-carry.*`; `build.sh rollback`). All four suites pass on it.
 - Verified live with +32 (user, 2026-12-13): quick runs of terminals no longer stack; games
   play perfectly. Sandbox `close`: a window closing while it leaves settles cleanly.
-- Not verified: several monitors, `spawninteractive = 1`, continuous portal capture (0028),
-  an independent review of 0031–0032. Handoff: `local/handoff/lilith-window-physics.md`
-  (gitignored, this host).
+- Independent review of 0031–0032 (Claude subagent, 2026-12-13): no crash, NaN or memory
+  fault (fuzzed 100k shoves, 50k evictions). Two faults confirmed and fixed by 0033: a fast
+  window behind, or a speed from an impact, could still slip through a window leaving ahead
+  (solver model: 46 of 3000 random bursts overlapped, now 3, see D23); and Super+click on a
+  fullscreen window left it in `grabc`, a fixed body after the next drag (sandbox `stale` fails
+  on +32, passes on +33). Left open: a zoom or pan within 100 ms before a push may inflate the
+  push speed (suspected, not reproduced; release throws share it).
+- 0033 (series 0001–0033 through `build.sh`, scratch prefix): solver tests with 9/9 mutations
+  caught, the 20 physics runs, `monitors`, `region` (×3), canvas and fullscreen all pass.
+  Not installed: waits for the user's OK.
+- Sandbox checks, 2026-12-13 (not physical hardware):
+  - Two outputs (`SANDBOX_OUTPUTS=2`, scenario `monitors`): a burst on the second output ends
+    apart, centred on that output; a drag on the first does not touch the second's windows.
+    Seen, older than the physics (same on +30): a window dragged onto the other output only
+    moves to it on release, so it pushes nothing there, and is then centred on it
+    (`CENTER_NEW_WINDOWS` in `setmon`).
+  - `spawninteractive = 1` (scenario `region`, needs a build with it): nothing moves while the
+    region is drawn; the window keeps the region and pushes what it covers; a plain click
+    places it where it mapped and pushes too.
+  - Continuous portal capture (0028): see docs/LILITH.md, known limits. Still worth one live
+    check with a real receiver (browser or OBS).
+- Not verified on hardware: a second physical monitor. Old backups removed 2026-12-13; kept
+  `lilith.prev` (+31) and `lilith.prev.pre-carry.*` (+30). Handoff:
+  `local/handoff/lilith-window-physics.md` (gitignored, this host).
 
 ## Next steps
 
