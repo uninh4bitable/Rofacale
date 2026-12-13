@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the Lilith session stack into a user prefix, without root (docs/LILITH.md).
-#   scripts/lilith/build.sh deps      wlroots 0.19, tllist, fcft, foot (pinned in upstream.env)
+#   scripts/lilith/build.sh deps      wlroots 0.19 + compositor/wlroots/patches, tllist, fcft, foot
+#                                     (pinned in upstream.env)
 #   scripts/lilith/build.sh lilith    upstream lilith + compositor/lilith/patches + our config
 #   scripts/lilith/build.sh fonts     Gallant Raster Term (BSD-2) into ~/.local/share/fonts
 #   scripts/lilith/build.sh all       deps, lilith and fonts
@@ -39,6 +40,15 @@ fetch() {
 }
 
 # meson_install <name> [meson options...]
+# patch_dep <name>: apply compositor/<name>/patches to $SRC/<name>; already applied ones are skipped.
+patch_dep() {
+  local dir="$SRC/$1" p
+  while IFS= read -r -d '' p; do
+    git -C "$dir" apply --reverse --check "$p" 2> /dev/null && continue
+    git -C "$dir" apply "$p"
+  done < <(find "$REPO/compositor/$1/patches" -name '*.patch' -print0 2> /dev/null | sort -z)
+}
+
 meson_install() {
   local name=$1
   shift
@@ -54,6 +64,7 @@ meson_install() {
 build_deps() {
   log "wlroots $WLROOTS_TAG"
   fetch wlroots "$WLROOTS_URL" "$WLROOTS_TAG"
+  patch_dep wlroots
   # DRM + libinput for the real session, headless + wayland for tests; no X11 backend.
   meson_install wlroots -Dexamples=false -Dbackends=drm,libinput -Drenderers=gles2,vulkan \
     -Dallocators=gbm -Dxwayland=enabled -Dsession=enabled -Dcolor-management=enabled

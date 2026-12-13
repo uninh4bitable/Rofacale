@@ -175,11 +175,20 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
   another GPU exported (dmabuf `exp_name` ≠ the output swapchain's) and keeps direct scan-out
   for the display GPU's own; `lilithctl scanout native|on|off` switches at runtime (D19).
   Sandbox: NVIDIA vkcube foreign=1 composited, Intel foreign=0, pacing 16.2 ms, T1–T12 pass.
-- Not verified: 0027 on real DRM (does compositing remove the judder?), async flips on i915.
-  VRR not applicable (panel EDID: fixed 144/60 Hz). 0026 and 0027 are tested, not reviewed.
-- Installed with the user's OK (`lilith.prev` = 4acbf28+26). Rollback: `scripts/lilith/build.sh
-  rollback`, then re-login. Next, after re-login: CS2 on the dGPU; if smooth, `lilithctl scanout
-  on` mid-game should bring the judder back and `scanout native` remove it.
+- 0027 live: judder unchanged, also with all scan-out off (`WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`
+  in the host-only `~/.config/lilith/session.local`, a diagnostic to remove once settled). Live
+  loop never stalled (>5 ms). `__NV_DISABLE_EXPLICIT_SYNC=1` made mouse look fluid (user), with
+  a residual unevenness. Cause: wlroots applies explicit-sync commits on submission (D20); every
+  NVIDIA commit arrives submitted, unsignalled. Fix: `compositor/wlroots/patches/0001` (sandbox:
+  heavy NVIDIA client gets a new frame on 223–243 of 240 refreshes vs 176–213; T1–T12 pass).
+- Not verified: the wlroots patch live; async flips on i915. VRR not applicable (panel EDID:
+  fixed 144/60 Hz). 0026, 0027 and the wlroots patch are tested, not reviewed.
+- Installed with the user's OK: Lilith 4acbf28+27 (`lilith.prev` = +26; `build.sh rollback`)
+  and the patched wlroots (previous one kept as `lib/libwlroots-0.19.so.prev`; rollback: copy it
+  back). Both take effect at the next login. Next: NVIDIA game without
+  `__NV_DISABLE_EXPLICIT_SYNC`; if smooth, drop the session.local scan-out line; if a residual
+  unevenness stays, measure pacing (62–80 fps on a fixed 144 Hz panel). Handoff:
+  `local/handoff/lilith-nvidia-judder.md` (gitignored, this host).
 
 ## Next steps
 

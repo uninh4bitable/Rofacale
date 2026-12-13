@@ -147,3 +147,12 @@ camera moved. `lilithctl scanout on|off|native` overrides this for comparisons. 
 covers its monitor only while it is the focused window there: Super+Tab, a notification action or
 `lilithctl focus` shows the other window above the game, which stays fullscreen behind it.
 Pointer constraints follow keyboard focus, and nothing is constrained while the session is locked.
+
+### D20 — wlroots applies explicit-sync commits once the acquire point signals (2026-12-12)
+wlroots 0.19 applies a commit as soon as its acquire point is submitted and leaves the wait to
+the GPU. A GPU-bound NVIDIA (PRIME) game then replaced the shown frame with an unfinished one; the
+Intel composition waited for it and flips missed refreshes. In play the camera juddered whenever
+the mouse turned it, and `__NV_DISABLE_EXPLICIT_SYNC=1` removed most of it. In the sandbox, mpv
+loading the NVIDIA card: 176–213 of 240 refreshes showed a new frame, 223–243 with the patch.
+`compositor/wlroots/patches/0001` waits for the signal, as KWin, Hyprland and Smithay do;
+`scripts/lilith/build.sh deps` applies the patches after fetching the pinned tag.

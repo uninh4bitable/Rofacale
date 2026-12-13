@@ -60,7 +60,7 @@ in foot. Credit to ceapeapea for the look this session follows.
 
 ## wlroots 0.19 — MIT; fcft, foot — MIT
 Built from pinned upstream tags into `~/.local/opt/lilith` by `scripts/lilith/build.sh`;
-not redistributed here. wlroots © 2017–2023 Drew DeVault, Jari Vetoniemi and contributors;
+not redistributed here, apart from the small wlroots patches in `compositor/wlroots/patches`. wlroots © 2017–2023 Drew DeVault, Jari Vetoniemi and contributors;
 fcft and foot © 2019 Daniel Eklöf.
 
 ## Gallant Raster Term — BSD-2-Clause
