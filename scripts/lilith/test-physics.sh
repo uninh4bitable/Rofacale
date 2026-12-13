@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Window physics in the headless 1920x1080 sandbox: drag shoves, spawn evictions, the
 # exclusions and a throw from 0030. A fresh sandbox per scenario.
-#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]   (spawn, twice and burst run again with
-#   animations on at the end)
+#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]   (spawn, twice, burst and close run again
+#   with animations on at the end)
 # Clients: plock and vinput (with "mods" and "rel DX DY STEPS MS") from
 # ~/.local/src/lilith-stack/test-clients; quickshell for a shell window.
 set -euo pipefail
@@ -170,6 +170,21 @@ run() {
       rest
       geoms > "$out/burst.geoms"
       check "overlap after a burst of new windows" apart ;;
+    close) # the window leaving closes halfway: the scene settles and the rest is untouched
+      win 556 600 808 608
+      win 1500 60 300 120
+      win 556 236 808 608
+      sleep 0.2
+      [[ "$(clock)" == 1 ]] || fail "eviction was not running when the window closed"
+      kill "${pids[0]}"
+      for _ in {1..40}; do (($(geoms | wc -l) == 2)) && break; sleep 0.05; done
+      rest
+      check "a window still mapped after its client exited" is "$(geoms | wc -l)" 2
+      check "unrelated window moved" is "$(at 0 2)" "1500 60"
+      check "new window moved" is "$(at 1 2)" "556 236"
+      win
+      rest
+      check "overlap after a spawn following the close" apart ;;
     quiet) # stacked on purpose, then camera moves and a focus click: nothing moves
       win 60 290 270 260; win 480 290 270 260
       "$sandbox" run "$tc/vinput/target/release/vinput" "move 170 420" "mods 68" "wait 20" "down" "rel 300 0 30 8" "wait 150" "up" "mods 0"
@@ -204,9 +219,10 @@ EOF
 }
 
 echo "Physics test output in $out"
-all=(drag zoom slow magnet over thin throw spawn partial multi twice burst quiet shell)
+all=(drag zoom slow magnet over thin throw spawn partial multi twice burst close quiet shell)
 for s in "${@:-${all[@]}}"; do run "$s"; done
 # The open animation makes the new window a body while its copy animates.
 run spawn on
 run twice on
 run burst on
+run close on
