@@ -587,7 +587,7 @@ carry(void)
 
 	for (size_t i = 0; i < N(c); i++)
 		c[i].driven = true;
-	glide_carry(c, N(c), 0, 0.4, 20);
+	glide_carry(c, N(c), 0.4, 20);
 	CLOSE(c[1].axis[0].v, 232 / 0.4 + 20);
 	CLOSE(c[2].axis[0].v, 300);
 	CLOSE(c[3].axis[0].v, 0);
@@ -595,7 +595,7 @@ carry(void)
 	CLOSE(c[4].axis[0].v, -300);
 	c[1].axis[0].v = 300;
 	c[1].driven = false;
-	glide_carry(c, N(c), 0, 0.4, 20);
+	glide_carry(c, N(c), 0.4, 20);
 	CLOSE(c[1].axis[0].v, 300);
 
 	/* What the carried body overlaps ahead is carried in turn. */
@@ -605,12 +605,24 @@ carry(void)
 
 	for (size_t i = 0; i < N(r); i++)
 		r[i].driven = true;
-	glide_carry(r, N(r), 0, 0.4, 20);
+	glide_carry(r, N(r), 0.4, 20);
 	CLOSE(r[1].axis[0].v, 232 / 0.4 + 20);
 	CLOSE(r[2].axis[0].v, (60 + 232 + 100 - 150) / 0.4 + 20);
 
-	/* A body already leaving that the next window speeds up carries too: it now rests
-	 * with its right edge at 200, past where the one ahead would have stopped. */
+	/* The same chain listed front first takes more than one pass. */
+	Glide q[3] = {
+		box(150, 0, 100, 100, 300, 0), box(60, 0, 100, 100, 300, 0), box(0, 0, 100, 100, 500, 0),
+	};
+
+	for (size_t i = 0; i < N(q); i++)
+		q[i].driven = true;
+	glide_carry(q, N(q), 0.4, 20);
+	CLOSE(q[1].axis[0].v, 232 / 0.4 + 20);
+	CLOSE(q[0].axis[0].v, (60 + 232 + 100 - 150) / 0.4 + 20);
+
+	/* A body already leaving that the next window speeds up carries too, from the next
+	 * step: it now rests with its right edge at 200, past where the one ahead would have
+	 * stopped. */
 	Glide e[3] = {
 		box(0, 0, 100, 100, 0, 0), box(40, 0, 100, 100, 100, 0), box(120, 0, 100, 100, 100, 0),
 	}, tmp[3];
@@ -618,7 +630,59 @@ carry(void)
 	e[1].driven = e[2].driven = true;
 	assert(glide_evict(e, tmp, N(e), 1, 0, 0.4, 20));
 	CLOSE(e[1].axis[0].v, 60 / 0.4 + 20);
+	glide_carry(e, N(e), 0.4, 20);
 	CLOSE(e[2].axis[0].v, (200 - 120) / 0.4 + 20);
+}
+
+/* Every step puts overlapping windows leaving the same way in order, not only the
+ * eviction that set a speed: a faster one behind, or one an impact speeds up later,
+ * would otherwise slide through the one ahead. */
+static void
+reconcile(void)
+{
+	/* Faster behind, never carried by an eviction. Without the step's carry they rest
+	 * at 232 and 132, on each other. */
+	Glide f[2] = { box(0, 0, 100, 100, 600, 0), box(60, 0, 100, 100, 200, 0) };
+
+	f[0].driven = f[1].driven = true;
+	frames(f, N(f), 5, 144);
+	assert(glide_overlap(&f[0], &f[1]) < 1e-6);
+	assert(f[1].axis[0].p >= f[0].axis[0].p + 100 - 1e-6);
+
+	/* An impact from behind: b2 hits b0, which then moves at 900 still overlapping b1,
+	 * whose speed was only enough to clear b0 at 100. */
+	Glide h[3] = {
+		box(0, 0, 100, 100, 100, 0), box(60, 0, 100, 100, (0 + 32 + 100 - 60) / 0.4 + 20, 0),
+		box(-150, 0, 100, 100, 900, 0),
+	};
+
+	for (size_t i = 0; i < N(h); i++)
+		h[i].driven = true;
+	frames(h, N(h), 5, 144);
+	for (size_t i = 0; i < N(h); i++)
+		for (size_t j = i + 1; j < N(h); j++)
+			assert(glide_overlap(&h[i], &h[j]) < 1e-6);
+	assert(h[2].axis[0].p < h[0].axis[0].p && h[0].axis[0].p < h[1].axis[0].p);
+
+	/* The other way along y. Left alone: a pair moving apart, a pair on different rows
+	 * (sweeps handle contact there) and a body with motion on both axes. */
+	Glide y[2] = { box(0, 300, 100, 100, 0, -700), box(0, 250, 100, 100, 0, -150) };
+	Glide o[6] = {
+		box(0, 0, 100, 100, -300, 0), box(60, 0, 100, 100, 300, 0),
+		box(0, 200, 100, 100, 500, 0), box(60, 320, 100, 100, 300, 0),
+		box(0, 500, 100, 100, 500, 0), box(60, 500, 100, 100, 300, 50),
+	};
+
+	y[0].driven = y[1].driven = true;
+	frames(y, N(y), 5, 144);
+	assert(glide_overlap(&y[0], &y[1]) < 1e-6 && y[1].axis[1].p < y[0].axis[1].p);
+	for (size_t i = 0; i < N(o); i++)
+		o[i].driven = true;
+	glide_carry(o, N(o), 0.4, 20);
+	CLOSE(o[0].axis[0].v, -300);
+	CLOSE(o[1].axis[0].v, 300);
+	CLOSE(o[3].axis[0].v, 300);
+	CLOSE(o[5].axis[0].v, 300);
 }
 
 /* A quick run of Super+Return: identical centred windows opened while the previous
@@ -680,6 +744,7 @@ main(void)
 	driven();
 	evict();
 	carry();
+	reconcile();
 	burst();
 	puts("PASS spawn evictions");
 	return 0;

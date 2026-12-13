@@ -187,3 +187,10 @@ with a parent and shell windows never collide. `scripts/lilith/test-physics.sh` 
 in the headless sandbox. Patch 0032: a window still leaving is carried by the next one that
 leaves the same way. Without that, a quick run of new windows left two in one place, because
 an overlapping pair never touches in a sweep. A quick run now ends as a slow one does.
+Patch 0033 (after an independent review): that ordering runs on every step, for every
+overlapping pair of driven windows moving the same way, so a speed from an impact or a faster
+window behind cannot slip through either; the one ahead always gets the speed, so a pair never
+passes through itself. A solver model of random bursts went from 46 to 3 in 3000 runs ending
+with an overlap. The 3 left are a window that stopped while still overlapping its neighbour
+and was then shoved into by a third: catching them would mean pushing windows at rest, which
+could move the new window, so they stay.
