@@ -18,6 +18,7 @@
 # --- Caches, build output, logs, backups ---
 __pycache__/
 native/target/
+tests/lilith/clients/*/target/
 *.py[cod]
 *.qmlc
 *.jsc

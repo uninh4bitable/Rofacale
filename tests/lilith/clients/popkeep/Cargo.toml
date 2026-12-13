@@ -1,0 +1,16 @@
+[package]
+name = "popkeep"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+wayland-client = "0.31"
+wayland-backend = "0.3"
+wayland-scanner = "0.31"
+libc = "0.2"
+bitflags = "2"
+
+# Event matches are written out in full, one arm per event the client reads.
+[lints.rust]
+irrefutable_let_patterns = "allow"
+unreachable_patterns = "allow"

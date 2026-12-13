@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Headless 1920x1080. Uses the test clients from test-fullscreen.sh and popkeep.
+# Headless 1920x1080. Test clients from tests/lilith/clients (built by test-clients.sh).
 # scripts/lilith/test-canvas.sh PREFIX
 set -euo pipefail
 export LILITH_PREFIX="${1:?prefix with bin/lilith}"
-tc="${LILITH_SRC:-$HOME/.local/src/lilith-stack}/test-clients"
+tc=$("$(dirname "$0")/test-clients.sh")
 sandbox="$(dirname "$0")/sandbox.sh"
 out=$(mktemp -d "${TMPDIR:-/tmp}/lilith-canvas.XXXXXXXX")
 export SANDBOX="$out/sbx"
@@ -94,7 +94,7 @@ echo "PASS negative geometry with continuous redraw"
 
 # popkeep creates a 120x80 popup centred at (50,50) on a 400x300 surface,
 # destroys the role before the surface, then keeps the connection alive.
-"$sandbox" run "$tc/popkeep/target/debug/popkeep" 4 > "$out/popup" &
+"$sandbox" run "$tc/popkeep/target/release/popkeep" 4 > "$out/popup" &
 pid=$!
 for _ in {1..80}; do
   grep -q 'popup mapped' "$out/popup" && break

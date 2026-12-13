@@ -72,6 +72,12 @@ Sun Gallant console font distributed with FreeBSD. Not redistributed here.
 `native/mugen-display/protocols/wlr-gamma-control-unstable-v1.xml`, © 2015 Giulio Camuffo,
 © 2018 Simon Ser; the permission notice is kept inside the file.
 
+## Wayland protocol definitions for the test clients — MIT-style (X11)
+`tests/lilith/clients/*/protocols/*.xml`: xdg-shell, presentation-time, pointer-constraints,
+relative-pointer and tearing-control from wayland-protocols, virtual-keyboard-unstable-v1, and
+wlr-virtual-pointer-unstable-v1 (© 2019 Josef Gajdusek). Each file keeps its copyright and
+permission notice.
+
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
 - `hand-of-evil` cursor theme: license unknown; `user-overrides.lua` only uses it if you installed it.

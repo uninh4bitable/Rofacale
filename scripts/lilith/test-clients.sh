@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Build the headless test clients (tests/lilith/clients) from their locked dependencies,
+# without network. Prints the directory that holds them; a binary is DIR/NAME/target/release/NAME.
+#   plock    Wayland window: pointer lock/confine, latency and tearing probes
+#   popkeep  xdg popup whose surface outlives its role
+#   vinput   virtual pointer and keyboard: moves, clicks, held modifiers, relative steps
+#   xgrab    X11 window under Xwayland: EWMH fullscreen, override-redirect, pointer grabs
+set -euo pipefail
+dir="$(cd "$(dirname "$0")/../../tests/lilith/clients" && pwd)"
+for c in plock popkeep vinput xgrab; do
+  cargo build --quiet --release --offline --locked --manifest-path "$dir/$c/Cargo.toml" >&2
+done
+echo "$dir"

@@ -2,12 +2,12 @@
 # Fullscreen and pointer-constraint regression checks, in a headless sandbox only.
 #   scripts/lilith/test-fullscreen.sh PREFIX [OUTDIR]
 # PREFIX holds the lilith binary under test in bin/ (other dirs may be symlinks to the installed
-# prefix). Clients: plock, vinput and xgrab (X11) from ~/.local/src/lilith-stack/test-clients.
+# prefix). Clients: plock, vinput and xgrab (X11) from tests/lilith/clients (test-clients.sh).
 set -euo pipefail
 PREFIX=${1:?prefix with bin/lilith}
 OUT=${2:-${TMPDIR:-/tmp}/lilith-fullscreen-tests}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-TC="$HOME/.local/src/lilith-stack/test-clients"
+TC=$("$REPO/scripts/lilith/test-clients.sh")
 V="$TC/vinput/target/release/vinput"
 P="$TC/plock/target/release/plock"
 X="$TC/xgrab/target/release/xgrab"
