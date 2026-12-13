@@ -80,7 +80,7 @@ start() {
   local startup="$SANDBOX/startup.sh"
   cat > "$startup" << EOF
 #!/usr/bin/env bash
-{ echo "WAYLAND_DISPLAY=\$WAYLAND_DISPLAY"; echo "LILITH_SOCKET=\$LILITH_SOCKET"; echo "DBUS_SESSION_BUS_ADDRESS=\$DBUS_SESSION_BUS_ADDRESS"; } > "$ENV_FILE"
+{ echo "WAYLAND_DISPLAY=\$WAYLAND_DISPLAY"; echo "LILITH_SOCKET=\$LILITH_SOCKET"; echo "DBUS_SESSION_BUS_ADDRESS=\$DBUS_SESSION_BUS_ADDRESS"; echo "DISPLAY=\${DISPLAY:-}"; } > "$ENV_FILE"
 ${shell_dir:+exec quickshell -p "$shell_dir" > "$SANDBOX/shell.log" 2>&1}
 exec cat > /dev/null
 EOF
@@ -110,7 +110,8 @@ client_env() {
   echo "export XDG_RUNTIME_DIR='$SANDBOX/run' XDG_CONFIG_HOME='$SANDBOX/config' XDG_CACHE_HOME='$SANDBOX/cache' XDG_STATE_HOME='$SANDBOX/state' XDG_DATA_HOME='$SANDBOX/data' XDG_CURRENT_DESKTOP=Lilith"
   sed 's/^/export /' "$ENV_FILE"
   echo "export PATH='$PREFIX/bin:$REPO/native/target/release:'\"\$PATH\""
-  echo "unset DISPLAY HYPRLAND_INSTANCE_SIGNATURE"
+  # DISPLAY comes from the env file: the sandbox's own Xwayland, or empty (never the desktop's).
+  echo "unset HYPRLAND_INSTANCE_SIGNATURE"
 }
 
 case "${1:-}" in
