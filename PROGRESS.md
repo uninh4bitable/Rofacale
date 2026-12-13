@@ -165,7 +165,8 @@ Report: red line on the top/left edges in fullscreen, cursor escaping games at t
 - 0022/0025: Super+Tab from a fullscreen game (Plasma-like: fullscreen sits above only while it
   is focustop; D19), nothing constrained or hit-tested below the lock screen, OR geometry follows
   set_geometry, popup-correct confine, retry/tearing backoff, Wayland-only build compiles.
-- Shell (not deployed yet): critical notifications pass fullscreen suppression; sound follows.
+- Shell (deployed 2026-12-12 21:00, hot-reloaded clean): critical notifications pass fullscreen
+  suppression; sound follows.
 - Tests: `scripts/lilith/test-fullscreen.sh PREFIX` T1–T12 all pass (headless; clients kill by
   pid only). Clients: plock (`PLOCK_LAT`, `PLOCK_TEAR`), vinput (`key super+tab`), xgrab.
 - Not verified: real DRM (scan-out, async flips on i915, EBUSY rate), a real game, VRR (panel
