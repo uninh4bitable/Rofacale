@@ -184,4 +184,6 @@ window it covers glides out through the side planned on a copy of the scene: the
 frees it, adds no overlap and sweeps the least area. The plan ignores the camera, so zoom
 and position cannot change it; coincident windows leave along the shorter axis. Dialogs
 with a parent and shell windows never collide. `scripts/lilith/test-physics.sh` checks both
-in the headless sandbox.
+in the headless sandbox. Patch 0032: a window still leaving is carried by the next one that
+leaves the same way. Without that, a quick run of new windows left two in one place, because
+an overlapping pair never touches in a sweep. A quick run now ends as a slow one does.

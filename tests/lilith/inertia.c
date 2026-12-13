@@ -543,6 +543,128 @@ evict(void)
 	assert(glide_overlap(&u[0], &u[2]) < 1e-6 && glide_overlap(&u[1], &u[2]) < 1e-6);
 }
 
+/* What inertia_spawn does for body s: plan the bodies it covers, most covered first. */
+static void
+spawn(Glide *a, Glide *tmp, size_t n, size_t s)
+{
+	bool done[16] = {0};
+
+	for (size_t round = 0; round < n; round++) {
+		size_t k = n;
+		for (size_t i = 0; i < n; i++)
+			if (!done[i] && i != s && glide_overlap(&a[i], &a[s]) > 0
+					&& (k == n || glide_overlap(&a[i], &a[s]) > glide_overlap(&a[k], &a[s])))
+				k = i;
+		if (k == n)
+			return;
+		done[k] = true;
+		glide_evict(a, tmp, n, k, s, 0.4, 20);
+	}
+}
+
+/* The compositor's frames between two spawns: a body that stopped is no longer driven. */
+static void
+frames(Glide *a, size_t n, double seconds, int hz)
+{
+	for (int f = 0; f < seconds * hz; f++) {
+		glide_step(a, n, 1.0 / hz, 0.4, 20);
+		for (size_t i = 0; i < n; i++)
+			if (!a[i].axis[0].v && !a[i].axis[1].v)
+				a[i].driven = false;
+	}
+}
+
+static void
+carry(void)
+{
+	/* Carried: driven, overlapping, ahead and the same way. k rests with its right
+	 * edge at 100 + 0.4 * (500 - 20) = 292, so the one ahead must travel 232. */
+	Glide c[5] = {
+		box(0, 0, 100, 100, 500, 0), box(60, 0, 100, 100, 300, 0),
+		box(-60, 0, 100, 100, 300, 0), box(60, 0, 100, 100, 0, -300),
+		box(60, 0, 100, 100, -300, 0),
+	};
+
+	for (size_t i = 0; i < N(c); i++)
+		c[i].driven = true;
+	glide_carry(c, N(c), 0, 0.4, 20);
+	CLOSE(c[1].axis[0].v, 232 / 0.4 + 20);
+	CLOSE(c[2].axis[0].v, 300);
+	CLOSE(c[3].axis[0].v, 0);
+	CLOSE(c[3].axis[1].v, -300);
+	CLOSE(c[4].axis[0].v, -300);
+	c[1].axis[0].v = 300;
+	c[1].driven = false;
+	glide_carry(c, N(c), 0, 0.4, 20);
+	CLOSE(c[1].axis[0].v, 300);
+
+	/* What the carried body overlaps ahead is carried in turn. */
+	Glide r[3] = {
+		box(0, 0, 100, 100, 500, 0), box(60, 0, 100, 100, 300, 0), box(150, 0, 100, 100, 300, 0),
+	};
+
+	for (size_t i = 0; i < N(r); i++)
+		r[i].driven = true;
+	glide_carry(r, N(r), 0, 0.4, 20);
+	CLOSE(r[1].axis[0].v, 232 / 0.4 + 20);
+	CLOSE(r[2].axis[0].v, (60 + 232 + 100 - 150) / 0.4 + 20);
+
+	/* A body already leaving that the next window speeds up carries too: it now rests
+	 * with its right edge at 200, past where the one ahead would have stopped. */
+	Glide e[3] = {
+		box(0, 0, 100, 100, 0, 0), box(40, 0, 100, 100, 100, 0), box(120, 0, 100, 100, 100, 0),
+	}, tmp[3];
+
+	e[1].driven = e[2].driven = true;
+	assert(glide_evict(e, tmp, N(e), 1, 0, 0.4, 20));
+	CLOSE(e[1].axis[0].v, 60 / 0.4 + 20);
+	CLOSE(e[2].axis[0].v, (200 - 120) / 0.4 + 20);
+}
+
+/* A quick run of Super+Return: identical centred windows opened while the previous
+ * ones are still leaving. None may come to rest on another, and the run ends as a
+ * slow one does, where each window has stopped before the next opens. */
+static void
+burst(void)
+{
+	double gaps[] = {0.05, 0.1, 0.15, 0.25, 0.4};
+	int hz[] = {60, 144};
+
+	for (size_t g = 0; g < N(gaps); g++)
+		for (size_t r = 0; r < N(hz); r++) {
+			Glide a[9], slow[9], tmp[9];
+			size_t n = 0;
+
+			for (int k = 0; k < 9; k++) {
+				if (n) {
+					frames(a, n, gaps[g], hz[r]);
+					frames(slow, n, 30, hz[r]);
+				}
+				slow[n] = a[n] = box(556, 236, 808, 608, 0, 0);
+				n++;
+				spawn(a, tmp, n, n - 1);
+				spawn(slow, tmp, n, n - 1);
+			}
+			frames(a, n, 30, hz[r]);
+			frames(slow, n, 30, hz[r]);
+			for (size_t i = 0; i < n; i++) {
+				assert(!a[i].axis[0].v && !a[i].axis[1].v);
+				for (size_t j = i + 1; j < n; j++)
+					if (glide_overlap(&a[i], &a[j]) >= 1e-6) {
+						fprintf(stderr, "burst gap %.2f s at %d Hz: windows %zu and %zu overlap\n",
+							gaps[g], hz[r], i, j);
+						assert(!"windows overlap after a burst");
+					}
+			}
+			for (size_t i = 0; i < n; i++) {
+				assert(fabs(a[i].axis[0].p - slow[i].axis[0].p) < 1e-3);
+				assert(fabs(a[i].axis[1].p - slow[i].axis[1].p) < 1e-3);
+			}
+			CLOSE(a[n - 1].axis[0].p, 556);
+			CLOSE(a[n - 1].axis[1].p, 236);
+		}
+}
+
 int
 main(void)
 {
@@ -557,6 +679,8 @@ main(void)
 	puts("PASS drag shoves");
 	driven();
 	evict();
+	carry();
+	burst();
 	puts("PASS spawn evictions");
 	return 0;
 }

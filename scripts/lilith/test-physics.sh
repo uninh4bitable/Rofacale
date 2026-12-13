@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Window physics in the headless 1920x1080 sandbox: drag shoves, spawn evictions, the
 # exclusions and a throw from 0030. A fresh sandbox per scenario.
-#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]
+#   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]   (spawn, twice and burst run again with
+#   animations on at the end)
 # Clients: plock and vinput (with "mods" and "rel DX DY STEPS MS") from
 # ~/.local/src/lilith-stack/test-clients; quickshell for a shell window.
 set -euo pipefail
@@ -159,6 +160,16 @@ run() {
       rest
       check "overlap after two quick spawns" apart
       check "second window moved" is "$(at 2 2)" "650 280" ;;
+    burst) # seven centred windows opened 150 ms apart, as a quick run of Super+Return does
+      for _ in {1..7}; do
+        "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
+        pids+=($!)
+        sleep 0.15
+      done
+      for _ in {1..120}; do (($(geoms | wc -l) >= 7)) && break; sleep 0.05; done
+      rest
+      geoms > "$out/burst.geoms"
+      check "overlap after a burst of new windows" apart ;;
     quiet) # stacked on purpose, then camera moves and a focus click: nothing moves
       win 60 290 270 260; win 480 290 270 260
       "$sandbox" run "$tc/vinput/target/release/vinput" "move 170 420" "mods 68" "wait 20" "down" "rel 300 0 30 8" "wait 150" "up" "mods 0"
@@ -193,8 +204,9 @@ EOF
 }
 
 echo "Physics test output in $out"
-all=(drag zoom slow magnet over thin throw spawn partial multi twice quiet shell)
+all=(drag zoom slow magnet over thin throw spawn partial multi twice burst quiet shell)
 for s in "${@:-${all[@]}}"; do run "$s"; done
 # The open animation makes the new window a body while its copy animates.
 run spawn on
 run twice on
+run burst on
