@@ -29,7 +29,6 @@ Item {
     readonly property string overrideKind: nightLight ? nightLight.override : "none"
     readonly property string profile: settings ? settings.profile : "natural"
     readonly property var custom: settings ? settings.custom : null
-    readonly property bool pauseShaderInGameMode: !!(settings && settings.gameMode.pauseShader)
     readonly property bool gamingProfileInGameMode: !!(settings && settings.gameMode.gamingProfile)
 
     // ---- what the engine is doing now
@@ -42,13 +41,10 @@ Item {
     readonly property real nextChange: night ? night.nextChange : 0
     readonly property bool nextChangeOn: !!(night && night.nextChangeOn)
     readonly property string shownProfile: snapshot ? snapshot.profile.shown : profile
-    readonly property bool profileShaderPaused: !!(snapshot && snapshot.profile.shaderPaused)
     readonly property real effectiveKelvin: snapshot ? snapshot.effective.kelvin : 6500
     readonly property var backend: snapshot ? snapshot.backend : null
     readonly property string ctmStatus: backend ? backend.ctm : "offline"
     readonly property string shaderStatus: backend ? backend.shader : "none"
-    readonly property string shaderError: backend ? backend.shaderError : ""
-    readonly property string foreignShader: backend ? backend.foreignShader : ""
     readonly property bool gameMode: !!(snapshot && snapshot.gameMode)
     readonly property var presets: snapshot ? snapshot.presets : ({})
 
@@ -81,8 +77,8 @@ Item {
     }
 
     // While a control is dragged, patches are merged and sent at most every 33 ms as previews:
-    // the engine applies the hardware transform at once and holds back the saved file and any
-    // shader rebuild until the drag ends. commit() sends the final value and ends the preview.
+    // the engine applies the gamma ramps at once without a fade and writes its settings file
+    // once the drag ends. commit() sends the final value and ends the preview.
     property var _pending: null
 
     function preview(patch) {

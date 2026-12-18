@@ -14,7 +14,7 @@ Item {
     property var theme
     property var icons
     
-    readonly property color controlAccent: theme && theme.crimsonWallpaper ? theme.accent : albumArtDisplay.extractedColor
+    readonly property color controlAccent: theme.accent
     readonly property var requiredBarSize: ({
         "height": modeManager.scale(106),
         "leftMargin": modeManager.sideMargin(640),
@@ -25,62 +25,6 @@ Item {
     
     function resetAutoCloseTimer() {
         modeManager.bump()
-    }
-
-    readonly property Component surfaceBackground: Component {
-        Common.ModuleBackdrop {
-            id: bg
-
-            theme: root.theme
-
-            readonly property var mgr: moduleContext ? moduleContext.musicManager : null
-            readonly property string art: mgr ? mgr.safeArtUrl : ""
-
-            readonly property var barSize: moduleContext ? moduleContext.requiredBarSize : null
-            readonly property real settledWidth: barSize ? moduleContext.width - barSize.leftMargin - barSize.rightMargin : width
-            readonly property real settledHeight: barSize ? barSize.height : height
-
-            readonly property real settledAspect: settledWidth > 0 ? settledHeight / settledWidth : 1
-            property bool artRevealed: false
-
-            Component.onCompleted: bg.artRevealed = true
-
-            Common.CrossfadeArt {
-                id: artHolder
-                anchors.fill: parent
-                visible: false
-                source: bg.art
-                frameWidth: Math.max(bg.width, bg.settledWidth)
-                frameHeight: frameWidth * bg.settledAspect
-                blurRadius: 64
-                blurTexels: 96
-                fadeDuration: Theme.Motion.slow
-            }
-
-            OpacityMask {
-                id: artMask
-                anchors.fill: parent
-                source: artHolder
-                maskSource: Rectangle {
-                    width: bg.width
-                    height: bg.height
-                    radius: Theme.Style.radius(bg.surfaceRadius)
-                }
-                opacity: bg.artRevealed && bg.art !== ""
-                    ? (bg.theme && bg.theme.crimsonWallpaper ? bg.faceAlpha : 1) : 0
-
-                Behavior on opacity {
-                    enabled: artMask.opacity < 1
-                    NumberAnimation { duration: Theme.Motion.slow; easing.type: Easing.InOutCubic }
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: Theme.Style.radius(bg.surfaceRadius)
-                color: bg.theme && bg.theme.crimsonWallpaper ? "#350b0508" : Qt.rgba(0.05, 0.04, 0.08, 0.68)
-            }
-        }
     }
 
 

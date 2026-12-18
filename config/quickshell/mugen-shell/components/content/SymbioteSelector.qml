@@ -54,7 +54,11 @@ Item {
         const l = target <= mid ? 0.5 * target / mid : 0.5 + 0.5 * (target - mid) / (1 - mid)
         return Qt.hsla(h, s, Math.max(0, Math.min(1, l)), 1)
     }
+    // A theme's own ramp (Colors.symbioteTones: crimson only) replaces the derived one.
+    property var toneOverride: null
     readonly property var tones: {
+        if (root.toneOverride)
+            return root.toneOverride.map(hex => Qt.color(hex))
         const c = root.baseColor
         const grey = c.hslHue < 0 || c.hslSaturation <= 0
         const hueShift = grey ? 0 : c.hslHue - refBody.hslHue

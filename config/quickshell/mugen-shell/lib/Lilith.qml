@@ -10,8 +10,8 @@ QtObject {
     id: root
 
     readonly property string socketPath: Quickshell.env("LILITH_SOCKET") || ""
-    // The systemd user manager outlives sessions, so LILITH_SOCKET alone can be stale in a later
-    // Hyprland session; XDG_CURRENT_DESKTOP is re-imported by every session.
+    // The systemd user manager outlives sessions, so LILITH_SOCKET alone can be stale after a
+    // logout (a TTY login, say); XDG_CURRENT_DESKTOP is re-imported by every session.
     readonly property bool active: socketPath !== ""
         && String(Quickshell.env("XDG_CURRENT_DESKTOP") || "").indexOf("Lilith") >= 0
     readonly property bool connected: sock.connected

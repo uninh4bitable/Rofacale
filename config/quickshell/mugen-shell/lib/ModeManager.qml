@@ -26,10 +26,6 @@ QtObject {
 
     readonly property int designBarHeight: 60
 
-    // Canvas bar (Lilith): one thin strip at the bottom centre, as wide as its content. Height,
-    // gap and icon scale are fixed rather than taken from the glass bar's settings, which size a
-    // full-width top bar; Bar.qml reports the content width.
-    property bool compact: false
     property real compactContentWidth: 0
     readonly property int compactHeight: 28
     readonly property int compactGap: 4
@@ -39,8 +35,7 @@ QtObject {
     // of the bar's text.
     readonly property int compactDesignHeight: 50
 
-    readonly property real barScaleFactor: scaleFactor * (compact ? compactDesignHeight
-        : (settingsManager ? settingsManager.barHeight : designBarHeight)) / designBarHeight
+    readonly property real barScaleFactor: scaleFactor * compactDesignHeight / designBarHeight
 
     function barScale(value) {
         return Math.round(value * barScaleFactor)
@@ -48,18 +43,12 @@ QtObject {
 
     readonly property int compactSide: Math.max(0, Math.round((screenWidth - compactContentWidth) / 2))
 
-    readonly property var normalBarSize: compact ? ({
+    readonly property var normalBarSize: ({
         "height": scale(compactHeight + compactGap),
         "leftMargin": compactSide,
         "rightMargin": compactSide,
         "topMargin": 0,
         "bottomMargin": scale(compactGap)
-    }) : ({
-        "height": scale(settingsManager ? settingsManager.barHeight : 60),
-        "leftMargin": scale(settingsManager ? settingsManager.barMarginH : 10),
-        "rightMargin": scale(settingsManager ? settingsManager.barMarginH : 10),
-        "topMargin": scale(settingsManager ? settingsManager.barMarginV : 6),
-        "bottomMargin": scale(settingsManager ? settingsManager.barMarginV : 6)
     })
     
     property var currentBarSize: {
@@ -77,11 +66,6 @@ QtObject {
     
     readonly property var currentModeInstance: currentMode === "normal" ? null : (modes[currentMode] || null)
 
-    readonly property var currentSurfaceBackground: {
-        var mode = currentModeInstance
-        return (mode && mode.surfaceBackground) ? mode.surfaceBackground : null
-    }
-
     function registerMode(modeName, moduleInstance) {
         if (!modeName || !moduleInstance) {
             return
@@ -93,12 +77,10 @@ QtObject {
     }
     
     function switchMode(newMode) {
-        // IPC and the MCP panel_open tool both reach here with a caller-supplied name.
         if (knownModes.indexOf(newMode) < 0) {
             console.warn("mode: refusing unknown mode " + newMode)
             return
         }
-        if (newMode === "ai" && currentMode !== "ai" && settingsManager && !settingsManager.yuraEnabled) return
         currentMode = newMode === currentMode ? "normal" : newMode
         interaction()
     }
@@ -127,14 +109,11 @@ QtObject {
         interaction()
     }
     
-    // Bar.qml's Loaders define these; any other name leaves every panel inactive. The bookmark
-    // menu exists only on Lilith: elsewhere "open bookmarks" must be refused, not open nothing.
-    readonly property var knownModes: Lilith.active ? _modes.concat(["bookmarks"]) : _modes
-    readonly property var _modes: [
-        "normal", "ai", "bluetooth", "brightness", "clipboard", "display", "launcher", "music",
-        "notification", "notification-popup", "powermenu", "power-profile", "screenshot-gallery",
+    readonly property var knownModes: [
+        "normal", "bookmarks", "bluetooth", "brightness", "clipboard", "display", "launcher", "music",
+        "notification", "notification-popup", "power-profile", "screenshot-gallery",
         "screenshot-menu", "screen-recorder", "recordings",
-        "timer", "volume", "wallpaper", "weather", "wifi"
+        "timer", "volume", "wallpaper", "wifi"
     ]
 
     function listModes() {

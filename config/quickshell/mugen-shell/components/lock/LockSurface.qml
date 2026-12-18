@@ -8,9 +8,8 @@ import "../common" as Common
 Item {
     id: root
 
-    property var typo
-    readonly property string faceFontFamily: typo ? typo.fontFamily : Theme.Style.font
     property var themeRef
+    readonly property string faceFontFamily: Theme.Style.font
 
     property string screenName: ""
     property bool uiVisible: false
@@ -23,7 +22,6 @@ Item {
     property real sourceY: 0
     property real sourceWidth: 0
     property real sourceHeight: 0
-    property real sourceRadius: 0
     property real sourceOpacity: 0.85
     property color sourceColor: "transparent"
     property bool sourceBorder: true
@@ -32,10 +30,7 @@ Item {
     property real exitY: 0
     property real exitWidth: 0
     property real exitHeight: 0
-    property real exitRadius: 0
 
-    property int marginBase: 6
-    property int radiusBase: 50
     property real faceOpacity: 0.65
     property real dimStrength: 0.30
 
@@ -50,23 +45,12 @@ Item {
     property string texturesBase: ""
     property var cavaManager
 
-    property var weatherPalette: null
-
-    property string weatherIconSource: ""
-    property string weatherText: ""
-    property string weatherHighLow: ""
-    property string weatherCondition: ""
-    property string weatherLocation: ""
-    property string weatherParticleType: "clouds"
-    property real weatherWind: 0
-
     property bool mediaIsPlaying: false
     property string mediaTitle: ""
     property string mediaArtist: ""
     property string mediaArtUrl: ""
     property real mediaPosition: 0
     property real mediaDuration: 0
-    property color mediaAccent: "#a68cd9"
 
     signal previousRequested
     signal playPauseRequested
@@ -85,14 +69,12 @@ Item {
     readonly property bool morphing:
         entryMorph && screenName !== "" && screenName === entryScreen
 
-    // The bar scales its margins against a reference width but not its radius.
-    readonly property real faceMargin: Theme.Metrics.scaleTo(marginBase, width)
+    // Match the normal bar margin across screen widths.
+    readonly property real faceMargin: Theme.Metrics.scaleTo(6, width)
     readonly property real faceX: faceMargin
     readonly property real faceY: faceMargin
     readonly property real faceW: width - faceMargin * 2
     readonly property real faceH: height - faceMargin * 2
-    readonly property real faceRadius:
-        Math.min(radiusBase, Math.min(faceW, faceH) / 2)
 
     property bool exiting: false
 
@@ -100,12 +82,9 @@ Item {
     readonly property real startY: exiting ? exitY : (morphing ? sourceY : faceY)
     readonly property real startW: exiting ? exitWidth : (morphing ? sourceWidth : faceW)
     readonly property real startH: exiting ? exitHeight : (morphing ? sourceHeight : faceH)
-    readonly property real startRadius:
-        exiting ? exitRadius : (morphing ? sourceRadius : faceRadius)
     readonly property real startOpacity: morphing ? sourceOpacity : faceOpacity
 
     property real morphProgress: 0
-    // Floor, not 0: session_lock_xray paints the desktop before entryStarted's first tick.
     property real dimProgress: 0.5
     property real contentFade: 0
     property real groupFade: 0
@@ -116,9 +95,6 @@ Item {
     readonly property real liveW: startW + (faceW - startW) * morphProgress
     readonly property real liveY: startY + (faceY - startY) * morphProgress
     readonly property real liveH: startH + (faceH - startH) * morphProgress
-    readonly property real liveRadius:
-        startRadius + (faceRadius - startRadius) * morphProgress
-
     readonly property real cx: liveX + (liveW - faceW) / 2
     readonly property real cy: liveY + (liveH - faceH) / 2
 
@@ -159,8 +135,6 @@ Item {
     readonly property real gridW: cellH * unitCount + gutterX * (colUnits.length - 1)
     readonly property real gridPadX: (faceW - gridW) / 2
     readonly property real gridPadY: (faceH - cellH * rowCount - gutterY * (rowCount - 1)) / 2
-
-    readonly property real boxRadius: Math.round(faceH * 0.022 * fitScale)
 
     readonly property int levelsBarCount: 12
     readonly property real levelsBarWidth: Math.max(2, Math.min(
@@ -270,7 +244,6 @@ Item {
         onTriggered: root.startExit()
     }
 
-    // session_lock_xray paints the desktop through anything translucent.
     Rectangle {
         anchors.fill: parent
         color: Qt.rgba(0.02, 0.02, 0.06, 1)
@@ -286,17 +259,12 @@ Item {
         opacity: root.morphing ? 1 : root.groupFade
 
         UI.MugenSurface {
-            id: face
-
             x: root.liveX
             y: root.liveY
             width: root.liveW
             height: root.liveH
 
-            // Never `radius`: MugenSurface binds it to baseRadius.
-            baseRadius: root.liveRadius
-
-            baseColor: root.sourceColor.a > 0 ? root.sourceColor : face.defaultBase
+            baseColor: root.sourceColor.a > 0 ? root.sourceColor : root.themeRef.rasterFace
             showBorder: root.sourceBorder
             // The face carries none of the bar's modules, so unlocking cross-fades.
             opacity: (root.startOpacity
@@ -326,14 +294,12 @@ Item {
                     x: root.contentX + root.colLeft(0)
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(0, 1)
-                    height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
+                    height: root.rowSpan(2)
                     opacity: root.columnReveal(0)
 
                     // Raster: tty-clock block digits over an ISO date, as in the reference.
                     Column {
                         id: rasterClock
-                        visible: Theme.Style.raster
                         anchors.centerIn: parent
                         spacing: Math.round(digits.cell * 0.8)
 
@@ -356,39 +322,19 @@ Item {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            // Re-read with every tick so the date turns over at midnight.
-                            text: { root.timeText; return Qt.formatDate(new Date(), "yyyy-MM-dd") }
+                            text: Qt.formatDate(root.today, "yyyy-MM-dd")
                             color: root.clockColor
                             font.family: Theme.Style.font
                             font.pixelSize: Theme.Style.rasterCell * 0.75
                         }
                     }
-
-                    Text {
-                        visible: !Theme.Style.raster
-                        anchors.centerIn: parent
-                        width: parent.width * 0.86
-                        text: root.timeText
-                        color: root.clockColor
-                        opacity: 0.7
-                        horizontalAlignment: Text.AlignHCenter
-                        fontSizeMode: Text.HorizontalFit
-                        minimumPixelSize: Math.round(root.cellH * 0.2)
-                        font.family: root.faceFontFamily
-                        font.weight: 200
-                        font.pixelSize: Math.round(root.cellH * 0.5)
-                        font.letterSpacing: root.cellH * 0.5 * 0.02
-                        font.hintingPreference: root.typo
-                            ? root.typo.hintLarge : Font.PreferNoHinting
-                    }
                 }
 
                 LockBox {
                     x: root.contentX + root.colLeft(0)
-                    y: root.contentY + root.rowTop(1)
+                    y: root.contentY + root.rowTop(2)
                     width: root.colSpan(0, 1)
-                    height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
+                    height: root.rowSpan(2)
                     opacity: root.columnReveal(0)
 
                     LockCalendarMonth {
@@ -404,36 +350,11 @@ Item {
                     }
                 }
 
-                LockWeatherTile {
-                    x: root.contentX + root.colLeft(0)
-                    y: root.contentY + root.rowTop(2)
-                    width: root.colSpan(0, 1)
-                    height: root.rowSpan(2)
-                    cornerRadius: root.boxRadius
-                    opacity: root.columnReveal(0)
-                    cellH: root.cellH
-                    faceFontFamily: root.faceFontFamily
-                    clockColor: root.clockColor
-                    subtleColor: root.subtleColor
-                    accentColor: root.accentColor
-                    reduceMotion: root.reduceMotion
-                    uiVisible: root.uiVisible
-                    weatherPalette: root.weatherPalette
-                    weatherIconSource: root.weatherIconSource
-                    weatherText: root.weatherText
-                    weatherHighLow: root.weatherHighLow
-                    weatherCondition: root.weatherCondition
-                    weatherLocation: root.weatherLocation
-                    weatherParticleType: root.weatherParticleType
-                    weatherWind: root.weatherWind
-                }
-
                 LockOrbBox {
                     x: root.contentX + root.colLeft(1)
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(1, 1)
                     height: root.rowSpan(2)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(1)
                     cellH: root.cellH
                     faceFontFamily: root.faceFontFamily
@@ -452,7 +373,6 @@ Item {
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(2, 1)
                     height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(2)
 
                     LockMoonPhase {
@@ -473,7 +393,6 @@ Item {
                     y: root.contentY + root.rowTop(1)
                     width: root.colSpan(2, 1)
                     height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(2)
 
                     LockGlowOrb {
@@ -495,14 +414,13 @@ Item {
                     y: root.contentY + root.rowTop(2)
                     width: root.colSpan(1, 2)
                     height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(1)
 
                     fontFamily: root.faceFontFamily
                     tint: root.clockColor
                     faintTint: root.subtleColor
                     iconsBase: root.iconsBase
-                    accent: root.mediaAccent
+                    accent: root.accentColor
                     isPlaying: root.mediaIsPlaying
                     title: root.mediaTitle
                     artist: root.mediaArtist
@@ -520,7 +438,6 @@ Item {
                     y: root.contentY + root.rowTop(3)
                     width: root.colSpan(1, 1)
                     height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(1)
 
                     Common.BarVisualizer {
@@ -534,12 +451,12 @@ Item {
                         barSpacing: root.levelsBarWidth * 0.75
                         minBarHeight: Math.round(root.cellH * 0.08)
                         maxBarHeight: Math.round(root.cellH * 0.5)
-                        barColor: root.mediaAccent
+                        barColor: root.accentColor
                         baseColor: root.accentColor
 
                         Behavior on barColor {
                             ColorAnimation {
-                                duration: 600
+                                duration: Theme.Motion.slow
                                 easing.type: Easing.InOutCubic
                             }
                         }
@@ -551,7 +468,6 @@ Item {
                     y: root.contentY + root.rowTop(3)
                     width: root.colSpan(2, 1)
                     height: root.rowSpan(1)
-                    cornerRadius: root.boxRadius
                     opacity: root.columnReveal(2)
 
                     LockHourSand {
@@ -583,7 +499,6 @@ Item {
                         y: root.contentY + root.rowTop(modelData.row)
                         width: root.colSpan(3, 1)
                         height: root.rowSpan(1)
-                        cornerRadius: root.boxRadius
                         opacity: root.columnReveal(3)
 
                         LockPowerButton {
@@ -591,7 +506,6 @@ Item {
                             fontFamily: root.faceFontFamily
                             tint: root.clockColor
                             fillColor: root.accentColor
-                            cornerRadius: root.boxRadius
                             unit: Math.round(root.cellH * 0.18)
                             source: root.iconsBase + powerBox.modelData.icon
                             label: powerBox.modelData.label

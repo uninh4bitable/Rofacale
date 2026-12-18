@@ -331,7 +331,7 @@ Item {
                         Layout.fillWidth: false
                         height: 32
                         radius: Theme.Style.radius(height / 2)
-                        color: root.theme && root.theme.crimsonWallpaper
+                        color: root.theme && root.theme.inkTheme
                             ? (scanArea.containsMouse ? root.theme.chipActiveBorder : root.theme.chipActiveBg)
                             : Qt.rgba(0.45, 0.65, 0.90, scanArea.containsMouse ? 0.4 : 0.3)
                         opacity: bluetoothManager.isPowered ? 1.0 : 0.0
@@ -360,7 +360,7 @@ Item {
                             width: 16
                             height: 16
                             source: icons ? (bluetoothManager.isScanning ? icons.bluetoothSearchingSvg : icons.refreshOutlineSvg) : ""
-                            color: root.theme && root.theme.crimsonWallpaper ? root.theme.textPrimary
+                            color: root.theme && root.theme.inkTheme ? root.theme.textPrimary
                                 : Qt.rgba(0.55, 0.75, 0.95, scanArea.containsMouse ? 1.0 : 0.9)
                             opacity: scanArea.containsMouse ? 1.0 : 0.9
                             scale: scanArea.containsMouse ? 1.2 : 1.0

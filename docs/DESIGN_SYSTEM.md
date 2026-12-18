@@ -5,28 +5,75 @@ Read this before building or changing UI; match these instead of inventing new v
 
 ## Palette
 
-Colours come from the wallpaper through matugen (`$XDG_CACHE_HOME/mugen-shell/colors.json`,
-applied by `lib/Colors.qml` with a cross-fade), with one local override:
+**Themes** (Settings ▸ Appearance ▸ Theme, Super+Comma). `Colors.themeCatalog` lists them:
+**Automatic**, **Crimson Red**, **Rofacale**, and fixed hue themes **Orange, Yellow, Lime, Green,
+Teal, Cyan, Blue, Purple, Magenta, Pink, Gray, White**, and the **Paper** collection (**Coffee,
+Royal, Soft Earth, Dark Royalty**). The choice is `appearance.theme` in
+`~/.config/mugen-shell/settings.json` (`SettingsManager.themeChoice`); every `Colors` instance
+(bar, Settings, lock, clock, calendar) reads it from that file, so there is one effective palette,
+`Colors.activeTheme`, and every `raster*` token and the app export follow it.
 
-**Crimson mode.** After each wallpaper change `scripts/wallpaper-palette.py` samples the image
-(64×64 via ffmpeg). If ≥ 12 % of pixels are saturated red (hue 337°–16°, S ≥ 0.27, V ≥ 0.12)
-*and* red is ≥ 55 % of the chromatic pixels, it writes `crimson` to
-`$XDG_CACHE_HOME/mugen-shell/wallp/shell-palette`; `Colors.crimsonWallpaper` then supplies these
-*defaults* (dark mode):
+- **Automatic** (`auto`): colours come from the wallpaper through matugen
+  (`$XDG_CACHE_HOME/mugen-shell/colors.json`, applied with a cross-fade). After each wallpaper
+  change `scripts/wallpaper-palette.py` samples the image (64×64 via ffmpeg); if ≥ 12 % of pixels
+  are saturated red (hue 337°–16°, S ≥ 0.27, V ≥ 0.12) *and* red is ≥ 55 % of the chromatic
+  pixels it writes `crimson` to `wallp/shell-palette` (`Colors.wallpaperRed`), and Automatic
+  then uses **Rofacale**.
+- **Crimson Red** (`crimson`): the original red theme. The raster ramp (`rasterTone`) at hue 0.994
+  with full chroma: ground `#0b0303`, face `#1e0909`, deep `#591215`, muted `#9b272b`, text
+  `#e03b41`, accent `#fb373e`; urgent stays `#ff685c`; popups `#ae160b10` / `#fff5f5`; kitty keeps
+  the static colours of `config/kitty/kitty.conf`; the symbiote derives its ramp from the accent.
+- **Rofacale** (`rofacale`): the aggressive Black Crimson set, `rofacale*` tokens in `Colors.qml`.
+- **Fixed hue themes**: presets of the same ramp Automatic draws from the wallpaper (`rasterTone`):
+  each catalog entry gives `hue`, `chroma` and `neutral` (the lightness lift a grey wallpaper
+  gets; Blue 0.15, Purple 0.3, Magenta 0.1, Pink 0.12 so their text reaches ~4.8–5.3 : 1). Gray and
+  White have no chroma (lift 0.45 / 1). All surfaces, text, borders, accents and the exported
+  Lilith/foot/kitty/GTK/cava/Equibop sets follow; urgent stays red-orange, kitty's ANSI hues keep
+  their meaning and only its ground, text, cursor and selection take the theme
+  (`Colors.kittyColors`).
 
-| Token (Colors.qml) | Crimson value |
-|---|---|
-| `primaryHex` / `secondaryHex` / `tertiaryHex` | `#dc143c` / `#ff405a` / `#a50930` |
-| `crimsonBase` (face, inset cards) | rgba(7, 6, 8, 0.68) |
-| `surfaceBorder` / `surfaceGlass` | `#56ffc9d3` / `#36160a10` |
-| `textPrimary` / `textSecondary` / `textFaint` | `#fff5f5` / `#e4cfd3` / `#bca4a9` |
-| `chipInactiveBg` / `chipInactiveBorder` | `#281b1216` / `#65613743` |
-| `surfaceInsetCardHover` | `#712e101a` |
+- **Paper** (`paper-*`, `Colors.paperSets`): four fixed sets after their reference images,
+  ink on paper. Coffee `#f6efe6`/`#5b4b3c`, Royal `#ffffff`/`#772a29`, Soft Earth
+  `#fdf4f3` with sage `#8caa9d` borders and darker sage text (`#3f6355`), Dark Royalty `#772a29`
+  with black accents and borders and pale-rose text (black on maroon is under 2 : 1). Three are
+  light (`Colors.lightTheme`): GTK, foot and kitty switch polarity with them without the old Dark
+  Mode setting. Unfocused window borders are a lighter ink, not the paper tone, since every
+  window in the references wears a dark rule; terminal selections are the accent block with the
+  paper as text. The wallpaper is the same ASCII rendering
+  as every other theme (same glyphs, levels and picture), but each set's `ink` prints the glyphs
+  straight from the paper to the ink, with no faint cell ground: that ground, and the old
+  luminance inversion, turned flat areas into tinted blocks on paper. Stills and videos (the mpv
+  shader's `paper` parameter) alike.
+- **Ink themes** (`Colors.inkTheme`: Crimson Red, Rofacale, Paper) draw every panel in their own
+  tones; the others keep the shell's default night touches (calendar sky, blue scan chips).
+
+A named theme ignores the wallpaper: `change-wallpaper.sh` skips matugen and the red detection
+(the wallpaper itself still changes and is re-rendered in the theme). Choosing Automatic again
+runs `change-wallpaper.sh --refresh-palette` once, which regenerates the current wallpaper's
+palette. `Colors.crimsonWallpaper` means "a crimson-family theme is in force" (Crimson Red or
+Rofacale); `Colors.rofacale` selects the Rofacale tokens.
+
+| Rofacale token | Value | Use |
+|---|---|---|
+| `rofacaleGround` / `crimsonBase` | `#060001` / `#0a0001` @0.68 | root background / inset faces |
+| `rofacaleFace` / `rofacaleRaised` | `#120102` / `#1a0104` | main / secondary surface |
+| `rofacaleDeep` | `#58000f` | selection, inactive rules, chip borders |
+| `rofacaleActive` | `#8c001a` | accent (`rasterAccent`, glow, chips) |
+| `rofacaleBorder` | `#a8001f` | focused window border, panel rules (`rasterBorderFocus`) |
+| `rofacaleHover` | `#c80025` | hover, foot cursor/URLs/selection text (`rasterHighlight`) |
+| `rofacaleTermRed` | `#c4003c` | terminal bright red (foot `bright1`, kitty `color9`): bluer than the text |
+| `rofacaleUrgent` | `#ff1a38` | urgent / danger |
+| `rofacaleText` / `rofacaleSecondary` / `rofacaleMuted` | `#e80c2c` / `#c40c2a` / `#b00a25` | text: 4.4 / 3.3 / 2.9 : 1 on the face |
+
+On every other theme `rasterHighlight` and `rasterBorderFocus` equal the accent. On Rofacale
+foot's bright tones are scaled darker (`brightScale` 0.52 in the export) so they do not turn pink,
+the symbiote takes `Colors.symbioteTones` (symbiote body `#7a0016`) instead of its derived ramp, and
+kitty gets `Colors.kittyColors` through `~/.config/kitty/mugen-theme.conf`, which `kitty.conf`
+includes last (`apply-app-theme.py` writes it, empty for the other themes, and sends kitty SIGUSR1).
 
 Crimson is a palette, not a lock: settings still win. The glass opacity scales the crimson face
 (`crimsonFaceAlpha`: 0.82 → 0.68, 0 → 0, 1 → 1), light mode gets a neutral-warm light face
-(`surfaceBaseLight`) and the light token set, a custom bar surface replaces the face, and module
-backgrounds keep the chosen palette (`ModuleBackdrop.paletteMesh`). The bar itself never draws an
+(`surfaceBaseLight`) and the light token set. The bar itself never draws an
 outline, on any palette: the tray menu grows out of the bar's shape and cannot carry one.
 Only the backdrop base gradient and the accent stay crimson. `MugenSurface.matte` now means
 "no border by default, no glass fade"; it no longer paints a fixed-colour face.
@@ -38,8 +85,7 @@ Otherwise the dark/light token sets in `Colors.qml` apply (`darkSurfaceGlass`, `
 Components receive the palette as a `theme` property (an instance of `Colors`) rather than
 importing a global; follow that pattern.
 
-Outside the shell the crimson identity is static: kitty (`#080608` background, `#d8d0d2`
-text, cursor/URLs `#b31235`, selection `#8f102c`), cava gradient `#3d0000 → #910000 → #6e0f00`,
+Outside the shell kitty's static colours are Crimson Red (`#080608` background, `#d8d0d2` text, cursor/URLs `#b31235`, selection `#8f102c`), overridden per theme as above; cava gradient `#3d0000 → #910000 → #6e0f00`,
 fastfetch keys `#3d0000 / #570000 / #6e0f00`.
 
 **Symbiote liquid palette** (power-profile and Night Light selectors, `assets/shaders/symbiote.frag`).
@@ -51,18 +97,13 @@ tone's luma. Crimson reproduces the reference set exactly; any other theme gets 
 structure in its own hue, and a theme change cross-fades with `glowPrimary`. Do not hard-code
 colours in the shader again.
 
-## Glass and blur
+## Surfaces
 
-- Surfaces are translucent faces over Hyprland blur: `glassOpacityDark` 0.82 / `glassOpacityLight`
-  0.65 by default (settings `glass.*`), crimson face alpha 0.68.
-- Hyprland: blur size 5, 4 passes, noise 0.02, contrast 1.2 (`blur.lua`, from settings);
-  windows at 0.70 opacity; layer rule on `quickshell` with `ignore_alpha = 0.12` so the animated
-  bar edge does not drag blur halos.
-- Apps the shell themes itself (Thunar, GTK file dialogs, the screen-share picker) are opted out of
-  window opacity (`opacity 1.0 override`) because their background already carries the glass alpha
-  (`scripts/apply-app-theme.py`, `components/managers/AppThemeExport.qml`).
-- `components/ui/MugenSurface.qml` is the standard panel face (`theme`, `matte`, `baseRadius`,
-  `showBorder`, optional `moduleBackground` mesh via `ModuleBackdrop`). `MatteSurface.qml` is the
+- The session draws the raster look (`lib/Style.qml`, `raster: true`): square, 1 px-ruled opaque
+  faces and no compositor blur (Lilith has none, and the blur settings were removed with Hyprland,
+  D34). Glass opacities survive only as the palette's face alphas.
+- `components/ui/MugenSurface.qml` is the standard panel face (`theme`, `baseColor`, `showBorder`;
+  raster face colour from the palette). `MatteSurface.qml` is the
   opaque variant (`#070608`).
 
 ## Shape
@@ -96,8 +137,8 @@ Easing: `easeOut` OutCubic (default), `easeMove` InOutCubic (A→B), `easeOrgani
 **Game Mode and reduced motion.** `Motion.gameMode` reads `$XDG_RUNTIME_DIR/mugen-game-mode`;
 when on, `speed = 0` and `reduced = true`. `ambient` (looping decoration) is off when reduced or
 paused. Every new animation must respect `Motion.reduced` (jump to the end state) and stop
-ambient loops when `!Motion.ambient`. Game Mode also disables Hyprland animations, blur and
-shadows (`user-overrides.lua`, `scripts/game-mode.sh` → `hyprctl reload config-only`).
+ambient loops when `!Motion.ambient`. Game Mode also turns Lilith's animations off
+(`scripts/game-mode.sh` → `lilithctl animations off`).
 
 ## Organic motion: springs
 

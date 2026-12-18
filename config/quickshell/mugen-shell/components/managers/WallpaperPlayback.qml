@@ -115,8 +115,6 @@ QtObject {
             sound: s.wallpaperSound,
             volume: s.wallpaperVolume,
             fit: s.wallpaperFit,
-            brightness: s.wallpaperBrightness,
-            saturation: s.wallpaperSaturation
         })
         for (const [name, value] of properties)
             send(["set_property", name, value])
@@ -169,7 +167,5 @@ QtObject {
         function onWallpaperSoundChanged() { playback.applyProperties() }
         function onWallpaperVolumeChanged() { playback.applyProperties() }
         function onWallpaperFitChanged() { playback.applyProperties() }
-        function onWallpaperBrightnessChanged() { playback.applyProperties() }
-        function onWallpaperSaturationChanged() { playback.applyProperties() }
     }
 }

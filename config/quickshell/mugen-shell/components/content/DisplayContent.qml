@@ -117,7 +117,7 @@ Item {
     readonly property string phaseLine: engine.online ? engine.phaseText() : "Display engine offline"
     readonly property string nextLine: engine.online ? engine.nextChangeText(use24h) : ""
 
-    readonly property bool backendHealthy: engine.online && engine.ctmStatus === "active" && engine.shaderStatus !== "error"
+    readonly property bool backendHealthy: engine.online && engine.ctmStatus === "active"
     readonly property string backendText: {
         const b = engine.backend
         if (!engine.online || !b)
@@ -125,17 +125,13 @@ Item {
         const outs = (b.outputs || []).map(o => o.name).join(", ")
         let t
         switch (engine.ctmStatus) {
-        case "active": t = "Hardware transform" + (outs ? " on " + outs : ""); break
-        case "blocked": t = "Another app holds the colour transform (hyprsunset?)"; break
+        case "active": t = "Gamma ramps" + (outs ? " on " + outs : ""); break
+        case "blocked": t = "Another app holds the gamma ramps"; break
         case "connecting": t = "Connecting to the compositor"; break
-        default: t = "No hardware colour transform: using a screen shader"
+        default: t = "The compositor offers no gamma control"
         }
-        switch (engine.shaderStatus) {
-        case "active": t += "  ·  shader on"; break
-        case "paused": t += "  ·  shader paused for Game Mode"; break
-        case "foreign": t += "  ·  another screen shader is set"; break
-        case "error": t += "  ·  shader failed: " + engine.shaderError; break
-        }
+        if (engine.shaderStatus === "unavailable")
+            t += "  ·  contrast, gamma and saturation shown in the preview only"
         return t
     }
 
@@ -956,6 +952,7 @@ Item {
                     labelEnabled: [true, true, true]
                     textColor: root.textPrimary
                     baseColor: root.glowColor
+                    toneOverride: root.theme ? root.theme.symbioteTones : null
                     fontFamily: metropolisBold.name
                     fontSize: root.s(14)
                     underlineWidth: root.s(14)
@@ -1231,7 +1228,7 @@ Item {
                 Hint {
                     Layout.fillWidth: true
                     Layout.topMargin: root.s(2)
-                    text: "Warmth, brightness and reduced saturation run in the display hardware; contrast, gamma and extra saturation use a light screen shader."
+                    text: "Warmth and brightness run in the display's gamma ramps; saturation, contrast and gamma shape the preview only."
                     wrapMode: Text.WordWrap
                 }
             }
@@ -1247,14 +1244,6 @@ Item {
                 RowLabel { text: "Game Mode" }
 
                 PanelSwitch {
-                    text: "Pause shader effects"
-                    checked: root.engine.pauseShaderInGameMode
-                    enabled: root.engine.online
-                    onFlipped: value => root.engine.setGameModePolicy("pauseShader", value)
-                }
-
-                PanelSwitch {
-                    Layout.leftMargin: root.s(12)
                     text: "Use the Gaming profile"
                     checked: root.engine.gamingProfileInGameMode
                     enabled: root.engine.online

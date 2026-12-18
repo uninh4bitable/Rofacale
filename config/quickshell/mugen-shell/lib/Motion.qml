@@ -12,12 +12,12 @@ QtObject {
         printErrors: false
         onFileChanged: reload()
     }
-    readonly property bool gameMode: gameModeFile.text().trim() === "on"
+    readonly property bool gameMode: !!gameModeFile && gameModeFile.text().trim() === "on"
     property var settings: null
-    readonly property real speed: gameMode ? 0 : settings && isFinite(settings.animationDurationMultiplier) ? settings.animationDurationMultiplier : 1.0
+    readonly property real speed: gameMode ? 0 : (settings?.animationDurationMultiplier ?? 1.0)
 
     property bool ambientPaused: false
-    readonly property bool reduced: gameMode || !!(settings && settings.reduceMotion)
+    readonly property bool reduced: !!gameMode || !!settings?.reduceMotion
     readonly property bool ambient: !reduced && !ambientPaused
 
     readonly property int instant: 0

@@ -22,7 +22,7 @@ ShellRoot {
         const override = Quickshell.env("MUGEN_LOCK_PAM_SERVICE")
         return override && override !== ""
             ? [override]
-            : ["mugen-lock", "hyprlock", "swaylock"]
+            : ["mugen-lock", "swaylock"]
     }
     property int pamService: 0
 
@@ -39,7 +39,7 @@ ShellRoot {
     // A module that waits before the prompt (fprintd, u2f) would disarm the field on every refresh.
     property bool pamNoticeRefreshable: false
 
-    // xray shows the desktop until the face is opaque, and sleep does not wait for the fade.
+    // Sleep can start as soon as the compositor acknowledges the lock.
     readonly property bool instantEntry: Quickshell.env("MUGEN_LOCK_INSTANT") === "1"
 
     function engageLock() {
@@ -64,7 +64,6 @@ ShellRoot {
     property real barY: 0
     property real barW: 0
     property real barH: 0
-    property real barRadiusPx: 0
     property real barOpacity: 0.85
     property color barSurfaceColor: "transparent"
     property bool barSurfaceBorder: true
@@ -73,7 +72,6 @@ ShellRoot {
     property real barExitY: 0
     property real barExitW: 0
     property real barExitH: 0
-    property real barExitRadius: 0
 
     function largestScreenName() {
         let best = ""
@@ -123,7 +121,7 @@ ShellRoot {
     // The lock can outlast midnight, so the grid reloads off the clock tick.
     function reloadCalendar() {
         const key = Qt.formatDate(today, "yyyy-MM-dd")
-        if (key === calendarDay || calendarProcess.running) return
+        if (!settingsManager.lockShowEvents || key === calendarDay || calendarProcess.running) return
         const minute = Math.floor(today.getTime() / 60000)
         if (minute === calendarAttemptMinute) return
         calendarAttemptMinute = minute
@@ -142,19 +140,12 @@ ShellRoot {
         calendarDay = pendingCalendarDay
     }
 
-    readonly property string weatherHighLow: {
-        const day = weatherManager.daily && weatherManager.daily.length > 0
-            ? weatherManager.daily[0] : null
-        if (!day) return ""
-        return "H" + Math.round(day.tempMax) + "°  L" + Math.round(day.tempMin) + "°"
-    }
-
     // An index in the power tile model, not a systemd verb.
     readonly property var powerCommands: [
         ["systemctl", "poweroff"],
         ["systemctl", "suspend"],
         ["systemctl", "reboot"],
-        // hypridle is a user unit, so it hands the lock no XDG_SESSION_ID to terminate.
+        // The idle service can launch the locker without a session ID.
         ["bash", "-c",
          "sid=${XDG_SESSION_ID:-$(loginctl show-user \"$USER\" --value -p Display)};"
          + " [ -n \"$sid\" ] && exec loginctl terminate-session \"$sid\""]
@@ -225,8 +216,6 @@ ShellRoot {
             return
         }
         refusedToLock = true
-        setLockBlur(false)
-        restoreDesktopBlur()
         console.warn("lock: no usable PAM service among " + pamServices.join(", ")
             + " - refusing to lock")
         Quickshell.execDetached([
@@ -252,8 +241,8 @@ ShellRoot {
         barPresent = true
         if (!entryStarted && typeof r.screen === "string") barScreen = r.screen
 
-        const nums = [r.x, r.y, r.w, r.h, r.radius, r.opacity,
-                      r.exitX, r.exitY, r.exitW, r.exitH, r.exitRadius]
+        const nums = [r.x, r.y, r.w, r.h, r.opacity,
+                      r.exitX, r.exitY, r.exitW, r.exitH]
         if (typeof r.screen !== "string" || nums.some(n => !Number.isFinite(n))
             || r.w <= 0 || r.h <= 0 || r.exitW <= 0 || r.exitH <= 0) {
             maybeSendHide()
@@ -265,14 +254,11 @@ ShellRoot {
             barY = r.y
             barW = r.w
             barH = r.h
-            barRadiusPx = r.radius
             barOpacity = r.opacity
             barExitX = r.exitX
             barExitY = r.exitY
             barExitW = r.exitW
             barExitH = r.exitH
-            barExitRadius = r.exitRadius
-            colors.themeMode = r.themeMode === "light" ? "light" : "dark"
             // Qt drops the alpha pair from String(color) once the colour is opaque.
             if (/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(String(r.surfaceColor)))
                 barSurfaceColor = r.surfaceColor
@@ -298,27 +284,6 @@ ShellRoot {
                                  "bar", "restore"])
     }
 
-    // Raised before the surface exists: the step lands where windows vanish.
-    function setLockBlur(on) {
-        // Lilith draws no blur: the raster lock is opaque.
-        if (Theme.Lilith.active) return
-        Quickshell.execDetached(["hyprctl", "eval",
-            "hl.config({ misc = { session_lock_blur = "
-                + (on ? "true" : "false") + " } })"])
-    }
-
-    // mugen-lock.sh softened the global radius and handed back the values.
-    function restoreDesktopBlur() {
-        if (Theme.Lilith.active) return
-        const parts = String(Quickshell.env("MUGEN_LOCK_BLUR_RESTORE"))
-            .trim().split(/\s+/)
-        if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1]))
-            return
-        Quickshell.execDetached(["hyprctl", "eval",
-            "hl.config({ decoration = { blur = { size = " + parts[0]
-                + ", passes = " + parts[1] + " } } })"])
-    }
-
     function beginEntry() {
         if (entryStarted) return
         // Both descriptors before the flag the surfaces watch.
@@ -327,42 +292,14 @@ ShellRoot {
         entryStarted = true
     }
 
-    function releaseBlur() {
-        setLockBlur(false)
-        restoreDesktopBlur()
-    }
-
     function beginUnlock() {
         unlocking = true
-        // Dropped with the fold, or the step shows with nothing to carry it.
-        if (unlockGrace > 0) blurReleaseTimer.start()
-        else releaseBlur()
         barRestoreTimer.start()
         unlockTimer.start()
     }
 
     Theme.SettingsManager { id: settingsManager }
-    Theme.Typography { id: typography }
-    Theme.Colors { id: colors; settings: settingsManager }
-
-    // Colors resolves the mode via a subprocess; the face would open dark.
-    FileView {
-        id: themeModeSeed
-        path: colors.themeModeFile
-        blockLoading: true
-        printErrors: false
-    }
-
-    function seedThemeMode() {
-        const mode = String(themeModeSeed.text()).trim()
-        if (mode === "light" || mode === "dark") colors.themeMode = mode
-    }
-
-    Timer {
-        id: blurReleaseTimer
-        interval: root.unlockGrace
-        onTriggered: root.releaseBlur()
-    }
+    Theme.Colors { id: colors }
 
     Timer {
         id: unlockTimer
@@ -438,26 +375,13 @@ ShellRoot {
         onTriggered: root.sendBarRestore()
     }
 
-    Managers.WeatherManager {
-        id: weatherManager
-        enabled: settingsManager._settingsLoaded && settingsManager.weatherEnabled
-        locationOverride: settingsManager.weatherLocation
-        unit: settingsManager.weatherUnit
-    }
-
-    Managers.MusicPlayerManager {
-        id: musicPlayerManager
-        // Glass keeps the lock's own lavender fallback; raster takes its one hue.
-        fallbackAccent: Theme.Style.raster ? colors.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
-        followArt: !Theme.Style.raster
-    }
+    Managers.MusicPlayerManager { id: musicPlayerManager }
     Managers.CavaManager {
         id: cava
 
         // It spawns nothing until asked, and the visualiser sits at its floor while silent.
         isActive: musicPlayerManager.isPlaying
     }
-    Theme.IconProvider { id: icons }
 
     PamContext {
         id: pam
@@ -605,14 +529,11 @@ ShellRoot {
             if (locked || !root.lockEngaged || root.unlocking) return
             root.refusedToLock = true
             console.warn("lock: the compositor refused the session lock - releasing")
-            root.releaseBlur()
             root.sendBarRestore()
             Qt.quit()
         }
 
         onSecureStateChanged: {
-            // The softened radius was only for the lock surface's first frame.
-            if (secure) root.restoreDesktopBlur()
             if (root.readyFile === "") return
             readyStamp.command = secure
                 ? ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && : > \"$1\"",
@@ -623,13 +544,12 @@ ShellRoot {
 
         WlSessionLockSurface {
             id: lockWindow
-            color: "transparent"
+            color: colors.rasterGround
 
             Lock.LockSurface {
                 id: lockSurface
                 anchors.fill: parent
 
-                typo: typography
                 themeRef: colors
 
                 screenName: lockWindow.screen ? lockWindow.screen.name : ""
@@ -643,7 +563,6 @@ ShellRoot {
                 sourceY: root.barY
                 sourceWidth: root.barW
                 sourceHeight: root.barH
-                sourceRadius: root.barRadiusPx
                 sourceOpacity: root.barOpacity
                 sourceColor: root.barSurfaceColor
                 sourceBorder: root.barSurfaceBorder
@@ -652,10 +571,6 @@ ShellRoot {
                 exitY: root.barExitY
                 exitWidth: root.barExitW
                 exitHeight: root.barExitH
-                exitRadius: root.barExitRadius
-
-                marginBase: settingsManager.barMarginV
-                radiusBase: settingsManager.barRadius
 
                 timeText: root.timeText
                 today: root.today
@@ -677,33 +592,12 @@ ShellRoot {
                 texturesBase: Quickshell.shellDir + "/assets/textures"
                 cavaManager: cava
 
-                // The raster lock keeps its one hue: no per-weather sky behind the tile.
-                weatherPalette: weatherManager.ready && !Theme.Style.raster
-                    ? icons.weatherPalette(icons.weatherType(
-                        weatherManager.weatherCode, weatherManager.isDay))
-                    : null
-                weatherIconSource: weatherManager.ready
-                    ? icons.weatherIcon(weatherManager.weatherCode, weatherManager.isDay)
-                    : ""
-                weatherText: weatherManager.ready
-                    ? Math.round(weatherManager.temperature) + "°" : ""
-                weatherHighLow: root.weatherHighLow
-                weatherCondition: weatherManager.ready
-                    ? icons.weatherText(weatherManager.weatherCode) : ""
-                weatherLocation: weatherManager.ready && settingsManager.lockShowLocation
-                    ? weatherManager.locationName : ""
-                weatherParticleType: weatherManager.ready
-                    ? icons.weatherType(weatherManager.weatherCode, weatherManager.isDay)
-                    : "clouds"
-                weatherWind: weatherManager.wind
-
                 mediaIsPlaying: musicPlayerManager.isPlaying
                 mediaTitle: musicPlayerManager.title
                 mediaArtist: musicPlayerManager.artist
                 mediaArtUrl: musicPlayerManager.artUrl
                 mediaPosition: musicPlayerManager.position
                 mediaDuration: musicPlayerManager.duration
-                mediaAccent: musicPlayerManager.accentColor
 
                 onPreviousRequested: musicPlayerManager.previous()
                 onPlayPauseRequested: musicPlayerManager.playPause()
@@ -724,43 +618,11 @@ ShellRoot {
                 }
             }
 
-            Item {
-                anchors.fill: parent
-                focus: true
-
-                Keys.onPressed: event => {
-                    event.accepted = true
-                    switch (event.key) {
-                    case Qt.Key_Return:
-                    case Qt.Key_Enter:
-                        root.submit()
-                        return
-                    case Qt.Key_Backspace:
-                        if (event.modifiers & Qt.ControlModifier) root.clearPassword()
-                        else root.eraseCharacter()
-                        return
-                    case Qt.Key_Escape:
-                        root.clearPassword()
-                        return
-                    }
-                    if (event.modifiers & Qt.ControlModifier) {
-                        if (event.key === Qt.Key_U || event.key === Qt.Key_W)
-                            root.clearPassword()
-                        return
-                    }
-                    if (event.text.length > 0 && event.text.charCodeAt(0) >= 0x20
-                        && event.text.charCodeAt(0) !== 0x7f)
-                        root.typeCharacter(event.text)
-                }
-
-                Component.onCompleted: forceActiveFocus()
-            }
+            Lock.LockInput { controller: root }
         }
     }
 
     Component.onCompleted: {
-        seedThemeMode()
-        setLockBlur(true)
         refreshClock()
         scheduleClockTick()
         barRectProcess.running = true

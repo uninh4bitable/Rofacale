@@ -1,52 +1,13 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import "../../ui" as UI
-import "../../common" as Common
+import QtQuick.Controls.Basic
 import "../../../lib" as Theme
 
-Rectangle {
-    id: section
-
+ColumnLayout {
+    id: shortcutsPage
     required property var theme
-    required property var modeManager
-    property var settingsManager
-
-    signal openUrl(string url)
-
-    // The file itself has no registered app for xdg-open to hand it to; the folder always does.
-    readonly property string overridesDir: {
-        let x = Quickshell.env("XDG_CONFIG_HOME")
-        if (!x || x === "") x = Quickshell.env("HOME") + "/.config"
-        return x + "/hypr/configs"
-    }
-
-    width: parent ? parent.width : 420
-    color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: Theme.Style.radius(20)
-    border.width: 1
-    border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
-    height: layout.implicitHeight + 24
-
-    function bump() {
-        if (modeManager && modeManager.isMode("settings")) modeManager.bump()
-    }
-
-    readonly property var groupOrder: ["shell", "window", "canvas", "workspace", "apps", "media", "system"]
-    readonly property var groupLabels: ({
-        shell: "Shell Panels", window: "Window Management", canvas: "Canvas", workspace: "Workspaces",
-        apps: "Applications", media: "Media Keys", system: "System"
-    })
-
-    readonly property var systemGroups: {
-        const rows = Theme.Keybinds.rows
-        const groups = []
-        for (const cat of groupOrder) {
-            const catRows = rows.filter(r => r.cat === cat)
-            if (catRows.length > 0) groups.push({ name: groupLabels[cat], rows: catRows })
-        }
-        return groups
-    }
+    required property var settingsManager
 
     readonly property var referenceCategories: [
         { id: "launcher", label: "App launcher", sections: [
@@ -65,7 +26,7 @@ Rectangle {
                 { keys: "→", desc: "Next track" }
             ]},
             { name: "Volume", rows: [
-                { keys: "↑↓", desc: "Adjust ±" + (section.settingsManager ? section.settingsManager.volumeStep : 2) + "%" },
+                { keys: "↑↓", desc: "Adjust ±" + (shortcutsPage.settingsManager ? shortcutsPage.settingsManager.volumeStep : 2) + "%" },
                 { keys: "Shift+↑↓", desc: "Adjust ±10%" },
                 { keys: "M", desc: "Mute toggle" },
                 { keys: "Tab", desc: "Speaker / Mic mode" }
@@ -111,306 +72,92 @@ Rectangle {
                 { keys: "C", desc: "Cancel running timer" },
                 { keys: "Space / Esc / Enter", desc: "Dismiss alarm when finished" }
             ]},
-            { name: "Power Menu", rows: [
-                { keys: "←→ / hl / Tab", desc: "Navigate buttons" },
-                { keys: "Enter", desc: "Execute selected" }
-            ]},
             { name: "Wallpaper / Screenshot / Clipboard", rows: [
                 { keys: "←→↑↓", desc: "Navigate grid / list" },
                 { keys: "Tab / Shift+Tab", desc: "Cycle items" },
                 { keys: "Home / End", desc: "First / Last" },
                 { keys: "Enter", desc: "Apply / Open / Paste" }
             ]}
-        ]},
-        { id: "yura", label: "Yura", sections: [
-            { name: "Yura", rows: [
-                { keys: "Enter", desc: "Send message" },
-                { keys: "←→", desc: "Scroll the response (≈25 chars per press)" },
-                { keys: "Home / End", desc: "Jump to start / end of response" },
-                { keys: "Ctrl+C / Ctrl+A", desc: "Copy / select all of the response" },
-                { keys: "Type a letter", desc: "Discard the response and start a new question" },
-                { keys: "Click the icon", desc: "Detach into the corner pop-up" }
-            ]}
         ]}
     ]
 
-    property string mode: "system"
-    property string referenceCategory: "launcher"
+    readonly property var shortcuts: {
+        const labels = { shell: "Shell", window: "Windows", canvas: "Canvas",
+            apps: "Apps", media: "Media", system: "System" }
+        const rows = Theme.Keybinds.rows.map(entry => ({
+            group: labels[entry.cat] || entry.cat, keys: entry.keys, desc: entry.desc
+        }))
+        for (const category of referenceCategories)
+            for (const group of category.sections)
+                for (const row of group.rows)
+                    rows.push({ group: group.name, keys: row.keys, desc: row.desc })
+        return rows
+    }
 
-    ColumnLayout {
-        id: layout
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: 12
-        spacing: 10
+    SettingField {
+        id: filter
+        Layout.fillWidth: true
+        theme: shortcutsPage.theme
+        placeholderText: "Find a key or action"
+        Keys.onDownPressed: list.incrementCurrentIndex()
+        Keys.onUpPressed: list.decrementCurrentIndex()
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-
-            UI.SvgIcon {
-                Layout.preferredWidth: 16
-                Layout.preferredHeight: 16
-                source: Quickshell.shellDir + "/assets/icons/keyboard.svg"
-                color: section.theme ? section.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: "Keyboard shortcuts"
-                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-                font.letterSpacing: 0.5
-            }
-
-            Repeater {
-                model: [{ id: "system", label: "System" }, { id: "reference", label: "In-App" }]
-                delegate: Rectangle {
-                    required property var modelData
-                    property bool selected: section.mode === modelData.id
-                    width: modeLabel.implicitWidth + 20
-                    height: 24
-                    radius: Theme.Style.radius(12)
-                    color: selected
-                        ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.22) : Qt.rgba(0.65, 0.55, 0.85, 0.22))
-                        : Qt.rgba(1, 1, 1, 0.04)
-
-                    Text {
-                        id: modeLabel
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        color: parent.selected
-                            ? (section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.95))
-                            : (section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85))
-                        font.pixelSize: 11
-                        font.family: Theme.Style.font
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            section.mode = modelData.id
-                            section.bump()
-                        }
-                    }
-                }
-            }
+    ListView {
+        id: list
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        readonly property string needle: filter.text.trim().toLowerCase()
+        model: needle ? shortcutsPage.shortcuts.filter(entry =>
+            (entry.group + " " + entry.keys + " " + entry.desc).toLowerCase().includes(needle))
+            : shortcutsPage.shortcuts
+        activeFocusOnTab: true
+        ScrollBar.vertical: ScrollBar {
+            visible: size < 1
+            width: 5
+            padding: 0
+            contentItem: Rectangle { color: shortcutsPage.theme.rasterMuted }
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
-            visible: section.mode === "reference"
-
-            Repeater {
-                model: section.referenceCategories
-                delegate: Rectangle {
-                    required property var modelData
-                    property bool selected: section.referenceCategory === modelData.id
-                    width: refLabel.implicitWidth + 16
-                    height: 22
-                    radius: Theme.Style.radius(11)
-                    color: selected
-                        ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.18) : Qt.rgba(0.65, 0.55, 0.85, 0.18))
-                        : "transparent"
-                    border.width: 1
-                    border.color: section.theme ? Qt.rgba(section.theme.surfaceBorder.r, section.theme.surfaceBorder.g, section.theme.surfaceBorder.b, 0.4) : Qt.rgba(1, 1, 1, 0.12)
-
-                    Text {
-                        id: refLabel
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
-                        font.pixelSize: 10
-                        font.family: Theme.Style.font
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            section.referenceCategory = modelData.id
-                            section.bump()
-                        }
-                    }
-                }
-            }
-        }
-
-        // Read-only: source of truth is keybinds.lua + keybind-overrides.lua, not this panel.
-        Column {
-            Layout.fillWidth: true
-            spacing: 10
-            visible: section.mode === "system"
-
-            Repeater {
-                model: section.systemGroups
-                delegate: Column {
-                    required property var modelData
-                    width: parent.width
-                    spacing: 2
-
-                    Text {
-                        text: modelData.name
-                        color: section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
-                        font.pixelSize: 11
-                        font.weight: Font.Medium
-                        font.family: Theme.Style.font
-                        font.letterSpacing: 0.5
-                        bottomPadding: 4
-                    }
-
-                    Repeater {
-                        model: modelData.rows
-                        delegate: RowLayout {
-                            required property var modelData
-                            width: parent.width
-                            height: 26
-                            spacing: 10
-
-                            Rectangle {
-                                Layout.preferredWidth: Math.max(keyText.implicitWidth + 14, 40)
-                                Layout.preferredHeight: 20
-                                radius: Theme.Style.radius(5)
-                                color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.12) : Qt.rgba(0.65, 0.55, 0.85, 0.12)
-                                border.width: 1
-                                border.color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.3) : Qt.rgba(0.65, 0.55, 0.85, 0.3)
-
-                                Text {
-                                    id: keyText
-                                    anchors.centerIn: parent
-                                    text: modelData.keys
-                                    color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.9)
-                                    font.pixelSize: 11
-                                    font.weight: Font.Medium
-                                    font.family: Theme.Style.font
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.desc
-                                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
-                                font.pixelSize: 12
-                                font.family: Theme.Style.font
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                visible: modelData.overridden === true
-                                text: "custom"
-                                color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
-                                font.pixelSize: 10
-                                font.family: Theme.Style.font
-                                font.italic: true
-                            }
-
-                            Text {
-                                visible: modelData.fixed === true
-                                text: "fixed"
-                                color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
-                                font.pixelSize: 10
-                                font.family: Theme.Style.font
-                                font.italic: true
-                            }
-                        }
-                    }
-                }
-            }
-
+        delegate: Rectangle {
+            id: row
+            required property var modelData
+            required property int index
+            width: list.width - 8
+            height: columns.implicitHeight + 12
+            color: ListView.isCurrentItem ? shortcutsPage.theme.rasterFaceRaised
+                : index % 2 ? shortcutsPage.theme.rasterFace : "transparent"
             RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 4
-                spacing: 12
-
+                id: columns
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 6 }
+                spacing: 10
+                Text {
+                    Layout.preferredWidth: Math.floor(columns.width * 0.4)
+                    text: row.modelData.keys
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    color: shortcutsPage.theme.rasterAccent
+                    font.family: Theme.Style.font
+                    font.pixelSize: Theme.Style.rasterText
+                }
                 Text {
                     Layout.fillWidth: true
-                    text: "Rebind by editing keybind-overrides.lua, e.g. return { keys = { [\"panel.launcher\"] = \"SUPER + K\" } }, then reload Hyprland. Rows marked fixed can't be rebound there."
-                    color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
-                    font.pixelSize: 10
+                    text: row.modelData.group + " / " + row.modelData.desc
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    color: shortcutsPage.theme.rasterText
                     font.family: Theme.Style.font
-                    wrapMode: Text.WordWrap
-                }
-
-                Common.ActionButton {
-                    theme: section.theme
-                    buttonWidth: 72
-                    buttonHeight: 24
-                    fontSize: 10
-                    label: "Open folder"
-                    onClicked: { section.openUrl(section.overridesDir); section.bump() }
+                    font.pixelSize: Theme.Style.rasterText
                 }
             }
         }
-
-        Column {
-            Layout.fillWidth: true
-            spacing: 10
-            visible: section.mode === "reference"
-
-            Repeater {
-                model: {
-                    for (const c of section.referenceCategories)
-                        if (c.id === section.referenceCategory) return c.sections
-                    return []
-                }
-                delegate: Column {
-                    required property var modelData
-                    width: parent.width
-                    spacing: 2
-
-                    Text {
-                        text: modelData.name
-                        color: section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1)
-                        font.pixelSize: 11
-                        font.weight: Font.Medium
-                        font.family: Theme.Style.font
-                        font.letterSpacing: 0.5
-                        bottomPadding: 4
-                    }
-
-                    Repeater {
-                        model: modelData.rows
-                        delegate: RowLayout {
-                            required property var modelData
-                            width: parent.width
-                            height: 24
-                            spacing: 10
-
-                            Rectangle {
-                                Layout.preferredWidth: refKeyText.implicitWidth + 14
-                                Layout.preferredHeight: 20
-                                radius: Theme.Style.radius(5)
-                                color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.12) : Qt.rgba(0.65, 0.55, 0.85, 0.12)
-                                border.width: 1
-                                border.color: section.theme ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.3) : Qt.rgba(0.65, 0.55, 0.85, 0.3)
-
-                                Text {
-                                    id: refKeyText
-                                    anchors.centerIn: parent
-                                    text: modelData.keys
-                                    color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.9)
-                                    font.pixelSize: 11
-                                    font.weight: Font.Medium
-                                    font.family: Theme.Style.font
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.desc
-                                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.85)
-                                font.pixelSize: 12
-                                font.family: Theme.Style.font
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
-                }
-            }
+        Text {
+            visible: list.count === 0
+            text: "No matching shortcuts"
+            color: shortcutsPage.theme.rasterText
+            font.family: Theme.Style.font
+            font.pixelSize: Theme.Style.rasterText
         }
     }
 }

@@ -4,9 +4,6 @@ import QtQuick
 QtObject {
     readonly property var pauseWhenValues: ["never", "fullscreen"]
     readonly property var fitValues: ["fill", "fit", "stretch"]
-    readonly property var transitionValues: ["wave", "fade", "wipe", "grow", "random", "none"]
-    readonly property var slideshowMinuteValues: [1, 5, 10, 15, 30, 60]
-    readonly property var slideshowOrderValues: ["shuffle", "inOrder"]
     readonly property var ignoredAppIds: ["", "org.quickshell"]
 
     readonly property var defaults: ({
@@ -16,13 +13,6 @@ QtObject {
         sound: false,
         volume: 50,
         fit: "fill",
-        brightness: 0,
-        saturation: 0,
-        transition: "wave",
-        transitionSeconds: 1.3,
-        slideshow: false,
-        slideshowMinutes: 15,
-        slideshowOrder: "shuffle"
     })
 
     // jq's round goes away from zero on halves; Math.round goes toward +Infinity.
@@ -49,31 +39,6 @@ QtObject {
         if (typeof v !== "number" || !isFinite(v))
             return defaults.volume
         return Math.min(100, Math.max(0, roundHalfAway(v)))
-    }
-
-    function brightnessOf(v) {
-        if (typeof v !== "number" || !isFinite(v))
-            return defaults.brightness
-        return Math.min(50, Math.max(-50, roundHalfAway(v)))
-    }
-
-    function saturationOf(v) {
-        if (typeof v !== "number" || !isFinite(v))
-            return defaults.saturation
-        return Math.min(100, Math.max(-100, roundHalfAway(v)))
-    }
-
-    function transitionSecondsOf(v) {
-        if (typeof v !== "number" || !isFinite(v))
-            return defaults.transitionSeconds
-        return Math.min(3, Math.max(0.3, roundHalfAway(v * 10) / 10))
-    }
-
-    function slideshowMinutesOf(v) {
-        if (typeof v !== "number" || !isFinite(v))
-            return defaults.slideshowMinutes
-        const minutes = roundHalfAway(v)
-        return slideshowMinuteValues.indexOf(minutes) >= 0 ? minutes : defaults.slideshowMinutes
     }
 
     function pauseAppsOf(v) {
@@ -135,31 +100,7 @@ QtObject {
             ["aid", s.sound ? "auto" : "no"],
             ["panscan", s.fit === "fill" ? 1 : 0],
             ["keepaspect", s.fit !== "stretch"],
-            ["brightness", s.brightness],
-            ["saturation", s.saturation]
         ]
-    }
-
-    function nextInOrder(list, current) {
-        const i = list.indexOf(current)
-        if (i < 0)
-            return list.length > 0 ? list[0] : ""
-        for (let step = 1; step < list.length; step++) {
-            const candidate = list[(i + step) % list.length]
-            if (candidate !== current)
-                return candidate
-        }
-        return ""
-    }
-
-    function nextShuffled(list, current, bag, rand) {
-        let pool = bag.filter(p => list.indexOf(p) >= 0 && p !== current)
-        if (pool.length === 0)
-            pool = list.filter(p => p !== current)
-        if (pool.length === 0)
-            return { path: "", bag: [] }
-        const path = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]
-        return { path: path, bag: pool.filter(p => p !== path) }
     }
 
     function speedLabel(speed) {

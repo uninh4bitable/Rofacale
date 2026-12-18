@@ -425,11 +425,7 @@ QtObject {
         }
     }
 
-    Component.onCompleted: {
-        Qt.callLater(() => {
-            refreshWifiStatus()
-        })
-    }
+    Component.onCompleted: refreshWifiStatus()
 
     Component.onDestruction: {
         if (dbusMonitor.running) {

@@ -1,84 +1,121 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import "../../common" as Common
 import "../../../lib" as Theme
 
-Rectangle {
+// Settings ▸ Appearance ▸ Theme. Automatic follows the wallpaper; a named theme stays until it is
+// changed here. Each tile shows its theme's ground, face, deep, accent and text as flat swatches
+// (Colors.themePreview), so there are no images to make or load.
+ColumnLayout {
     id: section
 
     required property var theme
-    required property var modeManager
-    required property var settingsManager
+    required property string value
+    signal changed(string next)
 
-    readonly property bool dark: theme ? theme.themeMode === "dark" : true
-    readonly property real glassOpacity: settingsManager
-        ? (section.dark ? settingsManager.glassOpacityDark : settingsManager.glassOpacityLight)
-        : 0.82
+    Layout.fillWidth: true
+    spacing: 6
 
-    width: parent ? parent.width : 420
-    height: column.implicitHeight + 24
-    color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: Theme.Style.radius(20)
-    border.width: 1
-    border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
-
-    function bump() {
-        if (modeManager && modeManager.isMode("settings")) modeManager.bump()
+    SettingRow {
+        theme: section.theme
+        label: "Theme"
+        detail: section.value === "auto" ? "Colours follow the wallpaper"
+            : "Fixed: a wallpaper change keeps this theme"
     }
 
-    function commit() {
-        if (settingsManager) settingsManager.saveSettings()
-        bump()
+    // A compact grid: the catalog has a dozen and more themes. Collections (Paper) follow, each
+    // under its own heading.
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 4
+        columnSpacing: 6
+        rowSpacing: 6
+        Repeater {
+            model: section.theme.themeCatalog.filter(t => !t.collection)
+            delegate: Tile {}
+        }
     }
 
-    ColumnLayout {
-        id: column
-        anchors.fill: parent
-        anchors.margins: 12
-        spacing: 12
+    Text {
+        Layout.topMargin: 4
+        text: "Paper"
+        textFormat: Text.PlainText
+        font.family: Theme.Style.font
+        font.pixelSize: Theme.Style.rasterText
+        color: section.theme.rasterSecondary
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 4
+        columnSpacing: 6
+        rowSpacing: 6
+        Repeater {
+            model: section.theme.themeCatalog.filter(t => t.collection === "Paper")
+            delegate: Tile {}
+        }
+    }
 
+    component Tile: Button {
+        id: tile
+
+        required property var modelData
+        readonly property bool selected: modelData.id === section.value
+        readonly property color ink: section.theme.rasterAccent
+        readonly property var swatches: section.theme.themePreview(modelData.id)
+
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        padding: 6
+        hoverEnabled: true
+        font.family: Theme.Style.font
+        font.pixelSize: Theme.Style.rasterText
+        Accessible.name: modelData.name + (selected ? ", selected" : "")
+
+        contentItem: ColumnLayout {
+            spacing: 4
             Text {
                 Layout.fillWidth: true
-                text: "Dark mode"
-                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-                font.weight: Font.Normal
-                font.letterSpacing: 0.5
+                text: (tile.selected ? "> " : "  ") + tile.modelData.name
+                textFormat: Text.PlainText
+                font: tile.font
+                color: tile.selected || tile.hovered || tile.visualFocus ? tile.ink
+                    : section.theme.rasterText
+                elide: Text.ElideRight
             }
-
-            Common.Switch {
-                checked: section.dark
-                theme: section.theme
-
-                onToggled: value => {
-                    if (section.theme && section.dark !== value) {
-                        section.theme.toggleThemeMode()
-                        section.bump()
+            // One rule round the strip, so the near-black grounds still read as swatches.
+            Rectangle {
+                implicitWidth: strip.implicitWidth + 2 * Theme.Style.rule
+                implicitHeight: 10
+                color: "transparent"
+                border.width: Theme.Style.rule
+                border.color: section.theme.rasterDeep
+                Row {
+                    id: strip
+                    x: Theme.Style.rule
+                    y: Theme.Style.rule
+                    Repeater {
+                        model: tile.swatches
+                        delegate: Rectangle {
+                            required property color modelData
+                            width: 16
+                            height: 8
+                            color: modelData
+                        }
                     }
                 }
             }
         }
-
-        // One slider, two values: it edits the glass of whichever mode is showing. Raster faces
-        // are opaque (no blur behind them on Lilith), so it has nothing to change there.
-        Common.SliderRow {
-            visible: !Theme.Style.raster
-            rowTheme: section.theme
-            active: section.settingsManager !== null
-            label: "Glass opacity"
-            value: section.glassOpacity
-            onMoved: nv => {
-                if (!section.settingsManager) return
-                if (section.dark) section.settingsManager.glassOpacityDark = nv
-                else section.settingsManager.glassOpacityLight = nv
-                section.bump()
-            }
-            onReleased: section.commit()
+        background: Rectangle {
+            color: tile.hovered ? section.theme.rasterFaceRaised : section.theme.rasterFace
+            border.width: tile.selected || tile.visualFocus ? 2 : Theme.Style.rule
+            border.color: tile.selected || tile.visualFocus || tile.hovered ? tile.ink
+                : section.theme.rasterDeep
         }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        Keys.onReturnPressed: tile.click()
+        Keys.onEnterPressed: tile.click()
+        onClicked: if (!tile.selected) section.changed(tile.modelData.id)
     }
 }

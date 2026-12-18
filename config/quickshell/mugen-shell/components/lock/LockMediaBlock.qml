@@ -1,5 +1,4 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import "../common" as Common
 import "../../lib" as Theme
 
@@ -11,7 +10,6 @@ Item {
     property color faintTint: Qt.rgba(1, 1, 1, 0.5)
     property string iconsBase: ""
     property color accent: "#a68cd9"
-    property real cornerRadius: 24
 
     property bool isPlaying: false
     property string title: ""
@@ -40,41 +38,19 @@ Item {
     }
 
     Common.CrossfadeArt {
-        id: artBackdrop
         anchors.fill: parent
-        visible: false
         source: root.localArt
-        frameWidth: root.width
-        frameHeight: root.height
-        blurRadius: 64
-        blurTexels: 96
-    }
-
-    OpacityMask {
-        anchors.fill: parent
-        source: artBackdrop
-        opacity: root.localArt === "" ? 0 : 1
-        maskSource: Rectangle {
-            width: root.width
-            height: root.height
-            radius: Theme.Style.radius(root.cornerRadius)
-        }
-
-        Behavior on opacity {
-            NumberAnimation { duration: 400; easing.type: Easing.InOutCubic }
-        }
+        clip: true
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.Style.radius(root.cornerRadius)
         color: Qt.rgba(0.05, 0.04, 0.08, 0.55)
     }
 
     // The accent stands in until art arrives; a flat panel reads as unfinished.
     Rectangle {
         anchors.fill: parent
-        radius: Theme.Style.radius(root.cornerRadius)
         opacity: root.localArt === "" ? 1 : 0
         gradient: Gradient {
             orientation: Gradient.Horizontal
@@ -89,7 +65,7 @@ Item {
         }
 
         Behavior on opacity {
-            NumberAnimation { duration: 400; easing.type: Easing.InOutCubic }
+            NumberAnimation { duration: Theme.Motion.gentle; easing.type: Easing.InOutCubic }
         }
     }
 
@@ -97,31 +73,18 @@ Item {
         id: art
         width: 181 * root.designPx
         height: width
-        radius: Theme.Style.radius(14 * root.designPx)
         color: Qt.rgba(1, 1, 1, 0.08)
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.leftMargin: 24 * root.designPx
 
-        // `clip` ignores the radius and cuts a square, so this needs a mask.
         Image {
-            id: artImage
             anchors.fill: parent
             source: root.localArt
+            sourceSize: Qt.size(width, height)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            visible: false
-        }
-
-        OpacityMask {
-            anchors.fill: parent
-            source: artImage
-            visible: artImage.status === Image.Ready
-            maskSource: Rectangle {
-                width: art.width
-                height: art.height
-                radius: Theme.Style.radius(art.radius)
-            }
+            clip: true
         }
     }
 
@@ -207,18 +170,16 @@ Item {
                 anchors.rightMargin: 14 * root.designPx
                 anchors.verticalCenter: parent.verticalCenter
                 height: Math.max(2, 3 * root.designPx)
-                radius: Theme.Style.radius(height / 2)
                 color: Qt.rgba(1, 1, 1, 0.15)
 
                 Rectangle {
                     id: played
                     width: parent.width * root.progress
                     height: parent.height
-                    radius: Theme.Style.radius(parent.radius)
                     color: root.accent
 
                     Behavior on width {
-                        NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.Motion.gentle; easing.type: Easing.OutCubic }
                     }
                 }
 
@@ -227,7 +188,6 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(2, 3 * root.designPx)
                     height: 12 * root.designPx
-                    radius: Theme.Style.radius(width / 2)
                     color: root.tint
                 }
             }

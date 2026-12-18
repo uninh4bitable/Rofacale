@@ -272,7 +272,9 @@ Item {
     Rectangle {
         id: panel
         anchors.fill: parent
-        color: theme && theme.crimsonWallpaper ? "transparent" : Qt.rgba(0.04, 0.03, 0.08, 0.92)
+        // Crimson draws its matte below; Paper is opaque paper; the rest keep the night sky.
+        color: theme && theme.paper ? theme.rasterGround
+            : theme && theme.crimsonWallpaper ? "transparent" : Qt.rgba(0.04, 0.03, 0.08, 0.92)
         radius: Theme.Style.radius(0)
         border.width: 0
 

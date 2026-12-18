@@ -6,11 +6,7 @@ import Quickshell.Io
 QtObject {
     id: keybinds
 
-    // Hyprland: written by system/hypr/configs/keybinds.lua on every (re)load. Lilith compiles its
-    // keys in (compositor/lilith/config/config_keys.h); this list mirrors that file.
-    readonly property string exportFile: Lilith.active
-        ? Quickshell.shellDir + "/assets/keybinds/lilith.json"
-        : Paths.stateDir + "/keybinds.json"
+    readonly property string exportFile: Quickshell.shellDir + "/assets/keybinds/lilith.json"
 
     property var rows: []
 

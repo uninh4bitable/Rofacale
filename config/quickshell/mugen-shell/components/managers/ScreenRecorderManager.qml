@@ -486,12 +486,8 @@ QtObject {
 
     function open(path) {
         if (!path) return
-        // The exec runs through /bin/sh, so quotes in the filename must be escaped.
-        const escaped = path.replace(/'/g, "'\"'\"'")
-        Theme.Hypr.whenSettled(() => {
-            root._opener.command = Theme.Hypr.execArgv("xdg-open '" + escaped + "'")
-            root._opener.running = true
-        })
+        root._opener.command = ["xdg-open", path]
+        root._opener.running = true
     }
 
     property Process _opener: Process {}

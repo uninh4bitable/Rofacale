@@ -11,32 +11,14 @@ SHELL_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ENTRY="$SHELL_DIR/lock-shell.qml"
 READY_TIMEOUT_SEC=10
 MAX_RESPAWNS=3
-# session_lock_blur is a bool, so softening the lock's blur means the global radius.
-BLUR_SCALE="${MUGEN_LOCK_BLUR:-0.5}"
-
-is_lilith() { [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; }
-
-read_blur_int() {
-  is_lilith && return
-  hyprctl getoption "decoration:blur:$1" 2>/dev/null | awk '/^int:/{print $2}'
-}
-
-set_blur() {
-  is_lilith && return
-  hyprctl eval \
-    "hl.config({ decoration = { blur = { size = $1, passes = $2 } } })" \
-    >/dev/null 2>&1
-}
-
-scaled() {
-  awk -v v="$1" -v k="$BLUR_SCALE" 'BEGIN { n = int(v * k + 0.5); print (n < 1 ? 1 : n) }'
-}
 
 mkdir -p "$RUNTIME_DIR"
 
 # `pgrep -f <pattern>` would match the shell running it.
 pid_is_lock() {
-  ps -p "$1" -o args= 2>/dev/null | grep -q "lock-shell.qml"
+  local args
+  args=$(ps -p "$1" -o args= 2>/dev/null) || return 1
+  [[ "$args" == *lock-shell.qml* ]]
 }
 
 lock_is_running() {
@@ -102,9 +84,6 @@ if [[ "${1:-}" == "--watch" ]]; then
     exec 9>&-
   done
   "$runner" -c mugen-shell ipc call bar restore >/dev/null 2>&1
-  # A crash leaves session_lock_blur on, and the next lock would start blurred.
-  is_lilith || hyprctl eval 'hl.config({ misc = { session_lock_blur = false } })' >/dev/null 2>&1
-  [[ -n "${3:-}" && -n "${4:-}" ]] && set_blur "$3" "$4"
   rm -f "$PID_FILE"
   exit 0
 fi
@@ -128,21 +107,12 @@ fi
 
 rm -f "$READY_FILE"
 
-# Applied here so the reduced radius is already in place on the lock's first frame.
-blur_size=$(read_blur_int size)
-blur_passes=$(read_blur_int passes)
-if [[ "$blur_size" =~ ^[0-9]+$ && "$blur_passes" =~ ^[0-9]+$ ]]; then
-  set_blur "$(scaled "$blur_size")" "$(scaled "$blur_passes")"
-  export MUGEN_LOCK_BLUR_RESTORE="$blur_size $blur_passes"
-fi
-
 # The children must not inherit the acquisition fd, or it outlives this script.
 "$runner" -p "$ENTRY" >>"$LOG_FILE" 2>&1 9>&- &
 lock_pid=$!
 echo "$lock_pid" > "$PID_FILE"
 
-setsid "${BASH_SOURCE[0]}" --watch "$lock_pid" \
-  "${blur_size:-}" "${blur_passes:-}" >>"$LOG_FILE" 2>&1 9>&- &
+setsid "${BASH_SOURCE[0]}" --watch "$lock_pid" >>"$LOG_FILE" 2>&1 9>&- &
 disown 2>/dev/null || true
 
 exec 9>&-
@@ -155,7 +125,7 @@ case $? in
     rm -f "$PID_FILE"
     ;;
   *)
-    # An orphan that never locked would keep the softened blur and stall the next attempt.
+    # An orphan that never locked would stall the next attempt.
     echo "mugen-lock: not locked after ${READY_TIMEOUT_SEC}s, stopping it; see $LOG_FILE" >&2
     kill "$lock_pid" 2>/dev/null
     ;;

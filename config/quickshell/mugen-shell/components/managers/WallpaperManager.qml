@@ -55,7 +55,6 @@ QtObject {
     }
 
     function loadWallpapers() {
-        currentWallpaperProcess.running = true
         refreshWallpapers()
     }
 
@@ -64,73 +63,13 @@ QtObject {
             wallpaperProcess.running = true
     }
 
-    function restartSlideshowCountdown() {
-        if (slideshowTimer.running)
-            slideshowTimer.restart()
-    }
-
     function setWallpaper(path) {
-        restartSlideshowCountdown()
         // Detached: the script runs for seconds and a hot-reload would SIGTERM a tracked Process.
         Quickshell.execDetached([
             "bash",
             Quickshell.shellDir + "/scripts/change-wallpaper.sh",
             path
         ])
-    }
-
-    property var settingsManager
-    property bool slideshowBlocked: false
-    property var shuffleBag: []
-
-    function nextSlide() {
-        if (settingsManager && settingsManager.wallpaperSlideshowOrder === "inOrder")
-            return Theme.WallpaperRules.nextInOrder(orderedWallpapers, currentWallpaperPath)
-
-        const pick = Theme.WallpaperRules.nextShuffled(wallpapers || [], currentWallpaperPath, shuffleBag, Math.random)
-        shuffleBag = pick.bag
-        return pick.path
-    }
-
-    function advanceSlideshow() {
-        const next = nextSlide()
-        if (next)
-            setWallpaper(next)
-    }
-
-    function reapplyStill() {
-        if (currentWallpaperPath === "" || isVideoFile(currentWallpaperPath))
-            return
-
-        Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/change-wallpaper.sh", "--reapply"])
-    }
-
-    function scheduleReapply() {
-        // The first settings load would otherwise redo the still at every bar start.
-        if (settingsManager && settingsManager._settingsLoaded)
-            reapplyTimer.restart()
-    }
-
-    onCurrentWallpaperPathChanged: restartSlideshowCountdown()
-
-    property Timer slideshowTimer: Timer {
-        interval: (wallpaperManager.settingsManager ? wallpaperManager.settingsManager.wallpaperSlideshowMinutes : 15) * 60000
-        repeat: true
-        running: !!wallpaperManager.settingsManager && wallpaperManager.settingsManager.wallpaperSlideshow
-            && (wallpaperManager.wallpapers || []).length > 1 && !wallpaperManager.slideshowBlocked
-        onTriggered: wallpaperManager.advanceSlideshow()
-    }
-
-    property Timer reapplyTimer: Timer {
-        interval: 300
-        onTriggered: wallpaperManager.reapplyStill()
-    }
-
-    property Connections displaySettingsWatch: Connections {
-        target: wallpaperManager.settingsManager
-        function onWallpaperFitChanged() { wallpaperManager.scheduleReapply() }
-        function onWallpaperBrightnessChanged() { wallpaperManager.scheduleReapply() }
-        function onWallpaperSaturationChanged() { wallpaperManager.scheduleReapply() }
     }
 
     function isVideoFile(path) {
@@ -243,19 +182,6 @@ QtObject {
         }
     }
 
-    property Process currentWallpaperProcess: Process {
-        command: ["cat", wallpaperManager.currentWallpaperFile]
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let path = this.text.trim()
-                if (path.length > 0)
-                    wallpaperManager.currentWallpaperPath = path
-            }
-        }
-    }
-
     property Process wallpaperProcess: Process {
         // The sentinel stands in for find's exit status, which onStreamFinished cannot see.
         command: [
@@ -288,10 +214,11 @@ QtObject {
         }
     }
 
-    // No directory watch available, so poll: tightly with the picker open, lazily otherwise.
+    // Listing and thumbnail work belongs to the open picker.
+    onPickerOpenChanged: if (pickerOpen) refreshWallpapers()
     property Timer refreshTimer: Timer {
-        interval: wallpaperManager.pickerOpen ? 2000 : 30000
-        running: true
+        interval: 2000
+        running: wallpaperManager.pickerOpen
         repeat: true
         onTriggered: wallpaperManager.refreshWallpapers()
     }
@@ -299,12 +226,10 @@ QtObject {
     property FileView currentWallpaperWatcher: FileView {
         path: wallpaperManager.currentWallpaperFile
         watchChanges: true
-        preload: false
         printErrors: false
 
-        onFileChanged: {
-            currentWallpaperProcess.running = true
-        }
+        onFileChanged: reload()
+        onLoaded: wallpaperManager.currentWallpaperPath = text().trim()
     }
 
     readonly property real neutralChroma: 0.10
@@ -360,4 +285,3 @@ QtObject {
         isInitialized = true
     }
 }
-

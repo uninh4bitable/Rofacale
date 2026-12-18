@@ -10,7 +10,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.theme || !root.theme.crimsonWallpaper
+        visible: !root.theme || !root.theme.inkTheme
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(0.30, 0.15, 0.45, 0.40) }
             GradientStop { position: 0.55; color: Qt.rgba(0.15, 0.08, 0.30, 0.20) }

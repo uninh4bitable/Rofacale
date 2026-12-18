@@ -25,11 +25,7 @@ region)
   ;;
 window)
   settle
-  if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
-    geometry=$(lilithctl activewindow | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')
-  else
-    geometry=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
-  fi
+  geometry=$(lilithctl activewindow | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')
   grim -g "$geometry" "$output_path"
   ;;
 screen)

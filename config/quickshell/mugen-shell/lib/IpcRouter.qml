@@ -1,10 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import "." as Lib
 
-// Entry point for mugen-ai's MCP layer: each target maps 1:1 to a tool group.
 // Handlers stay thin and defer to the underlying manager rather than reimplement it.
 Item {
     id: ipcRouter
@@ -15,10 +13,8 @@ Item {
     required property var brightnessManager
     required property var wallpaperManager
     required property var notificationManager
-    required property var theme
     required property var timerManager
     required property var settingsManager
-    required property var weatherManager
 
     readonly property var shellMetacharPattern: /[;|&$`<>(){}\[\]\\!*?"'\n\r]/
 
@@ -97,9 +93,9 @@ Item {
         target: "window"
 
         function active(): string {
-            let t = ToplevelManager.activeToplevel
+            let t = Lib.Lilith.focusedClient
             if (!t) return JSON.stringify({})
-            return JSON.stringify({ app_id: t.appId, title: t.title })
+            return JSON.stringify({ app_id: t.app_id, title: t.title })
         }
     }
 
@@ -116,7 +112,7 @@ Item {
             let script = ipcRouter._detachedScripts.hasOwnProperty(name)
                 ? ipcRouter._detachedScripts[name] : ""
             if (script) {
-                Lib.Hypr.exec(Quickshell.shellDir + "/scripts/" + script + " --open")
+                Quickshell.execDetached([Quickshell.shellDir + "/scripts/" + script, "--open"])
                 return name
             }
             // Idempotent open: only called programmatically, so re-opening an active mode must not toggle it shut.
@@ -150,45 +146,6 @@ Item {
                 return "error: brightness control not available on this machine"
             }
             return String(ipcRouter.brightnessManager.brightness)
-        }
-    }
-
-    IpcHandler {
-        target: "theme"
-
-        function set(mode: string): string {
-            if (mode !== "dark" && mode !== "light") return ipcRouter.theme.themeMode
-            ipcRouter.theme.themeMode = mode
-            ipcRouter.theme.saveThemeMode()
-            return mode
-        }
-
-        function toggle(): string {
-            ipcRouter.theme.toggleThemeMode()
-            return ipcRouter.theme.themeMode
-        }
-
-        function get(): string {
-            return ipcRouter.theme.themeMode
-        }
-    }
-
-    IpcHandler {
-        target: "weather"
-
-        function get(): string {
-            let w = ipcRouter.weatherManager
-            if (!w || !w.enabled || !w.ready) return ""
-            return JSON.stringify({
-                "temp": Math.round(w.temperature),
-                "feels": Math.round(w.feelsLike),
-                "humidity": w.humidity,
-                "wind_kmh": Math.round(w.wind),
-                "code": w.weatherCode,
-                "is_day": w.isDay,
-                "location": w.locationName,
-                "unit": w.unit
-            })
         }
     }
 

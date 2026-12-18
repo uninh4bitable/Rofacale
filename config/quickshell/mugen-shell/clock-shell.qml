@@ -15,7 +15,6 @@ ShellRoot {
     Theme.SettingsManager { id: settingsManager }
     Theme.Colors {
         id: themeColors
-        settings: settingsManager
     }
 
     property date now: new Date()

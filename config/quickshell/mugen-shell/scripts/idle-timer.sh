@@ -10,22 +10,12 @@ if [[ ! -f "$CFG" ]]; then
     exit 1
 fi
 
-# A Lua Hyprland config rejects the legacy dispatch string, so probe and use hl.dsp.*.
-IS_LUA=0
-if [[ "${HYPR_CONFIG_LUA:-}" == "1" ]]; then
-    IS_LUA=1
-elif command -v hyprctl >/dev/null 2>&1 && hyprctl systeminfo 2>/dev/null | grep -qE '^configProvider:\s*lua\s*$'; then
-    IS_LUA=1
-fi
-
 case "$KIND" in
     suspend)
         TIMEOUT_CMD="systemctl suspend"
         RESUME_CMD=""
         ;;
     dpms)
-        # hypridle.conf serves both the Hyprland and the Lilith session, so the listener goes
-        # through dpms.sh, which picks the compositor when it runs.
         # shellcheck disable=SC2016  # $HOME is for hypridle to expand, not this shell.
         TIMEOUT_CMD='$HOME/.config/quickshell/mugen-shell/scripts/dpms.sh off'
         # shellcheck disable=SC2016
@@ -44,10 +34,6 @@ case "$KIND" in
         ;;
     dpms)
         KNOWN_LINES=(
-            "on-timeout = hyprctl dispatch dpms off"
-            "on-resume = hyprctl dispatch dpms on"
-            'on-timeout = hyprctl dispatch '"'"'hl.dsp.dpms({ action = "disable" })'"'"''
-            'on-resume = hyprctl dispatch '"'"'hl.dsp.dpms({ action = "enable" })'"'"''
             'on-timeout = $HOME/.config/quickshell/mugen-shell/scripts/dpms.sh off'
             'on-resume = $HOME/.config/quickshell/mugen-shell/scripts/dpms.sh on'
         )
@@ -136,4 +122,4 @@ if command -v systemctl >/dev/null 2>&1; then
     fi
 fi
 
-echo "idle ${KIND} timer set to ${MINUTES} min (${SECONDS_VAL}s, 0=disabled, lua=${IS_LUA})"
+echo "idle ${KIND} timer set to ${MINUTES} min (${SECONDS_VAL}s, 0=disabled)"

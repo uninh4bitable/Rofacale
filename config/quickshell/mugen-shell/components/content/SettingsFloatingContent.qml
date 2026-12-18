@@ -1,312 +1,312 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import "./settings" as Settings
+import "../managers" as Managers
 import "../../lib" as Theme
 
-Item {
+Settings.SettingsFrame {
     id: root
 
-    required property var modeManager
-    property var theme
     required property var settingsManager
-    required property var notificationSounds
-    required property var timerSounds
-    required property var wifiManager
-    required property var bluetoothManager
-    required property var airplaneManager
-    property string soundsDir: ""
-    property string timerSoundsDir: ""
-    property string initialCategory: ""
 
-    signal previewBlur(var params)
-    signal applyBlur(var params)
-    signal applySound(string name)
-    signal applyTimerSound(string name)
-    signal openYuraSettings()
-    signal openUrl(string url)
-
-    function openCategory(id) {
-        const entry = frame.categoryById(id)
-        if (!entry) return
-        if (entry.action) frame.categoryAction(entry.action)
-        else frame.selectedCategory = id
+    function save(key, value) {
+        if (settingsManager[key] === value) return
+        settingsManager[key] = value
+        if (key === "animationSpeed") settingsManager.updateAnimationMultiplier()
+        settingsManager.saveSettings()
     }
 
-    readonly property bool hasAirplane: !!airplaneManager && airplaneManager.active
+    // A named theme skips the palette work on wallpaper changes (change-wallpaper.sh), so going back
+    // to Automatic regenerates the current wallpaper's palette once; Colors.qml then follows it.
+    function selectTheme(next) {
+        const wasManual = settingsManager.themeChoice !== "auto"
+        save("themeChoice", next)
+        if (next === "auto" && wasManual)
+            Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/change-wallpaper.sh", "--refresh-palette"])
+    }
 
-    // Lilith has no blur, one canvas instead of workspaces and a fixed one-row bar; settings that
-    // could not change anything there are left out rather than shown inert (docs/LILITH.md).
-    readonly property bool lilith: Theme.Lilith.active
-
-    readonly property var categories: [
-        { id: "appearance", label: "Appearance",   types: root.lilith
-            ? ["theme", "barSurface", "moduleBackground", "animation", "dateFormat", "clock", "weather", "calendarWeekStart", "barLayout"]
-            : ["theme", "barSurface", "moduleBackground", "blur", "animation", "dateFormat", "clock", "weather", "calendarWeekStart", "barLayout", "barIcons"] },
-        { id: "wallpaper",  label: "Wallpaper",    types: ["wallpaperPlayback", "wallpaperPauseApps", "wallpaperDisplay", "wallpaperTransition", "wallpaperSlideshow"] },
-        { id: "sound",      label: "Sound",        types: ["volumeStep", "notificationSound", "timerSound"] },
-        { id: "connectivity", label: "Connectivity", types: root.hasAirplane ? ["airplaneMode", "wifi", "knownNetworks", "bluetooth"] : ["wifi", "knownNetworks", "bluetooth"] },
-        { id: "notifications", label: "Notifications", types: ["doNotDisturb", "notificationTimeout"] },
-        { id: "timer",      label: "Idle & Lock",  types: ["timer", "lockTimer", "lockScreen", "idlePower"] },
-        { id: "system",     label: "System",       types: root.lilith
-            ? ["launcherTerminal", "launcherTypeToSearch", "displayMonitor", "yuraEnabled"]
-            : ["workspaces", "launcherTerminal", "launcherTypeToSearch", "displayMonitor", "yuraEnabled"] },
-        { id: "keybinds",   label: "Keyboard",     types: ["keybinds"] },
-        { id: "yura",       label: "Yura →",       action: "yura-settings" },
-        { id: "about",      label: "About",        types: ["about"] },
-        { id: "reset",      label: "Reset",        types: ["reset"], danger: true }
+    pages: [
+        { id: "appearance", title: "Appearance", page: appearance,
+          topics: "Theme, colours, Automatic, Crimson Red, Rofacale, orange, yellow, lime, green, teal, cyan, blue, purple, magenta, pink, gray, white, paper, coffee, royal, soft earth, dark royalty, animation speed, reduce motion, auto-hide bar, close panels, clock, seconds, 24-hour, date format, calendar week" },
+        { id: "wallpaper", title: "Wallpaper", page: wallpaper,
+          topics: "Picker, video speed, fit, sound, volume, pause for apps, fullscreen" },
+        { id: "sound", title: "Sound", page: sound,
+          topics: "Volume step and limit, notifications, timer sound, do not disturb, fullscreen, popup timeout" },
+        { id: "connectivity", title: "Wi-Fi", page: wifi, heavy: true,
+          topics: "WiFi, connectivity, known networks, auto-join, airplane mode" },
+        { id: "bluetooth", title: "Bluetooth", page: bluetooth, heavy: true,
+          topics: "Devices, pair, scan, connect, forget" },
+        { id: "timer", title: "Idle & Lock", page: idle,
+          topics: "Lock screen, calendar events, screen off, sleep, suspend, timers" },
+        { id: "system", title: "System", page: system,
+          topics: "Launcher, terminal command, display, bar monitor" },
+        { id: "keybinds", title: "Keyboard", page: keyboard,
+          topics: "Shortcuts, keybinds, windows, canvas, media keys, panels" }
     ]
 
-    function sectionFor(type) {
-        switch (type) {
-            case "theme":             return themeSection
-            case "barSurface":        return barSurfaceSection
-            case "blur":              return blurSection
-            case "timer":             return timerSection
-            case "moduleBackground":  return moduleBackgroundSection
-            case "animation":         return animationSection
-            case "notificationSound": return notificationSoundSection
-            case "timerSound":        return timerSoundSection
-            case "volumeStep":        return volumeStepSection
-            case "airplaneMode":      return airplaneModeSection
-            case "wifi":              return wifiSection
-            case "knownNetworks":     return knownNetworksSection
-            case "bluetooth":         return bluetoothSection
-            case "wallpaperPlayback": return wallpaperPlaybackSection
-            case "wallpaperPauseApps": return wallpaperPauseAppsSection
-            case "wallpaperDisplay":  return wallpaperDisplaySection
-            case "wallpaperTransition": return wallpaperTransitionSection
-            case "wallpaperSlideshow": return wallpaperSlideshowSection
-            case "lockTimer":         return lockTimerSection
-            case "lockScreen":        return lockScreenSection
-            case "idlePower":         return idlePowerSection
-            case "dateFormat":        return dateFormatSection
-            case "clock":             return clockSection
-            case "weather":           return weatherSection
-            case "calendarWeekStart": return calendarWeekStartSection
-            case "barLayout":         return barLayoutSection
-            case "barIcons":          return barIconsSection
-            case "doNotDisturb":      return doNotDisturbSection
-            case "notificationTimeout": return notificationTimeoutSection
-            case "launcherTerminal":  return launcherTerminalSection
-            case "launcherTypeToSearch": return launcherTypeToSearchSection
-            case "workspaces":        return workspaceSection
-            case "yuraEnabled":       return yuraEnabledSection
-            case "displayMonitor":    return displayMonitorSection
-            case "keybinds":          return keybindsSection
-            case "about":             return aboutSection
-            case "reset":             return resetSection
-            default:                  return null
+    Component {
+        id: appearance
+        ColumnLayout {
+            spacing: 7
+            Settings.ThemeSection {
+                theme: root.theme
+                value: root.settingsManager.themeChoice
+                onChanged: next => root.selectTheme(next)
+            }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.theme.rasterDeep }
+            Settings.SettingChoices {
+                theme: root.theme
+                label: "Animation speed"
+                value: root.settingsManager.animationSpeed
+                choices: [{ label: "Slow", value: "slow" }, { label: "Normal", value: "normal" },
+                    { label: "Fast", value: "fast" }, { label: "Instant", value: "instant" }]
+                onChanged: next => root.save("animationSpeed", next)
+            }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Reduce motion"
+                value: root.settingsManager.reduceMotion
+                onChanged: next => root.save("reduceMotion", next)
+            }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Auto-hide bar"
+                value: root.settingsManager.barAutoHide
+                onChanged: next => root.save("barAutoHide", next)
+            }
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Close panels after"
+                from: 0
+                to: 30
+                suffix: "s"
+                zeroLabel: "Off"
+                value: root.settingsManager.autoCloseTimerInterval / 1000
+                onChanged: next => root.save("autoCloseTimerInterval", next * 1000)
+            }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.theme.rasterDeep }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "24-hour clock"
+                value: root.settingsManager.clockShow24Hour
+                onChanged: next => root.save("clockShow24Hour", next)
+            }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Show seconds"
+                value: root.settingsManager.clockShowSeconds
+                onChanged: next => root.save("clockShowSeconds", next)
+            }
+            Settings.SettingRow {
+                theme: root.theme
+                label: "Date format"
+                detail: "Preview  " + Qt.formatDate(new Date(), format.text || "ddd M/d")
+                Settings.SettingField {
+                    id: format
+                    theme: root.theme
+                    Layout.preferredWidth: 200
+                    Accessible.name: "Date format"
+                    text: root.settingsManager.dateFormat
+                    onEditingFinished: {
+                        if (!text.trim()) text = "ddd M/d"
+                        root.save("dateFormat", text)
+                    }
+                }
+            }
+            Settings.SettingChoices {
+                theme: root.theme
+                label: "Week starts on"
+                choices: [{ label: "Sunday", value: 0 }, { label: "Monday", value: 1 }]
+                value: root.settingsManager.calendarWeekStart
+                onChanged: next => root.save("calendarWeekStart", next)
+            }
         }
     }
 
-    Settings.SettingsFrame {
-        id: frame
-        anchors.fill: parent
-        theme: root.theme
-        categories: root.categories
-        initialCategory: root.initialCategory
-        resolveSection: root.sectionFor
-        onCategoryAction: action => {
-            if (action === "yura-settings") root.openYuraSettings()
+    Component {
+        id: wallpaper
+        Settings.WallpaperPlaybackSection {
+            theme: root.theme
+            settingsManager: root.settingsManager
+            onChanged: (key, value) => root.save(key, value)
         }
-        onSelectedCategoryChanged: if (frame.selectedCategory === "connectivity") root.wifiManager.fullRefresh()
     }
 
-    Component { id: themeSection; Settings.ThemeSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: barSurfaceSection; Settings.BarSurfaceSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: blurSection; Settings.BlurSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-        onPreviewBlur: params => root.previewBlur(params)
-        onApplyBlur: params => root.applyBlur(params)
-    }}
-    Component { id: timerSection; Settings.TimerSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: moduleBackgroundSection; Settings.ModuleBackgroundSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: animationSection; Settings.AnimationSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: notificationSoundSection; Settings.SoundSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        label: "Notification sound"
-        currentSound: root.settingsManager ? root.settingsManager.notificationSound : "None"
-        sounds: root.notificationSounds
-        folderPath: root.soundsDir
-        onApplySound: name => root.applySound(name)
-    }}
-    Component { id: timerSoundSection; Settings.SoundSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        label: "Timer sound"
-        currentSound: root.settingsManager ? root.settingsManager.timerSound : "None"
-        sounds: root.timerSounds
-        folderPath: root.timerSoundsDir
-        onApplySound: name => root.applyTimerSound(name)
-    }}
-    Component { id: volumeStepSection; Settings.VolumeStepSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: airplaneModeSection; Settings.AirplaneModeSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        airplaneManager: root.airplaneManager
-    }}
-    Component { id: wifiSection; Settings.WifiSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        wifiManager: root.wifiManager
-    }}
-    Component { id: knownNetworksSection; Settings.KnownNetworksSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        wifiManager: root.wifiManager
-    }}
-    Component { id: bluetoothSection; Settings.BluetoothSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        bluetoothManager: root.bluetoothManager
-    }}
-    Component { id: wallpaperPlaybackSection; Settings.WallpaperPlaybackSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: wallpaperPauseAppsSection; Settings.WallpaperPauseAppsSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: wallpaperDisplaySection; Settings.WallpaperDisplaySection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: wallpaperTransitionSection; Settings.WallpaperTransitionSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: wallpaperSlideshowSection; Settings.WallpaperSlideshowSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: lockTimerSection; Settings.LockTimerSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: lockScreenSection; Settings.LockScreenSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: dateFormatSection; Settings.DateFormatSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: clockSection; Settings.ClockSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: weatherSection; Settings.WeatherSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: calendarWeekStartSection; Settings.CalendarWeekStartSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: barLayoutSection; Settings.BarLayoutSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: barIconsSection; Settings.BarIconsSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: idlePowerSection; Settings.IdlePowerSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: doNotDisturbSection; Settings.DoNotDisturbSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: notificationTimeoutSection; Settings.NotificationTimeoutSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: launcherTerminalSection; Settings.LauncherTerminalSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: launcherTypeToSearchSection; Settings.LauncherTypeToSearchSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: yuraEnabledSection; Settings.YuraEnabledSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: workspaceSection; Settings.WorkspaceSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: displayMonitorSection; Settings.DisplayMonitorSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
-    Component { id: keybindsSection; Settings.KeybindsSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-        onOpenUrl: url => root.openUrl(url)
-    }}
-    Component { id: aboutSection; Settings.AboutSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-        onOpenUrl: url => root.openUrl(url)
-    }}
-    Component { id: resetSection; Settings.ResetSection {
-        theme: root.theme
-        modeManager: root.modeManager
-        settingsManager: root.settingsManager
-    }}
+    Component {
+        id: sound
+        ColumnLayout {
+            spacing: 7
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Volume step"
+                from: 1
+                to: 10
+                suffix: "%"
+                value: root.settingsManager.volumeStep
+                onChanged: next => root.save("volumeStep", next)
+            }
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Volume limit"
+                from: 100
+                to: 150
+                step: 5
+                suffix: "%"
+                value: root.settingsManager.volumeMax
+                onChanged: next => root.save("volumeMax", next)
+            }
+            Settings.SoundSection {
+                theme: root.theme
+                label: "Notification sound"
+                currentSound: root.settingsManager.notificationSound
+                folderPath: Theme.Paths.soundsDir
+                onApplySound: name => root.save("notificationSound", name)
+            }
+            Settings.SoundSection {
+                theme: root.theme
+                label: "Timer sound"
+                currentSound: root.settingsManager.timerSound
+                folderPath: Theme.Paths.timerSoundsDir
+                onApplySound: name => root.save("timerSound", name)
+            }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.theme.rasterDeep }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Do not disturb"
+                value: !root.settingsManager.notificationsEnabled
+                onChanged: next => root.save("notificationsEnabled", !next)
+            }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Hide notifications in fullscreen"
+                value: root.settingsManager.notificationSuppressOnFullscreen
+                onChanged: next => root.save("notificationSuppressOnFullscreen", next)
+            }
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Notification timeout"
+                from: 0
+                to: 30
+                suffix: "s"
+                zeroLabel: "Never"
+                value: root.settingsManager.notificationPopupTimeout / 1000
+                onChanged: next => root.save("notificationPopupTimeout", next * 1000)
+            }
+        }
+    }
+
+    Component {
+        id: wifi
+        Column {
+            spacing: 6
+            Managers.WiFiManager { id: radio }
+            Managers.AirplaneManager { id: airplane; active: false }
+            Process {
+                command: ["sh", "-c", "for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] && exit 0; done; exit 1"]
+                running: true
+                onExited: code => airplane.active = code === 0
+            }
+            Settings.SettingToggle {
+                width: parent.width
+                visible: airplane.active
+                enabled: !airplane.airplaneToggleProcess.running
+                theme: root.theme
+                label: "Airplane mode"
+                detail: "Turns off Wi-Fi and Bluetooth"
+                value: airplane.isEnabled
+                onChanged: airplane.toggle()
+            }
+            Settings.WifiSection { theme: root.theme; wifiManager: radio }
+            Settings.KnownNetworksSection { theme: root.theme; wifiManager: radio }
+        }
+    }
+
+    Component {
+        id: bluetooth
+        Settings.BluetoothSection {
+            theme: root.theme
+            bluetoothManager: Managers.BluetoothManager {}
+        }
+    }
+
+    Component {
+        id: idle
+        ColumnLayout {
+            spacing: 7
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Lock screen after"
+                from: 1
+                to: 30
+                suffix: "m"
+                value: root.settingsManager.lockTimerMinutes
+                onChanged: next => root.save("lockTimerMinutes", next)
+            }
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Turn screen off after"
+                from: 0
+                to: 60
+                suffix: "m"
+                zeroLabel: "Off"
+                value: root.settingsManager.idleDpmsMinutes
+                onChanged: next => root.save("idleDpmsMinutes", next)
+            }
+            Settings.SettingSlider {
+                theme: root.theme
+                label: "Sleep after"
+                from: 0
+                to: 120
+                suffix: "m"
+                zeroLabel: "Off"
+                value: root.settingsManager.idleSuspendMinutes
+                onChanged: next => root.save("idleSuspendMinutes", next)
+            }
+            Settings.SettingToggle {
+                theme: root.theme
+                label: "Show calendar events on lock screen"
+                value: root.settingsManager.lockShowEvents
+                onChanged: next => root.save("lockShowEvents", next)
+            }
+        }
+    }
+
+    Component {
+        id: system
+        ColumnLayout {
+            spacing: 7
+            Settings.SettingRow {
+                theme: root.theme
+                label: "Terminal command"
+                detail: "Used by the app launcher"
+                Settings.SettingField {
+                    theme: root.theme
+                    Layout.preferredWidth: 200
+                    Accessible.name: "Terminal command"
+                    text: root.settingsManager.launcherTerminal
+                    onEditingFinished: {
+                        if (!text.trim()) text = "foot"
+                        root.save("launcherTerminal", text)
+                    }
+                }
+            }
+            Settings.DisplayMonitorSection {
+                theme: root.theme
+                settingsManager: root.settingsManager
+                onPicked: name => root.save("displayMonitor", name)
+            }
+        }
+    }
+
+    Component {
+        id: keyboard
+        Settings.KeybindsSection {
+            theme: root.theme
+            settingsManager: root.settingsManager
+            height: root.height - 84
+        }
+    }
 }

@@ -65,6 +65,7 @@ Item {
             labelEnabled: [PowerProfiles.hasPerformanceProfile, true, true]
             textColor: root.theme.textPrimary
             baseColor: root.theme.glowPrimary
+            toneOverride: root.theme.symbioteTones
             fontFamily: metropolisBold.name
             fontSize: root.modeManager.scale(14)
             underlineWidth: root.modeManager.scale(14)

@@ -656,11 +656,7 @@ QtObject {
         }
     }
 
-    Component.onCompleted: {
-        Qt.callLater(() => {
-            refreshStatus()
-        })
-    }
+    Component.onCompleted: refreshStatus()
 
     Component.onDestruction: {
         if (dbusMonitor.running) {

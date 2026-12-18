@@ -1,21 +1,18 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import "../../common" as Common
 import "../../../lib" as Theme
 
 Rectangle {
     id: section
 
     required property var theme
-    required property var modeManager
     required property var wifiManager
 
     property string expandedSsid: ""
     property string connectingSsid: ""
     property string password: ""
 
-    readonly property color danger: theme ? theme.danger : Qt.rgba(0.95, 0.45, 0.55, 1)
     readonly property bool powered: wifiManager ? wifiManager.isPowered : false
     readonly property var networks: {
         if (!wifiManager) return []
@@ -29,14 +26,8 @@ Rectangle {
 
     width: parent ? parent.width : 420
     implicitHeight: body.implicitHeight + 24
-    color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: Theme.Style.radius(20)
-    border.width: 1
-    border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
-
-    function bump() {
-        if (modeManager && modeManager.isMode("settings")) modeManager.bump()
-    }
+    color: theme.rasterFace
+    border.color: theme.rasterDeep
 
     function isCurrent(ssid) {
         return !!wifiManager && wifiManager.isConnected && wifiManager.currentSsid === ssid
@@ -81,6 +72,7 @@ Rectangle {
                 && section.connectingSsid === modelData.ssid
             readonly property bool failed: showsError && !connected
             property bool reveal: false
+            onExpandedChanged: if (!expanded) reveal = false
 
             width: ListView.view.width
             height: column.implicitHeight
@@ -90,7 +82,6 @@ Rectangle {
                 section.connectingSsid = modelData.ssid
                 section.wifiManager.connectToNetwork(modelData.ssid, passwordInput.text)
                 section.password = ""
-                section.bump()
             }
 
             ColumnLayout {
@@ -112,10 +103,9 @@ Rectangle {
                         return kind + " · " + item.modelData.signal + "%"
                     }
 
-                    Common.ActionButton {
+                    SettingButton {
                         theme: section.theme
-                        buttonWidth: 84
-                        label: item.connected ? "Disconnect"
+                        text: item.connected ? "Disconnect"
                             : item.connectingThis ? "Connecting…"
                             : item.expanded ? "Cancel" : "Connect"
                         enabled: item.connected
@@ -126,6 +116,7 @@ Rectangle {
                             if (item.connected) {
                                 section.wifiManager.disconnectWifi()
                             } else if (item.expanded) {
+                                section.password = ""
                                 section.expandedSsid = ""
                             } else if (item.isSaved) {
                                 section.connectingSsid = item.modelData.ssid
@@ -137,7 +128,6 @@ Rectangle {
                                 section.connectingSsid = item.modelData.ssid
                                 section.wifiManager.connectToNetwork(item.modelData.ssid, "")
                             }
-                            section.bump()
                         }
                     }
                 }
@@ -151,64 +141,28 @@ Rectangle {
                     visible: item.expanded
                     spacing: 6
 
-                    Rectangle {
+                    SettingField {
+                        id: passwordInput
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 28
-                        color: "transparent"
-                        radius: Theme.Style.radius(8)
-                        border.width: 1
-                        border.color: passwordInput.activeFocus
-                            ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
-                            : (section.theme ? section.theme.surfaceBorder : Qt.rgba(1, 1, 1, 0.18))
-                        Behavior on border.color { ColorAnimation { duration: Theme.Motion.fast } }
-
-                        TextInput {
-                            id: passwordInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            color: section.theme ? section.theme.textPrimary : Qt.rgba(0.91, 0.91, 0.94, 0.9)
-                            selectionColor: section.theme
-                                ? Qt.rgba(section.theme.glowPrimary.r, section.theme.glowPrimary.g, section.theme.glowPrimary.b, 0.4)
-                                : Qt.rgba(0.65, 0.55, 0.85, 0.4)
-                            font.pixelSize: 12
-                            font.family: Theme.Style.font
-                            verticalAlignment: TextInput.AlignVCenter
-                            echoMode: item.reveal ? TextInput.Normal : TextInput.Password
-                            clip: true
-                            text: section.password
-                            onTextEdited: {
-                                section.password = text
-                                section.bump()
-                            }
-                            Keys.onReturnPressed: item.join()
-                            Keys.onEnterPressed: item.join()
-
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: "Password"
-                                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.5)
-                                font: passwordInput.font
-                                opacity: passwordInput.text.length === 0 ? 0.5 : 0
-                            }
-                        }
+                        theme: section.theme
+                        placeholderText: "Password"
+                        echoMode: item.reveal ? TextInput.Normal : TextInput.Password
+                        text: item.expanded ? section.password : ""
+                        onTextEdited: section.password = text
+                        onAccepted: item.join()
                     }
 
-                    Common.ActionButton {
+                    SettingButton {
                         theme: section.theme
-                        buttonWidth: 56
-                        label: item.reveal ? "Hide" : "Show"
+                        text: item.reveal ? "Hide" : "Show"
                         onClicked: {
                             item.reveal = !item.reveal
-                            section.bump()
                         }
                     }
 
-                    Common.ActionButton {
+                    SettingButton {
                         theme: section.theme
-                        buttonWidth: 72
-                        label: item.connectingThis ? "Joining…" : "Join"
+                        text: item.connectingThis ? "Joining…" : "Join"
                         enabled: passwordInput.text.length > 0 && !section.wifiManager.isConnecting
                         opacity: enabled ? 1 : 0.45
                         onClicked: item.join()
@@ -226,35 +180,22 @@ Rectangle {
         anchors.margins: 12
         spacing: 10
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            spacing: 12
-
-            Common.SettingLabel {
-                theme: section.theme
-                title: "Wi-Fi"
-                desc: section.status
-            }
-
-            Common.Switch {
-                theme: section.theme
-                checked: section.powered
-                enabled: section.wifiManager ? !section.wifiManager.isTogglingPower : false
-                onToggled: {
-                    if (section.wifiManager) section.wifiManager.togglePower()
-                    section.bump()
-                }
-            }
+        SettingToggle {
+            theme: section.theme
+            label: "Wi-Fi"
+            detail: section.status
+            value: section.powered
+            enabled: !section.wifiManager.isTogglingPower
+            onChanged: section.wifiManager.togglePower()
         }
 
         ConnectivityList {
             Layout.fillWidth: true
             visible: section.powered
             theme: section.theme
-            model: section.networks
+            model: section.powered ? section.networks : []
             rowDelegate: networkRow
-            maxHeight: 240
+            maxHeight: 180
             placeholder: section.wifiManager && section.wifiManager.isRefreshing
                 ? "Searching for networks…" : "No networks found"
         }
@@ -267,22 +208,19 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: section.networks.length === 1 ? "1 network nearby" : section.networks.length + " networks nearby"
-                color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
-                font.pixelSize: 10
+                color: section.theme.rasterText
+                font.pixelSize: Theme.Style.rasterText - 2
                 font.family: Theme.Style.font
-                font.letterSpacing: 0.3
                 wrapMode: Text.WordWrap
             }
 
-            Common.ActionButton {
+            SettingButton {
                 theme: section.theme
-                buttonWidth: 84
-                label: section.wifiManager && section.wifiManager.isRefreshing ? "Scanning…" : "Scan"
+                text: section.wifiManager && section.wifiManager.isRefreshing ? "Scanning…" : "Scan"
                 enabled: section.wifiManager ? !section.wifiManager.isRefreshing : false
                 opacity: enabled ? 1 : 0.45
                 onClicked: {
                     section.wifiManager.fullRefresh()
-                    section.bump()
                 }
             }
         }
@@ -292,8 +230,8 @@ Rectangle {
             visible: section.powered && text !== ""
             text: section.wifiManager ? section.wifiManager.actionError : ""
             textFormat: Text.PlainText
-            color: section.danger
-            font.pixelSize: 10
+            color: section.theme.rasterUrgent
+            font.pixelSize: Theme.Style.rasterText - 2
             font.family: Theme.Style.font
             wrapMode: Text.WordWrap
         }

@@ -28,8 +28,8 @@ shift $((OPTIND - 1))
 
 hz=$(getconf CLK_TCK)
 
-# Processes: every quickshell instance, the display daemon, and Hyprland for context.
-mapfile -t pids < <({ pgrep -x quickshell; pgrep -x mugen-display; pgrep -x Hyprland; } 2> /dev/null | sort -un)
+# Processes: every quickshell instance, the display daemon, and Lilith for context.
+mapfile -t pids < <({ pgrep -x quickshell; pgrep -x mugen-display; pgrep -x lilith; } 2> /dev/null | sort -un)
 ((${#pids[@]})) || { echo "no shell processes" >&2; exit 1; }
 
 name_of() {

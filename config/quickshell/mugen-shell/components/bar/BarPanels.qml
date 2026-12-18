@@ -2,14 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../content" as Content
+import "../managers" as Managers
 import "../../lib" as Theme
 
 Item {
     id: root
 
-    required property var aiBackendRef
     required property var audioManagerRef
-    required property var bluetoothManagerRef
     required property var brightnessManagerRef
     required property var cavaManagerRef
     required property var clipboardManagerRef
@@ -25,10 +24,7 @@ Item {
     required property var timerManagerRef
     required property var typoRef
     required property var wallpaperManagerRef
-    required property var weatherManagerRef
-    required property var wifiManagerRef
 
-    readonly property var aiItem: aiAssistantLoader.item
     readonly property var launcherItem: appLauncherLoader.item
     readonly property var wifiItem: wifiLoader.item
     readonly property var bookmarksItem: bookmarksPanel.item
@@ -52,23 +48,6 @@ Item {
         sourceComponent: Content.BookmarksContent {
             modeManager: root.modeManagerRef
             theme: root.themeRef
-        }
-    }
-
-    Loader {
-        id: powerMenuLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var iconsRef: root.iconsRef
-        property var themeRef: root.themeRef
-        active: modeManagerRef.isMode("powermenu")
-        sourceComponent: Content.PowerMenuContent {
-            anchors.fill: parent
-            visible: powerMenuLoader.modeManagerRef.isMode("powermenu")
-            modeManager: powerMenuLoader.modeManagerRef
-            icons: powerMenuLoader.iconsRef
-            theme: powerMenuLoader.themeRef
         }
     }
 
@@ -107,33 +86,6 @@ Item {
             cavaManager: musicPlayerLoader.cavaManagerRef
             theme: musicPlayerLoader.themeRef
             icons: musicPlayerLoader.iconsRef
-        }
-    }
-
-    Loader {
-        id: aiAssistantLoader
-        anchors.fill: parent
-        z: 2
-
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var settingsManagerRef: root.settingsManagerRef
-        property var aiBackendRef: root.aiBackendRef
-
-        // AI stays resident after first open so chat state survives close-reopen; others unload.
-        property bool everLoaded: false
-        active: modeManagerRef.isMode("ai") || everLoaded
-        onLoaded: everLoaded = true
-
-        sourceComponent: Content.AiAssistantContent {
-            anchors.fill: parent
-            visible: aiAssistantLoader.modeManagerRef.isMode("ai")
-            modeManager: aiAssistantLoader.modeManagerRef
-            theme: aiAssistantLoader.themeRef
-            icons: aiAssistantLoader.iconsRef
-            settingsManager: aiAssistantLoader.settingsManagerRef
-            aiBackend: aiAssistantLoader.aiBackendRef
         }
     }
 
@@ -274,13 +226,12 @@ Item {
         property var modeManagerRef: root.modeManagerRef
         property var themeRef: root.themeRef
         property var iconsRef: root.iconsRef
-        property var wifiManagerRef: root.wifiManagerRef
         active: modeManagerRef.isMode("wifi")
         sourceComponent: Content.WiFiContent {
             anchors.fill: parent
             visible: wifiLoader.modeManagerRef.isMode("wifi")
             modeManager: wifiLoader.modeManagerRef
-            wifiManager: wifiLoader.wifiManagerRef
+            wifiManager: Managers.WiFiManager {}
             theme: wifiLoader.themeRef
             icons: wifiLoader.iconsRef
         }
@@ -293,36 +244,14 @@ Item {
         property var modeManagerRef: root.modeManagerRef
         property var themeRef: root.themeRef
         property var iconsRef: root.iconsRef
-        property var bluetoothManagerRef: root.bluetoothManagerRef
         active: modeManagerRef.isMode("bluetooth")
         sourceComponent: Content.BluetoothContent {
             anchors.fill: parent
             visible: bluetoothLoader.modeManagerRef.isMode("bluetooth")
             modeManager: bluetoothLoader.modeManagerRef
-            bluetoothManager: bluetoothLoader.bluetoothManagerRef
+            bluetoothManager: Managers.BluetoothManager {}
             theme: bluetoothLoader.themeRef
             icons: bluetoothLoader.iconsRef
-        }
-    }
-
-    Loader {
-        id: weatherLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var weatherManagerRef: root.weatherManagerRef
-        property var settingsManagerRef: root.settingsManagerRef
-        active: modeManagerRef.isMode("weather")
-        sourceComponent: Content.WeatherContent {
-            anchors.fill: parent
-            visible: weatherLoader.modeManagerRef.isMode("weather")
-            modeManager: weatherLoader.modeManagerRef
-            weatherManager: weatherLoader.weatherManagerRef
-            theme: weatherLoader.themeRef
-            icons: weatherLoader.iconsRef
-            reduceMotion: Theme.Motion.gameMode || !!(weatherLoader.settingsManagerRef && weatherLoader.settingsManagerRef.reduceMotion)
         }
     }
 

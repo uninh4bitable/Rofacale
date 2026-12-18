@@ -1,5 +1,4 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import "../../lib" as Theme
 
 Item {
@@ -8,8 +7,6 @@ Item {
     property string source: ""
     property real frameWidth: width
     property real frameHeight: height
-    property int blurRadius: 64
-    property int blurTexels: 96
     property int fadeDuration: Theme.Motion.slow
 
     property bool _aIsFront: true
@@ -72,8 +69,6 @@ Item {
         property string url: ""
         property real frameWidth: 0
         property real frameHeight: 0
-        property int texels: 96
-        property int softness: 64
 
         readonly property int status: image.status
 
@@ -91,19 +86,7 @@ Item {
             asynchronous: true
             cache: true
             smooth: true
-            visible: false
-
-            layer.enabled: true
-            layer.smooth: true
-            layer.textureSize: Qt.size(art.texels,
-                                       Math.max(2, Math.round(art.texels * height / Math.max(1, width))))
-        }
-
-        FastBlur {
-            anchors.fill: image
-            source: image
-            // Raster draws art sharp: no blur in that look (docs/DECISIONS.md D15).
-            radius: Theme.Style.raster ? 0 : art.softness
+            sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
         }
     }
 
@@ -112,8 +95,6 @@ Item {
         owner: root
         frameWidth: root.frameWidth
         frameHeight: root.frameHeight
-        texels: root.blurTexels
-        softness: root.blurRadius
     }
 
     ArtLayer {
@@ -121,7 +102,5 @@ Item {
         owner: root
         frameWidth: root.frameWidth
         frameHeight: root.frameHeight
-        texels: root.blurTexels
-        softness: root.blurRadius
     }
 }

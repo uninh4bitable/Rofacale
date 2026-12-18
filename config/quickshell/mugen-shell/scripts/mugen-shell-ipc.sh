@@ -16,9 +16,7 @@ Available modes:
   wallpaper           Open wallpaper selector
   music               Open music player
   notification        Open notifications
-  powermenu           Open power menu
   volume              Open volume control
-  ai                  Open Yura (bar)
   clipboard           Open clipboard history
   wifi                Open WiFi panel
   bluetooth           Open Bluetooth panel
@@ -26,7 +24,6 @@ Available modes:
   screenshot-menu     Open screenshot menu
   timer               Open countdown timer
   brightness          Open brightness panel
-  weather             Open weather forecast
   close               Close all modules
 
 Examples:

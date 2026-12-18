@@ -1,7 +1,6 @@
 import QtQuick
 import "../../lib" as Theme
 
-// Small dim caps naming a band of content, the way the weather panel names its location.
 Text {
     property var theme
     property var typo

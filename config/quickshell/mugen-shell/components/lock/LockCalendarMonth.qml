@@ -19,7 +19,7 @@ Item {
 
     readonly property var visibleEvents: showEvents ? events : []
 
-    readonly property real designPx: height / 221
+    readonly property real designPx: Math.min(width / 234, height / 386)
 
     readonly property color chipTextColor: "#0f1016"
 
@@ -61,9 +61,9 @@ Item {
     Column {
         id: monthColumn
 
-        x: 22 * root.designPx
-        // Centred: a five-row month under fixed top padding looks top-heavy.
-        y: (root.height - height) / 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        // Centre the month and agenda together even when there are no events.
+        y: (root.height - height - dayColumn.height - 18 * root.designPx) / 2
         width: 190 * root.designPx
         spacing: 8 * root.designPx
 
@@ -138,7 +138,6 @@ Item {
                         anchors.centerIn: parent
                         width: 20 * root.designPx
                         height: width
-                        radius: Theme.Style.radius(6 * root.designPx)
                         color: dayCell.isToday ? root.accent : "transparent"
 
                         Text {
@@ -159,7 +158,6 @@ Item {
                         anchors.bottom: parent.bottom
                         width: 3 * root.designPx
                         height: width
-                        radius: Theme.Style.radius(width / 2)
                         color: root.accent
                         visible: dayCell.modelData.inMonth && !dayCell.isToday
                             && root.eventDays[dayCell.modelData.key] === true
@@ -172,13 +170,10 @@ Item {
     Column {
         id: dayColumn
 
-        anchors.left: monthColumn.right
-        anchors.leftMargin: 20 * root.designPx
-        anchors.right: parent.right
-        anchors.rightMargin: 22 * root.designPx
-        // Centred when empty, or the right half sits blank.
-        y: root.todayEvents.length > 0
-            ? monthColumn.y : (root.height - height) / 2
+        anchors.left: monthColumn.left
+        anchors.right: monthColumn.right
+        anchors.top: monthColumn.bottom
+        anchors.topMargin: 18 * root.designPx
         spacing: 12 * root.designPx
 
         Item {

@@ -1,0 +1,740 @@
+/**
+ * @name Mugen Terminal
+ * @description Equibop drawn like the terminal of the Lilith rice: flat ground, thin square borders, Gallant Raster Term. Rules only: the colours come from the --mt-* block that Mugen Shell writes into Quick CSS.
+ * @author mugen-shell
+ * @version 1.0.0
+ */
+
+/* No remote resources, no gradients, no effects: only the terminal's own tones and font. */
+
+/* ---- Colour ramps (generated): Discord builds every surface and text tone from these HSL triples.
+   They are re-pointed at one hue, running from the palette's brightest tone to its darkest. ---- */
+:root:root:root, [class*="theme-"][class*="theme-"][class*="theme-"] {
+  --neutral-1-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0000);
+  --neutral-2-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0101);
+  --neutral-3-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0202);
+  --neutral-4-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0303);
+  --neutral-5-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0404);
+  --neutral-6-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0505);
+  --neutral-7-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0606);
+  --neutral-8-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0707);
+  --neutral-9-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0808);
+  --neutral-10-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0909);
+  --neutral-11-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1010);
+  --neutral-12-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1111);
+  --neutral-13-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1212);
+  --neutral-14-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1313);
+  --neutral-15-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1414);
+  --neutral-16-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1515);
+  --neutral-17-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1616);
+  --neutral-18-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1717);
+  --neutral-19-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1818);
+  --neutral-20-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1919);
+  --neutral-21-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2020);
+  --neutral-22-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2121);
+  --neutral-23-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2222);
+  --neutral-24-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2323);
+  --neutral-25-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2424);
+  --neutral-26-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2525);
+  --neutral-27-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2626);
+  --neutral-28-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2727);
+  --neutral-29-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2828);
+  --neutral-30-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2929);
+  --neutral-31-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3030);
+  --neutral-32-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3131);
+  --neutral-33-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3232);
+  --neutral-34-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3333);
+  --neutral-35-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3434);
+  --neutral-36-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3535);
+  --neutral-37-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3636);
+  --neutral-38-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3737);
+  --neutral-39-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3838);
+  --neutral-40-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3939);
+  --neutral-41-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4040);
+  --neutral-42-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4141);
+  --neutral-43-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4242);
+  --neutral-44-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4343);
+  --neutral-45-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4444);
+  --neutral-46-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4545);
+  --neutral-47-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4646);
+  --neutral-48-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4747);
+  --neutral-49-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4848);
+  --neutral-50-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4949);
+  --neutral-51-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5051);
+  --neutral-52-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5152);
+  --neutral-53-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5253);
+  --neutral-54-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5354);
+  --neutral-55-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5455);
+  --neutral-56-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5556);
+  --neutral-57-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5657);
+  --neutral-58-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5758);
+  --neutral-59-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5859);
+  --neutral-60-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5960);
+  --neutral-61-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6061);
+  --neutral-62-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6162);
+  --neutral-63-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6263);
+  --neutral-64-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6364);
+  --neutral-65-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6465);
+  --neutral-66-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6566);
+  --neutral-67-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6667);
+  --neutral-68-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6768);
+  --neutral-69-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6869);
+  --neutral-70-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6970);
+  --neutral-71-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7071);
+  --neutral-72-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7172);
+  --neutral-73-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7273);
+  --neutral-74-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7374);
+  --neutral-75-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7475);
+  --neutral-76-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7576);
+  --neutral-77-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7677);
+  --neutral-78-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7778);
+  --neutral-79-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7879);
+  --neutral-80-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7980);
+  --neutral-81-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8081);
+  --neutral-82-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8182);
+  --neutral-83-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8283);
+  --neutral-84-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8384);
+  --neutral-85-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8485);
+  --neutral-86-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8586);
+  --neutral-87-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8687);
+  --neutral-88-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8788);
+  --neutral-89-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8889);
+  --neutral-90-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8990);
+  --neutral-91-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9091);
+  --neutral-92-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9192);
+  --neutral-93-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9293);
+  --neutral-94-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9394);
+  --neutral-95-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9495);
+  --neutral-96-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9596);
+  --neutral-97-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9697);
+  --neutral-98-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9798);
+  --neutral-99-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9899);
+  --neutral-100-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 1.0000);
+  --blurple-1-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0000);
+  --blurple-2-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0101);
+  --blurple-3-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0202);
+  --blurple-4-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0303);
+  --blurple-5-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0404);
+  --blurple-6-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0505);
+  --blurple-7-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0606);
+  --blurple-8-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0707);
+  --blurple-9-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0808);
+  --blurple-10-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0909);
+  --blurple-11-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1010);
+  --blurple-12-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1111);
+  --blurple-13-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1212);
+  --blurple-14-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1313);
+  --blurple-15-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1414);
+  --blurple-16-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1515);
+  --blurple-17-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1616);
+  --blurple-18-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1717);
+  --blurple-19-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1818);
+  --blurple-20-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1919);
+  --blurple-21-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2020);
+  --blurple-22-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2121);
+  --blurple-23-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2222);
+  --blurple-24-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2323);
+  --blurple-25-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2424);
+  --blurple-26-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2525);
+  --blurple-27-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2626);
+  --blurple-28-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2727);
+  --blurple-29-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2828);
+  --blurple-30-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2929);
+  --blurple-31-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3030);
+  --blurple-32-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3131);
+  --blurple-33-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3232);
+  --blurple-34-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3333);
+  --blurple-35-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3434);
+  --blurple-36-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3535);
+  --blurple-37-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3636);
+  --blurple-38-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3737);
+  --blurple-39-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3838);
+  --blurple-40-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3939);
+  --blurple-41-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4040);
+  --blurple-42-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4141);
+  --blurple-43-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4242);
+  --blurple-44-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4343);
+  --blurple-45-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4444);
+  --blurple-46-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4545);
+  --blurple-47-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4646);
+  --blurple-48-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4747);
+  --blurple-49-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4848);
+  --blurple-50-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4949);
+  --blurple-51-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5051);
+  --blurple-52-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5152);
+  --blurple-53-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5253);
+  --blurple-54-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5354);
+  --blurple-55-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5455);
+  --blurple-56-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5556);
+  --blurple-57-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5657);
+  --blurple-58-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5758);
+  --blurple-59-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5859);
+  --blurple-60-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5960);
+  --blurple-61-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6061);
+  --blurple-62-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6162);
+  --blurple-63-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6263);
+  --blurple-64-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6364);
+  --blurple-65-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6465);
+  --blurple-66-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6566);
+  --blurple-67-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6667);
+  --blurple-68-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6768);
+  --blurple-69-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6869);
+  --blurple-70-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6970);
+  --blurple-71-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7071);
+  --blurple-72-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7172);
+  --blurple-73-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7273);
+  --blurple-74-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7374);
+  --blurple-75-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7475);
+  --blurple-76-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7576);
+  --blurple-77-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7677);
+  --blurple-78-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7778);
+  --blurple-79-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7879);
+  --blurple-80-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7980);
+  --blurple-81-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8081);
+  --blurple-82-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8182);
+  --blurple-83-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8283);
+  --blurple-84-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8384);
+  --blurple-85-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8485);
+  --blurple-86-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8586);
+  --blurple-87-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8687);
+  --blurple-88-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8788);
+  --blurple-89-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8889);
+  --blurple-90-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8990);
+  --blurple-91-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9091);
+  --blurple-92-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9192);
+  --blurple-93-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9293);
+  --blurple-94-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9394);
+  --blurple-95-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9495);
+  --blurple-96-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9596);
+  --blurple-97-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9697);
+  --blurple-98-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9798);
+  --blurple-99-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9899);
+  --blurple-100-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 1.0000);
+  --primary-100-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0000);
+  --primary-130-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0375);
+  --primary-160-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0750);
+  --primary-200-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1250);
+  --primary-230-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1625);
+  --primary-260-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2000);
+  --primary-300-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2500);
+  --primary-330-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2875);
+  --primary-345-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3063);
+  --primary-360-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3250);
+  --primary-400-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3750);
+  --primary-430-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4125);
+  --primary-460-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4500);
+  --primary-500-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5000);
+  --primary-530-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5375);
+  --primary-560-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5750);
+  --primary-600-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6250);
+  --primary-630-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6625);
+  --primary-645-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6813);
+  --primary-660-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7000);
+  --primary-700-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7500);
+  --primary-730-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7875);
+  --primary-760-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8250);
+  --primary-800-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8750);
+  --primary-830-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9125);
+  --primary-860-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9500);
+  --primary-900-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 1.0000);
+  --brand-100-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0000);
+  --brand-130-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0375);
+  --brand-160-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.0750);
+  --brand-200-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1250);
+  --brand-230-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.1625);
+  --brand-260-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2000);
+  --brand-300-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2500);
+  --brand-330-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.2875);
+  --brand-345-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3063);
+  --brand-360-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3250);
+  --brand-400-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.3750);
+  --brand-430-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4125);
+  --brand-460-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.4500);
+  --brand-500-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5000);
+  --brand-530-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5375);
+  --brand-560-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.5750);
+  --brand-600-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6250);
+  --brand-630-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.6625);
+  --brand-660-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7000);
+  --brand-700-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7500);
+  --brand-730-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.7875);
+  --brand-760-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8250);
+  --brand-800-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.8750);
+  --brand-830-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9125);
+  --brand-860-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 0.9500);
+  --brand-900-hsl: var(--mt-ramp-h) var(--mt-ramp-s) calc(var(--mt-ramp-a) + var(--mt-ramp-d) * 1.0000);
+}
+/* ---- Button families (generated): filled ones take the accent with the ground on top, as the terminal inverts a selection; outlined ones keep a thin line. ---- */
+:root:root:root, [class*="theme-"][class*="theme-"][class*="theme-"] {
+  --control-primary-background-default: var(--mt-accent);
+  --control-primary-background-hover: var(--mt-bright);
+  --control-primary-background-active: var(--mt-bright);
+  --control-primary-border-default: transparent;
+  --control-primary-border-hover: transparent;
+  --control-primary-border-active: transparent;
+  --control-primary-text-default: var(--mt-ground);
+  --control-primary-text-hover: var(--mt-ground);
+  --control-primary-text-active: var(--mt-ground);
+  --control-primary-icon-default: var(--mt-ground);
+  --control-primary-icon-hover: var(--mt-ground);
+  --control-primary-icon-active: var(--mt-ground);
+  --control-connected-background-default: var(--mt-accent);
+  --control-connected-background-hover: var(--mt-bright);
+  --control-connected-background-active: var(--mt-bright);
+  --control-connected-border-default: transparent;
+  --control-connected-border-hover: transparent;
+  --control-connected-border-active: transparent;
+  --control-connected-text-default: var(--mt-ground);
+  --control-connected-text-hover: var(--mt-ground);
+  --control-connected-text-active: var(--mt-ground);
+  --control-connected-icon-default: var(--mt-ground);
+  --control-connected-icon-hover: var(--mt-ground);
+  --control-connected-icon-active: var(--mt-ground);
+  --control-critical-primary-background-default: var(--mt-urgent);
+  --control-critical-primary-background-hover: var(--mt-bright);
+  --control-critical-primary-background-active: var(--mt-bright);
+  --control-critical-primary-border-default: transparent;
+  --control-critical-primary-border-hover: transparent;
+  --control-critical-primary-border-active: transparent;
+  --control-critical-primary-text-default: var(--mt-ground);
+  --control-critical-primary-text-hover: var(--mt-ground);
+  --control-critical-primary-text-active: var(--mt-ground);
+  --control-critical-primary-icon-default: var(--mt-ground);
+  --control-critical-primary-icon-hover: var(--mt-ground);
+  --control-critical-primary-icon-active: var(--mt-ground);
+  --control-secondary-background-default: transparent;
+  --control-secondary-background-hover: var(--mt-raised);
+  --control-secondary-background-active: var(--mt-deep);
+  --control-secondary-border-default: transparent;
+  --control-secondary-border-hover: transparent;
+  --control-secondary-border-active: transparent;
+  --control-secondary-text-default: var(--mt-fg);
+  --control-secondary-text-hover: var(--mt-accent);
+  --control-secondary-text-active: var(--mt-bright);
+  --control-secondary-icon-default: var(--mt-fg);
+  --control-secondary-icon-hover: var(--mt-accent);
+  --control-secondary-icon-active: var(--mt-bright);
+  --control-critical-secondary-background-default: transparent;
+  --control-critical-secondary-background-hover: var(--mt-raised);
+  --control-critical-secondary-background-active: var(--mt-deep);
+  --control-critical-secondary-border-default: transparent;
+  --control-critical-secondary-border-hover: transparent;
+  --control-critical-secondary-border-active: transparent;
+  --control-critical-secondary-text-default: var(--mt-urgent);
+  --control-critical-secondary-text-hover: var(--mt-urgent);
+  --control-critical-secondary-text-active: var(--mt-bright);
+  --control-critical-secondary-icon-default: var(--mt-urgent);
+  --control-critical-secondary-icon-hover: var(--mt-urgent);
+  --control-critical-secondary-icon-active: var(--mt-bright);
+  --control-expressive-background-default: transparent;
+  --control-expressive-background-hover: var(--mt-raised);
+  --control-expressive-background-active: var(--mt-deep);
+  --control-expressive-border-default: transparent;
+  --control-expressive-border-hover: transparent;
+  --control-expressive-border-active: transparent;
+  --control-expressive-text-default: var(--mt-accent);
+  --control-expressive-text-hover: var(--mt-bright);
+  --control-expressive-text-active: var(--mt-bright);
+  --control-expressive-icon-default: var(--mt-accent);
+  --control-expressive-icon-hover: var(--mt-bright);
+  --control-expressive-icon-active: var(--mt-bright);
+  --control-overlay-primary-background-default: var(--mt-ground);
+  --control-overlay-primary-background-hover: var(--mt-raised);
+  --control-overlay-primary-background-active: var(--mt-deep);
+  --control-overlay-primary-border-default: transparent;
+  --control-overlay-primary-border-hover: transparent;
+  --control-overlay-primary-border-active: transparent;
+  --control-overlay-primary-text-default: var(--mt-fg);
+  --control-overlay-primary-text-hover: var(--mt-accent);
+  --control-overlay-primary-text-active: var(--mt-bright);
+  --control-overlay-primary-icon-default: var(--mt-fg);
+  --control-overlay-primary-icon-hover: var(--mt-accent);
+  --control-overlay-primary-icon-active: var(--mt-bright);
+  --control-overlay-secondary-background-default: var(--mt-ground);
+  --control-overlay-secondary-background-hover: var(--mt-raised);
+  --control-overlay-secondary-background-active: var(--mt-deep);
+  --control-overlay-secondary-border-default: transparent;
+  --control-overlay-secondary-border-hover: transparent;
+  --control-overlay-secondary-border-active: transparent;
+  --control-overlay-secondary-text-default: var(--mt-fg);
+  --control-overlay-secondary-text-hover: var(--mt-accent);
+  --control-overlay-secondary-text-active: var(--mt-bright);
+  --control-overlay-secondary-icon-default: var(--mt-fg);
+  --control-overlay-secondary-icon-hover: var(--mt-accent);
+  --control-overlay-secondary-icon-active: var(--mt-bright);
+  --control-icon-only-background-hover: var(--mt-raised);
+  --control-icon-only-background-active: var(--mt-deep);
+  --control-icon-only-border-hover: transparent;
+  --control-icon-only-border-active: transparent;
+  --control-icon-only-icon-default: var(--mt-fg);
+  --control-icon-only-icon-hover: var(--mt-accent);
+  --control-icon-only-icon-active: var(--mt-bright);
+}
+/* ---- Badges and chips (generated): filled with the accent or the urgent tone, quiet ones on the selection tone. ---- */
+:root:root:root, [class*="theme-"][class*="theme-"][class*="theme-"] {
+  --badge-critical-background: var(--mt-accent);
+  --badge-critical-border: transparent;
+  --badge-critical-text: var(--mt-ground);
+  --badge-notification-background: var(--mt-accent);
+  --badge-notification-border: transparent;
+  --badge-notification-text: var(--mt-ground);
+  --badge-success-background: var(--mt-accent);
+  --badge-success-border: transparent;
+  --badge-success-text: var(--mt-ground);
+  --badge-primary-background: var(--mt-accent);
+  --badge-primary-border: transparent;
+  --badge-primary-text: var(--mt-ground);
+  --badge-expressive-background: var(--mt-accent);
+  --badge-expressive-border: transparent;
+  --badge-expressive-text: var(--mt-ground);
+  --badge-epic-background: var(--mt-accent);
+  --badge-epic-border: transparent;
+  --badge-epic-text: var(--mt-ground);
+  --badge-mythic-background: var(--mt-accent);
+  --badge-mythic-border: transparent;
+  --badge-mythic-text: var(--mt-ground);
+  --badge-rare-background: var(--mt-accent);
+  --badge-rare-border: transparent;
+  --badge-rare-text: var(--mt-ground);
+  --badge-warning-background: var(--mt-urgent);
+  --badge-warning-border: transparent;
+  --badge-warning-text: var(--mt-ground);
+  --badge-common-background: var(--mt-deep);
+  --badge-common-border: var(--mt-muted);
+  --badge-common-text: var(--mt-fg);
+  --badge-secondary-background: var(--mt-deep);
+  --badge-secondary-border: var(--mt-muted);
+  --badge-secondary-text: var(--mt-fg);
+  --badge-inverted-background: var(--mt-deep);
+  --badge-inverted-border: var(--mt-muted);
+  --badge-inverted-text: var(--mt-fg);
+  --badge-epic-border-gradient-start: var(--mt-accent);
+  --badge-epic-border-gradient-end: var(--mt-accent);
+  --badge-mythic-border-gradient-start: var(--mt-accent);
+  --badge-mythic-border-gradient-end: var(--mt-accent);
+  --badge-rare-border-gradient-start: var(--mt-accent);
+  --badge-rare-border-gradient-end: var(--mt-accent);
+  --badge-premium-background-gradient-start: var(--mt-accent);
+  --badge-premium-background-gradient-mid: var(--mt-accent);
+  --badge-premium-background-gradient-end: var(--mt-accent);
+  --badge-premium-text: var(--mt-ground);
+  --chip-blurple-dark-background: var(--mt-deep);
+  --chip-blurple-dark-text: var(--mt-bright);
+  --chip-blurple-light-background: var(--mt-accent);
+  --chip-blurple-light-text: var(--mt-ground);
+  --chip-gray-dark-background: var(--mt-deep);
+  --chip-gray-dark-text: var(--mt-bright);
+  --chip-gray-light-background: var(--mt-accent);
+  --chip-gray-light-text: var(--mt-ground);
+  --chip-gray-medium-background: var(--mt-deep);
+  --chip-gray-medium-text: var(--mt-bright);
+  --chip-green-dark-background: var(--mt-deep);
+  --chip-green-dark-text: var(--mt-bright);
+  --chip-green-light-background: var(--mt-accent);
+  --chip-green-light-text: var(--mt-ground);
+  --chip-orange-light-background: var(--mt-accent);
+  --chip-orange-light-text: var(--mt-ground);
+  --chip-red-dark-background: var(--mt-deep);
+  --chip-red-dark-text: var(--mt-bright);
+  --chip-red-light-background: var(--mt-accent);
+  --chip-red-light-text: var(--mt-ground);
+  --chip-yellow-light-background: var(--mt-accent);
+  --chip-yellow-light-text: var(--mt-ground);
+}
+
+:root:root:root, [class*="theme-"][class*="theme-"][class*="theme-"] {
+  /* Overlay triples: every translucent border and hover in Discord is this tone at some alpha. */
+  --opacity-1-hsl: var(--mt-fg-hsl); --opacity-4-hsl: var(--mt-fg-hsl); --opacity-8-hsl: var(--mt-fg-hsl);
+  --opacity-12-hsl: var(--mt-fg-hsl); --opacity-16-hsl: var(--mt-fg-hsl); --opacity-20-hsl: var(--mt-fg-hsl);
+  --opacity-24-hsl: var(--mt-fg-hsl); --opacity-28-hsl: var(--mt-fg-hsl); --opacity-32-hsl: var(--mt-fg-hsl);
+  --opacity-36-hsl: var(--mt-fg-hsl); --opacity-40-hsl: var(--mt-fg-hsl); --opacity-44-hsl: var(--mt-fg-hsl);
+  --opacity-48-hsl: var(--mt-fg-hsl); --opacity-52-hsl: var(--mt-fg-hsl); --opacity-56-hsl: var(--mt-fg-hsl);
+  --opacity-60-hsl: var(--mt-fg-hsl); --opacity-64-hsl: var(--mt-fg-hsl); --opacity-68-hsl: var(--mt-fg-hsl);
+  --opacity-72-hsl: var(--mt-fg-hsl); --opacity-76-hsl: var(--mt-fg-hsl); --opacity-80-hsl: var(--mt-fg-hsl);
+  --opacity-84-hsl: var(--mt-fg-hsl); --opacity-88-hsl: var(--mt-fg-hsl); --opacity-92-hsl: var(--mt-fg-hsl);
+  --opacity-96-hsl: var(--mt-fg-hsl);
+
+  /* Type: the terminal's bitmap face, one weight, no synthesised bold or italic. */
+  --font-primary: "Gallant Raster Term", "Noto Sans Mono", "Noto Sans Symbols 2", "Noto Color Emoji", monospace;
+  --font-headline: var(--font-primary);
+  --font-display: var(--font-primary);
+  --font-display-marketing: var(--font-primary);
+  --font-display-marketing-header: var(--font-primary);
+  --font-nitro: var(--font-primary);
+  --font-code: var(--font-primary);
+  --font-clan-body: var(--font-primary);
+  --font-clan-signature: var(--font-primary);
+  --font-weight-light: 400; --font-weight-normal: 400; --font-weight-medium: 400; --font-weight-semibold: 400;
+  --font-weight-bold: 400; --font-weight-extra-bold: 400; --font-weight-extrabold: 400; --font-weight-black: 400;
+
+  /* Square corners. */
+  --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-xxl: 0;
+  --button-border-radius: 0; --button-border-radius-lg: 0; --custom-app-top-bar-item-radius: 0;
+  --custom-input-border-radius: 0; --vc-toast-notifications-border-radius: 0;
+  --vc-toast-notifications-image-border-radius: 0;
+
+  /* Ground. One flat tone; panes are told apart by their borders, as terminal windows are. */
+  --background-base-lowest: var(--mt-ground);
+  --background-base-lower: var(--mt-ground);
+  --background-base-low: var(--mt-ground);
+  --background-surface-high: var(--mt-ground);
+  --background-surface-higher: var(--mt-ground);
+  --background-surface-highest: var(--mt-ground);
+  --background-accent: var(--mt-raised);
+  --background-secondary-alt: var(--mt-ground);
+  --background-floating: var(--mt-ground);
+  --background-code: var(--mt-bg);
+  --background-scrim: color-mix(in srgb, var(--mt-bg) 72%, transparent);
+  --background-scrim-lightbox: color-mix(in srgb, var(--mt-bg) 92%, transparent);
+  --chat-background: var(--mt-ground);
+  --chat-background-default: var(--mt-ground);
+  --channel-background-default: var(--mt-ground);
+  --custom-channel-members-bg: var(--mt-ground);
+  --card-background-default: var(--mt-ground);
+  --card-secondary-bg: var(--mt-raised);
+  --card-primary-pressed-bg: var(--mt-raised);
+  --card-secondary-pressed-bg: var(--mt-deep);
+  --modal-background: var(--mt-ground);
+  --modal-footer-background: var(--mt-ground);
+  --user-profile-toolbar-background: var(--mt-ground);
+  --user-profile-overlay-background: var(--mt-ground);
+  --user-profile-activity-toolbar-background: var(--mt-ground);
+  --user-profile-overlay-background-hover: var(--mt-raised);
+  --user-profile-background-hover: var(--mt-raised);
+  --profile-gradient-overlay: transparent;
+  --profile-gradient-overlay-synced-with-user-theme: transparent;
+  --profile-gradient-note-background: var(--mt-ground);
+  --profile-gradient-section-box: var(--mt-ground);
+  --profile-gradient-role-pill-background: var(--mt-ground);
+  --background-mod-subtle: var(--mt-raised);
+  --background-mod-muted: var(--mt-raised);
+  --background-mod-normal: var(--mt-deep);
+  --background-mod-strong: var(--mt-deep);
+  --mt-line: color-mix(in srgb, var(--mt-ground) 80%, var(--mt-deep));
+  --background-gradient-app-frame: none; --background-gradient-chat: none; --background-gradient-high: none;
+  --background-gradient-higher: none; --background-gradient-highest: none; --background-gradient-low: none;
+  --background-gradient-lower: none; --background-gradient-lowest: none; --background-gradient: none;
+  --scrollbar-auto-thumb: var(--mt-deep); --scrollbar-auto-track: transparent;
+  --scrollbar-auto-scrollbar-color-thumb: var(--mt-deep); --scrollbar-auto-scrollbar-color-track: transparent;
+  --scrollbar-thin-thumb: var(--mt-deep); --scrollbar-thin-track: transparent;
+
+  /* Text. Strong reads as the terminal's bright tone; muted and subtle step down to the dim ones. */
+  --text-default: var(--mt-fg);
+  --text-strong: var(--mt-bright);
+  --text-muted: var(--mt-secondary);
+  --text-subtle: var(--mt-secondary);
+  --text-brand: var(--mt-accent);
+  --text-link: var(--mt-accent);
+  --text-invert: var(--mt-ground);
+  --text-feedback-info: var(--mt-fg);
+  --text-feedback-positive: var(--mt-accent);
+  --text-feedback-warning: var(--mt-urgent);
+  --text-feedback-critical: var(--mt-urgent);
+  --text-status-online: var(--mt-bright);
+  --text-status-idle: var(--mt-accent);
+  --text-status-dnd: var(--mt-urgent);
+  --text-status-offline: var(--mt-muted);
+  --text-voice-connected: var(--mt-accent);
+  --text-voice-speaking: var(--mt-accent);
+  --text-voice-disconnected: var(--mt-urgent);
+  --chat-text-muted: var(--mt-secondary);
+  --channel-icon: var(--mt-secondary);
+  --channel-text-area-placeholder: var(--mt-muted);
+  --header-primary: var(--mt-bright);
+  --header-secondary: var(--mt-secondary);
+  --mention-foreground: var(--mt-ground);
+  --mention-background: var(--mt-accent);
+  --text-code: var(--mt-fg);
+  --text-code-keyword: var(--mt-bright); --text-code-string: var(--mt-fg); --text-code-number: var(--mt-bright);
+  --text-code-comment: var(--mt-secondary); --text-code-attribute: var(--mt-accent);
+  --text-code-addition: var(--mt-accent); --text-code-deletion: var(--mt-urgent);
+  --text-code-builtin: var(--mt-accent); --text-code-decorator: var(--mt-accent); --text-code-link: var(--mt-accent);
+  --text-code-bullet: var(--mt-fg); --text-code-error: var(--mt-urgent); --text-code-escape: var(--mt-bright);
+  --text-code-namespace: var(--mt-fg); --text-code-operator: var(--mt-fg); --text-code-property: var(--mt-fg);
+  --text-code-regexp: var(--mt-fg); --text-code-section: var(--mt-bright); --text-code-tag: var(--mt-accent);
+  --text-code-title: var(--mt-bright); --text-code-type: var(--mt-accent); --text-code-variable: var(--mt-fg);
+  --icon-default: var(--mt-fg); --icon-strong: var(--mt-bright); --icon-muted: var(--mt-secondary);
+  --icon-subtle: var(--mt-secondary); --icon-brand: var(--mt-accent); --icon-link: var(--mt-accent);
+  --icon-invert: var(--mt-ground);
+  --icon-feedback-info: var(--mt-fg); --icon-feedback-positive: var(--mt-accent);
+  --icon-feedback-warning: var(--mt-urgent); --icon-feedback-critical: var(--mt-urgent);
+  --icon-feedback-notification: var(--mt-accent);
+  --icon-status-online: var(--mt-bright); --icon-status-idle: var(--mt-accent);
+  --icon-status-dnd: var(--mt-urgent); --icon-status-offline: var(--mt-muted);
+  --icon-voice-connected: var(--mt-accent); --icon-voice-speaking: var(--mt-accent);
+  --icon-voice-disconnected: var(--mt-urgent); --icon-voice-muted: var(--mt-urgent);
+
+  /* Lines: thin and solid. */
+  --border-subtle: var(--mt-line);
+  --border-muted: var(--mt-line);
+  --border-normal: var(--mt-line);
+  --border-strong: var(--mt-deep);
+  --border-focus: var(--mt-accent);
+  --border-feedback-info: var(--mt-muted); --border-feedback-positive: var(--mt-accent);
+  --border-feedback-warning: var(--mt-urgent); --border-feedback-critical: var(--mt-urgent);
+  --border-voice-muted: var(--mt-urgent);
+  --chat-border: var(--mt-line);
+  --card-border-default: transparent;
+  --user-profile-border: transparent;
+  --user-profile-toolbar-border: transparent;
+  --input-border-default: var(--mt-line);
+  --input-border-hover: var(--mt-deep);
+  --input-border-active: var(--mt-accent);
+  --input-border-readonly: transparent;
+  --input-border-error-default: var(--mt-urgent);
+  --input-background-default: var(--mt-bg);
+  --input-background-error-default: var(--mt-bg);
+  --input-text-default: var(--mt-fg);
+  --input-text-error-default: var(--mt-fg);
+  --input-placeholder-text-default: var(--mt-muted);
+  --input-icon-default: var(--mt-secondary);
+
+  /* Interaction: hover is the raised tone, selection is the terminal's selection tone. */
+  --interactive-background-default: transparent;
+  --interactive-background-hover: var(--mt-raised);
+  --interactive-background-active: var(--mt-deep);
+  --interactive-background-selected: var(--mt-deep);
+  --interactive-text-default: var(--mt-secondary);
+  --interactive-text-hover: var(--mt-accent);
+  --interactive-text-active: var(--mt-bright);
+  --interactive-icon-default: var(--mt-secondary);
+  --interactive-icon-hover: var(--mt-accent);
+  --interactive-icon-active: var(--mt-bright);
+  --interactive-muted: var(--mt-muted);
+  --interactive-accent-background-default: var(--mt-raised);
+  --interactive-accent-background-hover: var(--mt-accent);
+  --interactive-accent-background-active: var(--mt-bright);
+  --interactive-accent-background-selected: var(--mt-accent);
+
+  /* Brand is the accent; what sits on it is the ground, as in the terminal's inverted bars. */
+  --background-brand: var(--mt-accent);
+  --control-brand-foreground: var(--mt-accent);
+  --control-brand-foreground-new: var(--mt-accent);
+  --button-outline-brand-background-hover: var(--mt-accent);
+  --button-outline-brand-border-active: var(--mt-bright);
+  --button-outline-primary-text: var(--mt-fg);
+  --button-danger-background-disabled: var(--mt-deep);
+  --redesign-button-tertiary-background: transparent;
+  --redesign-button-tertiary-pressed-background: var(--mt-deep);
+  --redesign-button-tertiary-text: var(--mt-fg);
+  --redesign-button-tertiary-pressed-text: var(--mt-bright);
+  --status-danger: var(--mt-urgent);
+  --status-online: var(--mt-bright); --status-positive: var(--mt-accent); --status-speaking: var(--mt-accent);
+  --status-warning: var(--mt-urgent);
+  --status-positive-background: var(--mt-accent); --status-positive-text: var(--mt-ground);
+  --status-warning-background: var(--mt-urgent); --status-warning-text: var(--mt-ground);
+  --background-feedback-notification: var(--mt-accent);
+  --background-feedback-positive: var(--mt-raised); --background-feedback-info: var(--mt-raised);
+  --background-feedback-warning: var(--mt-raised); --background-feedback-critical: var(--mt-raised);
+  --background-feedback-mod-critical: var(--mt-raised); --background-feedback-mod-info: var(--mt-raised);
+  --background-feedback-mod-positive: var(--mt-raised); --background-feedback-mod-warning: var(--mt-raised);
+  --background-voice-muted: var(--mt-raised);
+  --notice-background-critical: var(--mt-raised); --notice-background-info: var(--mt-raised);
+  --notice-background-positive: var(--mt-raised); --notice-background-warning: var(--mt-raised);
+  --notice-text-critical: var(--mt-urgent); --notice-text-info: var(--mt-fg);
+  --notice-text-positive: var(--mt-accent); --notice-text-warning: var(--mt-urgent);
+  --toast-critical-background: var(--mt-raised); --toast-critical-border: var(--mt-urgent);
+  --toast-success-background: var(--mt-raised); --toast-success-border: var(--mt-accent);
+
+  /* Controls. */
+  --switch-background-default: var(--mt-bg); --switch-background-hover: var(--mt-bg);
+  --switch-background-active: var(--mt-deep);
+  --switch-background-selected-default: var(--mt-accent); --switch-background-selected-hover: var(--mt-bright);
+  --switch-border-default: var(--mt-muted); --switch-border-hover: var(--mt-secondary);
+  --switch-border-selected-default: var(--mt-accent); --switch-border-selected-hover: var(--mt-bright);
+  --switch-thumb-background-default: var(--mt-fg); --switch-thumb-background-selected-default: var(--mt-ground);
+  --switch-thumb-icon-default: var(--mt-ground); --switch-thumb-icon-active: var(--mt-ground);
+  --checkbox-background-default: var(--mt-bg); --checkbox-background-hover: var(--mt-bg);
+  --checkbox-background-active: var(--mt-deep);
+  --checkbox-background-selected-default: var(--mt-accent); --checkbox-background-selected-hover: var(--mt-bright);
+  --checkbox-border-default: var(--mt-muted); --checkbox-border-hover: var(--mt-secondary);
+  --checkbox-border-active: var(--mt-accent); --checkbox-border-selected-default: var(--mt-accent);
+  --checkbox-border-selected-hover: var(--mt-bright); --checkbox-icon-active: var(--mt-ground);
+  --radio-background-default: var(--mt-bg); --radio-background-hover: var(--mt-bg);
+  --radio-background-active: var(--mt-deep);
+  --radio-background-selected-default: var(--mt-accent); --radio-background-selected-hover: var(--mt-bright);
+  --radio-border-default: var(--mt-muted); --radio-border-hover: var(--mt-secondary);
+  --radio-border-active: var(--mt-accent); --radio-border-selected-default: var(--mt-accent);
+  --radio-border-selected-hover: var(--mt-bright); --radio-foreground-active: var(--mt-ground);
+  --radio-thumb-background-active: var(--mt-ground);
+  --togglebutton-background-selected: var(--mt-deep); --togglebutton-background-selected-hover: var(--mt-deep);
+  --togglebutton-background-selected-active: var(--mt-deep);
+  --togglebutton-border-active: var(--mt-accent); --togglebutton-border-selected: var(--mt-accent);
+  --reaction-background-default: var(--mt-ground); --reaction-background-hover: var(--mt-raised);
+  --reaction-background-active: var(--mt-deep); --reaction-background-reacted-default: var(--mt-deep);
+  --reaction-background-reacted-hover: var(--mt-deep);
+  --reaction-border-default: transparent; --reaction-border-hover: transparent;
+  --reaction-border-active: var(--mt-accent); --reaction-border-reacted-default: var(--mt-accent);
+  --reaction-text-default: var(--mt-secondary); --reaction-text-hover: var(--mt-accent);
+  --reaction-text-active: var(--mt-bright); --reaction-text-reacted-default: var(--mt-accent);
+  --vc-toast-notifications-progressbar-color: var(--mt-accent);
+
+  /* No shadows: the terminal has none. */
+  --shadow-border: none; --shadow-border-filter: none; --shadow-low: none; --shadow-low-filter: none;
+  --shadow-low-active: none; --shadow-low-active-filter: none; --shadow-low-hover: none;
+  --shadow-low-hover-filter: none; --shadow-medium: none; --shadow-medium-filter: none;
+  --shadow-high: none; --shadow-high-filter: none; --shadow-ledge: none; --shadow-ledge-filter: none;
+  --shadow-top-low: none; --shadow-top-high: none; --shadow-top-ledge: none; --shadow-top-ledge-filter: none;
+  --shadow-top-high-filter: none; --shadow-top-low-filter: none; --shadow-button-overlay: none;
+  --shadow-button-overlay-filter: none;
+}
+
+/* Type applied where Discord sets its own family. */
+html, body, button, input, textarea, select { font-family: var(--font-primary); font-synthesis: none; font-kerning: none; text-rendering: optimizeSpeed; }
+
+/* Square corners where Discord rounds by class. Avatars, emoji and media keep their own shapes. */
+:is([class*="channel_"], [class*="link_"], [class*="interactive_"], [class*="layout_"], [class*="peopleListItem_"],
+    [class*="rowButton_"], [class*="itemCard_"], [class*="actionButton_"], [class*="badge_"], [class*="iconBadge_"],
+    [class*="botTag"], [class*="chiplet"], [class*="gameTile_"], [class*="unreadMentionsBar_"], [class*="sidebarList"],
+    [class*="button_"], [class*="searchBar_"], [class*="container_"][class*="md_"], [class*="tab_"], [class*="item_"][class*="selected_"],
+    [class*="popout_"], [class*="menu_"], [class*="layer_"][class*="modal"], [class*="root_"], [class*="card_"],
+    [class*="tooltip_"], [class*="pill"], [class*="chip_"], [class*="textArea_"], [class*="scrollableContainer_"],
+    [class*="channelTextArea"], [class*="attachButton"], [class*="embedWrapper"], [class*="markup"] code, [class*="codeContainer_"]) {
+  border-radius: 0 !important;
+}
+
+/* Presence dots carry fixed fills: map them onto the palette (dimmer = further from the front). */
+[fill="#45a366"] { fill: var(--mt-bright); }
+[fill="#ffc04e"] { fill: var(--mt-accent); }
+[fill="#da3e44"] { fill: var(--mt-urgent); }
+[fill="#84858d"] { fill: var(--mt-muted); }
+[fill="rgb(88,101,242)"] { fill: var(--mt-accent); }
+[class*="chatGradient"], [class*="fadeIn_"][class*="container_"] { background-image: none !important; }
+
+/* The terminal's selection, links and caret. */
+::selection { background: var(--mt-deep); color: var(--mt-accent); }
+html { caret-color: var(--mt-accent); }
+[class*="markup"] a, [class*="embed"] a, a[class*="anchor_"] { text-decoration: underline; text-underline-offset: 2px; }
+[class*="scroller"]::-webkit-scrollbar-thumb, [class*="thin_"]::-webkit-scrollbar-thumb, [class*="auto_"]::-webkit-scrollbar-thumb,
+[class*="scroller"]::-webkit-scrollbar-track, [class*="thin_"]::-webkit-scrollbar-track, [class*="auto_"]::-webkit-scrollbar-track { border-radius: 0; }
+
+/* Hard-coded blurple in the toggles' own indicator. */
+[class*="switchIndicator_"] { background-color: var(--mt-accent) !important; }
+[class*="grabber_"], [class*="sliderHandle"] { background-color: var(--mt-bright) !important; border-radius: 0 !important; }
+
+
+/* ---- Quiet pass: lines only where the eye needs them, and then barely above the ground. ---- */
+[class*="divider_"], [class*="Divider_"], [class*="guildSeparator"], [class*="separator_"] { background-color: transparent !important; border-color: transparent !important; }
+[class*="sectionDivider"] { background-color: var(--mt-line) !important; }
+[class*="itemCard_"], [class*="headerFull_"], [class*="peopleListItem_"], [class*="searchBar_"], [class*="panels_"],
+[class*="sidebarList_"], [class*="chatContent_"], [class*="sidebar_"], [class*="members_"], [class*="privateChannels_"],
+[class*="container_"][class*="bar_"], [class*="upperContainer_"], [class*="titleBar"], [class*="toolbar_"] { border-color: transparent !important; box-shadow: none !important; }
+[class*="itemCard_"], [class*="headerFull_"] { background-color: transparent !important; }
+[class*="peopleListItem_"] { background-color: transparent; }
+[class*="peopleListItem_"]:hover { background-color: var(--mt-raised); }
+
+/* Pane edges, title bar and header rules go; search fields keep one faint line so they read as fields. */
+[class*="page_"], [class*="scroller_"], main[class*="container_"], section[class*="section_"], section[class*="theme-"],
+[class*="wrapper_"][class*="container_"][class*="md_"], button[class*="secondary"], [class*="sidebarList"] { border-color: transparent !important; }
+[class*="wrapper_"][class*="container_"][class*="md_"] { border-color: var(--mt-line) !important; }
+button[class*="secondary"] { background-color: transparent; }
+button[class*="secondary"]:hover { background-color: var(--mt-raised); }
+
+/* Cards, composer, call buttons and headers: no outline, fill difference only. */
+[class*="card_"], [class*="channelTextArea"], [class*="inner_"][class*="sansAttachButton"], [class*="chat_"], header[class*="header_"],
+[class*="buttonColor_"][class*="button_"], [class*="unreadBar"], [class*="unreadMentionsBar"], [class*="container_"][class*="body-sm"] { border-color: transparent !important; box-shadow: none !important; }
+[class*="card_"] { background-color: var(--mt-raised); }
+[class*="channelTextArea"] { background-color: var(--mt-raised); }
+
+/* Mic level meter: hard zones from the palette (accent, then urgent near clipping) instead of green/yellow/red. */
+[style*="linear-gradient(to right, var(--ye"] { background: linear-gradient(to right, var(--mt-accent) 0 80%, var(--mt-urgent) 80% 100%) !important; }

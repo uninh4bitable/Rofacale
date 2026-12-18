@@ -3,17 +3,11 @@ import Quickshell
 import Quickshell.Io
 import "../../lib" as Theme
 
-// Hands the colours the shell paints with to apps outside it: Thunar (a GTK theme scoped to its
-// window), GTK menus and tooltips, folder icons, and hyprtoolkit apps such as the screen-share
-// picker. scripts/apply-app-theme.py turns this palette into their files.
-//
-// Everything here is the resolved target, not the animated value, so a wallpaper change writes
-// once when the shell's colours settle instead of following the 3 s cross-fade.
+// Export final palette values once. Animated colours would rebuild this JSON on each frame.
 Item {
     id: root
 
     required property var theme
-    property var settings: null
     property string fontFamily: Theme.Style.font
 
     function hex(c, alpha) {
@@ -23,65 +17,61 @@ Item {
     }
 
     readonly property bool crimson: theme.crimsonWallpaper
-    readonly property bool light: theme.themeMode === "light"
-    // The animated accent's destination; the light variant is the same rule the shell applies.
-    readonly property color accentTarget: theme.onLightSurface ? theme.onLightVariant(theme._accent) : theme._accent
-    // MugenSurface's own border for the face.
-    readonly property color faceBorder: crimson ? theme.surfaceBorder
-        : light ? Qt.rgba(0.50, 0.45, 0.65, 0.40) : Qt.rgba(0.35, 0.35, 0.40, 0.40)
-    // Popups stay dark in either mode, so their text is always the light one.
-    readonly property color popupFace: crimson ? Qt.color("#ae160b10") : light
-        ? Qt.hsla(Math.max(0, accentTarget.hslHue), accentTarget.hslSaturation * 0.3, 0.14, 0.72)
-        : Qt.hsla(Math.max(0, accentTarget.hslHue), accentTarget.hslSaturation * 0.55, 0.12, 0.92)
-    readonly property color popupText: crimson ? Qt.color("#fff5f5") : theme.darkTextPrimary
-
-    // Raster (Lilith): the same tones drive the compositor (borders, ground, its bar), foot and
-    // the raster rendering of the wallpaper, so the session has one palette (D15).
-    readonly property bool raster: Theme.Style.raster
-    property FileView wallpaperPath: FileView {
-        path: root.theme.cacheDir + "/wallp/current_wallpaper_path.txt"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-    }
-    readonly property var rasterSet: !raster ? null : {
-        background: hex(theme.rasterGround, 1),
-        surface: hex(theme.rasterFace, 1),
-        raised: hex(theme.rasterFaceRaised, 1),
-        deep: hex(theme.rasterDeep, 1),
-        muted: hex(theme.rasterMuted, 1),
-        secondary: hex(theme.rasterSecondary, 1),
-        foreground: hex(theme.rasterText, 1),
-        accent: hex(theme.rasterAccent, 1),
-        urgent: hex(theme.rasterUrgent, 1),
-        border: hex(theme.rasterFace, 1),
-        border_focus: hex(theme.rasterAccent, 1),
-        wallpaper: wallpaperPath.text().trim()
-    }
+    readonly property bool rofacale: theme.rofacale
+    readonly property bool paper: theme.paper
+    required property string wallpaperPath
+    readonly property var rasterSet: ({
+        background: hex(theme.rasterGround),
+        surface: hex(theme.rasterFace),
+        raised: hex(theme.rasterFaceRaised),
+        deep: hex(theme.rasterDeep),
+        muted: hex(theme.rasterMuted),
+        secondary: hex(theme.rasterSecondary),
+        foreground: hex(theme.rasterText),
+        accent: hex(theme.rasterAccent),
+        highlight: hex(theme.rasterHighlight),
+        urgent: hex(theme.rasterUrgent),
+        border: hex(theme.rasterBorderInactive),
+        border_focus: hex(theme.rasterBorderFocus),
+        // foot's bright tones are the set's hues lifted toward white; Rofacale keeps them dark.
+        // A light set (Paper) takes them darker still, so they read on the paper.
+        brightScale: rofacale ? 0.52 : theme.lightTheme ? 0.5 : 1,
+        // Only a light set sends it: foot then inks with its own text, not the paper colour.
+        light: theme.lightTheme ? true : undefined,
+        // Paper only (absent elsewhere, so no other theme's export changes): the ASCII wallpaper
+        // prints its glyphs in `ink` on the paper, and terminal selections are the accent fill.
+        ink: paper ? theme.fixedSet.ink : undefined,
+        onAccent: paper ? hex(theme.rasterOnAccent) : undefined,
+        // The terminal's bright red; absent (the urgent tone lifted) on every theme but Rofacale.
+        brightRed: rofacale ? hex(theme.rofacaleTermRed) : undefined,
+        wallpaper: wallpaperPath
+    })
 
     readonly property string payload: JSON.stringify({
         raster: rasterSet,
-        mode: light ? "light" : "dark",
+        mode: theme.lightTheme ? "light" : "dark",
         crimson: crimson,
         font: fontFamily,
         face: hex(theme.configuredFace),
-        border: hex(faceBorder),
-        text: hex(theme.textPrimary),
-        textSecondary: hex(theme.textSecondary),
-        textFaint: hex(theme.textFaint),
-        accent: hex(accentTarget, 1),
-        chipBg: hex(theme.chipInactiveBg),
-        chipBorder: hex(theme.chipInactiveBorder),
-        chipActiveBg: hex(theme._chipActiveBg),
-        chipActiveBorder: hex(theme._chipActiveBorder),
-        popupFace: hex(popupFace),
-        popupText: hex(popupText)
+        border: hex(crimson || paper ? theme.rasterBorderFocus : Qt.rgba(0.35, 0.35, 0.40, 0.40)),
+        text: rasterSet.foreground,
+        textSecondary: rasterSet.secondary,
+        textFaint: rasterSet.muted,
+        accent: rasterSet.accent,
+        chipBg: hex(paper ? theme.rasterFaceRaised : theme.rasterTone(0.60, 0.10)),
+        chipBorder: rasterSet.deep,
+        chipActiveBg: hex(theme.rasterAccent, 0.25),
+        chipActiveBorder: hex(theme.rasterAccent, 0.40),
+        popupFace: hex(paper ? theme.rasterFace : rofacale ? Qt.alpha(theme.rofacaleFace, 0.68) : crimson ? Qt.color("#ae160b10")
+            : Qt.hsla(theme.rasterHue, theme.rasterAccent.hslSaturation * 0.55, 0.12, 0.92)),
+        popupText: hex(paper ? theme.rasterText : rofacale ? theme.rofacaleText : crimson ? Qt.color("#fff5f5") : theme.darkTextPrimary),
+        // kitty overrides of its static (Crimson Red) colours; null = none.
+        kitty: theme.kittyColors
     })
 
     property string written: ""
     property bool pending: false
 
-    // Text colours ease over 400 ms; wait for the palette to hold still before writing.
     onPayloadChanged: settle.restart()
     Component.onCompleted: settle.restart()
 

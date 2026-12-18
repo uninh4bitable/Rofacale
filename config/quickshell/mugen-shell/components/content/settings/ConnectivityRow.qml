@@ -6,7 +6,7 @@ import "../../../lib" as Theme
 Rectangle {
     id: row
 
-    property var theme
+    required property var theme
     property string icon: ""
     property bool active: false
     property bool hasError: false
@@ -14,9 +14,8 @@ Rectangle {
     property string detail: ""
     default property alias trailing: trailingRow.data
 
-    height: 40
-    radius: Theme.Style.radius(6)
-    color: rowHover.hovered ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
+    implicitHeight: 44
+    color: rowHover.hovered ? row.theme.rasterFaceRaised : "transparent"
 
     HoverHandler { id: rowHover }
 
@@ -31,8 +30,8 @@ Rectangle {
             Layout.preferredHeight: 16
             source: row.icon
             color: row.active
-                ? (row.theme ? row.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1))
-                : (row.theme ? row.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90))
+                ? row.theme.rasterAccent
+                : row.theme.rasterText
         }
 
         ColumnLayout {
@@ -44,10 +43,9 @@ Rectangle {
                 Layout.fillWidth: true
                 text: row.title
                 textFormat: Text.PlainText
-                color: row.theme ? row.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.92)
-                font.pixelSize: 11
+                color: row.theme.rasterAccent
+                font.pixelSize: Theme.Style.rasterText
                 font.family: Theme.Style.font
-                font.weight: Font.Medium
                 elide: Text.ElideRight
             }
 
@@ -56,13 +54,12 @@ Rectangle {
                 text: row.detail
                 textFormat: Text.PlainText
                 color: row.hasError
-                    ? (row.theme ? row.theme.danger : Qt.rgba(0.95, 0.45, 0.55, 1))
+                    ? row.theme.rasterUrgent
                     : row.active
-                        ? (row.theme ? row.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1))
-                        : (row.theme ? row.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.65))
-                font.pixelSize: 9
+                        ? row.theme.rasterAccent
+                        : row.theme.rasterText
+                font.pixelSize: Theme.Style.rasterText - 2
                 font.family: Theme.Style.font
-                opacity: row.hasError ? 1 : (row.active ? 0.9 : 0.65)
                 elide: Text.ElideRight
             }
         }

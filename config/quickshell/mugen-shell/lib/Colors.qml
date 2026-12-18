@@ -12,139 +12,259 @@ QtObject {
     }
 
     property string colorsJsonFile: cacheDir + "/colors.json"
-    property string themeModeFile: Paths.stateDir + "/theme-mode"
-
-    property string themeMode: "dark"
-    property bool themeSaveQueued: false
-    property bool themePropagateQueued: false
-
-    function toggleThemeMode() {
-        themeMode = (themeMode === "dark") ? "light" : "dark"
-        saveThemeMode()
-    }
-
-    function saveThemeMode() {
-        // running = true on an already-running Process is a no-op, so a second toggle would vanish.
-        if (saveThemeModeProcess.running) {
-            themeSaveQueued = true
-            return
-        }
-        _writeThemeMode()
-    }
-
-    function _writeThemeMode() {
-        saveThemeModeProcess.command =
-            JsonStore.atomicWriteArgv(Paths.stateDir, themeModeFile, themeMode)
-        saveThemeModeProcess.running = true
-    }
-
-    // Only the process that wrote the file propagates; the rest follow through themeModeWatcher.
-    function _propagateThemeMode() {
-        if (propagateThemeModeProcess.running) {
-            themePropagateQueued = true
-            return
-        }
-        propagateThemeModeProcess.command =
-            ["bash", Quickshell.shellDir + "/scripts/apply-theme-mode.sh", themeMode]
-        propagateThemeModeProcess.running = true
-    }
-    
-    function loadThemeMode() {
-        readThemeModeProcess.running = true
-    }
-
-    // Read synchronously, or every colour drags through the 3s Behavior from the literals.
+    // FileView caches the bytes. A wallpaper change needs one parse for this palette.
     property FileView colorsSeed: FileView {
         path: palette.colorsJsonFile
         blockLoading: true
         watchChanges: true
         printErrors: false
-
-        onFileChanged: colorsSeed.reload()
-
-        // reload() is asynchronous: text() right after it still returns the previous contents.
-        onLoaded: palette.applyColors(colorsSeed.text())
+        onFileChanged: reload()
     }
-
-    function applyColors(raw) {
+    readonly property color _rasterSeed: {
         try {
-            const colors = JSON.parse(String(raw).trim()).colors
-            if (!colors) return
-            if (colors.primary && colors.primary.hex) palette.wallpaperPrimary = colors.primary.hex
-            if (colors.secondary && colors.secondary.hex) palette.wallpaperSecondary = colors.secondary.hex
-            if (colors.tertiary && colors.tertiary.hex) palette.wallpaperTertiary = colors.tertiary.hex
-        } catch (e) {
+            return Qt.color(JSON.parse(colorsSeed.text()).colors.primary.hex)
+        } catch (error) {
+            return "#a68cd9"
         }
     }
 
-    function seedHex(name, fallback) {
-        try {
-            let colors = JSON.parse(palette.colorsSeed.text()).colors
-            if (colors && colors[name] && colors[name].hex) return colors[name].hex
-        } catch (e) {
-        }
-        return fallback
+    // ---- Theme engine: one effective palette for every shell process ----
+    // Settings ▸ Appearance ▸ Theme writes the choice to settings.json (appearance.theme); each
+    // process reads it here, so the bar, Settings, the lock screen and the app export
+    // (AppThemeExport → Lilith, foot, kitty, GTK, cava, Equibop) always agree.
+    // "auto" follows the wallpaper (matugen + wallpaper-palette.py); a named theme ignores it.
+    // Fixed hue themes are presets of the same ramp Automatic draws from the wallpaper (rasterTone):
+    // a hue, a chroma (as wallpaper saturation gives it) and a neutral lift (as a grey wallpaper
+    // gives it; blue to pink take some so their text reads). Gray and White: no chroma, two lifts.
+    readonly property var themeCatalog: [
+        { id: "auto", name: "Automatic" },
+        { id: "crimson", name: "Crimson Red" },
+        { id: "rofacale", name: "Rofacale" },
+        { id: "orange", name: "Orange", hue: 0.075, chroma: 1, neutral: 0 },
+        { id: "yellow", name: "Yellow", hue: 0.14, chroma: 1, neutral: 0 },
+        { id: "lime", name: "Lime", hue: 0.24, chroma: 0.9, neutral: 0 },
+        { id: "green", name: "Green", hue: 0.36, chroma: 0.85, neutral: 0 },
+        { id: "teal", name: "Teal", hue: 0.46, chroma: 0.85, neutral: 0 },
+        { id: "cyan", name: "Cyan", hue: 0.52, chroma: 1, neutral: 0 },
+        { id: "blue", name: "Blue", hue: 0.6, chroma: 1, neutral: 0.15 },
+        { id: "purple", name: "Purple", hue: 0.75, chroma: 0.85, neutral: 0.3 },
+        { id: "magenta", name: "Magenta", hue: 0.83, chroma: 0.85, neutral: 0.1 },
+        { id: "pink", name: "Pink", hue: 0.93, chroma: 0.9, neutral: 0.12 },
+        { id: "gray", name: "Gray", hue: 0, chroma: 0, neutral: 0.45 },
+        { id: "white", name: "White", hue: 0, chroma: 0, neutral: 1 },
+        // Paper: printed-paper sets with every role fixed by hand (paperSets below).
+        { id: "paper-coffee", name: "Coffee", collection: "Paper" },
+        { id: "paper-royal", name: "Royal", collection: "Paper" },
+        { id: "paper-soft-earth", name: "Soft Earth", collection: "Paper" },
+        { id: "paper-dark-royalty", name: "Dark Royalty", collection: "Paper" }
+    ]
+    readonly property string configDir: {
+        let xdg = Quickshell.env("XDG_CONFIG_HOME")
+        if (!xdg || xdg === "") xdg = Quickshell.env("HOME") + "/.config"
+        return xdg + "/mugen-shell"
     }
+    property FileView settingsFile: FileView {
+        path: palette.configDir + "/settings.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property string themeChoice: {
+        try {
+            const id = JSON.parse(settingsFile.text()).appearance.theme
+            if (themeCatalog.some(t => t.id === id)) return id
+        } catch (error) {
+        }
+        return "auto"
+    }
+    // wallpaper-palette.py marks red-dominated art; in Automatic it gets Rofacale.
+    readonly property bool wallpaperRed: wallpaperPalette.text().trim().split(" ")[0] === "crimson"
+    readonly property string activeTheme: themeChoice !== "auto" ? themeChoice
+        : wallpaperRed ? "rofacale" : "auto"
+    readonly property bool rofacale: activeTheme === "rofacale"
+    // A crimson-family palette (Crimson Red or Rofacale) is in force. The name predates the
+    // selector; its readers only ask "is the crimson look on".
+    readonly property bool crimsonWallpaper: activeTheme === "crimson" || rofacale
+    readonly property bool paper: activeTheme.indexOf("paper-") === 0
+    // Themes that draw every panel in their own inks; the others keep the shell's default night
+    // tones (calendar sky, blue scan chips). Crimson Red and Rofacale since D35, Paper too.
+    readonly property bool inkTheme: crimsonWallpaper || paper
+    // The active fixed hue theme (a catalog entry with a hue), or null.
+    readonly property var preset: themeCatalog.find(t => t.id === activeTheme && t.hue !== undefined) || null
 
-    // ---- Raster palette (Style.raster: the Lilith session, D15) ----
-    // One hue from the wallpaper on the saturation/lightness ramp measured on the reference
-    // (#0b0304 ground, #220a0a face, #e13a42 text, #fb373b accent). A crimson wallpaper keeps the
-    // reference hue; a dull one keeps its own hue at reduced chroma rather than gaining a new one.
-    readonly property bool raster: Style.raster
-    readonly property color _rasterSeed: Qt.color(wallpaperPrimary)
-    readonly property real rasterHue: crimsonWallpaper || _rasterSeed.hslHue < 0 ? 0.994 : _rasterSeed.hslHue
+    // The wallpaper's own palette, as Automatic paints it (also the Automatic preview).
+    readonly property real autoHue: _rasterSeed.hslHue < 0 ? 0.994 : _rasterSeed.hslHue
     // Matugen always proposes a coloured primary, even for a grey photo, so how colourful the
     // wallpaper really is comes from wallpaper-palette.py (mean saturation of its lit pixels).
     // 0 = as colourful as matugen's hue says; 1 = a grey wallpaper: no tint, and text and accent
     // lift toward light grey so they still part from each other and from the face (the VXWM
-    // captures). Crimson is never neutral. A file without the figure (older cache) changes nothing.
+    // captures). A file without the figure (older cache) changes nothing.
     readonly property real wallpaperColourfulness: {
         const m = /colourfulness=([0-9.]+)/.exec(wallpaperPalette.text())
         return m ? Number(m[1]) : -1
     }
-    readonly property real rasterNeutral: crimsonWallpaper || wallpaperColourfulness < 0 ? 0
+    readonly property real autoNeutral: wallpaperColourfulness < 0 ? 0
         : 1 - Math.max(0, Math.min(1, (wallpaperColourfulness - 0.04) * 2.5))
-    readonly property real rasterChroma: crimsonWallpaper ? 1
-        : Math.max(0.3, Math.min(1, _rasterSeed.hslSaturation * 1.6)) * (1 - rasterNeutral)
+    readonly property real autoChroma: Math.max(0.3, Math.min(1, _rasterSeed.hslSaturation * 1.6)) * (1 - autoNeutral)
+
+    // Crimson Red: the original red theme, the hue ramp below at 0.994 with full chroma.
+    // Rofacale: the aggressive Black Crimson set (rofacale* tokens), hue 0.969 for derived tones.
+    readonly property real rasterHue: rofacale ? 0.969 : crimsonWallpaper ? 0.994 : preset ? preset.hue : autoHue
+    readonly property real rasterNeutral: crimsonWallpaper ? 0 : preset ? preset.neutral : autoNeutral
+    readonly property real rasterChroma: crimsonWallpaper ? 1 : preset ? preset.chroma : autoChroma
+
+    // Rofacale: fully saturated blood reds at hue ~349-352 deg on near-black grounds.
+    readonly property color rofacaleGround: "#060001"     // root background
+    readonly property color rofacaleFace: "#120102"       // main surface, terminal ground
+    readonly property color rofacaleRaised: "#1a0104"     // secondary surface
+    readonly property color rofacaleDeep: "#58000f"       // muted crimson: selection, inactive rules
+    readonly property color rofacaleActive: "#8c001a"     // active accent: fills, glow, chips
+    readonly property color rofacaleBorder: "#a8001f"     // strong border: focused windows, panel rules
+    readonly property color rofacaleHover: "#c80025"      // aggressive highlight: hover, cursor, URLs
+    readonly property color rofacaleUrgent: "#ff1a38"
+    // Text is saturated blood red (no white mixed in); lightness only as far as legibility needs.
+    readonly property color rofacaleText: "#e80c2c"       // 4.4:1 on the face
+    readonly property color rofacaleSecondary: "#c40c2a"  // 3.3:1
+    readonly property color rofacaleMuted: "#b00a25"      // 2.9:1, faint labels
+    // Terminal bright red (status lines, spinners): crimson, bluer than the text, so the two part.
+    readonly property color rofacaleTermRed: "#c4003c"
+    // The symbiote's own ramp on Rofacale (core, deep, body, intense, highlight, shadow, ink,
+    // specular tint), in place of the generic one SymbioteSelector turns from its design reds,
+    // which keeps their luminance and so would come out brighter than this theme. null elsewhere.
+    // Paper: the ramp from the set's own roles (the raster selector fills with `intense` and
+    // inks with `ink`).
+    readonly property var symbioteTones: rofacale
+        ? ["#320009", "#58000f", "#7a0016", "#c80025", "#dc0a29", "#120102", "#060001", "#e8243f"]
+        : paper && fixedSet ? [fixedSet.deep, fixedSet.deep, fixedSet.accent, fixedSet.accent,
+            fixedSet.highlight, fixedSet.deep, fixedSet.onAccent, fixedSet.raised]
+        : null
+    // ---- Fixed sets: themes whose every role is set by hand ----
+    // Roles: ground (root background), face (surfaces), raised (hover face), deep (rules,
+    // selection, chip borders), text / secondary / muted (three text levels), accent (fills,
+    // labels, glow), highlight (hover ink), border (focused window, panel rule), inactive
+    // (unfocused window border), onAccent (ink on an accent fill), urgent, and light: the set's
+    // own polarity (dark ink on a light ground), which the export and the terminals follow.
+    readonly property var rofacaleSet: ({
+        ground: rofacaleGround, face: rofacaleFace, raised: rofacaleRaised, deep: rofacaleDeep,
+        text: rofacaleText, secondary: rofacaleSecondary, muted: rofacaleMuted,
+        accent: rofacaleActive, highlight: rofacaleHover, border: rofacaleBorder,
+        inactive: rofacaleFace, onAccent: rofacaleGround, urgent: rofacaleUrgent, light: false
+    })
+    // Paper anchors come from the reference images; the other roles are filled in their hue.
+    // ink: the ASCII wallpaper's glyphs print in it on the bare ground (no cell tint).
+    // Every window in the references wears a dark rule, so the unfocused one is only a step lighter.
+    readonly property var paperSets: ({
+        // Cream paper, dark coffee ink.
+        "paper-coffee": {
+            ground: "#f6efe6", face: "#f6efe6", raised: "#ede3d6", deep: "#d6cabc",
+            text: "#5b4b3c", secondary: "#6e5d4c", muted: "#8a7967",
+            accent: "#5b4b3c", highlight: "#7a6552", border: "#5b4b3c", inactive: "#8a7967",
+            onAccent: "#f6efe6", urgent: "#a33a2a", light: true, ink: "#5b4b3c"
+        },
+        // White paper, maroon ink.
+        "paper-royal": {
+            ground: "#ffffff", face: "#ffffff", raised: "#f7eceb", deep: "#ead4d2",
+            text: "#772a29", secondary: "#8e4442", muted: "#a66a67",
+            accent: "#772a29", highlight: "#963a38", border: "#772a29", inactive: "#a66a67",
+            onAccent: "#ffffff", urgent: "#c8102e", light: true, ink: "#772a29"
+        },
+        // Warm white paper, sage. The sage itself (#8caa9d, 2.3:1) is the focused border; text
+        // and labels take darker sages so they read.
+        "paper-soft-earth": {
+            ground: "#fdf4f3", face: "#fdf4f3", raised: "#eef0ea", deep: "#d8e5dd",
+            text: "#3f6355", secondary: "#557a6a", muted: "#6f8f81",
+            accent: "#6f9183", highlight: "#5a7c6e", border: "#8caa9d", inactive: "#a3bcb1",
+            onAccent: "#fdf4f3", urgent: "#b5473a", light: true, ink: "#3f6355"
+        },
+        // Inverted: maroon ground, black ink. Black text on #772a29 is under 2:1, so running text
+        // is pale rose; labels, fills and borders stay black.
+        "paper-dark-royalty": {
+            ground: "#772a29", face: "#772a29", raised: "#642322", deep: "#501b1b",
+            text: "#ead4d2", secondary: "#d4afab", muted: "#bb8985",
+            accent: "#000000", highlight: "#2a0e0e", border: "#000000", inactive: "#2a0e0e",
+            onAccent: "#ead4d2", urgent: "#f4c46a", light: false, ink: "#000000"
+        }
+    })
+    readonly property var fixedSet: rofacale ? rofacaleSet : paper ? paperSets[activeTheme] || null : null
+    readonly property bool lightTheme: !!fixedSet && fixedSet.light
+    // kitty's static config holds the Crimson Red colours; a theme with its own set overrides them
+    // through ~/.config/kitty/mugen-theme.conf (apply-app-theme.py). null = the static set.
+    // A fixed hue theme gives kitty its own ground, text, cursor and selection from the same ramp;
+    // the ANSI hues (red errors, green, blue…) keep their meaning.
+    // Paper: the set's roles. On a light set "black" (color0) is the ink and "white" (color7/15)
+    // the secondary ink, so programs that print in black or white still read on the paper.
+    readonly property var kittyColors: paper && fixedSet ? {
+        background: fixedSet.face, foreground: fixedSet.text, cursor: fixedSet.border,
+        cursor_text_color: fixedSet.onAccent, selection_foreground: fixedSet.onAccent,
+        selection_background: fixedSet.accent, url_color: fixedSet.highlight,
+        color0: fixedSet.light ? fixedSet.text : fixedSet.accent, color8: fixedSet.muted,
+        color7: fixedSet.secondary, color15: fixedSet.text
+    } : preset ? {
+        background: hexOf(rasterFace), foreground: hexOf(rasterText), cursor: hexOf(rasterAccent),
+        cursor_text_color: hexOf(rasterFace), selection_foreground: hexOf(rasterText),
+        selection_background: hexOf(rasterDeep), url_color: hexOf(rasterAccent),
+        color0: hexOf(rasterGround), color8: hexOf(rasterDeep),
+        color7: hexOf(rasterSecondary), color15: hexOf(rasterText)
+    } : rofacale ? {
+        background: "#120102", foreground: "#e80c2c", cursor: "#c80025", cursor_text_color: "#060001",
+        selection_foreground: "#c80025", selection_background: "#320009", url_color: "#c80025",
+        color0: "#060001", color8: "#320009", color1: "#8c001a", color9: "#c4003c",
+        color7: "#c40c2a", color15: "#e80c2c"
+    } : null
+
+    function hexOf(c) {
+        const h = v => ("0" + Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)).slice(-2)
+        return "#" + h(c.r) + h(c.g) + h(c.b)
+    }
+    function rampTone(hue, chroma, s, l, a) {
+        return Qt.hsla(hue, Math.min(1, s * chroma), l, a === undefined ? 1 : a)
+    }
     function rasterTone(s, l, a) {
-        return Qt.hsla(rasterHue, Math.min(1, s * rasterChroma), l, a === undefined ? 1 : a)
+        return rampTone(rasterHue, rasterChroma, s, l, a)
     }
-    readonly property color rasterGround: rasterTone(0.57, 0.027)
-    readonly property color rasterFace: rasterTone(0.55, 0.075)
-    readonly property color rasterFaceRaised: rasterTone(0.60, 0.12)
-    readonly property color rasterDeep: rasterTone(0.66, 0.21)
-    readonly property color rasterMuted: rasterTone(0.60, 0.38 + 0.10 * rasterNeutral)
-    readonly property color rasterSecondary: rasterTone(0.66, 0.47 + 0.16 * rasterNeutral)
-    readonly property color rasterText: rasterTone(0.73, 0.555 + 0.22 * rasterNeutral)
-    readonly property color rasterAccent: rasterTone(0.96, 0.60 + 0.32 * rasterNeutral)
-    // Urgency stays red-orange on every hue, so it still reads as a warning on a green raster.
-    readonly property color rasterUrgent: Qt.hsla(0.012, 1.0, 0.68, 1)
+    // Swatches for the theme selector: ground, face, deep, accent, text.
+    function themePreview(id) {
+        const set = paperSets[id]
+        if (set)
+            return [set.ground, set.face, set.deep, set.border, set.text]
+        if (id === "rofacale" || (id === "auto" && wallpaperRed))
+            return [rofacaleGround, rofacaleFace, rofacaleDeep, rofacaleActive, rofacaleText]
+        const crimson = id === "crimson"
+        const p = themeCatalog.find(t => t.id === id && t.hue !== undefined)
+        const h = crimson ? 0.994 : p ? p.hue : autoHue
+        const c = crimson ? 1 : p ? p.chroma : autoChroma
+        const n = crimson ? 0 : p ? p.neutral : autoNeutral
+        return [rampTone(h, c, 0.57, 0.027), rampTone(h, c, 0.55, 0.075), rampTone(h, c, 0.66, 0.21),
+            rampTone(h, c, 0.96, 0.60 + 0.32 * n), rampTone(h, c, 0.73, 0.555 + 0.22 * n)]
+    }
+    readonly property color rasterGround: fixedSet ? fixedSet.ground : rasterTone(0.57, 0.027)
+    readonly property color rasterFace: fixedSet ? fixedSet.face : rasterTone(0.55, 0.075)
+    readonly property color rasterFaceRaised: fixedSet ? fixedSet.raised : rasterTone(0.60, 0.12)
+    readonly property color rasterDeep: fixedSet ? fixedSet.deep : rasterTone(0.66, 0.21)
+    readonly property color rasterMuted: fixedSet ? fixedSet.muted : rasterTone(0.60, 0.38 + 0.10 * rasterNeutral)
+    readonly property color rasterSecondary: fixedSet ? fixedSet.secondary : rasterTone(0.66, 0.47 + 0.16 * rasterNeutral)
+    readonly property color rasterText: fixedSet ? fixedSet.text : rasterTone(0.73, 0.555 + 0.22 * rasterNeutral)
+    readonly property color rasterAccent: fixedSet ? fixedSet.accent : rasterTone(0.96, 0.60 + 0.32 * rasterNeutral)
+    // Hover / highlight and the focused rule: their own tones in a fixed set, the accent itself
+    // on every other theme.
+    readonly property color rasterHighlight: fixedSet ? fixedSet.highlight : rasterAccent
+    readonly property color rasterBorderFocus: fixedSet ? fixedSet.border : rasterAccent
+    // Unfocused window border, and the ink on an accent fill (selected button, selection).
+    readonly property color rasterBorderInactive: fixedSet ? fixedSet.inactive : rasterFace
+    readonly property color rasterOnAccent: fixedSet ? fixedSet.onAccent : rasterGround
+    // Urgency stays red-orange on every hue, so it still reads as a warning on a green raster;
+    // a fixed set brings its own.
+    readonly property color rasterUrgent: fixedSet ? fixedSet.urgent : Qt.hsla(0.012, 1.0, 0.68, 1)
 
-    // On/off power toggles (WiFi, Bluetooth, notifications): green and red in glass; raster
-    // keeps one hue, so on is the accent and off the muted tone.
     function toggleFace(on, hover) {
-        const a = hover ? 0.4 : 0.3
-        if (raster)
-            return Qt.alpha(on ? rasterAccent : rasterMuted, a)
-        return on ? Qt.rgba(0.45, 0.75, 0.55, a) : Qt.rgba(0.75, 0.45, 0.45, a)
-    }
-    function toggleInk(on, hover) {
-        const a = hover ? 1.0 : 0.9
-        if (raster)
-            return Qt.alpha(on ? rasterAccent : rasterMuted, a)
-        return on ? Qt.rgba(0.55, 0.95, 0.65, a) : Qt.rgba(0.95, 0.55, 0.65, a)
+        return Qt.alpha(on ? (hover ? rasterHighlight : rasterAccent) : rasterMuted, hover ? 0.4 : 0.3)
     }
 
-    readonly property string primaryHex: raster ? String(rasterAccent)
-        : crimsonWallpaper ? "#dc143c" : wallpaperPrimary
-    property string wallpaperPrimary: palette.seedHex("primary", "#a68cd9")
-    readonly property string secondaryHex: raster ? String(rasterText)
-        : crimsonWallpaper ? "#ff405a" : wallpaperSecondary
-    property string wallpaperSecondary: palette.seedHex("secondary", "#b8a5e0")
-    readonly property string tertiaryHex: raster ? String(rasterMuted)
-        : crimsonWallpaper ? "#a50930" : wallpaperTertiary
-    property string wallpaperTertiary: palette.seedHex("tertiary", "#c9b8e8")
-    
+    function toggleInk(on, hover) {
+        return Qt.alpha(on ? (hover ? rasterHighlight : rasterAccent) : rasterMuted, hover ? 1.0 : 0.9)
+    }
+
     property FileView wallpaperPalette: FileView {
         path: palette.cacheDir + "/wallp/shell-palette"
         blockLoading: true
@@ -152,412 +272,50 @@ QtObject {
         printErrors: false
         onFileChanged: reload()
     }
-    readonly property bool crimsonWallpaper: wallpaperPalette.text().trim().split(" ")[0] === "crimson"
-    // The crimson face at its design alpha. Inset cards and the calendar use it as is; panel faces
-    // go through crimsonFaceAlpha so the glass opacity setting still applies.
-    readonly property color crimsonBase: Qt.rgba(7 / 255, 6 / 255, 8 / 255, 0.68)
-
-    // The palette decides colours; settings decide opacity, mode and the bar surface. Crimson once
-    // pinned the face, the glass opacity and light mode, so those settings did nothing on a red
-    // wallpaper. An explicit bar surface always wins; otherwise the theme supplies the face.
-    // Raster keeps a custom colour but not its opacity: with no blur behind (Lilith has none) a
-    // translucent face shows the wallpaper raw under text (docs/DECISIONS.md D15).
-    readonly property color configuredFace: settings && settings.barSurfaceCustom
-        ? Qt.hsla(settings.barSurfaceHue, settings.barSurfaceSaturation, settings.barSurfaceLightness,
-                  raster ? 1 : settings.barSurfaceOpacity)
-        : raster ? rasterFace : themeMode === "light" ? surfaceBaseLight : surfaceBaseDark
-
-    property FileView themeModeWatcher: FileView {
-        path: palette.themeModeFile
-        watchChanges: true
-        preload: false
-        printErrors: false
-
-        onFileChanged: {
-            palette.loadThemeMode()
-        }
-    }
-
-    property Process readThemeModeProcess: Process {
-        command: ["cat", palette.themeModeFile]
-        running: false
-        property string output: ""
-        
-        stdout: SplitParser {
-            onRead: data => { readThemeModeProcess.output += data }
-        }
-        
-        onExited: (exitCode) => {
-            // Until our own write lands the file still holds the previous mode, undoing a newer toggle.
-            const ourWritePending = palette.saveThemeModeProcess.running || palette.themeSaveQueued
-            if (!ourWritePending && exitCode === 0 && readThemeModeProcess.output.trim().length > 0) {
-                let mode = readThemeModeProcess.output.trim()
-                if (mode === "light" || mode === "dark") {
-                    palette.themeMode = mode
-                }
-            }
-            readThemeModeProcess.output = ""
-        }
-    }
-    
-    property Process saveThemeModeProcess: Process {
-        command: []
-        running: false
-
-        onRunningChanged: {
-            if (running) return
-            if (palette.themeSaveQueued) {
-                palette.themeSaveQueued = false
-                palette._writeThemeMode()
-                return
-            }
-            palette._propagateThemeMode()
-        }
-    }
-
-    property Process propagateThemeModeProcess: Process {
-        command: []
-        running: false
-
-        onRunningChanged: {
-            if (running || !palette.themePropagateQueued) return
-            palette.themePropagateQueued = false
-            palette._propagateThemeMode()
-        }
-    }
-    
-    Component.onCompleted: {
-        loadThemeMode()
-    }
-    
-    property color _glowPrimary: Qt.rgba(
-        parseInt(primaryHex.substring(1, 3), 16) / 255,
-        parseInt(primaryHex.substring(3, 5), 16) / 255,
-        parseInt(primaryHex.substring(5, 7), 16) / 255,
-        0.85
-    )
-    
-    property color _glowSecondary: Qt.rgba(
-        parseInt(secondaryHex.substring(1, 3), 16) / 255,
-        parseInt(secondaryHex.substring(3, 5), 16) / 255,
-        parseInt(secondaryHex.substring(5, 7), 16) / 255,
-        0.85
-    )
-    
-    property color _glowTertiary: Qt.rgba(
-        parseInt(tertiaryHex.substring(1, 3), 16) / 255,
-        parseInt(tertiaryHex.substring(3, 5), 16) / 255,
-        parseInt(tertiaryHex.substring(5, 7), 16) / 255,
-        0.85
-    )
-    
-    property color _chipActiveBg: Qt.rgba(
-        parseInt(primaryHex.substring(1, 3), 16) / 255,
-        parseInt(primaryHex.substring(3, 5), 16) / 255,
-        parseInt(primaryHex.substring(5, 7), 16) / 255,
-        0.25
-    )
-    
-    property color _chipActiveBorder: Qt.rgba(
-        parseInt(primaryHex.substring(1, 3), 16) / 255,
-        parseInt(primaryHex.substring(3, 5), 16) / 255,
-        parseInt(primaryHex.substring(5, 7), 16) / 255,
-        0.40
-    )
-    
-    property color _accent: Qt.rgba(
-        parseInt(primaryHex.substring(1, 3), 16) / 255,
-        parseInt(primaryHex.substring(3, 5), 16) / 255,
-        parseInt(primaryHex.substring(5, 7), 16) / 255,
-        0.85
-    )
-    
-    onPrimaryHexChanged: {
-        let newColor = Qt.rgba(
-            parseInt(primaryHex.substring(1, 3), 16) / 255,
-            parseInt(primaryHex.substring(3, 5), 16) / 255,
-            parseInt(primaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        let newBgColor = Qt.rgba(
-            parseInt(primaryHex.substring(1, 3), 16) / 255,
-            parseInt(primaryHex.substring(3, 5), 16) / 255,
-            parseInt(primaryHex.substring(5, 7), 16) / 255,
-            0.25
-        )
-        let newBorderColor = Qt.rgba(
-            parseInt(primaryHex.substring(1, 3), 16) / 255,
-            parseInt(primaryHex.substring(3, 5), 16) / 255,
-            parseInt(primaryHex.substring(5, 7), 16) / 255,
-            0.40
-        )
-        _glowPrimary = newColor
-        _chipActiveBg = newBgColor
-        _chipActiveBorder = newBorderColor
-        _accent = newColor
-        colorAnimator.animatedGlowPrimary = newColor
-        colorAnimator.animatedChipActiveBg = newBgColor
-        colorAnimator.animatedChipActiveBorder = newBorderColor
-        colorAnimator.animatedAccent = newColor
-    }
-    
-    onSecondaryHexChanged: {
-        let newColor = Qt.rgba(
-            parseInt(secondaryHex.substring(1, 3), 16) / 255,
-            parseInt(secondaryHex.substring(3, 5), 16) / 255,
-            parseInt(secondaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        _glowSecondary = newColor
-        colorAnimator.animatedGlowSecondary = newColor
-    }
-    
-    onTertiaryHexChanged: {
-        let newColor = Qt.rgba(
-            parseInt(tertiaryHex.substring(1, 3), 16) / 255,
-            parseInt(tertiaryHex.substring(3, 5), 16) / 255,
-            parseInt(tertiaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        _glowTertiary = newColor
-        colorAnimator.animatedGlowTertiary = newColor
-    }
-    
-    property Item colorAnimator: Item {
-        property color animatedGlowPrimary: Qt.rgba(
-            parseInt(palette.primaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.primaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.primaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        property color animatedGlowSecondary: Qt.rgba(
-            parseInt(palette.secondaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.secondaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.secondaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        property color animatedGlowTertiary: Qt.rgba(
-            parseInt(palette.tertiaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.tertiaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.tertiaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        property color animatedChipActiveBg: Qt.rgba(
-            parseInt(palette.primaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.primaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.primaryHex.substring(5, 7), 16) / 255,
-            0.25
-        )
-        property color animatedChipActiveBorder: Qt.rgba(
-            parseInt(palette.primaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.primaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.primaryHex.substring(5, 7), 16) / 255,
-            0.40
-        )
-        property color animatedAccent: Qt.rgba(
-            parseInt(palette.primaryHex.substring(1, 3), 16) / 255,
-            parseInt(palette.primaryHex.substring(3, 5), 16) / 255,
-            parseInt(palette.primaryHex.substring(5, 7), 16) / 255,
-            0.85
-        )
-        
-        Behavior on animatedGlowPrimary {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-        
-        Behavior on animatedGlowSecondary {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-        
-        Behavior on animatedGlowTertiary {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-        
-        Behavior on animatedChipActiveBg {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-        
-        Behavior on animatedChipActiveBorder {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-        
-        Behavior on animatedAccent {
-            ColorAnimation {
-                duration: 3000
-                easing.type: Easing.InOutCubic
-            }
-        }
-    }
-    
-    // Same reason as accent: the pastel glow is invisible on a light face.
-    property color glowPrimary: {
-        const animated = colorAnimator.animatedGlowPrimary
-        return onLightSurface ? onLightVariant(animated) : animated
-    }
-    property color glowSecondary: {
-        const animated = colorAnimator.animatedGlowSecondary
-        return onLightSurface ? onLightVariant(animated) : animated
-    }
-    property color glowTertiary: {
-        const animated = colorAnimator.animatedGlowTertiary
-        return onLightSurface ? onLightVariant(animated) : animated
-    }
-    
-    // The bar / Yura panel / lock face base fill. MugenSurface reads these.
-    property var settings: null
-    readonly property real glassOpacityDark: settings && isFinite(settings.glassOpacityDark) ? settings.glassOpacityDark : 0.82
-    readonly property real glassOpacityLight: settings && isFinite(settings.glassOpacityLight) ? settings.glassOpacityLight : 0.65
-    // Crimson was designed at 0.68 where the dark glass defaults to 0.82: the default keeps that
-    // look, the ends stay clear (0) and opaque (1), and the slider moves the face in between.
-    readonly property real _glassDefaultDark: 0.82
-    function crimsonFaceAlpha(glass) {
-        const g = Math.max(0, Math.min(1, glass))
-        return g <= _glassDefaultDark ? g * crimsonBase.a / _glassDefaultDark
-            : crimsonBase.a + (g - _glassDefaultDark) * (1 - crimsonBase.a) / (1 - _glassDefaultDark)
-    }
-    // Raster faces are opaque: Lilith draws no blur, so a translucent face would show the
-    // wallpaper raw behind text. The glass opacity setting belongs to the glass style.
-    readonly property color surfaceBaseDark: raster ? rasterFace : crimsonWallpaper
-        ? Qt.rgba(crimsonBase.r, crimsonBase.g, crimsonBase.b, crimsonFaceAlpha(glassOpacityDark))
-        : Qt.rgba(20 / 255, 22 / 255, 26 / 255, glassOpacityDark)
-    // Light mode is clear glass; crimson's is a neutral rose grey instead of the lavender one.
-    readonly property color surfaceBaseLight: raster ? rasterFace : crimsonWallpaper
-        ? Qt.rgba(0.50, 0.47, 0.48, glassOpacityLight)
-        : Qt.rgba(0.50, 0.48, 0.58, glassOpacityLight)
-
-    // Window shells set this to the bar's colour; unset leaves the glass tokens alone.
-    property color windowTint: "transparent"
-    readonly property bool hasWindowTint: windowTint.a > 0
-
-    // A low alpha lets the unknown backdrop dominate, so weight the tint against a mid-dark guess.
-    readonly property real _assumedBackdropLuma: 0.35
-    readonly property bool onLightSurface: {
-        if (!hasWindowTint) return false
-        const tint = 0.299 * windowTint.r + 0.587 * windowTint.g + 0.114 * windowTint.b
-        return tint * windowTint.a + _assumedBackdropLuma * (1 - windowTint.a) > 0.5
-    }
-
-    readonly property real surfaceLightness: hasWindowTint ? windowTint.hslLightness : 0
-
-    readonly property real surfaceLuma:
-        0.299 * windowTint.r + 0.587 * windowTint.g + 0.114 * windowTint.b
-
-    // Qt.darker() scales RGB down and muddies a pastel, so keep the hue and darken instead. The target is
-    // perceived luminance, not HSL lightness: yellows stay bright at a lightness that already darkens blues.
-    readonly property real _onLightTargetLuma: Math.max(0.20, surfaceLuma - 0.42)
-    // Callers sitting in a row of near-black icons pass a lower target than decorative fills want.
-    function onLightVariant(c, targetLuma) {
-        const target = targetLuma === undefined ? _onLightTargetLuma : targetLuma
-        const grey = c.hslHue < 0 || c.hslSaturation < 0.08
-        // Full saturation: BlobEffect roughly halves the chroma of whatever colour it is handed.
-        const build = l => grey ? Qt.hsla(0, 0, l, c.a) : Qt.hsla(c.hslHue, 1.0, l, c.a)
-
-        let l = Math.min(c.hslLightness, 0.72)
-        let out = build(l)
-        for (let i = 0; i < 4; i++) {
-            const luma = 0.299 * out.r + 0.587 * out.g + 0.114 * out.b
-            if (luma <= target) break
-            l *= target / luma
-            out = build(l)
-        }
-        return out
-    }
-
-    readonly property color onLightTextPrimary: Qt.rgba(0.10, 0.10, 0.14, 0.92)
-    readonly property color onLightTextSecondary: Qt.rgba(0.26, 0.26, 0.33, 0.90)
-    readonly property color onLightTextFaint: Qt.rgba(0.42, 0.42, 0.50, 0.85)
-
-    // Destructive-action red. The dark value is the literal the settings tree used before.
-    readonly property color dangerOnDark: Qt.rgba(0.95, 0.55, 0.65, 1.0)
-    readonly property color dangerOnLight: Qt.rgba(0.62, 0.10, 0.20, 1.0)
-    property color danger: onLightSurface ? dangerOnLight : raster ? rasterUrgent : dangerOnDark
-
+    readonly property color crimsonBase: rofacale ? Qt.rgba(0x0a / 255, 0x00 / 255, 0x01 / 255, 0.68)
+        : Qt.rgba(7 / 255, 6 / 255, 8 / 255, 0.68)
+    // The installed canvas strip uses an opaque black face and a wallpaper-coloured rule; Paper
+    // keeps its paper under it.
+    readonly property color configuredFace: paper ? rasterGround : "black"
     readonly property color darkSurfaceBorder: Qt.rgba(0.70, 0.65, 0.90, 0.3)
-    readonly property color darkSurfaceGlass: Qt.rgba(0.08, 0.05, 0.15, 0.32)
+    readonly property color darkSurfaceInsetSubtle: Qt.rgba(0, 0, 0, 0.25)
     readonly property color darkTextPrimary: Qt.rgba(0.92, 0.92, 0.96, 0.90)
     readonly property color darkTextSecondary: Qt.rgba(0.72, 0.72, 0.82, 0.90)
-    readonly property color darkTextFaint: Qt.rgba(0.62, 0.62, 0.72, 0.90)
-    readonly property color darkChipInactiveBg: Qt.rgba(0.45, 0.45, 0.60, 0.10)
-    readonly property color darkChipInactiveBorder: Qt.rgba(0.55, 0.55, 0.68, 0.15)
-    readonly property color darkSurfaceInsetSubtle: Qt.rgba(0, 0, 0, 0.25)
-    readonly property color darkSurfaceInsetCard: Qt.rgba(0, 0, 0, 0.65)
-    readonly property color darkSurfaceInsetCardHover: Qt.rgba(0, 0, 0, 0.75)
-
-    // Light mode is clear glass, not a white theme: the wallpaper bleeds through and text stays white.
-    readonly property color lightSurfaceBorder: Qt.rgba(1.0, 1.0, 1.0, 0.35)
-    readonly property color lightSurfaceGlass: Qt.rgba(1.0, 1.0, 1.0, 0.15)
-    readonly property color lightTextPrimary: Qt.rgba(0.92, 0.92, 0.96, 0.90)
-    readonly property color lightTextSecondary: Qt.rgba(0.72, 0.72, 0.82, 0.90)
-    readonly property color lightTextFaint: Qt.rgba(0.62, 0.62, 0.72, 0.90)
-    readonly property color lightChipInactiveBg: Qt.rgba(1.0, 1.0, 1.0, 0.12)
-    readonly property color lightChipInactiveBorder: Qt.rgba(1.0, 1.0, 1.0, 0.20)
-    readonly property color lightSurfaceInsetSubtle: Qt.rgba(0, 0, 0, 0.18)
-    readonly property color lightSurfaceInsetCard: Qt.rgba(0, 0, 0, 0.40)
-    readonly property color lightSurfaceInsetCardHover: Qt.rgba(0, 0, 0, 0.55)
-
-    // Crimson replaces the dark set, whose blue-violet tints clash with red; the light set is
-    // neutral white and black, so crimson keeps it and light mode works there too. Dark ink over a
-    // bright window tint (a light custom bar surface) wins over every palette.
-    readonly property bool _crimsonDark: crimsonWallpaper && themeMode !== "light"
-    property color surfaceBorder: raster ? rasterAccent : crimsonWallpaper ? "#56ffc9d3" : themeMode === "light" ? lightSurfaceBorder : darkSurfaceBorder
-    property color surfaceGlass: raster ? rasterFaceRaised : _crimsonDark ? "#36160a10" : themeMode === "light" ? lightSurfaceGlass : darkSurfaceGlass
-    property color textPrimary: onLightSurface ? onLightTextPrimary : raster ? rasterText : crimsonWallpaper ? "#fff5f5"
-        : (themeMode === "light" ? lightTextPrimary : darkTextPrimary)
-    // Text renders darker than icons at the same colour, so bar text uses this to sit level.
+    readonly property color danger: rasterUrgent
+    readonly property color popupFace: rasterFace
+    property color surfaceBorder: rasterBorderFocus
+    property color surfaceGlass: rasterFaceRaised
+    property color textPrimary: rasterText
     property color textPrimaryBright: Qt.rgba(
-        Math.min(1.0, textPrimary.r * 1.05),
-        Math.min(1.0, textPrimary.g * 1.05),
-        Math.min(1.0, textPrimary.b * 1.05),
-        textPrimary.a)
-    property color textSecondary: onLightSurface ? onLightTextSecondary : raster ? rasterSecondary : crimsonWallpaper ? "#e4cfd3"
-        : (themeMode === "light" ? lightTextSecondary : darkTextSecondary)
-    property color textFaint: onLightSurface ? onLightTextFaint : raster ? rasterMuted : crimsonWallpaper ? "#bca4a9"
-        : (themeMode === "light" ? lightTextFaint : darkTextFaint)
-    property color chipInactiveBg: raster ? rasterTone(0.60, 0.10) : _crimsonDark ? "#281b1216" : themeMode === "light" ? lightChipInactiveBg : darkChipInactiveBg
-    property color chipInactiveBorder: raster ? rasterDeep : _crimsonDark ? "#65613743" : themeMode === "light" ? lightChipInactiveBorder : darkChipInactiveBorder
-    property color surfaceInsetSubtle: raster ? rasterGround : themeMode === "light" ? lightSurfaceInsetSubtle : darkSurfaceInsetSubtle
-    // A window tint is the face the user configured (or the theme's), so cards sit on it in every palette.
-    // Raster cards are sunk into the ground colour; the face around them carries the frame.
-    property color surfaceInsetCard: raster ? rasterGround : hasWindowTint ? windowTint
-        : themeMode === "light" ? lightSurfaceInsetCard : crimsonWallpaper ? crimsonBase : darkSurfaceInsetCard
-    property color surfaceInsetCardHover: raster ? rasterFaceRaised : _crimsonDark ? "#712e101a" : themeMode === "light" ? lightSurfaceInsetCardHover : darkSurfaceInsetCardHover
+        Math.min(1, textPrimary.r * 1.05), Math.min(1, textPrimary.g * 1.05),
+        Math.min(1, textPrimary.b * 1.05), textPrimary.a)
+    property color textSecondary: rasterSecondary
+    property color textFaint: rasterMuted
+    property color chipInactiveBg: fixedSet ? fixedSet.face : rasterTone(0.60, 0.10)
+    property color chipInactiveBorder: rasterDeep
+    property color surfaceInsetSubtle: rasterGround
+    property color surfaceInsetCard: rasterGround
+    property color surfaceInsetCardHover: rasterFaceRaised
 
-    property color chipActiveBg: colorAnimator.animatedChipActiveBg
-    property color chipActiveBorder: colorAnimator.animatedChipActiveBorder
-    // The palette is pinned to the dark ramp, so its pastel accent vanishes on a light surface.
-    property color accent: {
-        const animated = colorAnimator.animatedAccent
-        return onLightSurface ? onLightVariant(animated) : animated
-    }
+    // Animate each hue only once. The fills share the same hue at different alpha levels.
+    property color accent: Qt.alpha(rasterAccent, 0.85)
+    readonly property color glowPrimary: accent
+    property color glowSecondary: Qt.alpha(rasterText, 0.85)
+    property color glowTertiary: Qt.alpha(rasterMuted, 0.85)
+    readonly property color chipActiveBg: Qt.alpha(accent, 0.25)
+    readonly property color chipActiveBorder: Qt.alpha(accent, 0.40)
 
-    // Menus and the group panel sit over unblurred app icons, so they stay dark in light mode too; only the hue follows the wallpaper.
-    readonly property color popupFace: raster ? rasterFace : crimsonWallpaper ? "#ae160b10" : themeMode === "light"
-        ? Qt.hsla(Math.max(0, accent.hslHue), accent.hslSaturation * 0.3, 0.14, 0.72)
-        : Qt.hsla(Math.max(0, accent.hslHue), accent.hslSaturation * 0.55, 0.12, 0.92)
-
-    Behavior on surfaceBorder { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on surfaceGlass { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on textPrimary { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on textSecondary { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on textFaint { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on chipInactiveBg { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on chipInactiveBorder { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on surfaceInsetSubtle { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on surfaceInsetCard { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
-    Behavior on surfaceInsetCardHover { ColorAnimation { duration: 400; easing.type: Easing.InOutCubic } }
+    Behavior on accent { ColorAnimation { duration: Motion.dur(3000); easing.type: Motion.easeMove } }
+    Behavior on glowSecondary { ColorAnimation { duration: Motion.dur(3000); easing.type: Motion.easeMove } }
+    Behavior on glowTertiary { ColorAnimation { duration: Motion.dur(3000); easing.type: Motion.easeMove } }
+    Behavior on surfaceBorder { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on surfaceGlass { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on textPrimary { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on textSecondary { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on textFaint { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on chipInactiveBg { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on chipInactiveBorder { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on surfaceInsetSubtle { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on surfaceInsetCard { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
+    Behavior on surfaceInsetCardHover { ColorAnimation { duration: Motion.gentle; easing.type: Easing.InOutCubic } }
 }

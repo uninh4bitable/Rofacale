@@ -4,7 +4,8 @@
 // the ground through the deep tone to the accent. The glyphs are small built-in bitmaps, so the
 // whole effect is one pass over the output, with no texture to load. Colours arrive as
 // parameters (glsl-shader-opts), so a palette change is a property update over mpv's IPC, not a
-// restart.
+// restart. Paper themes set `paper` 1 and send their ink as the accent: the same glyphs are
+// printed straight from the paper to the ink, with no faint cell ground (a tinted block on paper).
 
 //!PARAM ground_r
 //!TYPE float
@@ -36,6 +37,9 @@
 //!PARAM rows
 //!TYPE float
 104.0
+//!PARAM paper
+//!TYPE float
+0.0
 
 //!HOOK OUTPUT
 //!BIND HOOKED
@@ -64,10 +68,12 @@ vec4 hook() {
         ink = float((GLYPHS[level] >> ((5 - g.y) * 4 + (3 - g.x))) & 1);
 
     // Same curve as the stills: steep levels, a fifth of the brightness under the glyphs.
-    float v = pow((float(level) + 1.0) / 12.0, 0.35) * (0.2 + 0.8 * ink);
+    float v = pow((float(level) + 1.0) / 12.0, 0.35) * mix(0.2 + 0.8 * ink, ink, paper);
     vec3 ground = vec3(ground_r, ground_g, ground_b);
     vec3 deep = vec3(deep_r, deep_g, deep_b);
     vec3 accent = vec3(accent_r, accent_g, accent_b);
+    if (paper > 0.5)
+        return vec4(mix(ground, accent, v), 1.0);
     vec3 o = v < 0.5 ? mix(ground, deep, v * 2.0) : mix(deep, accent, v * 2.0 - 1.0);
     return vec4(o, 1.0);
 }

@@ -340,7 +340,7 @@ Item {
                         Layout.fillWidth: false
                         height: 32
                         radius: Theme.Style.radius(height / 2)
-                        color: root.theme && root.theme.crimsonWallpaper
+                        color: root.theme && root.theme.inkTheme
                             ? (refreshArea.containsMouse ? root.theme.chipActiveBorder : root.theme.chipActiveBg)
                             : Qt.rgba(0.45, 0.65, 0.90, refreshArea.containsMouse ? 0.4 : 0.3)
                         opacity: wifiManager.isPowered ? (wifiManager.isRefreshing ? 0.8 : 1.0) : 0.0
@@ -370,7 +370,7 @@ Item {
                             width: 16
                             height: 16
                             source: icons ? icons.refreshOutlineSvg : ""
-                            color: root.theme && root.theme.crimsonWallpaper ? root.theme.textPrimary
+                            color: root.theme && root.theme.inkTheme ? root.theme.textPrimary
                                 : Qt.rgba(0.55, 0.75, 0.95, refreshArea.containsMouse ? 1.0 : 0.9)
                             opacity: refreshArea.containsMouse ? 1.0 : 0.9
                             scale: refreshArea.containsMouse ? 1.2 : 1.0

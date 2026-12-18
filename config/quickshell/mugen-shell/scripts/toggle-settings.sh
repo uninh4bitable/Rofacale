@@ -7,7 +7,7 @@ set -uo pipefail
 SHELL_PATH="$(dirname "$0")/../settings-shell.qml"
 source "$(dirname "$0")/detached-window.sh"
 # shellcheck disable=SC2034  # read by window_place in detached-window.sh
-WINDOW_SIZE="1100 740"  # the window's implicit size, for Lilith placement
+WINDOW_SIZE="816 468"  # the window's implicit size, for Lilith placement
 open_only=0
 if [[ "${1:-}" == "--open" ]]; then
     open_only=1

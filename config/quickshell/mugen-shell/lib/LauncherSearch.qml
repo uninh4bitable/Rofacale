@@ -2,6 +2,17 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    function terminalArgvPrefix(terminal) {
+        const bin = String(terminal || "kitty").trim().split(/\s+/)[0]
+        switch (bin) {
+        case "kitty":
+        case "foot": return [bin]
+        case "wezterm": return [bin, "start", "--"]
+        case "gnome-terminal": return [bin, "--"]
+        default: return [bin, "-e"]
+        }
+    }
+
     // First match wins, so the identifying categories come before the ones half the
     // desktop carries: Steam is Network;FileTransfer;Game and belongs under Games.
     readonly property var genres: [

@@ -1,197 +1,77 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../../../lib" as Theme
 
-Rectangle {
+ColumnLayout {
     id: section
-
     required property var theme
-    required property var modeManager
-    required property var sounds
-    property string label: "Sound"
-    property string currentSound: "None"
-    property string folderPath: ""
-
+    required property string label
+    required property string currentSound
+    required property string folderPath
     signal applySound(string name)
 
-    width: parent ? parent.width : 420
-    height: section.isExpanded ? 64 + Math.min(section.sounds.length, 6) * 36 + 36 + 12 : 64
-    color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: Theme.Style.radius(20)
-    border.width: 1
-    border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
-    clip: true
+    Layout.fillWidth: true
 
-    property bool isExpanded: false
-
-    function bump() {
-        if (modeManager && modeManager.isMode("settings")) modeManager.bump()
-    }
-
-    Behavior on height {
-        NumberAnimation { duration: Theme.Motion.standard; easing.type: Easing.OutCubic }
-    }
-
-    MouseArea {
-        id: soundHeader
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: 64
-        cursorShape: Qt.PointingHandCursor
-        preventStealing: true
-
-        TapHandler {
-            onTapped: {
-                section.isExpanded = !section.isExpanded
-                section.bump()
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 12
-            spacing: 12
-
-            Text {
-                Layout.fillWidth: true
-                text: section.label
-                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-                font.weight: Font.Normal
-                font.letterSpacing: 0.5
-            }
-
-            Text {
-                text: section.currentSound
-                textFormat: Text.PlainText
-                color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-                font.weight: Font.Medium
-            }
-
-            Text {
-                text: section.isExpanded ? "▴" : "▾"
-                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-            }
+    SettingRow {
+        theme: section.theme
+        label: section.label
+        SettingButton {
+            id: choose
+            Layout.preferredWidth: 240
+            theme: section.theme
+            text: section.currentSound + (checked ? "  -" : "  +")
+            checkable: true
+            selected: checked
+            onClicked: if (checked) listing.running = true
         }
     }
-
+    Process {
+        id: listing
+        // NUL separators preserve filenames verbatim. Only scan the expanded chooser.
+        command: ["bash", "-c", "mkdir -p -- \"$1\" && cd -- \"$1\" || exit; shopt -s nullglob nocaseglob; for f in *.{wav,ogg,mp3,oga,flac}; do [[ -f $f ]] && printf '%s\\0' \"$f\"; done", "bash", section.folderPath]
+        property var files: ["None"]
+        stdout: StdioCollector {
+            onStreamFinished: listing.files = ["None"].concat(text.split("\0").filter(Boolean).sort())
+        }
+    }
+    Process { id: preview }
+    Process {
+        id: openFolder
+        command: ["xdg-open", section.folderPath]
+    }
     ListView {
-        id: soundList
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: soundHeader.bottom
-        anchors.bottom: openFolderRow.top
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        clip: true
-        model: section.sounds
-        visible: section.isExpanded
-        interactive: contentHeight > height
+        id: files
+        visible: choose.checked
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(count, 4) * 32
         boundsBehavior: Flickable.StopAtBounds
-
-        delegate: Rectangle {
-            width: soundList.width
-            height: 36
-            radius: Theme.Style.radius(8)
-            property bool isCurrent: modelData === section.currentSound
-
-            color: soundMouseArea.containsMouse
-                ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.25) : Qt.rgba(0.65, 0.55, 0.85, 0.25))
-                : (isCurrent
-                    ? (section.theme ? Qt.rgba(section.theme.accent.r, section.theme.accent.g, section.theme.accent.b, 0.4) : Qt.rgba(0.65, 0.55, 0.85, 0.4))
-                    : "transparent")
-
-            Behavior on color {
-                ColorAnimation { duration: Theme.Motion.micro }
-            }
-
-            Text {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 12
-                text: modelData
-                textFormat: Text.PlainText
-                color: section.theme ? section.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-                font.weight: isCurrent ? Font.Medium : Font.Normal
-            }
-
-            Text {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.rightMargin: 12
-                text: "✓"
-                visible: isCurrent
-                color: section.theme ? section.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 0.9)
-                font.pixelSize: 12
-                font.family: Theme.Style.font
-            }
-
-            MouseArea {
-                id: soundMouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                preventStealing: true
-                onClicked: {
-                    section.applySound(modelData)
-                    section.isExpanded = false
-                    section.bump()
+        clip: true
+        model: visible ? listing.files : []
+        delegate: SettingButton {
+            required property string modelData
+            width: files.width
+            height: 32
+            theme: section.theme
+            flatIdle: true
+            leftAligned: true
+            selected: section.currentSound === modelData
+            text: modelData
+            onClicked: {
+                section.applySound(modelData)
+                preview.running = false
+                if (modelData !== "None") {
+                    preview.command = ["paplay", section.folderPath + "/" + modelData]
+                    preview.running = true
                 }
+                choose.checked = false
             }
         }
     }
-
-    Item {
-        id: openFolderRow
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        anchors.bottomMargin: 12
-        height: section.isExpanded ? 30 : 0
-        visible: section.isExpanded
-
-        MouseArea {
-            id: openFolderMouseArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (!section.folderPath || section.folderPath.length === 0) return
-                openFolderProcess.command = ["xdg-open", section.folderPath]
-                openFolderProcess.running = true
-                section.bump()
-            }
-        }
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Open folder ↗"
-            color: openFolderMouseArea.containsMouse
-                ? (section.theme ? section.theme.glowPrimary : Qt.rgba(0.65, 0.55, 0.85, 1))
-                : (section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.65))
-            font.pixelSize: 11
-            font.family: Theme.Style.font
-            font.letterSpacing: 0.5
-
-            Behavior on color { ColorAnimation { duration: Theme.Motion.micro } }
-        }
-
-        Process {
-            id: openFolderProcess
-            command: []
-            running: false
-        }
+    SettingButton {
+        visible: choose.checked
+        theme: section.theme
+        text: "Open folder"
+        onClicked: openFolder.running = true
     }
 }

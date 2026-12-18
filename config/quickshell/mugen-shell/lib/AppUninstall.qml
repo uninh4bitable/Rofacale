@@ -11,7 +11,7 @@ QtObject {
         if (df === "") return null
         // terminal route on purpose: the user sees what gets removed and confirms in the package manager
         let holdTail = "; echo; printf 'Press Enter to close...'; read _"
-        let termPrefix = Hypr.terminalArgvPrefix(terminal)
+        let termPrefix = LauncherSearch.terminalArgvPrefix(terminal)
         if (df.indexOf("flatpak/exports/share/applications/") !== -1) {
             let appId = df.split("/").pop().replace(/\.desktop$/, "")
             return termPrefix.concat([

@@ -9,6 +9,13 @@ import "./launcher" as Launcher
 
 FocusScope {
     id: root
+    function launchTerminal(terminal, cmd) {
+        const args = Theme.LauncherSearch.terminalArgvPrefix(terminal)
+        Quickshell.execDetached(["sh", "-c",
+            'if command -v xdg-terminal-exec >/dev/null; then exec xdg-terminal-exec sh -c "$1"; fi; shift; exec "$@"',
+            "sh", cmd].concat(args, ["sh", "-c", cmd]))
+    }
+
 
     required property var modeManager
     property var theme
@@ -183,9 +190,9 @@ FocusScope {
         if (!execCmd) return
         if (inTerminal) {
             let terminal = (settingsManager && settingsManager.launcherTerminal) ? settingsManager.launcherTerminal : "kitty"
-            Theme.Hypr.execInTerminal(terminal, execCmd)
+            launchTerminal(terminal, execCmd)
         } else {
-            Theme.Hypr.exec(execCmd)
+            Quickshell.execDetached(["sh", "-c", execCmd])
         }
         modeManager.closeAllModes()
     }

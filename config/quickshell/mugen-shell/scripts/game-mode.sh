@@ -18,20 +18,12 @@ write_state() {
 }
 
 write_state "$next"
-# Lilith has no blur or shadows; Game Mode there stops its animations (inertia stays).
-if [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" ]]; then
-    # The opposite of the Game Mode state: Game Mode on means animations off.
-    anim=on
-    if [[ $next == on ]]; then anim=off; fi
-    if ! lilithctl animations "$anim" >/dev/null; then
-        write_state "$old"
-        notify-send "Game Mode" "Could not apply the change in Lilith." || true
-        exit 1
-    fi
-    exit 0
-fi
-if ! hyprctl reload config-only; then
+
+# The opposite of the Game Mode state: Game Mode on means animations off.
+anim=on
+if [[ $next == on ]]; then anim=off; fi
+if ! lilithctl animations "$anim" >/dev/null; then
     write_state "$old"
-    notify-send "Game Mode" "Could not apply the change in Hyprland." || true
+    notify-send "Game Mode" "Could not apply the change in Lilith." || true
     exit 1
 fi

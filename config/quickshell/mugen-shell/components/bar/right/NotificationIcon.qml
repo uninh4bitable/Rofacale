@@ -57,15 +57,7 @@ Item {
         let s = accentBase.hsvSaturation
         let v = accentBase.hsvValue
         let a = accentBase.a
-        let themedHueShift = Theme.Style.raster ? 0 : -0.35
-        let themedH = (h + themedHueShift + 1.0) % 1.0
-
-        let isLightMode = theme.themeMode === "light"
-        let finalV = isLightMode
-            ? Math.max(0.0, v - 0.2)
-            : Math.min(1.0, v + 0.5)
-
-        return Qt.hsva(themedH, s, finalV, a)
+        return Qt.hsva(h, s, Math.min(1.0, v + 0.5), a)
     }
 
     Common.RippleRings {

@@ -662,7 +662,7 @@ Item {
 
                 onClicked: {
                     // Dispatch exec survives panel unload (a Process child wouldn't)
-                    Theme.Hypr.exec("pavucontrol")
+                    Quickshell.execDetached(["pavucontrol"])
                     modeManager.closeAllModes()
                 }
             }

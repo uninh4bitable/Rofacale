@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import "../../common" as Common
 import "../../../lib" as Theme
 
 Rectangle {
     id: section
 
     required property var theme
-    required property var modeManager
     required property var bluetoothManager
 
-    readonly property color danger: theme ? theme.danger : Qt.rgba(0.95, 0.45, 0.55, 1)
     readonly property bool powered: bluetoothManager ? bluetoothManager.isPowered : false
     readonly property var paired: bluetoothManager
         ? bluetoothManager.pairedDevices.slice().sort((a, b) => (!!b.connected) - (!!a.connected)) : []
@@ -25,14 +22,8 @@ Rectangle {
 
     width: parent ? parent.width : 420
     implicitHeight: body.implicitHeight + 24
-    color: theme ? theme.surfaceInsetSubtle : Qt.rgba(0, 0, 0, 0.25)
-    radius: Theme.Style.radius(20)
-    border.width: 1
-    border.color: theme ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.2) : Qt.rgba(0.65, 0.55, 0.85, 0.2)
-
-    function bump() {
-        if (modeManager && modeManager.isMode("settings")) modeManager.bump()
-    }
+    color: theme.rasterFace
+    border.color: theme.rasterDeep
 
     Theme.IconProvider { id: icons }
 
@@ -67,10 +58,9 @@ Rectangle {
                 onTriggered: row.armed = false
             }
 
-            Common.ActionButton {
+            SettingButton {
                 theme: section.theme
-                buttonWidth: 104
-                label: row.connectingThis
+                text: row.connectingThis
                     ? (section.bluetoothManager.pendingDisconnect ? "Disconnecting…" : "Connecting…")
                     : row.modelData.connected ? "Disconnect" : "Connect"
                 enabled: !section.bluetoothManager.isConnecting || !!row.modelData.connected
@@ -78,16 +68,13 @@ Rectangle {
                 onClicked: {
                     section.bluetoothManager.toggleDeviceConnection(
                         row.modelData.address, row.modelData.name || row.modelData.address, row.modelData.connected)
-                    section.bump()
                 }
             }
 
-            Common.ActionButton {
+            SettingButton {
                 theme: section.theme
-                buttonWidth: 80
-                label: row.removingThis ? "Removing…" : row.armed ? "Confirm" : "Forget"
-                tint: Qt.rgba(section.danger.r, section.danger.g, section.danger.b, row.armed ? 0.34 : 0.16)
-                tintHover: Qt.rgba(section.danger.r, section.danger.g, section.danger.b, row.armed ? 0.46 : 0.28)
+                text: row.removingThis ? "Removing…" : row.armed ? "Confirm" : "Forget"
+                warning: row.armed
                 enabled: !section.bluetoothManager.isRemovingDevice
                 opacity: enabled ? 1 : 0.45
                 onClicked: {
@@ -99,7 +86,6 @@ Rectangle {
                         disarmTimer.stop()
                         section.bluetoothManager.forgetDevice(row.modelData.address)
                     }
-                    section.bump()
                 }
             }
         }
@@ -126,15 +112,13 @@ Rectangle {
             detail: failed ? section.bluetoothManager.pairingError
                 : modelData.rssi < 0 ? "Signal " + modelData.rssi + " dBm" : "Nearby"
 
-            Common.ActionButton {
+            SettingButton {
                 theme: section.theme
-                buttonWidth: 84
-                label: row.pairingThis ? "Pairing…" : "Pair"
+                text: row.pairingThis ? "Pairing…" : "Pair"
                 enabled: !section.bluetoothManager.isPairing
                 opacity: enabled ? 1 : 0.45
                 onClicked: {
                     section.bluetoothManager.pairDevice(row.modelData.address, row.modelData.name || row.modelData.address)
-                    section.bump()
                 }
             }
         }
@@ -148,32 +132,21 @@ Rectangle {
         anchors.margins: 12
         spacing: 10
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            spacing: 12
-
-            Common.SettingLabel {
-                theme: section.theme
-                title: "Bluetooth"
-                desc: section.status
-            }
-
-            Common.Switch {
-                theme: section.theme
-                checked: section.powered
-                enabled: section.bluetoothManager ? !section.bluetoothManager.isTogglingPower : false
-                onToggled: {
-                    if (section.bluetoothManager) section.bluetoothManager.togglePower()
-                    section.bump()
-                }
-            }
+        SettingToggle {
+            theme: section.theme
+            label: "Bluetooth"
+            detail: section.status
+            value: section.powered
+            enabled: !section.bluetoothManager.isTogglingPower
+            onChanged: section.bluetoothManager.togglePower()
         }
 
-        Common.SectionTitle {
+        Text {
             Layout.leftMargin: 2
             visible: section.powered
-            theme: section.theme
+            font.family: Theme.Style.font
+            font.pixelSize: Theme.Style.rasterText
+            color: section.theme.rasterAccent
             text: "My devices"
         }
 
@@ -181,16 +154,18 @@ Rectangle {
             Layout.fillWidth: true
             visible: section.powered
             theme: section.theme
-            model: section.paired
+            model: section.powered ? section.paired : []
             rowDelegate: pairedRow
             placeholder: "No paired devices"
         }
 
-        Common.SectionTitle {
+        Text {
             Layout.leftMargin: 2
             Layout.topMargin: 4
             visible: section.powered
-            theme: section.theme
+            font.family: Theme.Style.font
+            font.pixelSize: Theme.Style.rasterText
+            color: section.theme.rasterAccent
             text: "Nearby"
         }
 
@@ -198,7 +173,7 @@ Rectangle {
             Layout.fillWidth: true
             visible: section.powered
             theme: section.theme
-            model: section.nearby
+            model: section.powered ? section.nearby : []
             rowDelegate: nearbyRow
             placeholder: section.bluetoothManager && section.bluetoothManager.isScanning
                 ? "Searching for devices…" : "Scan to find devices"
@@ -212,22 +187,19 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: "Put a device in pairing mode, then scan."
-                color: section.theme ? section.theme.textFaint : Qt.rgba(0.62, 0.62, 0.72, 0.60)
-                font.pixelSize: 10
+                color: section.theme.rasterText
+                font.pixelSize: Theme.Style.rasterText - 2
                 font.family: Theme.Style.font
-                font.letterSpacing: 0.3
                 wrapMode: Text.WordWrap
             }
 
-            Common.ActionButton {
+            SettingButton {
                 theme: section.theme
-                buttonWidth: 84
-                label: section.bluetoothManager && section.bluetoothManager.isScanning ? "Scanning…" : "Scan"
+                text: section.bluetoothManager && section.bluetoothManager.isScanning ? "Scanning…" : "Scan"
                 enabled: section.bluetoothManager ? !section.bluetoothManager.isScanning : false
                 opacity: enabled ? 1 : 0.45
                 onClicked: {
                     section.bluetoothManager.startScan()
-                    section.bump()
                 }
             }
         }
@@ -236,8 +208,8 @@ Rectangle {
             Layout.fillWidth: true
             visible: section.powered && text !== ""
             text: section.bluetoothManager ? section.bluetoothManager.removeError : ""
-            color: section.danger
-            font.pixelSize: 10
+            color: section.theme.rasterUrgent
+            font.pixelSize: Theme.Style.rasterText - 2
             font.family: Theme.Style.font
             wrapMode: Text.WordWrap
         }

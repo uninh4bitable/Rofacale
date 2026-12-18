@@ -17,8 +17,8 @@ window_is_open() {
 }
 
 # Lilith holds each new window until a region is dragged for it; a shell window instead asks to
-# be centred on the focused output at its own size (WINDOW_SIZE="W H"), so it opens like it does
-# under Hyprland. Does nothing outside Lilith or without a size.
+# be centred on the focused output at its own size (WINDOW_SIZE="W H"), so it opens at once.
+# Does nothing outside Lilith or without a size.
 window_place() {
     [[ "${XDG_CURRENT_DESKTOP:-}" == *Lilith* && -n "${LILITH_SOCKET:-}" && -n "${WINDOW_SIZE:-}" ]] || return 0
     local w h geo

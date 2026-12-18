@@ -1,9 +1,5 @@
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Layouts
-import Qt.labs.qmlmodels
-import "../../lib" as Lib
 import "../ui" as UI
 import "./left" as Left
 import "./right" as Right
@@ -12,351 +8,86 @@ import "./canvas" as Canvas
 RowLayout {
     id: root
 
-    required property string side
     required property UI.TrayMenu trayMenu
+    required property var theme
+    required property var typo
+    required property var icons
+    required property var modeManager
+    required property var settingsManager
+    required property var audioManager
+    required property var timerManager
+    required property var notificationManager
+    required property var batteryManager
+    required property var idleInhibitorManager
+    required property var screenRecorderManager
 
-    property var theme
-    property var typo
-    property var icons
-    property var modeManager
-    property var settingsManager
-    property var audioManager
-    property var musicPlayerManager
-    property var cavaManager
-    property var timerManager
-    property var weatherManager
-    property var notificationManager
-    property var wifiManager
-    property var bluetoothManager
-    property var airplaneManager
-    property var batteryManager
-    property var imeStatus
-    property var idleInhibitorManager
-    property var brightnessManager
-    property var screenRecorderManager
-    property bool aiThinking: false
-    property bool aiPanelOpen: false
+    spacing: Math.round(root.modeManager.compactText / 2)
 
-    property var unavailable: ({})
-    readonly property bool canvas: root.side === "canvas"
-    readonly property var ids: root.canvas
-        ? Lib.BarLayoutRules.canvasIds()
-        : Lib.BarLayoutRules.sectionIds(
-            root.settingsManager ? root.settingsManager.barLayoutItems : Lib.BarLayoutRules.defaultItems(), root.side)
-    readonly property var shownSeparators: Lib.BarLayoutRules.shownSeparators(root.ids, root.unavailable)
-
-    property var _orbOwner: null
-    readonly property var orbItem: root._orbOwner
-
-    function scaled(val) {
-        if (root.modeManager) return root.modeManager.barScale(val)
-        return val
+    Canvas.CanvasCoords {
+        theme: root.theme
+        modeManager: root.modeManager
     }
 
-    function reportAvailable(id, available) {
-        const next = Object.assign({}, root.unavailable)
-        next[id] = !available
-        root.unavailable = next
+    Left.VolumeIndicator {
+        theme: root.theme
+        typo: root.typo
+        icons: root.icons
+        modeManager: root.modeManager
+        audioManager: root.audioManager
     }
 
-    // Not scaled(8): that rounds to 11 at 2560 and would widen the default row.
-    // The canvas row has no separators: one character cell of air between items, as in VXWM.
-    spacing: root.canvas ? Math.round(root.modeManager.compactText / 2) : 2 * root.scaled(4)
-    Layout.alignment: Qt.AlignVCenter
+    Right.IdleInhibitorToggle {
+        theme: root.theme
+        modeManager: root.modeManager
+        idleInhibitorManager: root.idleInhibitorManager
+    }
 
-    Repeater {
-        model: root.ids
+    Right.NightLightButton {
+        theme: root.theme
+        modeManager: root.modeManager
+    }
 
-        delegate: DelegateChooser {
-            role: "modelData"
+    Right.GameModeButton {
+        theme: root.theme
+        modeManager: root.modeManager
+    }
 
-            DelegateChoice {
-                roleValue: "separator"
-                BarSeparator {
-                    id: separator
-                    required property int index
-                    // Past half its box the cell would go negative, and the layout then clamps one side only.
-                    readonly property int spacingCancel: -Math.min(root.spacing, separator.implicitWidth / 2)
-                    Layout.leftMargin: separator.spacingCancel
-                    Layout.rightMargin: separator.spacingCancel
-                    theme: root.theme
-                    modeManager: root.modeManager
-                    visible: root.shownSeparators[separator.index] === true
-                }
-            }
+    Right.PowerProfileButton {
+        theme: root.theme
+        modeManager: root.modeManager
+        batteryManager: root.batteryManager
+    }
 
-            DelegateChoice {
-                roleValue: "launcher"
-                Left.LauncherButton {
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                }
-            }
+    Right.NotificationIcon {
+        theme: root.theme
+        icons: root.icons
+        modeManager: root.modeManager
+        notificationManager: root.notificationManager
+    }
 
-            DelegateChoice {
-                roleValue: "coords"
-                Canvas.CanvasCoords {
-                    theme: root.theme
-                    modeManager: root.modeManager
-                }
-            }
+    Left.ScreenRecordButton {
+        theme: root.theme
+        modeManager: root.modeManager
+        recorder: root.screenRecorderManager
+    }
 
-            DelegateChoice {
-                roleValue: "battery-level"
-                Right.BatteryIndicator {
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    batteryManager: root.batteryManager
-                    settingsManager: root.settingsManager
-                }
-            }
+    UI.Tray {
+        opensTowardRight: false
+        modeManager: root.modeManager
+        theme: root.theme
+        trayMenu: root.trayMenu
+    }
 
-            DelegateChoice {
-                roleValue: "canvas-clock"
-                Canvas.CanvasClock {
-                    theme: root.theme
-                    modeManager: root.modeManager
-                    settingsManager: root.settingsManager
-                }
-            }
+    Left.TimerPill {
+        theme: root.theme
+        typo: root.typo
+        modeManager: root.modeManager
+        timerManager: root.timerManager
+    }
 
-            DelegateChoice {
-                roleValue: "clock"
-                Left.ClockDate {
-                    theme: root.theme
-                    typo: root.typo
-                    modeManager: root.modeManager
-                    settingsManager: root.settingsManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "timer"
-                Left.TimerPill {
-                    id: timerPill
-                    theme: root.theme
-                    typo: root.typo
-                    modeManager: root.modeManager
-                    timerManager: root.timerManager
-                    Component.onCompleted: root.reportAvailable("timer", timerPill.available)
-                    onAvailableChanged: root.reportAvailable("timer", timerPill.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "weather"
-                Left.WeatherIndicator {
-                    id: weatherIndicator
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    weatherManager: root.weatherManager
-                    Component.onCompleted: root.reportAvailable("weather", weatherIndicator.available)
-                    onAvailableChanged: root.reportAvailable("weather", weatherIndicator.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "wallpaper"
-                Left.WallpaperButton {
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "screenshot"
-                UI.ScreenshotButton {
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "recorder"
-                Left.ScreenRecordButton {
-                    theme: root.theme
-                    modeManager: root.modeManager
-                    recorder: root.screenRecorderManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "volume"
-                Left.VolumeIndicator {
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    audioManager: root.audioManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "music"
-                Left.MusicButton {
-                    theme: root.theme
-                    typo: root.typo
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    musicPlayerManager: root.musicPlayerManager
-                    cavaManager: root.cavaManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "yura"
-                Left.YuraOrb {
-                    id: yuraOrb
-                    theme: root.theme
-                    modeManager: root.modeManager
-                    settingsManager: root.settingsManager
-                    aiThinking: root.aiThinking
-                    aiPanelOpen: root.aiPanelOpen
-                    onAvailableChanged: root.reportAvailable("yura", yuraOrb.available)
-                    Component.onCompleted: {
-                        root._orbOwner = yuraOrb
-                        root.reportAvailable("yura", yuraOrb.available)
-                    }
-                    Component.onDestruction: {
-                        if (root._orbOwner === yuraOrb) root._orbOwner = null
-                    }
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "tray"
-                UI.Tray {
-                    opensTowardRight: root.side === "left"
-                    modeManager: root.modeManager
-                    theme: root.theme
-                    trayMenu: root.trayMenu
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "notifications"
-                Right.NotificationIcon {
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    notificationManager: root.notificationManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "ime"
-                UI.ImeIndicator {
-                    id: imeIndicator
-                    theme: root.theme
-                    imeStatus: root.imeStatus
-                    modeManager: root.modeManager
-                    Component.onCompleted: root.reportAvailable("ime", imeIndicator.available)
-                    onAvailableChanged: root.reportAvailable("ime", imeIndicator.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "idle"
-                Right.IdleInhibitorToggle {
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    idleInhibitorManager: root.idleInhibitorManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "brightness"
-                Right.BrightnessIndicator {
-                    id: brightnessIndicator
-                    theme: root.theme
-                    typo: root.typo
-                    modeManager: root.modeManager
-                    brightnessManager: root.brightnessManager
-                    Component.onCompleted: root.reportAvailable("brightness", brightnessIndicator.available)
-                    onAvailableChanged: root.reportAvailable("brightness", brightnessIndicator.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "game-mode"
-                Right.GameModeButton {
-                    theme: root.theme
-                    modeManager: root.modeManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "night-light"
-                Right.NightLightButton {
-                    theme: root.theme
-                    modeManager: root.modeManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "battery"
-                Right.PowerProfileButton {
-                    id: profileButton
-                    theme: root.theme
-                    modeManager: root.modeManager
-                    batteryManager: root.batteryManager
-                    Component.onCompleted: root.reportAvailable("battery", profileButton.available)
-                    onAvailableChanged: root.reportAvailable("battery", profileButton.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "airplane"
-                Right.AirplaneToggle {
-                    id: airplaneToggle
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    airplaneManager: root.airplaneManager
-                    batteryManager: root.batteryManager
-                    Component.onCompleted: root.reportAvailable("airplane", airplaneToggle.available)
-                    onAvailableChanged: root.reportAvailable("airplane", airplaneToggle.available)
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "wifi"
-                Right.WifiButton {
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    wifiManager: root.wifiManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "bluetooth"
-                Right.BluetoothButton {
-                    theme: root.theme
-                    icons: root.icons
-                    modeManager: root.modeManager
-                    bluetoothManager: root.bluetoothManager
-                }
-            }
-
-            DelegateChoice {
-                roleValue: "power"
-                UI.PowerMenu {
-                    modeManager: root.modeManager
-                    icons: root.icons
-                    theme: root.theme
-                }
-            }
-        }
+    Canvas.CanvasClock {
+        theme: root.theme
+        modeManager: root.modeManager
+        settingsManager: root.settingsManager
     }
 }

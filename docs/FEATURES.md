@@ -5,23 +5,23 @@ list and upstream's own feature documentation for everything else). Paths are re
 `config/quickshell/mugen-shell/`.
 
 ## Lilith session (raster style)
-A second session on the Lilith infinite-canvas compositor, with Hyprland kept for recovery; the
-same shell tree switches to the raster look of the reference rice there. Start/return, keys,
-colour, wallpapers, measurements and limits: `docs/LILITH.md`; decisions D15–D17.
+The only session (LitMugen): the Lilith infinite-canvas compositor with the shell in the raster
+look of the reference rice. Keys, colour, wallpapers, measurements and limits: `docs/LILITH.md`;
+decisions D15–D17, D34.
 
 - Socket client `lib/Lilith.qml` (tags, windows, focus, placement, DPMS, palette, wallpaper,
-  animations) and `lilithctl` (Rust, `native/lilithctl`) replace hyprctl on Lilith.
+  animations) and `lilithctl` (Rust, `native/lilithctl`).
 - `lib/Style.qml`: Gallant Raster Term, square 1 px-ruled opaque faces, no blur or glow; block
   digit clocks (`components/common/RasterDigits.qml`, lock screen, `clock-shell.qml`).
 - One palette from the wallpaper's hue for the shell, Lilith, foot, cava, GTK/Qt and an ASCII-art
   wallpaper (stills rendered once, videos through `assets/shaders/raster-wallpaper.glsl`).
-- Night Light through wlr-gamma-control in `mugen-display` when Lilith has no CTM protocol.
+- Night Light through wlr-gamma-control in `mugen-display`.
 
 ## Game Mode
 `SUPER+G` or the bar button (`components/bar/right/GameModeButton.qml`) toggles
 `scripts/game-mode.sh`, which writes `$XDG_RUNTIME_DIR/mugen-game-mode` and runs
-`hyprctl reload config-only`. Hyprland then disables animations, blur and shadows
-(`user-overrides.lua`), and the shell's `Motion` drops all durations to zero. `gamemoded`
+`lilithctl animations off` (on again when it ends), and the shell's `Motion` drops all durations
+to zero. `gamemoded`
 (`~/.config/gamemode.ini`, governor `performance`) is separate and used by games via `gamemoderun`.
 
 ## Power profiles
@@ -44,12 +44,13 @@ socket (`lib/DisplayBackend.qml`), so restarting the shell never changes the scr
   (vibrance: muted colours gain, skin tones and vivid colours are held back), Cinema, Gaming and
   Custom (white point, saturation, contrast, gamma, brightness). Night Light and the profile never
   stack warmth: the warmer of the two white points wins.
-- **How it is drawn**: warmth, brightness and saturation up to 100 % go to the display hardware as
-  a colour matrix (`hyprland-ctm-control-v1`); contrast, gamma and saturation above 100 % use a
-  generated screen shader, which Game Mode can pause (`Pause shader effects in Game Mode`).
-- **Survives**: wallpaper and theme changes, `hyprctl reload`, shell restarts, suspend and resume
+- **How it is drawn**: warmth and brightness go to the display's gamma ramps
+  (`wlr-gamma-control-unstable-v1`, one per output). Saturation, contrast and gamma shape the
+  settings preview only: Lilith offers no colour-matrix or screen-shader protocol, and adding one
+  would touch the presentation path.
+- **Survives**: wallpaper and theme changes, shell restarts, suspend and resume
   (realtime timer cancelled on clock jumps), timezone changes (`/etc/localtime` watched), output
-  hotplug; the compositor resets the matrix to identity if the engine exits.
+  hotplug; the compositor restores the gamma ramps if the engine exits.
 - **CLI**: `mugen-display status | toggle | hold on|off|release | set '<json patch>' | defaults |
   reset | retry`. `reset` is the emergency neutral: Off, no hold, Natural.
 
@@ -64,7 +65,7 @@ ffmpeg. System audio / microphone toggles in settings (`screenRecorder.*`).
 ## App theme export
 `components/managers/AppThemeExport.qml` + `scripts/apply-app-theme.py` carry the shell's resolved
 palette to Thunar (scoped GTK 3 theme `MugenShell`), GTK menus/tooltips, folder icons (accent hue),
-the screen-share picker (`~/.config/hypr/hyprtoolkit.conf`) and Legcord
+and Legcord
 (`scripts/legcord-theme.css`). Only takes over GTK/icon themes still set to Adwaita or its own names.
 Legcord applies the palette live: the script rewrites a marked block of its Quick CSS, which Legcord
 watches; the theme file itself is read only when its window loads. Legcord runs GPU-accelerated on
@@ -72,11 +73,33 @@ the Intel render node (autostart without `--disable-gpu`, its own *Hardware acce
 scans for games every 15 s (*Scan interval* 15000): measured 2026-12-11, ~28 % → ~10 % CPU of one
 core with the window shown and ~11 % → ~3–5 % hidden. Those two are Legcord settings, not managed here.
 
-## Crimson palette
-`scripts/wallpaper-palette.py` detects predominantly red wallpapers and switches the shell's
-theme defaults to the crimson token set (`DESIGN_SYSTEM.md`). User settings (glass opacity, light
-mode, custom bar surface, module background palette) still apply on top. For a still,
-`change-wallpaper.sh` runs the detection beside matugen and publishes both together.
+### Equibop · Mugen Terminal
+
+_Quiet pass_: borders, outlines and card boxes are removed almost everywhere; remaining separators use one low-contrast token (`--mt-line`, derived from the live palette). Presence is told by shape (filled disc online, crescent idle, bar DND, ring offline) and the mic meter uses palette zones (accent, urgent near clipping).
+In the raster style (Lilith session) the same script draws Equibop like the terminal: flat ground,
+thin square borders, Gallant Raster Term, no effects. It uses foot's own colours (`foot_colors`), so
+there is one palette source. `scripts/equibop-terminal.css` holds only rules and is copied to
+`~/.config/equibop/themes/mugen-terminal.theme.css`; the colours are a marked `--mt-*` block in
+`~/.config/equibop/settings/quickCss.css`, rewritten in place when the palette changes. Equicord
+watches both files, so Equibop re-colours live (no restart, no polling, nothing runs in between).
+The theme is enabled once in Equicord's own list (`apply-app-theme.py --adopt-equibop`, run with
+Equibop closed; later switching it off in Settings ▸ Themes sticks). To go back to Discord's look:
+`apply-app-theme.py --remove-equibop` (drops the file, the block and the list entry), or just
+untick it in Themes. Discord colours its UI from HSL ramps and semantic tokens (`--text-*`,
+`--background-*`, `--control-*`): the theme re-points those, and the generated sections of the CSS
+(ramps, buttons, badges) come from a small table, not from a second palette.
+
+## Themes
+Settings ▸ Appearance ▸ Theme (Super+Comma) picks **Automatic** (colours from the wallpaper; a
+red wallpaper gives Rofacale), **Crimson Red** (the original red theme) or **Rofacale** (Black
+Crimson), or a fixed hue theme (Orange, Yellow, Lime, Green, Teal, Cyan, Blue, Purple, Magenta,
+Pink, Gray, White: presets of the same generator Automatic uses), or the **Paper** collection
+(Coffee, Royal, Soft Earth, Dark Royalty: light and dark ink-on-paper sets whose ASCII wallpaper
+prints its glyphs in the set's ink on bare paper). Each tile shows its palette as five flat swatches. A named theme stays when the
+wallpaper changes, and the wallpaper's palette work (matugen, red detection) is skipped; going
+back to Automatic regenerates the current wallpaper's palette once. The choice persists in
+`settings.json` (`appearance.theme`) and reaches the shell, Lilith, foot, kitty, GTK, cava and
+Equibop through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
 
 ## System tray menus
 

@@ -150,7 +150,7 @@ FocusScope {
             modeManager: root.modeManager
             label: "Region"
             iconSource: root.icons ? root.icons.captureRegionSvg : ""
-            color: root.theme && root.theme.crimsonWallpaper ? root.theme.accent : Qt.rgba(0.45, 0.65, 0.90, 1.0)
+            color: root.theme && root.theme.inkTheme ? root.theme.accent : Qt.rgba(0.45, 0.65, 0.90, 1.0)
             isFocused: root.currentIndex === 0
             onClicked: root.choose("region")
         }
@@ -160,7 +160,7 @@ FocusScope {
             modeManager: root.modeManager
             label: "Window"
             iconSource: root.icons ? root.icons.captureWindowSvg : ""
-            color: root.theme && root.theme.crimsonWallpaper ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
+            color: root.theme && root.theme.inkTheme ? root.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
             isFocused: root.currentIndex === 1
             onClicked: root.choose("window")
         }
@@ -170,7 +170,7 @@ FocusScope {
             modeManager: root.modeManager
             label: "Full Screen"
             iconSource: root.icons ? root.icons.captureScreenSvg : ""
-            color: root.theme && root.theme.crimsonWallpaper ? root.theme.accent : Qt.rgba(0.55, 0.75, 0.85, 1.0)
+            color: root.theme && root.theme.inkTheme ? root.theme.accent : Qt.rgba(0.55, 0.75, 0.85, 1.0)
             isFocused: root.currentIndex === 2
             onClicked: root.choose("screen")
         }
@@ -180,7 +180,7 @@ FocusScope {
             modeManager: root.modeManager
             label: "Gallery"
             iconSource: root.icons ? root.icons.captureGallerySvg : ""
-            color: root.theme && root.theme.crimsonWallpaper ? root.theme.accent : Qt.rgba(0.88, 0.74, 0.48, 1.0)
+            color: root.theme && root.theme.inkTheme ? root.theme.accent : Qt.rgba(0.88, 0.74, 0.48, 1.0)
             isFocused: root.currentIndex === 3
             onClicked: root.choose("")
         }

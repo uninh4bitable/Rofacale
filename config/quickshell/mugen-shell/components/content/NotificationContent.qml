@@ -145,7 +145,6 @@ Item {
         id: launchAppProcess
         running: false
 
-        // hyprctl exits 0 even when a dispatch is rejected, so a broken focus would be invisible.
         property string errorOutput: ""
 
         stderr: SplitParser {
@@ -158,7 +157,7 @@ Item {
 
         onExited: (exitCode) => {
             if (exitCode !== 0) {
-                console.warn("hypr focus-or-launch failed (" + exitCode + "): "
+                console.warn("Lilith focus or launch failed (" + exitCode + "): "
                              + launchAppProcess.errorOutput.trim())
             }
         }
@@ -253,15 +252,10 @@ Item {
         let action = notificationManager.defaultAction(notif)
         let invoked = action !== null && typeof action.invoke === "function"
         let keep = action !== null && !notificationManager.invokeAction(notif.key, action)
-        // Hyprland's focus_on_activate is off, so the app's own activation only marks it urgent.
         if (notif.desktopEntry && notif.desktopEntry.length > 0) {
             // Lilith: focus by app id (switches tag and pans it into view), else launch the entry.
-            launchAppProcess.command = Theme.Lilith.active
-                ? ["sh", "-c", "lilithctl focus \"$1\" >/dev/null || { [ \"$2\" = launch ] && exec gtk-launch \"$1\"; }",
+            launchAppProcess.command = ["sh", "-c", "lilithctl focus \"$1\" >/dev/null || { [ \"$2\" = launch ] && exec gtk-launch \"$1\"; }",
                    "sh", notif.desktopEntry, invoked ? "" : "launch"]
-                : invoked
-                ? ["mugen-ai", "hypr", "focus-or-launch", "--no-launch", "--", notif.desktopEntry]
-                : ["mugen-ai", "hypr", "focus-or-launch", "--", notif.desktopEntry]
             launchAppProcess.running = true
         }
         if (!keep) removeNotification(notif.key)
@@ -780,4 +774,3 @@ Item {
         }
     }
 }
-

@@ -10,7 +10,6 @@ Item {
     property string fontFamily: Theme.Style.font
     property color tint: "white"
     property color fillColor: "#a68cd9"
-    property real cornerRadius: 24
     property string source: ""
     property string label: ""
     property real unit: 20
@@ -46,7 +45,6 @@ Item {
             anchors.bottom: parent.bottom
             width: root.width
             height: root.height
-            radius: Theme.Style.radius(root.cornerRadius)
             color: root.fillColor
             opacity: 0.32 + root.flash * 0.4
         }
