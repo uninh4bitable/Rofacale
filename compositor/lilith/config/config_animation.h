@@ -40,16 +40,18 @@ static int animations = 1;
 #define canvasduration 0.7  /* length of the canvas pan animation */
 #define canvasbezier ".28,.67,.28,1.04"  /* easing curve of the canvas pan animation */
 
-/* --- Window close animation: the window shrinks and fades out --- */
-#define animateclose   animations  /* 1 = enabled, 0 = windows vanish instantly */
-#define closeduration  0.4  /* animation length */
+/* --- Window disintegration --- */
+#define windowglitch 1  /* Main window transitions */
+#define windowglitchintensity 1.0  /* 0..1.6, controls tearing and displacement */
+#define animateclose   (animations && windowglitch)  /* 1 = enabled, 0 = windows vanish instantly */
+#define closeduration  0.370  /* animation length */
 #define closebezier    ".28,.67,.28,1.04"  /* easing curve */
 #define closescale     0.8  /* final size relative to the original (1.0 = no shrink) */
 #define closealpha     0.0  /* final opacity (0.0 = fully transparent) */
 
-/* --- Window open animation: the window grows and fades in --- */
-#define animateopen   animations  /* 1 = enabled, 0 = windows appear instantly */
-#define openduration  0.4  /* animation length */
+/* --- Window reconstruction --- */
+#define animateopen   (animations && windowglitch)  /* 1 = enabled, 0 = windows appear instantly */
+#define openduration  0.320  /* animation length */
 #define openbezier    ".28,.67,.28,1.04"  /* easing curve */
 #define openscale     0.8  /* starting size relative to the final size */
 #define openalpha     0.0  /* starting opacity (0.0 = fully transparent) */

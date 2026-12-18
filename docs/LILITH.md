@@ -2,23 +2,23 @@
 
 Lilith (https://github.com/ohto121/lilith) is a dwl-based Wayland compositor with an infinite
 canvas: zoom, pan with inertia, snapping, floating windows and its own animations. This repo runs
-Mugen Shell on it in the raster look of the reference rice (ceapeapea/lilith-dotfiles), and keeps
-Hyprland as the recovery session with the glass look. Why it is built this way: `docs/DECISIONS.md`
-D15–D17.
+Mugen Shell on it in the raster look of the reference rice (ceapeapea/lilith-dotfiles). Together
+they are LitMugen, the only graphical session: Hyprland is no longer used or installed (D34). Why it
+is built this way: `docs/DECISIONS.md` D15–D17, D34.
 
 ## Pieces
 
 | Piece | Where | Notes |
 |---|---|---|
-| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + 15 patches + our `config.h` |
-| Patches | `compositor/lilith/patches/00{01..15}-*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash; canvas camera (query, animated goto, events) for bookmarks; virtual input devices advertise seat capabilities; bookmark changes broadcast to subscribers; the pointer is refreshed when a layer moves or resizes under it |
+| Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + the patch series + our `config.h` |
+| Patches | `compositor/lilith/patches/*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash; canvas camera (query, animated goto, events) for bookmarks; virtual input devices advertise seat capabilities; bookmark changes broadcast to subscribers; the pointer is refreshed when a layer moves or resizes under it |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`, `camera`, `mark`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
 | Shell | same `config/quickshell/mugen-shell` | `lib/Lilith.qml` (socket), `lib/Style.qml` (raster/glass) |
 | Terminal | `config/foot/foot.ini` + `colors.ini` | Gallant Raster Term 13, colours written by the shell |
 | Portals | `config/xdg-desktop-portal/lilith-portals.conf` | gtk, wlr for screenshots/screencast |
-| Night Light | `native/mugen-display` | wlr-gamma-control on Lilith (CTM on Hyprland) |
+| Night Light | `native/mugen-display` | wlr-gamma-control (warmth and brightness) |
 
 ## Build and install (no root)
 
@@ -67,13 +67,24 @@ also hold it awake (measured: P8, 4.7 W, while idle) and need root once:
 ```bash
 sudo install -m644 compositor/lilith/system/nvidia-rtd3.conf /etc/modprobe.d/
 sudo install -m644 compositor/lilith/system/20-igpu-only.conf /etc/X11/xorg.conf.d/
+sudo install -m644 compositor/lilith/system/61-nvidia-device-nodes.rules /etc/udev/rules.d/
+sudo install -m644 compositor/lilith/system/80-nvidia-runtime-pm.rules /etc/udev/rules.d/
 sudo mkinitcpio -P    # nvidia is in the initramfs; then reboot
 ```
+
+- `61-nvidia-device-nodes.rules` is required with `20-igpu-only.conf`: without the NVIDIA X
+  driver nothing creates `/dev/nvidia0`, `nvidiactl` and `nvidia-modeset` at boot, and Steam
+  games and Flatpaks (sandboxed, cannot create them) silently lose the dGPU until some host
+  program happens to. Symptom (2026-12-12/13): CS2 on the iGPU at ~5 fps, desktop stutter,
+  i915 GPU hang -> `VK_ERROR_DEVICE_LOST`. Check after boot: `ls /dev/nvidia0 /dev/nvidia-modeset`.
+- `80-nvidia-runtime-pm.rules`: RTD3 only acts once runtime PM is allowed (`power/control` =
+  `auto`); the official packages leave it `on`. Tested 2026-12-14 by writing `auto` by hand:
+  suspended at idle, woke for a Vulkan client in the Steam Runtime, suspended again ~25 s after.
 
 - `nvidia-rtd3.conf`: runtime D3 is off by default on Turing ("Runtime D3 status: Disabled by
   default" in `/proc/driver/nvidia/gpus/*/power`).
 - `20-igpu-only.conf`: SDDM's X server stays up for the whole session and loaded the NVIDIA
-  driver as an extra GPU. Also applies under Hyprland. If the login screen stays black:
+  driver as an extra GPU. If the login screen stays black:
   Ctrl+Alt+F3, log in, `sudo rm /etc/X11/xorg.conf.d/20-igpu-only.conf`, `sudo systemctl restart sddm`.
 
 Check: `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` reads `suspended` a few
@@ -82,19 +93,32 @@ rebooting: "Runtime D3 status: Enabled (fine-grained)", `suspended` in every sam
 holding the dGPU (SDDM's Xorg included), 0 W (`bench-lilith-real-dgpu-off.json`; it was 4.2-4.7 W). Plugging a monitor in needs a new Lilith
 login (the DRM device list is chosen at start).
 
-## Go back to Hyprland
+## Removing Hyprland
 
-Nothing was removed: log out of Lilith (power menu, Super+P → log out, or Ctrl+Alt+Backspace) and
-pick Hyprland at the login screen, or run `start-hyprland` from a console. The shell detects the
-compositor at start-up and comes back in the glass look; scripts take the Hyprland path whenever
-`XDG_CURRENT_DESKTOP` is not Lilith, so a stale socket variable cannot misroute them.
+`scripts/lilith/purge-hyprland.sh` (dry run unless `--apply`; run from LitMugen or a TTY):
+
+1. `scripts/lilith/purge-hyprland.sh user --apply` moves Hyprland-only configs, units, caches and
+   matugen's `hyprctl reload` hook to `~/.local/state/litmugen-migration/<id>/user`. `hypridle.conf`
+   stays in `~/.config/hypr/` (hypridle's own path).
+2. Build the filtered packages (as above, `install.sh` step 4, or `build_lilith_packages`), then
+   `sudo scripts/lilith/purge-hyprland.sh system --apply <mugen-shell-0.1.0-1.1-any.pkg.tar.zst>`.
+   It backs up to `/var/backups/litmugen-migration/<id>`, installs the package (PAM file and units
+   kept, Hyprland session dropped), marks every package the desktop declares or the user-prefix
+   binaries load as explicit, and removes `hyprland xdg-desktop-portal-hyprland awww hyprshade` with
+   their orphaned dependencies. It refuses if that would reach a pinned package (Xwayland, seatd…).
+
+The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. hypridle and hyprpolkitagent stay:
+they are compositor-agnostic and the session uses them.
 
 ## Keys (Super = mod)
 
 | Keys | Action |
 |---|---|
-| Super+Return / right click on empty canvas | foot |
+| Super+Return | foot |
+| Right drag on empty canvas | Spawn Region for Super+Q, Super+Return, Super+N or Super+Z. Escape cancels |
 | Super+R, Super+Space | launcher |
+| Super+D | launch, recall or toggle Equibop above the canvas |
+| Super+Shift+1 | send selected special Equibop to the canvas, otherwise save bookmark 1 |
 | Super+W / M / U / V / T / Y / S / I / E / P | wallpaper, music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
 | Super+C, Super+, | calendar, settings |
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
@@ -110,19 +134,68 @@ compositor at start-up and comes back in the glass look; scripts take the Hyprla
 | Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
-Super+D and Super+Z focus Legcord / SONE when open (panning to them), else start them: the canvas
-counterpart of Hyprland's special workspaces.
+### Equibop
 
-New windows open in the middle of the view at their own size (`spawninteractive = 0`, patch
-0005). Upstream Lilith instead keeps every new window hidden, with a crosshair cursor, until a
-region is drawn for it on the canvas, which reads as a frozen desktop to anyone not expecting it.
-To get that back, set `spawninteractive = 1` in `compositor/lilith/config/config_appearance.h`
-and rebuild (`scripts/lilith/build.sh lilith`). A window that opens over others keeps its place
-and pushes them out of its way (patch 0031); `inertiaevict 0` in `config_animation.h` turns that off.
+Super+D starts or toggles Equibop on the active output. The real window stays mapped when
+hidden. Super+drag moves it and Super+right drag resizes it in viewport pixels. While the
+overlay owns input, clicks outside it do not pass through to the game. Finish a drag before
+switching. A game that keeps an explicit X server grab must release it before another X
+window can receive clicks.
+
+Super+Shift+1 sends the selected Equibop window to the canvas. Otherwise it saves bookmark 1.
+Super+D brings it back. Super+Z focuses or starts SONE. With a Spawn Region, it
+opens SONE inside the selection or moves the existing window there (0042).
+
+Patch 0037 reports the window in `lilithctl state` under `special` with `special_visible`.
+Only canvas windows belong to `clients`. `lilithctl debug` shows pending toggles, effects
+and glide activity. Super+D plays the same Cyberpsychosis open and close effect as any
+window (0043), driven by `windowglitch`, `openduration` and `closeduration`; the client is
+only hidden while the snapshot plays and is never unmapped. Game Mode already uses
+`lilithctl animations off`.
+
+### Window reconstruction and disintegration
+
+Patch 0041 keeps the window plane fixed. Its 21 irregular rows split the actual buffers
+and borders on shared boundaries. Individual samples slip across columns or scanlines.
+Opening uses an initial tear and two staggered corrections. Closing counter-shears the
+content, scatters it along both axes and cuts it away from alternating edges. Only thin
+echoes stretch. The canvas camera still controls zoom. The 256-node limit from 0039 applies.
+On opening, a click on a band within the window settles it first and uses the real surface.
+Closing fragments absorb clicks until they disappear. Popups, transient dialogs, fullscreen
+and the special layer skip this effect. All added colour comes from the current `accent`
+slot, including after `lilithctl reload-colors`. The client's own colours stay intact.
+
+Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change the defaults.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `windowglitch` | 1 | Set to 0 to disable main window effects |
+| `openduration` | 0.320 | Reconstruction time in seconds |
+| `closeduration` | 0.370 | Disintegration time in seconds |
+| `windowglitchintensity` | 1.0 | Displacement, cropping and accent strength from 0 to 1.6 |
+
+Game Mode stops both effects immediately through `lilithctl animations off`. Switching back
+on enables future transitions. `lilithctl debug` reports the current animation and scene
+node counts under `windowfx`. They should all return to zero after the last transition.
+
+### Placement
+
+Patch 0040 restores the native rectangle on demand. Press a launcher, keep Super held
+and right-drag on empty canvas. Releasing the button launches once. Without a gesture,
+releasing Super launches normally. You can draw first and then press a launcher.
+A short click opens nothing. Escape cancels the selection. The outline includes borders.
+Client size constraints can adjust the result. A region stays in world coordinates across
+camera moves. In `config_keys.h`, use `spawnapp` for direct launches and `raiseapp` with
+`RAISE` for applications that reuse a window by app ID.
+
+Unrelated clients keep normal centred placement (`spawninteractive = 0`). A launcher
+that delegates to another process must pass its activation token or startup ID when
+the new window belongs to a different process session. The ticket expires after 30 s.
+The IPC `place` command still targets the next window. Normal collision rules apply.
 
 ## One canvas, bookmarks and the bar
 
-Everything lives on one canvas (D18). Lilith's tags remain inside the compositor (`TAGCOUNT 1`)
+Ordinary windows live on one canvas (D18). Lilith's tags remain inside the compositor (`TAGCOUNT 1`)
 and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-fit are unchanged.
 
 - **Camera.** The camera of an output is the canvas point under its centre, in canvas pixels
@@ -137,8 +210,10 @@ and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-f
   each write announced as `{"event":"bookmarks","action","slot"}`. `mark go N` uses the saved
   output when it still exists, else the focused one; an empty slot changes nothing and the bar
   shows `[no mark N]`. Saving over a slot keeps its name unless a new one is given. A bookmark
-  is a camera position: windows are never moved, hidden or restored, and closed apps do not
-  come back.
+  is a camera position. Closed apps stay closed. With patch 0034, travelling to or from
+  fullscreen on the selected output picks the window under the destination centre in focus
+  order. A game left behind stays natively fullscreen with its scene hidden. Arrows and
+  Super+Tab can bring it back (D24).
 - **Bar.** One strip at the bottom centre, as wide as its content (28 px at 1x, Gallant 22 px):
   `[x y]` camera, volume, Night Light, Game Mode, power profile, battery, notifications, screen
   recorder, tray, clock (date on hover). The layer spans the output but only the strip takes
@@ -153,7 +228,7 @@ and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-f
 One palette for everything (D16). On a wallpaper change matugen gives the hue; the shell builds
 the raster ramp from it and exports it: Lilith's borders and bar (`~/.config/lilith/palette`,
 reloaded live), foot (`~/.config/foot/colors.ini`, new windows), cava (`~/.config/cava/raster.conf`,
-reloaded live), GTK/Qt (as on Hyprland), and the wallpaper itself, rendered as ASCII art on Lilith's
+reloaded live), GTK/Qt, and the wallpaper itself, rendered as ASCII art on Lilith's
 canvas so it keeps the zoom/pan parallax. Nothing restarts.
 
 How the three settings that used to fight the dynamic palette behave in raster:
@@ -181,12 +256,12 @@ kinds of wallpaper get that look in raster, about 104 text rows on any output.
   rendered once per wallpaper, palette and output size into `~/.cache/mugen-shell/wallp/raster.png`
   (Gallant glyphs, ImageMagick + Python, about 0.3–0.4 s on 1080p; cached after that).
   `MUGEN_STYLE=glass` shows them untouched.
-- Videos and GIFs: mpvpaper, unchanged from Hyprland, plus a one-pass GLSL shader
+- Videos and GIFs: mpvpaper, plus a one-pass GLSL shader
   (`assets/shaders/raster-wallpaper.glsl`) drawing the same ASCII rows with built-in 4x6 glyphs.
   A palette change updates its parameters over mpv's IPC without a restart. Decoding uses VA-API
   on the Intel GPU (`hwdec=vaapi-copy`), so a video wallpaper does not wake the NVIDIA GPU.
 - Pause: the shell's WallpaperPlayback pauses mpv while a window is fullscreen (or one of the
-  apps chosen in settings is open) and in Game Mode, as on Hyprland; on Lilith it reads the
+  apps chosen in settings is open) and in Game Mode; it reads the
   windows from the compositor's socket. mpv presents at the video's own frame rate and draws
   nothing while paused.
 - Colour from representative frames: a video's palette comes from five frames spread over its
@@ -232,7 +307,15 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
 `SANDBOX_OUTPUTS=2` adds a second 1920x1080 output to the right of the first.
 
 Regression suites (`PREFIX` holds the `bin/lilith` under test): `test-inertia.sh`,
-`test-physics.sh PREFIX [SCENARIO…]`, `test-canvas.sh PREFIX`, `test-fullscreen.sh PREFIX`.
+`test-physics.sh PREFIX [SCENARIO…]`, `test-canvas.sh PREFIX`, `test-fullscreen.sh PREFIX`,
+`test-pointer-routing.sh PREFIX` (which X11 window receives each press and where, with tooltips,
+X drags and edge fits; D25, D26). Run `test-window-glitch.sh PREFIX` for a live palette
+reload, overlapping transitions, cancellation and input tests. `test-window-cycles.sh PREFIX 20`
+exercises 2,000 short-lived Wayland clients and reports idle and driver counters.
+Use `test-window-plane.sh BUILD_TREE` on a built Lilith tree with the same `PKG_CONFIG_PATH`.
+Run `test-spawn-region.sh PREFIX` for both gesture orders, reprojection, unrelated maps,
+size limits and real Wayland and X11 input. Set `REGION_EXPIRY_TEST=1` to repeat 1,000
+draws and wait for expiry after a failed launch.
 Their Wayland and X11 test clients live in `tests/lilith/clients` (Rust, locked dependencies)
 and `scripts/lilith/test-clients.sh` builds them offline on first use.
 

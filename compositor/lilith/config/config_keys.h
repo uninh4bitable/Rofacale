@@ -27,12 +27,13 @@
 #define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
 /* Focus an app if it is open (panning it into view), else start it:
  * the canvas counterpart of the Hyprland special-workspace toggles. */
-#define RAISE(appid, cmd) SHCMD("lilithctl focus " appid " >/dev/null 2>&1 || exec " cmd)
+#define RAISE(appid, cmd) { .v = &(const RaiseCommand){ appid, \
+	SHCMD("lilithctl focus " appid " >/dev/null 2>&1 || exec " cmd) } }
 
 /* One canvas on tag 1. XKB reports the shifted US symbol when saving. */
 #define MARKKEYS(N, SKEY) \
 	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/mugen-shell-ipc.sh bookmark-missing " #N) }, \
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, spawn, SHCMD("lilithctl mark save " #N) }, \
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, (N) == 1 ? special_transfer : spawn, SHCMD("lilithctl mark save " #N) }, \
 	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }
 
 static const char *termcmd[] = { "foot", NULL };  /* terminal */
@@ -40,11 +41,11 @@ static const char *termcmd[] = { "foot", NULL };  /* terminal */
 /* Keyboard bindings. */
 static const Key keys[] = {
 	/* --- Apps --- */
-	{ MODKEY,                    XKB_KEY_Return,      spawn,            {.v = termcmd} },  /* Super+Return: terminal */
-	{ MODKEY,                    XKB_KEY_q,           spawn,            SHCMD("exec zen-browser") },  /* Super+Q: browser (user override) */
-	{ MODKEY,                    XKB_KEY_n,           spawn,            SHCMD("exec thunar") },  /* Super+N: file manager */
-	{ MODKEY,                    XKB_KEY_d,           spawn,            RAISE("legcord", "legcord --ozone-platform=wayland") },  /* Super+D: Legcord */
-	{ MODKEY,                    XKB_KEY_z,           spawn,            RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
+	{ MODKEY,                    XKB_KEY_Return,      spawnapp,         {.v = termcmd} },  /* Super+Return: terminal */
+	{ MODKEY,                    XKB_KEY_q,           spawnapp,         SHCMD("exec zen-browser") },  /* Super+Q: browser (user override) */
+	{ MODKEY,                    XKB_KEY_n,           spawnapp,         SHCMD("exec thunar") },  /* Super+N: file manager */
+	{ MODKEY,                    XKB_KEY_d,           special_toggle,   {0} },  /* Super+D: Equibop */
+	{ MODKEY,                    XKB_KEY_z,           raiseapp,         RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
 	/* Desk windows of the reference session: they live on the canvas like any window. */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SCRIPT("toggle-clock.sh") },  /* Super+Shift+D: block-digit clock */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_V,           spawn,            SHCMD("c=\"${XDG_CONFIG_HOME:-$HOME/.config}/cava/raster.conf\"; [ -f \"$c\" ] || c=; exec foot -a visualizer -T visualizer cava ${c:+-p \"$c\"}") },  /* Super+Shift+V: audio visualizer, raster cava config when the shell wrote one */
@@ -61,17 +62,13 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_u,           spawn,            PANEL("volume") },
 	{ MODKEY,                    XKB_KEY_v,           spawn,            PANEL("clipboard") },
 	{ MODKEY,                    XKB_KEY_t,           spawn,            PANEL("notification") },
-	{ MODKEY,                    XKB_KEY_y,           spawn,            PANEL("ai") },
 	{ MODKEY,                    XKB_KEY_s,           spawn,            PANEL("screenshot-gallery") },
 	{ MODKEY,                    XKB_KEY_i,           spawn,            PANEL("wifi") },
 	{ MODKEY,                    XKB_KEY_e,           spawn,            PANEL("bluetooth") },
-	{ MODKEY,                    XKB_KEY_p,           spawn,            PANEL("powermenu") },
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_W,           spawn,            PANEL("weather") },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_T,           spawn,            PANEL("timer") },
 	{ MODKEY,                    XKB_KEY_c,           spawn,            SCRIPT("toggle-calendar.sh") },
 	{ MODKEY,                    XKB_KEY_comma,       spawn,            SCRIPT("toggle-settings.sh") },
 	{ MODKEY,                    XKB_KEY_slash,       spawn,            SCRIPT("toggle-settings.sh keybinds") },
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Y,           spawn,            SHCMD("exec qs -p " SHELLDIR "/yura-shell.qml ipc call yura toggle") },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_I,           spawn,            SCRIPT("idle_inhibitor.sh") },
 	{ MODKEY,                    XKB_KEY_g,           spawn,            SCRIPT("game-mode.sh") },
 
@@ -134,7 +131,7 @@ static const Key keys[] = {
 	{ 0, XKB_KEY_XF86AudioNext,         spawn, SHCMD("exec playerctl next") },
 	{ 0, XKB_KEY_XF86AudioPrev,         spawn, SHCMD("exec playerctl previous") },
 
-	/* Emergency exit; the normal way out is the power menu (Super+P). */
+	/* Explicit session exit. */
 	{ WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT, XKB_KEY_Terminate_Server, quit, {0} },
 /* Ctrl+Alt+F1..F12: switch to the virtual terminal n. */
 #define CHVT(n) { WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT,XKB_KEY_XF86Switch_VT_##n, chvt, {.ui = (n)} }
@@ -152,7 +149,8 @@ static const Button buttons[] = {
 	{ ClkClient, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on a window: pan the canvas */
 	{ ClkRoot, MODKEY|WLR_MODIFIER_SHIFT, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* Super+Shift+left drag on empty canvas: pan the canvas */
 	{ ClkRoot, 0, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* left drag on empty canvas: pan the canvas */
-	{ ClkRoot, 0, BTN_RIGHT, spawn, {.v = termcmd} },  /* right click on empty canvas: open terminal */
+	{ ClkRoot, 0,      BTN_RIGHT, region_start, {0} },  /* draw, then launch */
+	{ ClkRoot, MODKEY, BTN_RIGHT, region_start, {0} },  /* hold a launcher, then draw */
 	{ ClkTagBar, 0,         BTN_LEFT,   view,       {0} },  /* left click on a tag: view it */
 	{ ClkTagBar, 0,         BTN_RIGHT,  toggleview, {0} },  /* right click on a tag: toggle it in the current view */
 	{ ClkTagBar, MODKEY,    BTN_LEFT,   tag,        {0} },  /* Super+left click on a tag: move the focused window there */

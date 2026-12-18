@@ -52,7 +52,7 @@ static const int spawninteractive = 0;
 #define SPAWNREGION_COLOR COLOR(0x1c0809c0)
 
 static const unsigned int spawnregion_innerborderpx  = 1;
-static const unsigned int spawnregion_outerborderpx  = 3;  /* outer border width in pixels */
+static const unsigned int spawnregion_outerborderpx  = 1;  /* outer border width in pixels */
 static float spawnregion_inner_border_color[4];
 static float spawnregion_outer_border_color[4];
 
