@@ -101,9 +101,12 @@ impl Dispatch<XdgSurface, ()> for St {
 }
 impl Dispatch<XdgToplevel, ()> for St {
     fn event(s: &mut Self, _: &XdgToplevel, e: xdg_toplevel::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
-        if let xdg_toplevel::Event::Configure { width, height, .. } = e {
+        if let xdg_toplevel::Event::Configure { width, height, states } = e {
             if width > 0 && height > 0 { s.size = (width, height); }
-            println!("{:7.3} configure {}x{}", s.t(), width, height);
+            let has = |state: xdg_toplevel::State| states.chunks_exact(4)
+                .any(|bytes| bytes == (state as u32).to_ne_bytes());
+            println!("{:7.3} configure {}x{} fullscreen={} activated={}", s.t(), width, height,
+                has(xdg_toplevel::State::Fullscreen), has(xdg_toplevel::State::Activated));
         }
     }
 }
@@ -127,6 +130,7 @@ impl Dispatch<WlPointer, ()> for St {
             }
             wl_pointer::Event::Leave { .. } => { s.entered = false; println!("{:7.3} LEAVE", s.t()); }
             wl_pointer::Event::Motion { surface_x, surface_y, .. } => println!("{:7.3} motion {:.1},{:.1}", s.t(), surface_x, surface_y),
+            wl_pointer::Event::Button { button, state, .. } => println!("{:7.3} button {button} {state:?}", s.t()),
             _ => {}
         }
     }
@@ -191,8 +195,12 @@ fn main() {
     let surf = comp.create_surface(&qh, ());
     let xs = st.wm.clone().unwrap().get_xdg_surface(&surf, &qh, ());
     let tl = xs.get_toplevel(&qh, ());
-    tl.set_app_id("plock".into());
+    tl.set_app_id(std::env::var("PLOCK_APP_ID").unwrap_or_else(|_| "plock".into()));
     tl.set_title("plock".into());
+    if std::env::var_os("PLOCK_SIZE_HINTS").is_some() {
+        tl.set_min_size(280, 160);
+        tl.set_max_size(720, 480);
+    }
     if fs { tl.set_fullscreen(None); }
     let tear = std::env::var("PLOCK_TEAR").map_or(false, |v| v == "1");
     let lat_ms: Option<u64> = std::env::var("PLOCK_LAT").ok().and_then(|v| v.parse().ok());

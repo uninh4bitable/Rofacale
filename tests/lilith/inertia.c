@@ -1,7 +1,10 @@
 /* Exercise the compositor's actual solver without a display, clients or a clock. */
 #include <assert.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "inertia.h"
 
 #define N(a) (sizeof(a) / sizeof((a)[0]))
@@ -729,9 +732,234 @@ burst(void)
 		}
 }
 
-int
-main(void)
+/* Random bursts of new windows through a model of the compositor: inertia_gather,
+ * inertia_spawn's order and inertia_publish's rounding, at 144 Hz. A run opens 3 to 10
+ * windows of random size near the centre, 0.02 to 0.3 s apart; its slow twin opens the same
+ * windows 5 s apart, each settled before the next. Seeds are portable (xorshift64). */
+typedef struct {
+	double x, y, fx, fy, vx, vy, w, h;
+	bool moving, leaving;
+	int id;
+} Win;
+
+static Win wins[16];
+static Glide scene[32];
+static size_t nwins;
+static uint64_t rng;
+static bool tracing;
+
+static double
+uniform(double lo, double hi)
 {
+	rng ^= rng << 13;
+	rng ^= rng >> 7;
+	rng ^= rng << 17;
+	return lo + (hi - lo) * (double)(rng >> 11) * 0x1.0p-53;
+}
+
+static void
+model_gather(void)
+{
+	for (size_t i = 0; i < nwins; i++) {
+		const Win *c = &wins[i];
+
+		scene[i] = (Glide){
+			.axis = {
+				{c->x + (c->moving ? c->fx : 0), c->w, c->moving ? c->vx : 0, 0},
+				{c->y + (c->moving ? c->fy : 0), c->h, c->moving ? c->vy : 0, 0},
+			},
+			.mass = c->w * c->h,
+			.driven = c->moving && c->leaving,
+		};
+	}
+}
+
+/* Whole positions; the fraction and the velocity are kept while the scene moves. */
+static bool
+model_publish(void)
+{
+	bool active = false;
+
+	for (size_t i = 0; i < nwins; i++)
+		active |= scene[i].axis[0].v || scene[i].axis[1].v;
+	for (size_t i = 0; i < nwins; i++) {
+		Win *c = &wins[i];
+		const Glide *b = &scene[i];
+		double x, y;
+
+		if (!c->moving && b->axis[0].p == c->x && b->axis[1].p == c->y
+				&& !b->axis[0].v && !b->axis[1].v)
+			continue;
+		x = floor(b->axis[0].p + 0.5);
+		y = floor(b->axis[1].p + 0.5);
+		c->fx = b->axis[0].p - x;
+		c->fy = b->axis[1].p - y;
+		c->vx = b->axis[0].v;
+		c->vy = b->axis[1].v;
+		c->moving = active;
+		c->leaving = b->driven && (b->axis[0].v || b->axis[1].v);
+		c->x = x;
+		c->y = y;
+	}
+	return active;
+}
+
+/* The new window is index 0, as at the head of the compositor's client list. */
+static void
+model_spawn(void)
+{
+	size_t n = nwins, prev = 0;
+	double last = INFINITY;
+	bool moved = false;
+
+	model_gather();
+	for (;;) {
+		size_t k = n;
+		double most = 0;
+
+		for (size_t i = 1; i < n; i++) {
+			double o = glide_overlap(&scene[i], &scene[0]);
+
+			if (o && (o < last || (o == last && i > prev)) && (k == n || o > most)) {
+				k = i;
+				most = o;
+			}
+		}
+		if (k == n)
+			break;
+		moved |= glide_evict(scene, scene + n, n, k, 0, 0.4, 20);
+		if (tracing)
+			printf("  id%d leaves at (%.1f, %.1f)\n", wins[k].id,
+				scene[k].axis[0].v, scene[k].axis[1].v);
+		last = most;
+		prev = k;
+	}
+	if (moved)
+		model_publish();
+}
+
+static void
+model_frames(double seconds)
+{
+	for (int f = 0; f < seconds * 144; f++) {
+		model_gather();
+		glide_step(scene, nwins, 1.0 / 144, 0.4, 20);
+		if (!model_publish())
+			return; /* at rest: later frames change nothing */
+	}
+}
+
+static void
+model_show(const char *when)
+{
+	printf("%s\n", when);
+	for (size_t i = 0; i < nwins; i++)
+		printf("  id%d %g,%g %gx%g v=(%.1f, %.1f)%s\n", wins[i].id, wins[i].x, wins[i].y,
+			wins[i].w, wins[i].h, wins[i].moving ? wins[i].vx : 0,
+			wins[i].moving ? wins[i].vy : 0, wins[i].moving && wins[i].leaving ? " leaving" : "");
+}
+
+/* Returns how many pairs overlap once everything has settled. */
+static int
+model_run(uint64_t seed, bool slow, size_t *count, double *gap)
+{
+	int bad = 0;
+
+	rng = seed * 0x9E3779B97F4A7C15u + 1;
+	nwins = 0;
+	*count = 3 + (size_t)uniform(0, 8);
+	*gap = uniform(0.02, 0.3);
+	for (size_t k = 0; k < *count; k++) {
+		double w, h, x, y;
+		char when[48];
+
+		if (nwins)
+			model_frames(slow ? 5 : *gap);
+		memmove(&wins[1], &wins[0], nwins * sizeof(*wins));
+		w = floor(uniform(300, 900));
+		h = floor(uniform(200, 700));
+		x = floor(960 - w / 2 + uniform(-150, 150));
+		y = floor(540 - h / 2 + uniform(-150, 150));
+		wins[0] = (Win){ .x = x, .y = y, .w = w, .h = h, .id = (int)k };
+		nwins++;
+		if (tracing)
+			printf("id%zu opens\n", k);
+		model_spawn();
+		snprintf(when, sizeof(when), "after id%zu opened", k);
+		if (tracing)
+			model_show(when);
+	}
+	model_frames(30);
+	if (tracing)
+		model_show("at rest");
+	for (size_t i = 0; i < nwins; i++)
+		for (size_t j = i + 1; j < nwins; j++) {
+			Glide a = box(wins[i].x, wins[i].y, wins[i].w, wins[i].h, 0, 0);
+			Glide b = box(wins[j].x, wins[j].y, wins[j].w, wins[j].h, 0, 0);
+
+			if (glide_overlap(&a, &b) > 0) {
+				bad++;
+				if (tracing)
+					printf("OVERLAP id%d id%d\n", wins[i].id, wins[j].id);
+			}
+		}
+	return bad;
+}
+
+/* Prints each seed that ends with an overlap; returns the runs that did, fast and slow. */
+static void
+model_bursts(uint64_t runs, bool verbose, int *fast, int *slow)
+{
+	*fast = *slow = 0;
+	for (uint64_t seed = 1; seed <= runs; seed++) {
+		size_t count;
+		double gap;
+		int f = model_run(seed, false, &count, &gap), w = model_run(seed, true, &count, &gap);
+
+		*fast += f > 0;
+		*slow += w > 0;
+		if (verbose && (f || w))
+			printf("seed %llu: %zu windows, %.3f s apart: fast %d, slow %d\n",
+				(unsigned long long)seed, count, gap, f, w);
+	}
+}
+
+/* Known residuals, docs/LILITH_BACKLOG.md (LB-2). Measured on 4acbf28+33: no overlap after
+ * the 3000 fast runs, two after slow ones (seeds 223 and 2657). Lower these bounds once it is
+ * fixed, never raise them. */
+static void
+random_bursts(void)
+{
+	int fast, slow;
+
+	model_bursts(3000, false, &fast, &slow);
+	assert(fast == 0 && slow <= 2);
+}
+
+int
+main(int argc, char **argv)
+{
+	if (argc == 3 && !strcmp(argv[1], "bursts")) {
+		int fast, slow;
+		uint64_t runs = strtoull(argv[2], NULL, 10);
+
+		model_bursts(runs, true, &fast, &slow);
+		printf("%llu runs: %d fast and %d slow ended with an overlap\n",
+			(unsigned long long)runs, fast, slow);
+		return 0;
+	}
+	if (argc == 4 && !strcmp(argv[1], "trace")) {
+		size_t count;
+		double gap;
+
+		tracing = true;
+		model_run(strtoull(argv[2], NULL, 10), !strcmp(argv[3], "slow"), &count, &gap);
+		return 0;
+	}
+	if (argc > 1) {
+		fputs("usage: inertia [bursts RUNS | trace SEED fast|slow]\n", stderr);
+		return 2;
+	}
 	impact();
 	free_motion();
 	chains();
@@ -746,6 +974,7 @@ main(void)
 	carry();
 	reconcile();
 	burst();
+	random_bursts();
 	puts("PASS spawn evictions");
 	return 0;
 }

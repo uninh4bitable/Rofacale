@@ -63,7 +63,7 @@ start() {
       "$SANDBOX/cache/mugen-shell/wallp/" 2>/dev/null || true
   fi
   # matugen writes the shell's colors.json through a template; the sandbox gets that template
-  # only, aimed at its own cache (the real config also reloads Hyprland and rewrites app themes).
+  # only, aimed at its own cache (the real config also rewrites app themes).
   local tpl="$HOME/.config/matugen/templates/quickshell-colors.json"
   if [[ -f "$tpl" && ! -f "$SANDBOX/config/matugen/config.toml" ]]; then
     mkdir -p "$SANDBOX/config/matugen"
@@ -93,7 +93,7 @@ EOF
       WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS="${SANDBOX_OUTPUTS:-1}" WLR_LIBINPUT_NO_DEVICES=1 \
       WLR_RENDER_DRM_DEVICE="$(render_node)" \
       PATH="$PREFIX/bin:$REPO/native/target/release:$PATH"
-    unset WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE LILITH_SOCKET
+    unset WAYLAND_DISPLAY DISPLAY LILITH_SOCKET
     setsid dbus-run-session -- "$PREFIX/bin/${LILITH_BIN:-lilith}" ${LILITH_DEBUG:+-d} -s "$startup" > "$SANDBOX/lilith.log" 2>&1 &
     echo $! > "$SANDBOX/pid"
   )
@@ -112,7 +112,6 @@ client_env() {
   sed 's/^/export /' "$ENV_FILE"
   echo "export PATH='$PREFIX/bin:$REPO/native/target/release:'\"\$PATH\""
   # DISPLAY comes from the env file: the sandbox's own Xwayland, or empty (never the desktop's).
-  echo "unset HYPRLAND_INSTANCE_SIGNATURE"
 }
 
 case "${1:-}" in

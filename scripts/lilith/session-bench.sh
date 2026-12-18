@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Whole-session resource sample, run inside the session being measured (Hyprland or Lilith)
+# Whole-session resource sample, run inside the Lilith session being measured
 # with the same apps open, for the comparison in docs/LILITH.md. Read-only: /proc and /sys,
 # plus nvidia-smi only while the NVIDIA GPU is already awake (querying it would wake it).
 #
@@ -28,7 +28,7 @@ while getopts 'd:l:o:r:' opt; do
 done
 
 hz=$(getconf CLK_TCK)
-names='^(Hyprland|lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
+names='^(lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
 
 declare -A inside=()
 if [[ -n "$root" ]]; then
@@ -93,7 +93,7 @@ rc1=$(rc6)
 compositor=""
 for p in "${pids[@]}"; do
   c=$(cat "/proc/$p/comm" 2> /dev/null) || continue
-  [[ "$c" == Hyprland || "$c" == lilith ]] && compositor=$c
+  [[ "$c" == lilith ]] && compositor=$c
 done
 
 rows="" tot_cpu=0 tot_rss=0 tot_pss=0

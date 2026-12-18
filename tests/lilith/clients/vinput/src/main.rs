@@ -2,7 +2,7 @@
 // usage: vinput STEP...   STEP = "move X Y" | "click [left|right]" | "down" | "up" |
 //                                "scroll DY" | "wait MS"   (X/Y in layout pixels of a WxH layout,
 //                                VINPUT_EXTENT=1920x1080 by default)
-//                         | "key [super+][shift+]NAME" with NAME = tab | f | escape (virtual keyboard)
+//                         | "key [super+][shift+]NAME" (d, tab, f, escape, left, right, up, down, 1..3)
 //                         | "mods MASK"  hold modifiers (xkb mask: 64 super, 4 ctrl, 1 shift) on one
 //                                        virtual keyboard until "mods 0" or exit
 //                         | "rel DX DY [STEPS [MS]]"  STEPS equal relative events MS apart (8)
@@ -127,7 +127,8 @@ fn main() {
                 ptr.axis(ms(), wl_pointer::Axis::VerticalScroll, dy.parse().unwrap());
                 ptr.frame();
             }
-            ["key", combo] => {
+            // keepmods leaves Super down on this keyboard until a subsequent "mods 0".
+            ["key" | "keepmods", combo] => {
                 let kmgr = st.kmgr.clone().expect("no zwp_virtual_keyboard_manager_v1");
                 let kb = kmgr.create_virtual_keyboard(st.seat.as_ref().unwrap(), &qh, ());
                 let (fd, size) = keymap_fd();
@@ -137,7 +138,10 @@ fn main() {
                 for part in combo.split('+') {
                     match part {
                         "super" => mods |= 64, "shift" => mods |= 1, "ctrl" => mods |= 4, "alt" => mods |= 8,
-                        "tab" => code = 15, "f" => code = 33, "escape" => code = 1,
+                        "q" => code = 16, "z" => code = 44, "n" => code = 49, "return" => code = 28,
+                        "d" => code = 32, "tab" => code = 15, "f" => code = 33, "escape" => code = 1,
+                        "left" => code = 105, "right" => code = 106, "up" => code = 103, "down" => code = 108,
+                        "1" => code = 2, "2" => code = 3, "3" => code = 4,
                         _ => { eprintln!("bad key: {combo}"); std::process::exit(2); }
                     }
                 }
@@ -146,9 +150,13 @@ fn main() {
                 flush(&mut q, &mut st);
                 std::thread::sleep(Duration::from_millis(30));
                 kb.key(ms(), code, 0);
-                kb.modifiers(0, 0, 0, 0);
-                flush(&mut q, &mut st);
-                kb.destroy();
+                if p[0] == "keepmods" {
+                    held = Some(kb);
+                } else {
+                    kb.modifiers(0, 0, 0, 0);
+                    flush(&mut q, &mut st);
+                    kb.destroy();
+                }
             }
             ["wait", t] => { flush(&mut q, &mut st); std::thread::sleep(Duration::from_millis(t.parse().unwrap())); }
             _ => { eprintln!("bad step: {step}"); std::process::exit(2); }
