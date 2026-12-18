@@ -7,6 +7,10 @@ description = "generated or private, never committed"
 paths = ['''^graphify-out/''', '''^local/''', '''^tests/\.tmp/''']
 
 [[allowlists]]
+description = "gitignored build output (GBs); scanning it made every pre-commit take minutes"
+paths = ['''^build/''', '''^native/target/''', '''^tests/lilith/clients/[^/]+/target/''']
+
+[[allowlists]]
 description = "NetworkManager field names compared in WiFiManager.qml"
 regexTarget = "line"
 regexes = ['''key === "802-11-wireless\.[a-z-]+"''']
