@@ -321,3 +321,12 @@ same ASCII rendering, glyphs printed in the ink on bare paper. Inverting the lum
 the faint cell ground (the first attempt) left flat tinted blocks; a duotone/dither print (the
 second) lost the raster look, so both were dropped. The light polarity rides on
 `Colors.lightTheme`, not on the removed Dark Mode setting.
+
+### D36 — Names: Rofacale and Birthday (2026-12-18)
+
+The project is published as Rofacale (Beta). The compositor, a fork of Lilith, is called
+Rofacale; the shell, based on Mugen Shell, is called Birthday. "LitMugen" is retired. The rename
+covers the README, the agent notes and the docs only: binaries, paths, packages, units and the
+`lilith`/`mugen-shell` directories keep the upstream names, because the live session, the deploy
+manifest and the rollback history depend on them. Renaming them is separate work. The Rofacale
+colour theme (D35) keeps its name.

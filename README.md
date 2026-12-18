@@ -1,10 +1,14 @@
-# dotfiles — LitMugen: Lilith + Mugen Shell (crimson)
+# Rofacale (Beta)
 
-Arch Linux desktop built on [Lilith](https://github.com/ohto121/lilith) (a dwl-based infinite-canvas
-Wayland compositor, patched here: `docs/LILITH.md`) and
-[Mugen Shell](https://github.com/tmy7533018/mugen-shell), a Quickshell/QML desktop shell, with a
-dark crimson look, organic spring-driven animations and a few extra modules. LitMugen is the only
-graphical session; Hyprland is not used.
+Arch Linux desktop made of two parts:
+
+- **Rofacale**, a fork of [Lilith](https://github.com/ohto121/lilith), the dwl-based
+  infinite-canvas Wayland compositor (patches: `docs/LILITH.md`). It is the only graphical session.
+- **Birthday**, a desktop shell based on [Mugen Shell](https://github.com/tmy7533018/mugen-shell)
+  (Quickshell/QML).
+
+> Beta: it changes often. Code, paths and packages still use the upstream names (`lilith`,
+> `mugen-shell`) for now.
 
 - **Game Mode** — one key drops the compositor's animations and the shell's motion to zero.
 - **Power profiles** — morphing bolt/circle/leaf glyph and a liquid "symbiote" selector.
@@ -60,7 +64,9 @@ Code or Codex): [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [AGENTS.md](AGENTS.m
 
 ## Credits and license
 
-The shell in `config/quickshell/mugen-shell/` is **Mugen Shell by tmy7533018**
-([upstream](https://github.com/tmy7533018/mugen-shell), MIT) with local modifications listed in
-[docs/UPSTREAM.md](docs/UPSTREAM.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Rofacale is a fork of **Lilith** by wh1tepearl and umix11
+([upstream](https://github.com/ohto121/lilith), GPL-3.0-or-later); its patches in `compositor/lilith/`
+keep that license. Birthday, in `config/quickshell/mugen-shell/`, is based on **Mugen Shell by
+tmy7533018** ([upstream](https://github.com/tmy7533018/mugen-shell), MIT); local modifications are
+listed in [docs/UPSTREAM.md](docs/UPSTREAM.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 This repository is released under the MIT License ([LICENSE](LICENSE)).

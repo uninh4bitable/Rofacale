@@ -1,7 +1,9 @@
 # AGENTS.md — shared rules for coding agents (Claude Code, Codex)
 
-Arch + Lilith (patched dwl compositor) + Mugen Shell (Quickshell/QML) dotfiles — "LitMugen", the
-only graphical session (no Hyprland). This repo is the **dev copy**;
+Rofacale (Beta): Arch dotfiles with Rofacale, a fork of Lilith (patched dwl compositor) and the
+only graphical session (no Hyprland), and Birthday, a shell based on Mugen Shell (Quickshell/QML).
+Code, paths and packages keep the upstream names (`lilith`, `mugen-shell`) for now (D36).
+This repo is the **dev copy**;
 installed files change only through `./deploy.sh --apply`. Private host notes: `local/NOTES.md`.
 Shell vs upstream (what changed and why): `docs/UPSTREAM.md`; local features: `docs/FEATURES.md`.
 

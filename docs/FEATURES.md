@@ -5,7 +5,7 @@ list and upstream's own feature documentation for everything else). Paths are re
 `config/quickshell/mugen-shell/`.
 
 ## Lilith session (raster style)
-The only session (LitMugen): the Lilith infinite-canvas compositor with the shell in the raster
+The only session: Rofacale, the Lilith-based infinite-canvas compositor with the shell in the raster
 look of the reference rice. Keys, colour, wallpapers, measurements and limits: `docs/LILITH.md`;
 decisions D15–D17, D34.
 
