@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Start a Lilith session from a TTY or a display manager (docs/LILITH.md). Hyprland stays
-# installed and selectable as the other session; nothing here touches its configuration.
+# Start the LitMugen session (Lilith + Mugen Shell) from a TTY or a display manager
+# (docs/LILITH.md). It is the only graphical session.
 set -euo pipefail
 
 PREFIX="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
@@ -27,6 +27,14 @@ export QT_QPA_PLATFORM='wayland;xcb' QT_QPA_PLATFORMTHEME=qt6ct
 export GDK_BACKEND='wayland,x11' SDL_VIDEODRIVER='wayland,x11' CLUTTER_BACKEND=wayland
 # foot's terminfo lives in the prefix, not in the system database.
 export TERMINFO_DIRS="$PREFIX/share/foot/terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}"
+# Cursor: only when the theme is installed, so other machines keep their default. Lilith, Xwayland and every client inherit it; startup.sh passes it
+# to the user manager and D-Bus activation. scripts/cursor-theme.sh installs and completes it.
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/icons" "$HOME/.icons" /usr/share/icons; do
+  if [[ -f "$d/Skyrim-by-ru5tyshark-cursors/index.theme" ]]; then
+    export XCURSOR_THEME=Skyrim-by-ru5tyshark-cursors XCURSOR_SIZE=24
+    break
+  fi
+done
 
 # Render and scan out on the boot GPU (the iGPU). A second GPU joins only while a display is
 # attached to one of its connectors, so on the internal panel the discrete GPU stays unopened

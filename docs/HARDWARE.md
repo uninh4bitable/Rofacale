@@ -2,8 +2,8 @@
 
 `lib/hw.sh` (read-only) builds a report from `lspci -nn` (PCI class + vendor:device IDs, not
 marketing names), `/proc/cpuinfo`, `uname -r`, `/proc/modules`, `/sys/class/power_supply`,
-`/sys/class/dmi/id/chassis_type`, `systemd-detect-virt`, `pacman`, `/sys/module/nvidia/version`
-and, inside a running Hyprland, `hyprctl monitors all -j`. It never reads serial numbers, UUIDs,
+`/sys/class/dmi/id/chassis_type`, `systemd-detect-virt`, `pacman` and `/sys/module/nvidia/version`.
+It never reads serial numbers, UUIDs,
 MAC addresses or hostnames. `make hw` prints the report and proposed packages.
 
 ## GPU topology → packages
@@ -35,18 +35,14 @@ DKMS packages need the headers for each installed kernel (`linux-zen-headers` fo
 the proposal includes the running kernel's. `doctor.sh` checks that the DKMS module is built for
 the running kernel and that the headers are installed.
 
-## Generated `local.lua`
+## Per-machine session environment
 
-`scripts/hw/gen-hypr-local.sh` writes `~/.config/hypr/configs/local.lua` once (never overwritten):
-
-- Always: `ELECTRON_OZONE_PLATFORM_HINT=auto`.
-- NVIDIA-only: `__GLX_VENDOR_LIBRARY_NAME`, `GBM_BACKEND=nvidia-drm`, `NVD_BACKEND=direct`, and
-  `LIBVA_DRIVER_NAME=nvidia` only if `libva-nvidia-driver` is installed.
-- Hybrid: the same lines **commented out**, because forcing the session onto the dGPU costs power
-  and only works when it can drive the panel. Uncomment deliberately.
-- Monitors: from `hyprctl monitors` when Hyprland runs — each output at its current resolution
-  with the highest refresh rate it offers, current position and scale. Otherwise one catch-all
-  rule (`output = ""`, `preferred`, `auto`). No resolution or refresh rate is ever hard-coded.
+Lilith reads host values from `~/.config/lilith/session.local` (sourced by `session.sh`, never
+deployed). GPU variables stay off on hybrid laptops, because forcing the session onto the dGPU costs
+power and only works when it drives the panel; on NVIDIA-only machines set `GBM_BACKEND=nvidia-drm`,
+`__GLX_VENDOR_LIBRARY_NAME=nvidia`, `NVD_BACKEND=direct`, and `LIBVA_DRIVER_NAME=nvidia` only if
+`libva-nvidia-driver` is installed (`doctor.sh` checks that pairing). Outputs come up at their
+preferred mode; monitor rules live in `compositor/lilith/config_*.h` (`docs/LILITH.md`).
 
 Laptop vs desktop (battery or chassis type) is reported; no power policy is forced either way:
 the Power Profiles panel drives `power-profiles-daemon`.

@@ -1,106 +1,105 @@
-# Installation
+# Install Mugen Shell for Lilith
 
-## Requirements
+## Switch an existing Lilith desktop
 
-- Arch Linux or a derivative using the official Arch repositories (`/etc/os-release` `ID`/`ID_LIKE`
-  contains `arch`), x86_64, up to date (`sudo pacman -Syu`).
-- A normal user with `sudo`. **Do not run the installer as root.**
-- `git`, `base-devel` (for the upstream packages and AUR builds).
-- Optional: an AUR helper (`paru` or `yay`). Without one, AUR packages are listed as pending.
-- A display manager that lists Wayland sessions (e.g. SDDM), or start `mugen-shell-session` from a TTY.
-
-## Install
+From the repo, preview the change and then activate it. Use a text console outside the graphical
+session if possible. A running shell may watch settings or save its old preferences again.
 
 ```bash
-git clone <this repository> ~/Projects/dotfiles
-cd ~/Projects/dotfiles
-./install.sh --dry-run        # read the plan first
-./install.sh                  # do it
+./deploy.sh --activate-lilith
+./deploy.sh --activate-lilith --apply
 ```
 
-Steps (each re-checks what is already there, so re-running is safe and resumes an
-interrupted install):
+The command prints a release ID. Keep it for rollback. It needs Bash 5, jq, GNU tar and GNU
+coreutils with `mv --exchange --no-copy`. The configuration directory and the entries being
+exchanged must be on the same filesystem. No package builds, service restarts or logouts occur.
 
-1. **preflight** — distribution, user, bash ≥ 5, core tools.
-2. **hardware** — `lib/hw.sh` report, saved to `$XDG_STATE_HOME/dotfiles/hardware.env`.
-3. **packages** — missing official packages are installed with `sudo pacman -Syu --needed …`
-   (a full upgrade, because Arch does not support partial upgrades); you confirm first.
-   AUR packages go through your helper, which shows each PKGBUILD. Oh My Zsh is cloned with git
-   into `~/.oh-my-zsh` (its `curl | sh` installer is not used).
-4. **upstream** — if `mugen-shell`, `mugen-ai`, `mugen-audio` are not installed, upstream Mugen
-   Shell is cloned at the commit pinned in `upstream.env` (verified), built with `makepkg` as your
-   user, and installed with `sudo pacman -U` after confirmation.
-5. **drivers** — see `HARDWARE.md`. A working driver is never replaced. Proposed packages are
-   shown and need confirmation; legacy NVIDIA branches and microcode are reported, not automated.
-6. **dotfiles** — `deploy.sh`. Existing files that differ are shown; replacing them keeps a backup
-   of each (`./rollback.sh --restore last --apply` undoes it). Machine-specific
-   `~/.config/hypr/configs/local.lua` is generated from detection.
-7. **services** — builds and installs `mugen-display` (needs `rust`) and enables its user unit;
-   the legacy `hyprshade.timer` is disabled once the engine runs; `power-profiles-daemon`
-   (system, confirmed).
-   `mugen-shell.service` and `mugen-ai.service` are enabled by `mugen-shell-session` at first login.
-8. **checks** — `./doctor.sh --quick`, then a summary of done / skipped / pending items.
+- The shell is staged in `~/.config/.mugen-versions/ID/shell`. A single rename switches
+  `~/.config/quickshell/mugen-shell` to the new tree. This excludes old panels, scripts, assets
+  and local additions from runtime. An existing `~/mugen-shell/shell` checkout stays intact.
+  The release holds its own copy in `previous-tree` plus the original link in `swap/shell`.
+  An old ordinary directory moves directly to `swap/shell`.
+- Activation installs `~/.config/lilith/startup.sh` and migrates the private
+  `~/.config/mugen-shell/settings.json`. It drops the retired assistant, weather, glass, blur,
+  layout, workspace and unused appearance preferences. It keeps the clock, calendar, recording,
+  idle, lock events, bar auto-hide, wallpaper video fit and playback choices, and unknown keys.
+  Invalid JSON or unsafe target links abort activation. Backups can contain private data.
+- Activation masks `mugen-ai.service` for the user and saves its old default-target link, if any.
+  This applies to future user-manager starts, including logins outside Lilith. A currently running
+  server may remain until the user manager exits. The `mugen-ai` CLI still handles calendar
+  events and album art. The separate minute timer for local event notifications, calendar database,
+  credentials and caches stay in place.
+- The activation only changes those paths and their deployment state. Use [LILITH.md](LILITH.md)
+  for compositor builds and other session configuration. The paths above follow XDG overrides.
 
-Then pick the **Mugen Shell** session in your display manager.
+At the next login choose **Lilith (Mugen)**. Check the release with `./doctor.sh --quick`.
+Subsequent normal `./deploy.sh -c mugen-shell` runs use the new release as the sync base.
+Use activation again for updates that retire files. Ordinary per-file deployments can leave
+untracked files behind and write through a checkout symlink.
 
-## Options
+### Roll back a shell release
+
+```bash
+./deploy.sh --restore-lilith ID
+./deploy.sh --restore-lilith ID --apply
+```
+
+Replace `ID` with the printed identifier. Restore the newest active release first. This puts back
+the original shell entry, changed settings, startup script, service links and deployment baseline.
+Changes made after activation remain in the release directory. For example, if you changed migrated
+settings, the later file moves to `swap/settings`. Review the preview before applying. The same
+commands can undo an interrupted activation once it has printed its ID. Keep the versions directory
+and the old checkout while they are in use. Neither is automatically pruned.
+
+## Fresh Arch install
+
+Use an up-to-date Arch Linux system or derivative with the official repositories, a normal
+user with sudo, Git and base-devel. An AUR helper such as paru or yay is optional. Without one,
+the installer lists missing AUR packages for manual review.
+
+```bash
+./install.sh --dry-run
+./install.sh
+scripts/lilith/build.sh all
+./doctor.sh --quick
+```
+
+Run `~/.config/lilith/session.sh` from a TTY, or install the display-manager launcher following
+[LILITH.md](LILITH.md). The installer checks hardware and proposes official packages through
+`pacman -Syu --needed`. Privileged steps require confirmation. See [HARDWARE.md](HARDWARE.md)
+for driver handling. The compositor and its pinned stack build into `~/.local/opt/lilith`.
+
+The installer keeps installed Mugen packages. On a new build it verifies the Git pin and the
+upstream PKGBUILD hash, shows a temporary recipe diff, then uses makepkg and proposes
+`pacman -U`. The recipe omits Hyprland, its screen-sharing portal, the extra still wallpaper
+daemon, the Hyprland config data and writer (`mugen-shell-sync`) and the upstream login wrapper,
+and marks the result `pkgrel=1.1`. It retains the lock PAM file, user units, audio plugin, CLI and
+palette templates. Review the filter again when updating `upstream.env`. Machines that still have
+Hyprland: `docs/LILITH.md` → "Removing Hyprland".
+
+A full install deploys other dotfiles separately, activates the shell as described above, installs
+native tools, seeds missing templates and enables the shell, event notification timer and display
+unit for later use. `hypridle.conf` is seeded from `config/hypridle/`. Personal wallpapers
+belong in `~/.local/share/mugen-shell/wallpapers/`. The optional cursor setup is in
+`scripts/cursor-theme.sh`. Seed overrides in `local/` follow the repo's relative paths.
 
 | Option | Effect |
 |---|---|
-| `--dry-run` | print every step and command; change nothing |
-| `--dotfiles-only` | only deploy configuration (no packages, drivers, services) |
-| `--no-drivers` | never touch GPU drivers or microcode |
-| `--no-aur` | skip AUR packages (listed as pending) |
-| `--with apps,gaming,shell-extras,files,input-method,dev` or `--with all` | optional package groups (`packages/packages.tsv`) |
-| `-c NAME` | deploy only one component (repeatable; `make components`) |
-| `--yes` | answer routine prompts; privileged prompts still ask |
+| `--dry-run` | Preview steps |
+| `--dotfiles-only` | Ordinary per-file deploy, without packages, activation, settings migration or service changes |
+| `--no-drivers` | Skip GPU drivers and microcode |
+| `--no-aur` | List pending AUR packages |
+| `--with apps,gaming,shell-extras,files,input-method,dev` or `--with all` | Select optional groups in `packages/packages.tsv` |
+| `-c NAME` | Limit the per-file deploy to selected components and skip release activation |
+| `--yes` | Accept routine prompts, including activation on a full install |
 
-## Private and per-machine values
+## Other updates and removal
 
-Nothing personal ships in the repo. After installing:
+Use `./deploy.sh --diff -c NAME` and `./deploy.sh --apply --no-reload -c NAME` for individual
+components. `./rollback.sh --list` lists their backups. Native binaries have separate
+`make native-install APPLY=1` and `make native-rollback APPLY=1` targets. These can restart
+a running display unit.
 
-- Weather location, bar layout and other preferences: the shell's Settings panel
-  (stored in `~/.config/mugen-shell/settings.json`, never overwritten by deploy).
-- AI backend keys: `~/.config/mugen-ai/.env` (template: `/usr/share/mugen-ai/.env.example`).
-- Wallpapers: put images/videos in `~/.local/share/mugen-shell/wallpapers/`.
-- Monitors / GPU environment: edit `~/.config/hypr/configs/local.lua` (generated once).
-- To keep your own versions of seed/generated files in your clone, place them under `local/`
-  with the repo path (e.g. `local/config/hypr/configs/local.lua`); `local/` is gitignored.
-- Cursor: `user-overrides.lua` applies the `hand-of-evil` cursor theme only if it is installed;
-  otherwise your default cursor stays. Install any cursor theme you own and change the name there.
-
-## Update
-
-```bash
-git pull
-./deploy.sh --diff        # review
-./deploy.sh --apply
-```
-
-To move to a newer upstream Mugen Shell: update `MUGEN_UPSTREAM_COMMIT`, merge upstream `shell/`
-changes into `config/quickshell/mugen-shell` (see `UPSTREAM.md`), rebuild the packages
-(`makepkg` in the upstream checkout's `arch/mugen-shell`), validate, deploy.
-
-Native components rebuild separately: `make native` (fmt, clippy, tests, release build), then
-`make native-install APPLY=1` (keeps the previous binary as `~/.local/bin/mugen-display.prev`;
-`make native-rollback APPLY=1` puts it back).
-
-### Back to hyprshade
-
-```bash
-systemctl --user disable --now mugen-display.service   # the screen returns to identity
-systemctl --user enable --now hyprshade.timer
-hyprshade auto
-```
-
-`hyprshade` must be installed (`./install.sh --with legacy`); its files stay deployed.
-
-## Uninstall
-
-```bash
-./uninstall.sh            # preview: files still identical to what was deployed
-./uninstall.sh --apply    # remove them (backed up); edited files are kept
-./rollback.sh --list      # the first deploy's backup holds your pre-install files
-```
-
-Packages are not removed; remove them with `pacman -Rns` if you want.
+To remove the shell release, use its dedicated restore command first. Preview unrelated managed
+file removal with `./uninstall.sh` and use `./uninstall.sh --apply` only after reviewing the list.
+Edited files and packages are retained. See [DEPLOYMENT.md](DEPLOYMENT.md) for per-file backups.

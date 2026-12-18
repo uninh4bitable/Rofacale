@@ -11,7 +11,6 @@
 #   batteries    one power_supply name per line whose type is Battery
 #   chassis      /sys/class/dmi/id/chassis_type number
 #   virt         output of `systemd-detect-virt` ("none" on bare metal)
-#   monitors     `hyprctl monitors all -j` JSON
 #   nvidia_version  /sys/module/nvidia/version
 
 _hw_fx() { [[ -n "${DF_HW_FIXTURE:-}" ]]; }
@@ -52,10 +51,6 @@ hw_batteries() {
 hw_chassis() { if _hw_fx; then _hw_read chassis; else cat /sys/class/dmi/id/chassis_type 2> /dev/null || true; fi; }
 hw_nvidia_loaded_version() {
   if _hw_fx; then _hw_read nvidia_version; else cat /sys/module/nvidia/version 2> /dev/null || true; fi
-}
-hw_monitors_json() {
-  if _hw_fx; then _hw_read monitors; return; fi
-  [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl > /dev/null && hyprctl monitors all -j 2> /dev/null || true
 }
 
 # GPUs as "vendor device_id" lines (vendor: intel|amd|nvidia|virtual|other), display classes only.

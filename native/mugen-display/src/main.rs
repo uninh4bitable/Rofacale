@@ -1,4 +1,4 @@
-//! Mugen Display Engine: Night Light and colour profiles for Mugen Shell on Hyprland.
+//! Mugen Display Engine: Night Light and colour profiles for Mugen Shell on Lilith.
 //!
 //! `mugen-display` (or `mugen-display daemon`) runs the engine; every other subcommand talks to
 //! the running engine over its socket, the same way the shell does.
@@ -7,7 +7,6 @@ mod color;
 mod config;
 mod daemon;
 mod engine;
-mod hypr;
 mod schedule;
 mod wayland;
 
@@ -23,7 +22,7 @@ const USAGE: &str = "usage: mugen-display [daemon]
        mugen-display set '<json patch>'    e.g. '{\"nightLight\":{\"mode\":\"auto\"}}'
        mugen-display defaults
        mugen-display reset                 neutral output now (emergency)
-       mugen-display retry                 re-claim the CTM after another client let go";
+       mugen-display retry                 re-claim gamma control after another client let go";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -63,14 +62,9 @@ fn main() -> ExitCode {
             }
         }
         Err(e) if cmd == "reset" => {
-            // No engine: the compositor already shows identity (the CTM dies with its client).
-            // Only a shader we left behind could remain.
-            eprintln!("mugen-display: engine not reachable ({e}); clearing any leftover shader");
-            if clear_leftover_shader() {
-                ExitCode::SUCCESS
-            } else {
-                ExitCode::FAILURE
-            }
+            // No engine: the compositor already shows identity (gamma dies with its client).
+            eprintln!("mugen-display: engine not reachable ({e}); the output is already neutral");
+            ExitCode::SUCCESS
         }
         Err(e) => {
             eprintln!("mugen-display: {e}");
@@ -127,18 +121,4 @@ fn send(request: &serde_json::Value) -> Result<String, String> {
     let mut reply = String::new();
     reader.read_line(&mut reply).map_err(|e| e.to_string())?;
     Ok(reply.trim_end().to_owned())
-}
-
-fn clear_leftover_shader() -> bool {
-    let Ok(paths) = daemon::Paths::from_env() else {
-        return false;
-    };
-    let Some(h) = hypr::Hyprland::discover(&paths.xdg_runtime) else {
-        return true;
-    };
-    match h.owner(&paths.runtime) {
-        Ok(hypr::ShaderOwner::Ours(_)) => h.set_screen_shader(None).is_ok(),
-        Ok(_) => true,
-        Err(_) => false,
-    }
 }

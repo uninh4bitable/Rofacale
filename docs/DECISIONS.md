@@ -194,3 +194,130 @@ passes through itself. A solver model of random bursts went from 46 to 3 in 3000
 with an overlap. The 3 left are a window that stopped while still overlapping its neighbour
 and was then shoved into by a third: catching them would mean pushing windows at rest, which
 could move the new window, so they stay.
+
+### D24 — Native fullscreen follows focus on the canvas (2026-12-13)
+Patch 0034 changes the stacking part of D19. A background fullscreen scene is disabled
+so it cannot take input through gaps between windows. The client stays mapped and fullscreen.
+Directional searches use its saved canvas box, already translated by `canvas_translate`.
+Bookmarks still store camera coordinates. When crossing fullscreen on the selected output,
+the first window in focus order containing the destination centre gets focus. Empty space
+releases the game. The shell uses `fullscreen_presented` for the bar and wallpaper.
+
+### D25 — X11 picking follows the window under the pointer (2026-12-13)
+Patch 0035 completes D21 for rootless Xwayland. Xwayland adds the surface-local point to the
+window's X origin, clamps it to the X screen and picks the X window there by X stacking.
+Origins stay where they were last configured, so a window drawn elsewhere could take the click.
+When a managed X window gets the pointer by crossing or refresh, Lilith keeps its root point on
+the X screen. X windows overlapping it in X move to their canvas offset from it, and it is
+raised. Under a fullscreen window they leave the X screen instead. Fullscreen origins,
+override-redirect windows and keyboard focus are untouched. Motion moves a window only when its
+point leaves the screen. Check: `scripts/lilith/test-pointer-routing.sh`.
+
+### D26 — One X geometry rule for menus, drags and edge fits (2026-12-14)
+Patch 0036 closes the three gaps D25 left in the same mechanism. A managed X window moves with
+its override-redirect windows, which its client placed at offsets from it and Lilith draws at
+those offsets, so another app's menu or tooltip no longer covers the point. While a held button
+keeps the pointer on an X window, the X windows at its root point and the one drawn under the
+cursor take their canvas offset from it, and that one is raised: an XDND source finds the
+window drawn there. A window is moved only as far as the clamp puts the point. Xwayland reads
+input before the X requests sent with it, and any other move left the point displaced until the
+next motion. A click in the same input batch as the motion that moves a window is still read
+with the old origin. Pinned to the screen edge, a window then moves by each motion step until it
+fits. Check: T12–T14 of `scripts/lilith/test-pointer-routing.sh`.
+
+### D27 — The cursor theme is completed, not the compositor patched (2026-12-14)
+`hand-of-evil` lacks CSS and legacy names (`default`, `help`, `move`, `nwse-resize` …).
+libXcursor and Chromium then take the name from the theme called `default`, which inherits
+Adwaita, and wlroots shows no cursor for those cursor-shape names. `scripts/cursor-theme.sh`
+links each missing name to the theme's own equivalent and points the user's `default` theme at
+it, and sets the gsettings cursor that GTK 3 reads on Wayland. The Lilith session exports
+`XCURSOR_THEME`/`XCURSOR_SIZE` only when the theme is installed, as the Hyprland overrides do.
+The theme itself is not shipped. Lilith's cursor manager, hardware cursors and the rule that
+only the client with pointer focus sets the cursor are unchanged.
+
+### D28 — Equibop stays outside the canvas (2026-12-14)
+Patch 0037 reparents the original window and its menus above fullscreen. A separate list
+keeps the canvas focus order, geometry and collision set intact. The same glide solver
+integrates one body in output pixels. XWayland uses its own root hit test even for hidden
+scene nodes, so the window moves off the X screen on hide. A transient ConfigureNotify
+observer prevents entering it at its old X origin. An explicit X game grab is never revoked.
+Six temporary palette cuts track the border during toggles. They own no input or texture.
+
+### D29 — Temporary slices for window transitions (2026-12-14)
+Patch 0038 uses the existing CloseAnim lifecycle in Lilith. Eighteen asymmetric bands
+sample the same client texture with distinct source boxes, offsets, height and opacity.
+The first sampled frame lets a terminal replace its initial clear buffer. A close can keep
+the opening bands after dropping the client and frame listener. The scene owns all buffer
+references and releases them on subtree destruction. Unsupported buffers or more than
+256 nodes fall back to the live window. No new renderer, FFI, timer or texture cache is needed.
+On unmap, the next client regains keyboard focus without covering the disappearing fragments.
+The pointer returns after the last fragment, including when Game Mode cancels the effect.
+
+### D30 — Two-axis window fragmentation (2026-12-14)
+Patch 0039 partitions the existing 18 rows into 60 uneven regions. Adjacent rows share
+some boundaries to form tall columns. Time-based transforms drive each region, including
+its border and subsurfaces. Small repeated samples use the same client texture. Their UVs
+stay fixed. Clipped, premultiplied masks use the current accent and lighter variants.
+Mandatory nodes count against the 256-node limit first. Optional repeats and masks use
+the remaining slots. All nodes share the original scene subtree lifetime and input shield.
+Game Mode uses the existing early exit and cancellation path. The renderer and Equibop
+transition stay unchanged.
+
+### D31 — Native Spawn Region (2026-12-14)
+
+0040 reuses CurSpawnRegion and the dynamic palette. Opted-in key actions hold their
+static Arg until Super release or the end of a drag. Each request uses a wlroots
+activation token with its existing expiry and matches the new principal surface by
+launch session or forwarded token. A pending rectangle cannot capture the next
+unrelated map. The optional outline lives outside the input layers below the lock.
+
+### D32 — Flat, multidirectional Cyberpsychosis (2026-12-14)
+
+0041 removes the centre fold and per-piece scaling of the main content. Each scene
+buffer stores its original display-space crop. A time-based pose controls displacement,
+local UV distortion and edge erasure. Only the camera changes overall magnification.
+The existing temporary tree owns every node and retains client buffers until teardown.
+The original input shield, current accent, Game Mode cancellation and frame path still
+apply. This is internal Lilith C code, with no new renderer or runtime component.
+
+### D33 — Cursor theme: Skyrim by ru5tyshark, 24 px (2026-12-14)
+Replaces hand-of-evil (D27) everywhere the name was set: Lilith session, Hyprland overrides,
+GTK 3/4, gsettings, the user's `default` theme and `environment.d`. The theme has 24, 32, 48
+and 64 px; 24 is the small size asked for and an exact match, so no scaling. Its archive links
+17 names to the author's home; `scripts/cursor-theme.sh` now makes those relative. The old theme
+stays installed, so going back is a rename in those places.
+
+### D34 — LitMugen is the only session; Hyprland removed (2026-12-14)
+Lilith + Mugen Shell runs everything the Hyprland session did (D15–D17, D27–D32), so keeping
+Hyprland only cost an extra code path in every script, a second Night Light backend and a
+package set that pulls in a compositor nobody starts. Removed from the repo: `config/hypr`, the
+Hyprland reload type, `gen-hypr-local.sh`, the hyprshade units, `lib/Hypr.qml` and every
+Hyprland branch; `mugen-display` keeps only wlr-gamma-control (saturation, contrast and gamma
+stay in the preview: Lilith has no colour-matrix protocol, and adding one would touch the
+presentation path, which is frozen). No compatibility layer. The upstream `mugen-shell`
+package is rebuilt without its Hyprland dependency, config data, `mugen-shell-sync` and
+session (`pkgrel=1.1`), keeping the lock's PAM file and units. hypridle and hyprpolkitagent
+stay: they speak ext-idle-notify and polkit and work under any compositor; hypridle keeps its
+own `~/.config/hypr/hypridle.conf`. The machine-level removal is
+`scripts/lilith/purge-hyprland.sh` (dry run by default, backups outside active paths, refuses
+if the cascade reaches a package the session links or execs: `xorg-xwayland`, `seatd`,
+`xcb-util-errors`, `wayland-protocols`). Attributions and history are kept.
+
+### D35 — One theme engine; manual themes in settings.json (2026-12-15)
+
+The theme choice (Automatic, Crimson Red, Rofacale) is one key, `appearance.theme`, in the
+existing `settings.json`, and `Colors.qml` derives the single effective palette from it and the
+wallpaper facts. Every shell process reads the file through its own `Colors` (inotify watch, no
+polling), so no IPC, daemon or second store is needed. A named theme makes `change-wallpaper.sh`
+skip matugen and the red detection; Automatic regenerates once on return
+(`--refresh-palette`). Crimson Red is the pre-2026-12-15 red theme restored from the first deploy
+backup of that day; Rofacale is the Black Crimson set made the same day, and Automatic keeps it
+for red wallpapers. kitty stays a static config with the Crimson Red colours plus one
+generated include for themes that bring their own kitty set.
+Fixed hue themes are catalog presets (hue, chroma, lift) fed to the same `rasterTone` ramp the
+wallpaper drives, not a second generator.
+Paper (2026-12-17) are fixed sets like Rofacale plus one role, `ink`, for the wallpaper: the
+same ASCII rendering, glyphs printed in the ink on bare paper. Inverting the luminance and keeping
+the faint cell ground (the first attempt) left flat tinted blocks; a duotone/dither print (the
+second) lost the raster look, so both were dropped. The light polarity rides on
+`Colors.lightTheme`, not on the removed Dark Mode setting.

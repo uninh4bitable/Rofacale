@@ -4,7 +4,8 @@
 `config/quickshell/mugen-shell/` is derived from https://github.com/tmy7533018/mugen-shell
 (commit pinned in `upstream.env`), including its icons, branding images and shaders, with local
 modifications (`docs/UPSTREAM.md`). `home/.zshrc` sources the upstream zsh snippet at runtime
-(not copied). Built packages (`mugen-shell`, `mugen-ai`, `mugen-audio`) come from upstream source.
+(not copied). `config/hypridle/hypridle.conf` is upstream's `system/hypr/hypridle.conf`, unchanged.
+Built packages (`mugen-shell`, `mugen-ai`, `mugen-audio`) come from upstream source.
 
 ```
 MIT License
@@ -80,6 +81,7 @@ permission notice.
 
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
-- `hand-of-evil` cursor theme: license unknown; `user-overrides.lua` only uses it if you installed it.
+- `Skyrim-by-ru5tyshark-cursors` cursor theme (by ru5tyshark; replaced hand-of-evil): license unknown; `user-overrides.lua` and the Lilith session only use
+  it if you installed it (`scripts/cursor-theme.sh` installs it from your own archive).
 - Fonts other than Metropolis (M PLUS 2, JetBrains Mono Nerd, GoogleSansCode Nerd, Noto Emoji)
   are installed from Arch/AUR packages under their own licenses.

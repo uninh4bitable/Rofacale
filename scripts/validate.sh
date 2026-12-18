@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Static validation of the repo. Read-only for the installed system: Hyprland is
-# verified against a throw-away config tree. Usage: scripts/validate.sh [--fast]
-#   --fast  skip qmllint, shader recompilation and Hyprland verification
+# Static validation of the repo. Read-only for the installed system.
+# Usage: scripts/validate.sh [--fast]
+#   --fast  skip qmllint, shader recompilation and the native build
 set -uo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$REPO/lib/dotfiles.sh"
@@ -17,7 +17,12 @@ TMP=$(mktemp -d); trap 'rm -rf -- "$TMP"' EXIT
 
 # Files that would be published: tracked + untracked-but-not-ignored.
 if git rev-parse --git-dir > /dev/null 2>&1; then
-  mapfile -d '' FILES < <(git ls-files -z -co --exclude-standard)
+  # git ls-files also lists tracked files removed from this working tree.
+  # Keep broken links visible to validation while skipping absent sources.
+  FILES=()
+  while IFS= read -r -d '' f; do
+    [[ -e "$f" || -L "$f" ]] && FILES+=("$f")
+  done < <(git ls-files -z -co --exclude-standard)
 else
   mapfile -d '' FILES < <(find . -type f -not -path './.git/*' -not -path './local/*' -not -path './graphify-out/*' -printf '%P\0')
 fi
@@ -147,26 +152,16 @@ if ((!FAST)); then
     ((bad)) && fail shaders "$bad shader(s)" || pass shaders "$n .frag compile and match their .qsb"
   else skip shaders "qsb missing (qt6-shadertools)"; fi
 
-  if command -v Hyprland > /dev/null && [[ -d /usr/share/mugen-shell/hypr ]]; then
-    cfg="$TMP/xdg"; mkdir -p "$cfg"
-    cp -r /usr/share/mugen-shell/hypr "$cfg/hypr"
-    cp config/hypr/configs/*.lua "$cfg/hypr/configs/"; cp config/hypr/hyprshade.toml "$cfg/hypr/"
-    for variant in generated local; do
-      if [[ "$variant" == local ]]; then [[ -f local/config/hypr/configs/local.lua ]] || continue; cp local/config/hypr/configs/local.lua "$cfg/hypr/configs/local.lua"
-      else DF_HW_FIXTURE="$REPO/tests/fixtures/hw/desktop-nvidia" bash scripts/hw/gen-hypr-local.sh > "$cfg/hypr/configs/local.lua"; fi
-      if out=$(XDG_CONFIG_HOME="$cfg" timeout 30 Hyprland --verify-config -c "$cfg/hypr/hyprland.lua" 2>&1) && grep -q 'config ok' <<< "$out"; then
-        pass hyprland "verify-config ok (package base + repo overrides + $variant local.lua)"
-      else fail hyprland "verify-config failed ($variant local.lua)"; grep -iE 'error|fail' <<< "$out" | head -10 | sed 's/^/  /'; fi
-    done
-  else skip hyprland "Hyprland or the mugen-shell package base not available"; fi
-
   if command -v cargo > /dev/null; then
     if out=$(scripts/native.sh check 2>&1); then pass native "cargo fmt, clippy -D warnings, tests ($(grep -o '[0-9]* passed' <<< "$out" | awk '{n+=$1} END{print n+0}') passed)"
     else fail native "scripts/native.sh check"; grep -E '^(error|warning)|FAILED|panicked|Diff in' <<< "$out" | head -10 | sed 's/^/  /'; fi
   else skip native "cargo not installed (rust)"; fi
 
   if command -v systemd-analyze > /dev/null; then
-    if out=$(systemd-analyze --user verify config/systemd/user/*.service config/systemd/user/*.timer 2>&1); then pass systemd "units verify"
+    units=()
+    for u in config/systemd/user/*.service config/systemd/user/*.timer; do [[ -e "$u" ]] && units+=("$u"); done
+    if ((${#units[@]} == 0)); then skip systemd "no units"
+    elif out=$(systemd-analyze --user verify "${units[@]}" 2>&1); then pass systemd "${#units[@]} units verify"
     else warn systemd "$(head -3 <<< "$out" | tr '\n' ' ')"; fi
   fi
 fi

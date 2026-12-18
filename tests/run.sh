@@ -21,7 +21,8 @@ skip() { SKIPPED=$((SKIPPED + 1)); printf '  \e[2mskip %s\e[0m\n' "$*"; }
 fresh() {
   local d="$BASE/$1"
   rm -rf -- "$d"; mkdir -p "$d/home"
-  (cd "$SRC" && tar --exclude=./.git --exclude=./graphify-out --exclude=./local --exclude=./tests/.tmp -cf - .) | (mkdir -p "$d/repo" && tar -C "$d/repo" -xf -)
+  # build/ and native/target are gigabytes of ignored output; per-case copies would fill /tmp.
+  (cd "$SRC" && tar --exclude=./.git --exclude=./graphify-out --exclude=./local --exclude=./tests/.tmp --exclude=./build --exclude=./native/target -cf - .) | (mkdir -p "$d/repo" && tar -C "$d/repo" -xf -)
   R="$d/repo" H="$d/home"
   cat "$R/tests/fixtures/deploy/manifest.extra.tsv" >> "$R/manifest.tsv"
 }
@@ -41,11 +42,10 @@ if test_case "01 initial install (simulated, --dotfiles-only)"; then
   check "installer exits 0" grep -q 'summary' <<< "$out"
   check "deployed dotfiles reported" grep -q 'done:    deployed dotfiles' <<< "$out"
   check "shell entrypoint installed" test -f "$(CFG quickshell/mugen-shell/shell.qml)"
-  check "exec bit kept (blur.sh 755)" test -x "$(CFG quickshell/mugen-shell/scripts/blur.sh)"
-  check "non-exec script kept 644 (game-mode.sh)" test ! -x "$(CFG quickshell/mugen-shell/scripts/game-mode.sh)"
+  check "exec bit kept (dpms.sh 755)" test -x "$(CFG quickshell/mugen-shell/scripts/dpms.sh)"
+  check "non-exec QML kept 644 (shell.qml)" test ! -x "$(CFG quickshell/mugen-shell/shell.qml)"
   check "non-exec file stays 644" test ! -x "$(CFG kitty/kitty.conf)"
-  check "local.lua generated from detection" grep -q 'gpu_topology=hybrid-intel-nvidia' "$(CFG hypr/configs/local.lua)"
-  check "generated local.lua is valid Lua" luac -p "$(CFG hypr/configs/local.lua)"
+  check "generated file written from detection" grep -q 'gpu_topology=hybrid-intel-nvidia' "$(CFG 'gen test/local.conf')"
   check "seed settings.json created" test -f "$(CFG mugen-shell/settings.json)"
   check ".zshrc installed in HOME" test -f "$H/.zshrc"
   check "state file written" test -s "$H/.local/state/dotfiles/state.tsv"
@@ -92,9 +92,9 @@ fi
 # 5 --------------------------------------------------------------------------
 if test_case "05 conflict detection"; then
   fresh t5; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  t=$(CFG hypr/configs/user-overrides.lua)
-  echo "-- repo edit" >> "$R/config/hypr/configs/user-overrides.lua"
-  echo "-- live edit" >> "$t"
+  t=$(CFG alpha/app.conf)
+  echo "# repo edit" >> "$R/tests/fixtures/deploy/app.conf"
+  echo "# live edit" >> "$t"
   check "CONFLICT reported" bash -c "[[ '$(st)' == *CONFLICT=1* ]]"
   sb "$R/deploy.sh" --dry-run > /dev/null 2>&1; rc=$?
   check "dry-run exits 2 on conflict" test "$rc" -eq 2
@@ -117,16 +117,16 @@ fi
 if test_case "06 private/machine-owned files are preserved"; then
   fresh t6; sb "$R/deploy.sh" --apply > /dev/null 2>&1
   s=$(CFG mugen-shell/settings.json)
-  python3 -I -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['weather']['location']='Somewhere'; json.dump(d,open(p,'w'))" "$s"
+  python3 -I -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['display']['monitor']='Somewhere'; json.dump(d,open(p,'w'))" "$s"
   echo '{"x":1}' > "$R/config/mugen-shell/settings.json"
   sb "$R/deploy.sh" --apply --force > /dev/null 2>&1
   check "seed never overwritten (even with --force)" grep -q Somewhere "$s"
   out=$(sb "$R/sync.sh" --apply 2>&1)
   check "sync marks it MACHINE_OWNED" grep -q MACHINE_OWNED <<< "$out"
   check "private value never imported" bash -c "! grep -q Somewhere '$R/config/mugen-shell/settings.json'"
-  echo "local.lua edited" >> "$(CFG hypr/configs/local.lua)"
+  echo "generated file edited" >> "$(CFG 'gen test/local.conf')"
   sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  check "generated local.lua kept after edits" grep -q 'local.lua edited' "$(CFG hypr/configs/local.lua)"
+  check "generated file kept after edits" grep -q 'generated file edited' "$(CFG 'gen test/local.conf')"
   # Secrets typed into an installed file are not imported.
   q=$(CFG quickshell/mugen-shell/lib/Paths.qml)
   printf '// key: sk-ant-%s\n' "abcdefghijklmnopqrstuvwxyz012345" >> "$q"
@@ -248,7 +248,6 @@ fi
 if test_case "13 hardware profiles (fixtures: logic only, not real hardware)"; then
   fresh t13
   hwrun() { DF_HW_FIXTURE="$R/tests/fixtures/hw/$1" bash -c "source '$R/lib/hw.sh'; r=\$(hw_report); echo \"\$r\"; hw_driver_packages \"\$r\""; }
-  gen() { env -i PATH="$PATH" HOME="$H" DF_HW_FIXTURE="$R/tests/fixtures/hw/$1" bash "$R/scripts/hw/gen-hypr-local.sh"; }
   check "hybrid Intel+NVIDIA with working driver: keep" grep -q 'nvidia_action=keep' <<< "$(hwrun laptop-intel-nvidia)"
   check "...no NVIDIA package proposed" bash -c "! grep -q '^nvidia' <<< '$(hwrun laptop-intel-nvidia | sed -n '/^mesa/,$p')'"
   check "RTX 30 on stock kernel: nvidia-open" grep -q 'nvidia_module_pkg=nvidia-open$' <<< "$(hwrun desktop-nvidia)"
@@ -258,11 +257,6 @@ if test_case "13 hardware profiles (fixtures: logic only, not real hardware)"; t
   check "Intel LTS laptop: intel-media-driver" grep -q intel-media-driver <<< "$(hwrun laptop-intel)"
   check "VM: form_factor=virtual, no microcode" bash -c "grep -q form_factor=virtual <<< '$(hwrun vm-virtio)' && ! grep -q ucode <<< '$(hwrun vm-virtio)'"
   check "desktop: no laptop form factor" grep -q form_factor=desktop <<< "$(hwrun desktop-nvidia)"
-  for fx in "$R"/tests/fixtures/hw/*; do gen "${fx##*/}" > "$BASE/g.lua"; luac -p "$BASE/g.lua" > /dev/null 2>&1 || no "generated Lua invalid for ${fx##*/}"; done; ok "generated local.lua parses for every fixture"
-  check "NVIDIA-only: env active" grep -q '^hl.env("GBM_BACKEND"' <<< "$(gen desktop-nvidia)"
-  check "hybrid: NVIDIA env only commented" bash -c "! grep -q '^hl.env(\"GBM_BACKEND\"' <<< '$(gen laptop-intel-nvidia)' && grep -q '^-- hl.env(\"GBM_BACKEND\"' <<< '$(gen laptop-intel-nvidia)'"
-  check "multi-monitor: best refresh per monitor" bash -c "grep -q '2560x1440@164.96' <<< '$(gen desktop-nvidia)' && grep -q 'HDMI-A-1' <<< '$(gen desktop-nvidia)'"
-  check "no monitor info: generic preferred rule, no forced 1080p144" bash -c "grep -q 'mode = \"preferred\"' <<< '$(gen desktop-amd)' && ! grep -q 144 <<< '$(gen desktop-amd)'"
 fi
 
 # 14 -------------------------------------------------------------------------
@@ -273,8 +267,8 @@ if test_case "14 missing optional tools"; then
     p=$(command -v "$c" 2> /dev/null) && ln -sf "$p" "$BASE/minbin/$c"
   done
   SB_PATH="$BASE/minbin" sb "$R/deploy.sh" --apply > "$BASE/m.out" 2>&1; rc=$?
-  check "deploy works without git/jq/hyprctl/qsb/python" test "$rc" -eq 0
-  check "local.lua falls back to generic monitor rule without jq" grep -q 'mode = "preferred"' "$(CFG hypr/configs/local.lua)"
+  check "deploy works without git/jq/qsb/python" test "$rc" -eq 0
+  check "generated file written without optional tools" test -s "$(CFG 'gen test/local.conf')"
   out=$(sb "$R/install.sh" --dry-run --dotfiles-only --with apps,gaming < /dev/null 2>&1)
   check "installer dry-run with optional groups succeeds" grep -q summary <<< "$out"
   check "dry-run wrote no state" test ! -e "$H/.local/state/dotfiles/install.log"
@@ -288,7 +282,7 @@ if test_case "15 incremental graph update"; then
     (cd "$R" && git init -q && git add -A > /dev/null 2>&1 && graphify update . > "$BASE/g1" 2>&1)
     check "initial graph built" test -s "$R/graphify-out/graph.json"
     n1=$(jq '.nodes | length' "$R/graphify-out/graph.json")
-    printf '\nnew_test_function_xyz() { :; }\n' >> "$R/scripts/hw/gen-hypr-local.sh"
+    printf '\nnew_test_function_xyz() { :; }\n' >> "$R/lib/hw.sh"
     (cd "$R" && graphify update . > "$BASE/g2" 2>&1)
     check "incremental: only the changed file is re-extracted" grep -qE 'Incremental: re-extracting 1 of' "$BASE/g2"
     check "new symbol indexed" bash -c "jq -e '.nodes[] | select(.label | test(\"new_test_function_xyz\"))' '$R/graphify-out/graph.json' > /dev/null"
@@ -309,7 +303,7 @@ if test_case "16 uninstall"; then
   check "unchanged deployed files removed" test ! -e "$(CFG cava/config)"
   check "edited file kept" grep -q mine "$(CFG kitty/kitty.conf)"
   check "unrelated file kept" test -e "$(CFG kitty/other.conf)"
-  check "seed + generated kept" bash -c "test -f '$(CFG mugen-shell/settings.json)' && test -f '$(CFG hypr/configs/local.lua)'"
+  check "seed + generated kept" bash -c "test -f '$(CFG mugen-shell/settings.json)' && test -f '$(CFG 'gen test/local.conf')'"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1
   check "uninstall undone by rollback" test -f "$(CFG cava/config)"
 fi

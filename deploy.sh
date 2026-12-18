@@ -8,6 +8,9 @@ usage() {
   cat << 'EOF'
 Usage: deploy.sh [--dry-run | --apply] [options]
 
+  --activate-lilith    stage a clean shell, migrate settings and disable the AI server
+  --restore-lilith ID  undo that activation, including user unit links
+                       (both accept --apply or --dry-run only)
   --dry-run            show the plan only (default)
   --apply              write the planned changes (backup first)
   -c, --component NAME limit to a component (repeatable; see `make components`)
@@ -15,7 +18,7 @@ Usage: deploy.sh [--dry-run | --apply] [options]
   --force              also overwrite CONFLICT / LIVE_DELETED files (backup first)
   --prune              remove installed files that were deleted from the repo
                        (only when unchanged since the last deploy; backup first)
-  --no-reload          do not reload Hyprland / systemd / Quickshell after applying
+  --no-reload          do not reload systemd / Quickshell after applying
   --adopt              record the installed files as the sync base (state only, no file
                        is written): first run on a machine whose files predate this repo,
                        so repo edits show as UPDATE instead of CONFLICT. Needs --apply.
@@ -28,8 +31,13 @@ EOF
 
 APPLY=0 DIFF=0 FORCE=0 PRUNE=0 RELOAD=1 VERBOSE=0 ADOPT=0
 COMPONENTS=()
+LILITH_MODE='' LILITH_ID=''
 while (($#)); do
   case "$1" in
+    --activate-lilith) [[ -z "$LILITH_MODE" ]] || df_die "choose one operation"; LILITH_MODE=activate ;;
+    --restore-lilith)
+      [[ -z "$LILITH_MODE" && -n "${2:-}" ]] || df_die "use --restore-lilith ID"
+      LILITH_MODE=restore; LILITH_ID=$2; shift ;;
     --dry-run) APPLY=0 ;;
     --apply) APPLY=1 ;;
     -c | --component) [[ $# -ge 2 ]] || df_die "$1 needs a value"; COMPONENTS+=("$2"); shift ;;
@@ -45,6 +53,13 @@ while (($#)); do
   esac
   shift
 done
+
+if [[ -n "$LILITH_MODE" ]]; then
+  (( !DIFF && !FORCE && !PRUNE && RELOAD && !VERBOSE && !ADOPT && !${#COMPONENTS[@]} )) ||
+    df_die "Lilith activation and restore accept --apply or --dry-run only"
+  source "$DF_REPO/lib/lilith-activation.sh"
+  exit 0
+fi
 
 df_manifest_load "${COMPONENTS[@]}"
 df_state_load
@@ -229,19 +244,9 @@ fi
 
 # ---------------------------------------------------------------- reload
 live_session=0
-[[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -z "${DOTFILES_TEST:-}" ]] && live_session=1
+[[ -n "${LILITH_SOCKET:-}" && -z "${DOTFILES_TEST:-}" ]] && live_session=1
 for kind in "${!RELOADS[@]}"; do
   case "$kind" in
-    hyprland)
-      if ((RELOAD && live_session)) && command -v hyprctl > /dev/null; then
-        if Hyprland --verify-config -c "$DF_CONFIG/hypr/hyprland.lua" > /dev/null 2>&1; then
-          hyprctl reload > /dev/null && df_info "Hyprland reloaded"
-        else
-          df_err "Hyprland config does not verify; NOT reloaded. Check: Hyprland --verify-config -c $(df_pretty "$DF_CONFIG/hypr/hyprland.lua")"
-        fi
-      else
-        df_say "reload: Hyprland -> hyprctl reload"
-      fi ;;
     quickshell)
       # Quickshell hot-reloads on the first write it sees, so a deploy of several files can load a
       # half-written tree (a panel using a property its new component has not received yet). One

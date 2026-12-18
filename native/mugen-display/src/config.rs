@@ -7,14 +7,12 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::color::{self, MAX_K, MIN_K, NEUTRAL_K};
+use crate::color::{self, MIN_K, NEUTRAL_K};
 use crate::schedule::{self, Schedule};
 
 pub const VERSION: u32 = 1;
 /// 100 % intensity: warm amber with a trace of blue left.
 pub const FULL_NIGHT_K: f64 = MIN_K;
-/// The warmth hyprshade's blue-light-filter gave (2600 K on its own curve ≈ 2500 K on ours).
-const HYPRSHADE_EQUIVALENT_K: f64 = 2500.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -300,11 +298,6 @@ fn merge(base: &mut serde_json::Value, patch: &serde_json::Value) {
     }
 }
 
-pub fn intensity_for_kelvin(kelvin: f64) -> f64 {
-    let (lo, hi) = (color::mired(NEUTRAL_K), color::mired(FULL_NIGHT_K));
-    ((color::mired(kelvin.clamp(MIN_K, MAX_K)) - lo) / (hi - lo)).clamp(0.0, 1.0)
-}
-
 pub fn config_home() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -318,7 +311,7 @@ pub fn settings_path() -> Option<PathBuf> {
 
 pub enum Loaded {
     Existing(Settings),
-    /// No file yet: defaults, carrying over a hyprshade schedule when there was one.
+    /// No file yet (or an unreadable one): defaults.
     Fresh(Settings),
 }
 
@@ -341,57 +334,8 @@ pub fn load(path: &Path) -> Loaded {
                 Loaded::Fresh(Settings::default())
             }
         },
-        Err(_) => Loaded::Fresh(migrate_hyprshade().unwrap_or_default()),
+        Err(_) => Loaded::Fresh(Settings::default()),
     }
-}
-
-/// hyprshade.toml's blue-light-filter entry, if any: its hours and an equivalent warmth.
-pub fn migrate_hyprshade() -> Option<Settings> {
-    let text = std::fs::read_to_string(config_home()?.join("hypr").join("hyprshade.toml")).ok()?;
-    let (start, end) = parse_hyprshade(&text)?;
-    let mut s = Settings::default();
-    s.night_light.mode = NightMode::Auto;
-    s.night_light.start = schedule::format_hhmm(start);
-    s.night_light.end = schedule::format_hhmm(end);
-    s.night_light.intensity =
-        (intensity_for_kelvin(HYPRSHADE_EQUIVALENT_K) * 100.0).round() / 100.0;
-    s.migrated_from = Some("hyprshade".into());
-    s.sanitize();
-    Some(s)
-}
-
-/// Minimal reader for hyprshade's `[[shades]]` tables (name, start_time, end_time).
-pub fn parse_hyprshade(text: &str) -> Option<(u32, u32)> {
-    let mut found = None;
-    let (mut name, mut start, mut end) = (String::new(), None, None);
-    let mut flush = |name: &str, start: Option<u32>, end: Option<u32>| {
-        if let (Some(s), Some(e)) = (start, end)
-            && s != e
-            && (found.is_none() || name.contains("blue") || name.contains("night"))
-        {
-            found = Some((s, e));
-        }
-    };
-    for raw in text.lines() {
-        let line = raw.split('#').next().unwrap_or("").trim();
-        if line == "[[shades]]" {
-            flush(&name, start, end);
-            (name, start, end) = (String::new(), None, None);
-            continue;
-        }
-        let Some((k, v)) = line.split_once('=') else {
-            continue;
-        };
-        let v = v.trim().trim_matches(|c| c == '"' || c == '\'');
-        match k.trim() {
-            "name" => name = v.to_ascii_lowercase(),
-            "start_time" => start = schedule::parse_hhmm(v),
-            "end_time" => end = schedule::parse_hhmm(v),
-            _ => {}
-        }
-    }
-    flush(&name, start, end);
-    found
 }
 
 /// Atomic replace (temp file, fsync, rename) with the shell's 0600 mode.
@@ -423,19 +367,6 @@ pub fn save(path: &Path, s: &Settings) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn hyprshade_schedule_is_read() {
-        let toml = "[[shades]]\nname = \"vibrance\"\n\n[[shades]]\nname = \"blue-light-filter\"\nstart_time = 19:00:00\nend_time = 06:00:00\n";
-        assert_eq!(parse_hyprshade(toml), Some((1140, 360)));
-        assert_eq!(parse_hyprshade("[[shades]]\nname = \"x\"\n"), None);
-    }
-
-    #[test]
-    fn hyprshade_equivalent_intensity() {
-        let i = intensity_for_kelvin(HYPRSHADE_EQUIVALENT_K);
-        assert!((0.65..0.75).contains(&i), "{i}");
-    }
 
     #[test]
     fn sanitize_repairs_bad_values() {

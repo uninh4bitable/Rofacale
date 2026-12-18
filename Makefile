@@ -23,14 +23,16 @@ status: ## git status + deployment drift summary (read-only)
 doctor: ## health check of the installed desktop and dev tools (read-only)
 	@./doctor.sh
 
-validate: ## all static checks: syntax, qmllint, shaders, Hyprland verify, privacy
+validate: ## all static checks: syntax, qmllint, shaders, privacy
 	@scripts/validate.sh
 
-validate-fast: ## quick static checks (no qmllint/shaders/Hyprland)
+validate-fast: ## quick static checks (no qmllint/shaders)
 	@scripts/validate.sh --fast
 
 test: ## deploy/sync/rollback/installer tests in a throw-away HOME
 	@tests/run.sh
+	@tests/lilith-activation.sh
+	@QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/lock
 
 diff: ## unified diff of pending deploy changes (read-only)
 	@./deploy.sh --dry-run --diff $(COMP)

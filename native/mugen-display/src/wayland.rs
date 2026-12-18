@@ -1,7 +1,6 @@
-//! hyprland-ctm-control-v1 client, with wlr-gamma-control-unstable-v1 as the fallback for
-//! wlroots compositors such as Lilith. Either way the compositor keeps our colour transform only
-//! while our objects live, and restores the output when they are destroyed or this process dies,
-//! so a crash can never leave the screen tinted.
+//! wlr-gamma-control-unstable-v1 client for Lilith. The compositor keeps our ramps only while
+//! our objects live, and restores the output when they are destroyed or this process dies, so a
+//! crash can never leave the screen tinted.
 //!
 //! Gamma ramps are per channel, so on that backend the matrix is reduced to its row sums: the
 //! white point (warmth) and brightness are exact, cross-channel terms (saturation) are dropped.
@@ -9,28 +8,10 @@
 use std::io::Write;
 use std::os::fd::{AsFd, BorrowedFd};
 
-use wayland_client::protocol::{wl_callback, wl_display, wl_output, wl_registry};
+use wayland_client::protocol::{wl_output, wl_registry};
 use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle};
 
 use crate::color;
-
-pub mod proto {
-    #![allow(
-        dead_code,
-        non_camel_case_types,
-        unused_unsafe,
-        unused_variables,
-        clippy::all
-    )]
-    use wayland_client;
-    use wayland_client::protocol::*;
-    pub mod __interfaces {
-        use wayland_client::protocol::__interfaces::*;
-        wayland_scanner::generate_interfaces!("protocols/hyprland-ctm-control-v1.xml");
-    }
-    use self::__interfaces::*;
-    wayland_scanner::generate_client_code!("protocols/hyprland-ctm-control-v1.xml");
-}
 
 pub mod gamma_proto {
     #![allow(
@@ -52,12 +33,8 @@ pub mod gamma_proto {
 
 use gamma_proto::zwlr_gamma_control_manager_v1::ZwlrGammaControlManagerV1;
 use gamma_proto::zwlr_gamma_control_v1::{self as gamma_ctl, ZwlrGammaControlV1};
-use proto::hyprland_ctm_control_manager_v1::{self as ctm_mgr, HyprlandCtmControlManagerV1};
 
-const CTM_INTERFACE: &str = "hyprland_ctm_control_manager_v1";
 const GAMMA_INTERFACE: &str = "zwlr_gamma_control_manager_v1";
-/// v2 adds `blocked`, the only way to learn another client owns the CTM.
-const CTM_VERSION: u32 = 2;
 const OUTPUT_VERSION: u32 = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,7 +44,7 @@ pub enum CtmStatus {
     /// Bound; waiting for the round trip that tells us whether we were blocked.
     Pending,
     Active,
-    /// Another client holds the CTM; our requests would be ignored.
+    /// Another client owns an output's gamma; our requests would be ignored.
     Blocked,
 }
 
@@ -85,7 +62,6 @@ impl CtmStatus {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Backend {
     None,
-    Ctm,
     Gamma,
 }
 
@@ -93,7 +69,6 @@ impl Backend {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::None => "none",
-            Self::Ctm => "hyprland-ctm-control-v1",
             Self::Gamma => "wlr-gamma-control-unstable-v1",
         }
     }
@@ -111,10 +86,7 @@ pub struct Output {
 }
 
 pub struct State {
-    display: wl_display::WlDisplay,
     registry: wl_registry::WlRegistry,
-    ctm_global: Option<(u32, u32)>,
-    ctm: Option<HyprlandCtmControlManagerV1>,
     gamma_global: Option<(u32, u32)>,
     gamma: Option<ZwlrGammaControlManagerV1>,
     pub backend: Backend,
@@ -144,10 +116,7 @@ impl Wayland {
             conn,
             queue,
             state: State {
-                display,
                 registry,
-                ctm_global: None,
-                ctm: None,
                 gamma_global: None,
                 gamma: None,
                 backend: Backend::None,
@@ -158,15 +127,12 @@ impl Wayland {
                 changed: true,
             },
         };
-        // Globals, then the output names and the blocked verdict they trigger.
+        // Globals first; then the gamma controls report their ramp sizes (or a block).
         w.queue
             .roundtrip(&mut w.state)
             .map_err(|e| format!("wayland: {e}"))?;
-        // Every global is known now: gamma only where the compositor has no CTM.
-        if w.state.ctm_global.is_none() && w.state.gamma_global.is_some() {
-            let qh = w.queue.handle();
-            w.state.bind_gamma(&qh);
-        }
+        let qh = w.queue.handle();
+        w.state.bind_gamma(&qh);
         w.queue
             .roundtrip(&mut w.state)
             .map_err(|e| format!("wayland: {e}"))?;
@@ -222,20 +188,7 @@ impl Wayland {
         if self.state.status != CtmStatus::Active || !color::valid_ctm(m) {
             return false;
         }
-        if self.state.backend == Backend::Gamma {
-            return self.commit_gamma(m);
-        }
-        let Some(mgr) = &self.state.ctm else {
-            return false;
-        };
-        for o in &self.state.outputs {
-            mgr.set_ctm_for_output(
-                &o.proxy, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8],
-            );
-        }
-        mgr.commit();
-        self.state.dirty = false;
-        true
+        self.commit_gamma(m)
     }
 
     /// Row sums of `m` as per-channel ramps on every output that announced its ramp size.
@@ -264,29 +217,18 @@ impl Wayland {
         sent
     }
 
-    /// Bind the CTM global again after a block; another client may have let go.
+    /// Bind gamma control again after a block; another client may have let go.
     pub fn retry(&mut self) {
         if self.state.status != CtmStatus::Blocked {
             return;
         }
-        if self.state.backend == Backend::Gamma {
-            let qh = self.queue.handle();
-            self.state.drop_gamma();
-            self.state.bind_gamma(&qh);
-            return;
-        }
-        if let Some(old) = self.state.ctm.take() {
-            old.destroy();
-        }
         let qh = self.queue.handle();
-        self.state.bind_ctm(&qh);
+        self.state.drop_gamma();
+        self.state.bind_gamma(&qh);
     }
 
-    /// Destroying the manager resets every output to identity.
+    /// Destroying the gamma controls resets every output to identity.
     pub fn release(&mut self) {
-        if let Some(mgr) = self.state.ctm.take() {
-            mgr.destroy();
-        }
         self.state.drop_gamma();
         self.state.status = CtmStatus::Unavailable;
         let _ = self.conn.flush();
@@ -360,34 +302,6 @@ impl State {
             self.changed = true;
         }
     }
-
-    fn bind_ctm(&mut self, qh: &QueueHandle<State>) {
-        let Some((name, version)) = self.ctm_global else {
-            return;
-        };
-        let v = version.min(CTM_VERSION);
-        self.backend = Backend::Ctm;
-        self.ctm = Some(
-            self.registry
-                .bind::<HyprlandCtmControlManagerV1, _, _>(name, v, qh, ()),
-        );
-        self.version = v;
-        if v >= 2 {
-            // `blocked` is sent at bind time; a sync after it closes the window.
-            self.status = CtmStatus::Pending;
-            self.display.sync(qh, SyncTag::CtmBind);
-        } else {
-            // v1 cannot report a block, so ownership is assumed.
-            self.status = CtmStatus::Active;
-            self.dirty = true;
-        }
-        self.changed = true;
-    }
-}
-
-#[derive(Clone, Copy)]
-enum SyncTag {
-    CtmBind,
 }
 
 impl Dispatch<wl_registry::WlRegistry, ()> for State {
@@ -429,9 +343,6 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
                     state.changed = true;
                 } else if interface == GAMMA_INTERFACE && state.gamma_global.is_none() {
                     state.gamma_global = Some((name, version));
-                } else if interface == CTM_INTERFACE && state.ctm_global.is_none() {
-                    state.ctm_global = Some((name, version));
-                    state.bind_ctm(qh);
                 }
             }
             wl_registry::Event::GlobalRemove { name } => {
@@ -443,11 +354,6 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
                     if o.proxy.version() >= 3 {
                         o.proxy.release();
                     }
-                    state.changed = true;
-                } else if state.ctm_global.map(|(n, _)| n) == Some(name) {
-                    state.ctm_global = None;
-                    state.ctm = None;
-                    state.status = CtmStatus::Unavailable;
                     state.changed = true;
                 }
             }
@@ -479,26 +385,6 @@ impl Dispatch<wl_output::WlOutput, u32> for State {
             }
             _ => {}
         }
-    }
-}
-
-impl Dispatch<HyprlandCtmControlManagerV1, ()> for State {
-    fn event(
-        state: &mut Self,
-        mgr: &HyprlandCtmControlManagerV1,
-        event: ctm_mgr::Event,
-        _: &(),
-        _: &Connection,
-        _: &QueueHandle<Self>,
-    ) {
-        // `blocked` is the manager's only event. The protocol asks a blocked client to destroy it.
-        let ctm_mgr::Event::Blocked = event;
-        mgr.destroy();
-        if state.ctm.as_ref() == Some(mgr) {
-            state.ctm = None;
-        }
-        state.status = CtmStatus::Blocked;
-        state.changed = true;
     }
 }
 
@@ -536,28 +422,6 @@ impl Dispatch<ZwlrGammaControlV1, u32> for State {
             }
         }
         state.gamma_status();
-    }
-}
-
-impl Dispatch<wl_callback::WlCallback, SyncTag> for State {
-    fn event(
-        state: &mut Self,
-        _: &wl_callback::WlCallback,
-        event: wl_callback::Event,
-        tag: &SyncTag,
-        _: &Connection,
-        _: &QueueHandle<Self>,
-    ) {
-        // The only callback we create is the one after binding the CTM manager.
-        let SyncTag::CtmBind = tag;
-        if let wl_callback::Event::Done { .. } = event
-            && state.status == CtmStatus::Pending
-            && state.ctm.is_some()
-        {
-            state.status = CtmStatus::Active;
-            state.dirty = true;
-            state.changed = true;
-        }
     }
 }
 

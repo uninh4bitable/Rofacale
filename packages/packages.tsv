@@ -8,23 +8,19 @@
 #         Hardware drivers are NOT listed here: lib/hw.sh decides them per machine.
 # Verified against the commands the shell and scripts actually run (2026-12-09).
 #
-# --- Mugen Shell runtime (mirrors upstream PKGBUILD depends; pulled in by the package too)
-mugen-shell	upstream	required	mugen-shell	session wrapper, PAM lock file, systemd units, shipped Hyprland/matugen base
-mugen-ai	upstream	required	mugen-shell	AI/calendar backend the bar talks to
+# --- Lilith and Mugen Shell runtime
+mugen-shell	upstream	required	mugen-shell	PAM lock file, systemd units, idle and matugen templates
+mugen-ai	upstream	required	mugen-shell	calendar CLI and event notifier, album art trim and colour
 mugen-audio	upstream	required	mugen-shell	QML module Mugen.Audio (libcava spectrum)
-hyprland	repo	required	hypr	compositor (Lua config needs >= 0.56)
 quickshell	repo	required	mugen-shell	QML shell runtime
 qt6-declarative	repo	required	mugen-shell	QtQuick
 qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
 qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
 qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
 rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display)
-hypridle	repo	required	hypr	idle/lock/suspend
-hyprpolkitagent	repo	required	hypr	polkit agent
-hyprshade	aur	optional:legacy	hyprshade	legacy night light, only to roll back to it (replaced by mugen-display)
-xdg-desktop-portal-hyprland	repo	required	hypr	screencast portal
+hypridle	repo	required	lilith	idle/lock/suspend (ext-idle-notify; compositor-agnostic, not Hyprland)
+hyprpolkitagent	repo	required	lilith	polkit agent (Qt; compositor-agnostic, not Hyprland)
 xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
-awww	repo	required	mugen-shell	image wallpaper daemon
 mpvpaper	aur	required	mugen-shell	video wallpapers
 matugen	repo	required	mugen-shell	palette from wallpaper
 playerctl	repo	required	mugen-shell	media controls
@@ -45,8 +41,8 @@ pipewire-pulse	repo	required	mugen-shell	pulse compatibility
 wireplumber	repo	required	mugen-shell	session manager
 brightnessctl	repo	required	mugen-shell	backlight
 jq	repo	required	mugen-shell	JSON in scripts
-curl	repo	required	mugen-shell	weather
-socat	repo	required	mugen-shell	Hyprland socket in scripts
+curl	repo	required	mugen-shell	download remote album art
+socat	repo	required	mugen-shell	mpvpaper video socket
 networkmanager	repo	required	mugen-shell	nmcli (Wi-Fi panel)
 bluez	repo	required	mugen-shell	Bluetooth
 bluez-utils	repo	required	mugen-shell	bluetoothctl
@@ -83,30 +79,30 @@ fcitx5	repo	optional:input-method	mugen-shell	input method
 fcitx5-qt	repo	optional:input-method	mugen-shell	input method in Qt
 # --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19, fcft and foot are built from
 # pinned sources into ~/.local/opt/lilith by scripts/lilith/build.sh; these are their inputs.
-meson	repo	optional:lilith	lilith	builds wlroots, fcft, foot
-wayland-protocols	repo	optional:lilith	lilith	wlroots and Lilith protocol headers
-libinput	repo	optional:lilith	lilith	wlroots input backend
-seatd	repo	optional:lilith	lilith	wlroots session (libseat)
-libdisplay-info	repo	optional:lilith	lilith	wlroots EDID parsing
-xorg-xwayland	repo	optional:lilith	lilith	X11 apps under Lilith
-xcb-util-wm	repo	optional:lilith	lilith	wlroots Xwayland support
-xcb-util-errors	repo	optional:lilith	lilith	wlroots Xwayland support
-glslang	repo	optional:lilith	lilith	wlroots Vulkan renderer shaders
-hwdata	repo	optional:lilith	lilith	wlroots output names
-lcms2	repo	optional:lilith	lilith	wlroots colour management
-pixman	repo	optional:lilith	lilith	Lilith bar, fcft, foot
-freetype2	repo	optional:lilith	lilith	fcft (Lilith bar, foot)
-fontconfig	repo	optional:lilith	lilith	fcft font lookup
-libxkbcommon	repo	optional:lilith	lilith	keymaps
-imagemagick	repo	optional:lilith	mugen-shell	raster rendering of the wallpaper (apply-app-theme.py)
-xdg-desktop-portal-wlr	repo	optional:lilith	lilith	screenshot and screencast portal under Lilith (lilith-portals.conf)
+meson	repo	required	lilith	builds wlroots, fcft, foot
+wayland-protocols	repo	required	lilith	wlroots and Lilith protocol headers
+libinput	repo	required	lilith	wlroots input backend
+seatd	repo	required	lilith	wlroots session (libseat)
+libdisplay-info	repo	required	lilith	wlroots EDID parsing
+xorg-xwayland	repo	required	lilith	X11 apps under Lilith
+xcb-util-wm	repo	required	lilith	wlroots Xwayland support
+xcb-util-errors	repo	required	lilith	wlroots Xwayland support
+glslang	repo	required	lilith	wlroots Vulkan renderer shaders
+hwdata	repo	required	lilith	wlroots output names
+lcms2	repo	required	lilith	wlroots colour management
+pixman	repo	required	lilith	Lilith bar, fcft, foot
+freetype2	repo	required	lilith	fcft (Lilith bar, foot)
+fontconfig	repo	required	lilith	fcft font lookup
+libxkbcommon	repo	required	lilith	keymaps
+imagemagick	repo	required	mugen-shell	raster rendering of the wallpaper (apply-app-theme.py)
+xdg-desktop-portal-wlr	repo	required	lilith	screenshot and screencast portal under Lilith (lilith-portals.conf)
 # --- Gaming
 gamemode	repo	optional:gaming	gamemode	gamemoded (gamemode.ini)
 lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
 # --- Personal apps wired into keybinds/window rules (harmless when absent)
-zen-browser-bin	aur	optional:apps	hypr	SUPER+Q
-legcord-bin	aur	optional:apps	hypr	SUPER+D scratchpad + autostart
-sone-bin	aur	optional:apps	hypr	SUPER+Z scratchpad
+zen-browser-bin	aur	optional:apps	lilith	SUPER+Q
+equibop-git	aur	optional:apps	lilith	Super+D special window
+sone-bin	aur	optional:apps	lilith	SUPER+Z scratchpad
 # --- Build tools (upstream packages, AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream

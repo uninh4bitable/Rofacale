@@ -9,7 +9,7 @@ Both agents read `AGENTS.md` (Claude through `CLAUDE.md`). The loop:
 1. **Locate** — Graphify for bash/python/lua/json/css; `make qml Q=Name` for QML.
 2. **Edit** only the files involved, in the repo.
 3. **Validate** — `make validate-fast` (seconds) or `make validate` (adds qmllint, shader
-   recompilation and `Hyprland --verify-config` on a throw-away config tree).
+   recompilation and the native checks).
 4. **Preview** — `make diff C=<component>`.
 5. **Apply** — `./deploy.sh --apply -c <component>` (only when asked; backup + minimal reload).
 6. **Refresh the index** — `make graph-update` (also done by the post-commit hook, `make hooks`).
@@ -61,7 +61,7 @@ Savings depend on usage; quote only numbers from `rtk gain`.
 ## Measuring the shell
 
 `scripts/dev/shell-bench.sh [-d SECONDS] [-l LABEL] [-c] [-- COMMAND]` samples every Quickshell
-process, `mugen-display` and Hyprland from `/proc` over a window: CPU % (own and reaped children),
+process, `mugen-display` and Lilith from `/proc` over a window: CPU % (own and reaped children),
 context switches/s, threads, RSS/PSS and, for i915 clients, GPU render-engine busy % and GPU memory.
 Read-only; `-c` also lists child processes seen (50 ms sampler: very short children are missed, child
 CPU is exact). Frame timing: run a test instance with `QSG_RENDER_TIMING=1` and
@@ -86,5 +86,4 @@ decision logic only; they are not a hardware validation.
 - Shell scripts: bash ≥ 5, `set -euo pipefail`, quoted expansions, NUL-separated loops, 2 spaces.
 - QML: follow the file you edit (4 spaces); durations/easing from `Motion`, colours from the
   palette passed as `theme` / `Colors`. See `DESIGN_SYSTEM.md`.
-- Lua (Hyprland): only in the override files; host values in `local.lua`.
 - Commits: imperative subject, one concern per commit.

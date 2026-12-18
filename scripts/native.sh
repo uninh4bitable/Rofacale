@@ -20,7 +20,7 @@ need_cargo() {
 
 restart_unit() {
   local unit=$1
-  [[ -z "$unit" || -n "${DOTFILES_TEST:-}" ]] && return 0
+  [[ -z "$unit" || -n "${DOTFILES_TEST:-}" || -n "${MUGEN_NO_RESTART:-}" ]] && return 0
   if systemctl --user is-active --quiet "$unit" 2> /dev/null; then
     systemctl --user restart "$unit" && echo "  restarted $unit"
   fi

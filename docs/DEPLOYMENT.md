@@ -23,7 +23,7 @@ Make equivalents: `make deploy-check|diff|deploy APPLY=1|sync-check|sync APPLY=1
   are rejected when the manifest is loaded.
 - **policy**: `managed` (kept equal to the repo), `seed` (copied once, then machine-owned),
   `generated` (like seed; content from `local/<source>` if present, else the `gen=` script).
-- **options**: `reload=hyprland|quickshell|systemd-user|none`, `root-link` (the target root may be
+- **options**: `reload=quickshell|systemd-user|none`, `root-link` (the target root may be
   a symlink, e.g. a checkout; writes still must stay inside its real path), `private`
   (never imported by sync), `host`, `exclude=glob;glob`.
 - Exec bits come from the repo file mode. Directory entries deploy every file under them except
@@ -85,15 +85,14 @@ an installed directory are listed as `NEW_LIVE` and imported with `--new`.
 
 | reload= | Action (live session only) |
 |---|---|
-| `hyprland` | `Hyprland --verify-config`; reload with `hyprctl reload` only if it verifies |
 | `quickshell` | none: Quickshell watches its config and hot-reloads by itself |
 | `systemd-user` | `systemctl --user daemon-reload`; changed timers `try-restart` |
 | `none` | nothing (apps read the file on next start) |
 
-`--no-reload` skips all of it. Never done automatically: restarting Hyprland, logging out,
+`--no-reload` skips all of it. Never done automatically: restarting Lilith, logging out,
 rebooting, restarting `mugen-shell.service`, or touching the transient `mugen-screenrec`
-unit (an active recording lives there). Environment changes in `local.lua` (`hl.env`) only
-reach apps started after the next login.
+unit (an active recording lives there). Environment changes in `~/.config/lilith/session.local`
+only reach apps started after the next login.
 
 Shaders: QML loads `*.frag.qsb`. After editing a `.frag`, run `make shaders` before deploying;
 `make validate` fails when a `.qsb` does not match its source.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only health check of the installed desktop and of this dev environment.
 # Never repairs anything. Usage: ./doctor.sh [--quick]
-#   --quick  skip the slower checks (Hyprland config verification, privacy scan)
+#   --quick  skip the privacy scan
 set -uo pipefail
 REPO=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 source "$REPO/lib/dotfiles.sh"
@@ -42,8 +42,8 @@ if [[ -L "$qs" && ! -e "$qs" ]]; then bd quickshell "$(df_pretty "$qs") is a dan
 elif [[ -L "$qs" ]]; then info quickshell "$(df_pretty "$qs") -> $(df_pretty "$(realpath "$qs")") (deploy writes through it)"
 elif [[ -d "$qs" ]]; then ok quickshell "config directory present"
 else bd quickshell "$(df_pretty "$qs") missing"; fi
-broken=$(find "$DF_CONFIG/hypr" "$DF_CONFIG/systemd/user" "$DF_CONFIG/kitty" -xtype l 2> /dev/null | head -3)
-[[ -z "$broken" ]] && ok symlinks "no broken links in hypr/systemd/kitty" || bd symlinks "broken: $broken"
+broken=$(find "$DF_CONFIG/lilith" "$DF_CONFIG/systemd/user" "$DF_CONFIG/kitty" -xtype l 2> /dev/null | head -3)
+[[ -z "$broken" ]] && ok symlinks "no broken links in lilith/systemd/kitty" || bd symlinks "broken: $broken"
 nonexec=0
 if [[ -d "$qs/scripts" ]]; then
   while IFS= read -r -d '' f; do
@@ -53,14 +53,11 @@ if [[ -d "$qs/scripts" ]]; then
 fi
 ((nonexec)) && bd perms "$nonexec installed script(s) lost their exec bit" || ok perms "installed scripts keep exec bits"
 
-# ---- runtime: Hyprland, Quickshell, Qt
-if command -v Hyprland > /dev/null; then
-  hv=$(Hyprland --version 2> /dev/null | head -1 | awk '{print $2}')
-  if ((!QUICK)) && [[ -f "$DF_CONFIG/hypr/hyprland.lua" ]]; then
-    out=$(timeout 30 Hyprland --verify-config -c "$DF_CONFIG/hypr/hyprland.lua" 2>&1)
-    grep -q 'config ok' <<< "$out" && ok hyprland "$hv, installed config verifies" || bd hyprland "$hv, installed config has errors (Hyprland --verify-config)"
-  else ok hyprland "$hv"; fi
-else bd hyprland "not installed"; fi
+# ---- runtime: Lilith, Quickshell, Qt
+prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
+[[ -x "$prefix/bin/lilith" ]] && ok lilith "compositor installed" || bd lilith "missing compositor (scripts/lilith/build.sh all)"
+[[ -x "$HOME/.local/bin/lilithctl" ]] || bd lilith "missing lilithctl (make native-install APPLY=1)"
+[[ -f "$DF_CONFIG/hypr/hypridle.conf" ]] || wn idle "hypridle.conf missing, check lock and suspend before use"
 if command -v quickshell > /dev/null; then
   qv=$(quickshell --version 2> /dev/null | awk '{print $2; exit}')
   qtv=$(pacman -Q qt6-declarative 2> /dev/null | awk '{print $2}')
@@ -68,7 +65,12 @@ if command -v quickshell > /dev/null; then
     || bd quickshell "Mugen.Audio QML module missing (mugen-audio package)"
   pgrep -x quickshell > /dev/null || pgrep -f 'quickshell -c mugen-shell' > /dev/null || info quickshell "not running in this session"
 else bd quickshell "not installed"; fi
-for u in mugen-shell.service mugen-ai.service mugen-display.service; do
+ai_state=$(systemctl --user is-enabled mugen-ai.service 2>/dev/null || true)
+case "$ai_state" in
+  enabled*|linked*) wn services "mugen-ai.service still starts at login (./deploy.sh --activate-lilith)" ;;
+esac
+systemctl --user is-active --quiet mugen-ai.service 2>/dev/null && wn services "mugen-ai.service is still running"
+for u in mugen-shell.service mugen-event-notifier.timer mugen-display.service; do
   st=$(systemctl --user is-enabled "$u" 2> /dev/null || true)
   case "$st" in enabled | static | linked) ;; *) wn services "$u is ${st:-unknown}" ;; esac
 done
@@ -81,8 +83,6 @@ if [[ -x "$HOME/.local/bin/mugen-display" ]]; then
     *) wn display "mugen-display: hardware colour transform $ctm (mugen-display retry)" ;;
   esac
 else bd display "mugen-display not installed (make native-install APPLY=1)"; fi
-systemctl --user is-enabled hyprshade.timer > /dev/null 2>&1 \
-  && wn display "legacy hyprshade.timer enabled: it fights mugen-display (systemctl --user disable --now hyprshade.timer)"
 
 # ---- drivers / kernel
 HW=$(hw_report)
@@ -100,7 +100,7 @@ if [[ "$(hw gpu_nvidia)" != 0 ]]; then
     kern_pkg=$(pacman -Qqo "/usr/lib/modules/$(uname -r)/vmlinuz" 2> /dev/null)
     [[ -n "$kern_pkg" ]] && { pacman -Qq "$kern_pkg-headers" > /dev/null 2>&1 && ok headers "$kern_pkg-headers installed" || bd headers "$kern_pkg-headers missing (DKMS cannot rebuild)"; }
   fi
-  if grep -rqs 'LIBVA_DRIVER_NAME", "nvidia"' "$DF_CONFIG/hypr/configs/"*.lua && [[ ! -e /usr/lib/dri/nvidia_drv_video.so ]]; then
+  if grep -qs '^LIBVA_DRIVER_NAME=nvidia' "$DF_CONFIG/lilith/session.local" && [[ ! -e /usr/lib/dri/nvidia_drv_video.so ]]; then
     wn vaapi "LIBVA_DRIVER_NAME=nvidia but nvidia_drv_video.so is absent (package libva-nvidia-driver): VA-API decode falls back or fails"
   fi
 fi

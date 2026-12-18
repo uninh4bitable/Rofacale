@@ -12,7 +12,6 @@ Start with `./doctor.sh` (read-only). Each line is `OK`, `WARN`, `FAIL` or `INFO
 | `LIVE_CHANGED` | the installed file was edited in place; import with `./sync.sh --apply` or overwrite with `--force`. |
 | `FLAGGED_*` in sync | the privacy scanner matched (line numbers shown, values hidden). Remove the secret from the installed file or keep it in `local/`. |
 | Deploy failed mid-way | it printed `./rollback.sh --restore <id>`; or just re-run deploy to finish. |
-| Hyprland did not reload | deploy only reloads after `Hyprland --verify-config` passes. Run it yourself to see the error. |
 | Bar did not change after deploy | Quickshell hot-reloads; if a QML error stops it, see `journalctl --user -u mugen-shell -e`. |
 | Shader change has no effect | QML loads `*.frag.qsb`: `make shaders`, then deploy, then `systemctl --user restart mugen-shell`: Qt keeps the first shader loaded from a URL for the life of the process, so a hot reload keeps the old one. |
 | A binding change in `windows/Bar.qml` did not apply after deploy | the hot reload can keep the previous bar generation; `systemctl --user restart mugen-shell` (about 1.5 s) applies it. Deploy now touches `shell.qml` after writing so dependent files reload together. |
@@ -21,9 +20,8 @@ Start with `./doctor.sh` (read-only). Each line is `OK`, `WARN`, `FAIL` or `INFO
 | A new QML singleton is "not a function" after deploy | Quickshell does not watch `qmldir`; deploy now writes it first, but if a reload already ran, change any loaded `.qml` once more. |
 | After a deploy the log says `<Name> is not a type` for an inline `component` | Qt keeps a loaded file's inline-component table across hot reloads, so a file that gains inline components fails to reload (the old generation keeps running) until `systemctl --user restart mugen-shell`; a fresh start loads it. |
 | Night Light button looks dim / "offline" | `systemctl --user status mugen-display`; `journalctl --user -u mugen-display -e`. |
-| Night Light says another app holds the colour transform | only one CTM client can own it (hyprsunset, wlsunset on Hyprland…): quit it, then *Retry* in the panel or `mugen-display retry`. |
-| Screen stuck with a colour cast | `mugen-display reset` (neutral, works without the shell); stopping the unit also returns the screen to identity. |
-| Changes in `hyprland.lua` vanish after login | that file belongs to the `mugen-shell` package and is re-synced every login. Put changes in `configs/user-overrides.lua`. |
+| Night Light says another app holds the gamma ramps | only one gamma client can own an output (wlsunset, gammastep…): quit it, then *Retry* in the panel or `mugen-display retry`. |
+| Screen stuck with a colour cast | `mugen-display reset` (neutral, works without the shell); stopping the unit also returns the gamma ramps to identity. |
 | No video wallpapers / spectrum | `mpvpaper` / `libcava` + `mugen-audio` missing (`doctor` → packages). |
 | Power Profiles panel inert | `systemctl status power-profiles-daemon`. |
 | Recorder says dependency missing | `gpu-screen-recorder` and `ffmpeg` (packages). Recordings go to `XDG_VIDEOS_DIR`. |

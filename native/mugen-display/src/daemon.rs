@@ -18,10 +18,9 @@ use rustix::time::{
 };
 use serde_json::{Value, json};
 
-use crate::color::{self, HwParams, ShaderParams};
+use crate::color::{self, HwParams};
 use crate::config::{self, Loaded, ProfileId, Settings};
 use crate::engine::{self, Inputs, Plan};
-use crate::hypr::{Hyprland, ShaderOwner};
 use crate::schedule;
 use crate::wayland::{CtmStatus, Wayland};
 
@@ -32,8 +31,6 @@ const STARTUP_FADE: Duration = Duration::from_millis(900);
 const FRAME: Duration = Duration::from_millis(16);
 /// Settings hit the disk this long after the last change, so a slider drag is one write.
 const SAVE_DELAY: Duration = Duration::from_millis(1500);
-/// A shader recompiles in the compositor; while a slider moves it waits for a pause.
-const SHADER_DELAY: Duration = Duration::from_millis(350);
 const MAX_CLIENT_BUFFER: usize = 256 * 1024;
 
 pub struct Paths {
@@ -73,31 +70,6 @@ struct Client {
     wbuf: Vec<u8>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum ShaderStatus {
-    None,
-    Active,
-    Pending,
-    Paused,
-    Error,
-    Foreign,
-    Unavailable,
-}
-
-impl ShaderStatus {
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Active => "active",
-            Self::Pending => "pending",
-            Self::Paused => "paused",
-            Self::Error => "error",
-            Self::Foreign => "foreign",
-            Self::Unavailable => "unavailable",
-        }
-    }
-}
-
 pub struct Daemon {
     paths: Paths,
     settings_path: PathBuf,
@@ -106,9 +78,6 @@ pub struct Daemon {
     game_mode: bool,
 
     wl: Wayland,
-    hypr: Option<Hyprland>,
-    events: Option<UnixStream>,
-    events_buf: Vec<u8>,
 
     plan: Plan,
     shown: HwParams,
@@ -117,14 +86,6 @@ pub struct Daemon {
     last_commit: Option<Instant>,
     commit_at: Option<Instant>,
     commits: u64,
-
-    shader_applied: Option<(PathBuf, ShaderParams, Option<[f64; 9]>)>,
-    shader_at: Option<Instant>,
-    shader_status: ShaderStatus,
-    shader_error: String,
-    foreign_shader: String,
-    /// The latest settings change came from a moving slider.
-    previewing: bool,
 
     retry_at: Option<Instant>,
     retry_delay: Duration,
@@ -237,7 +198,6 @@ impl Daemon {
         }
 
         let wl = connect_wayland()?;
-        let hypr = Hyprland::discover(&paths.xdg_runtime);
 
         let rt_timer = timerfd_create(
             TimerfdClockId::Realtime,
@@ -280,9 +240,6 @@ impl Daemon {
             save_at: None,
             game_mode,
             wl,
-            hypr,
-            events: None,
-            events_buf: Vec::new(),
             plan,
             shown: HwParams::neutral(),
             fade: None,
@@ -290,12 +247,6 @@ impl Daemon {
             last_commit: None,
             commit_at: None,
             commits: 0,
-            shader_applied: None,
-            shader_at: None,
-            shader_status: ShaderStatus::None,
-            shader_error: String::new(),
-            foreign_shader: String::new(),
-            previewing: false,
             retry_at: None,
             retry_delay: Duration::from_secs(5),
             sleep_offset: suspended_ms(),
@@ -311,37 +262,12 @@ impl Daemon {
             stop: false,
             _lock: lock,
         };
-        d.adopt_screen_shader();
         d.fade = Some(Fade {
             from: HwParams::neutral(),
             start: Instant::now(),
             duration: STARTUP_FADE,
         });
         Ok(d)
-    }
-
-    /// Takes over the screen shader slot at start-up: our own leftovers are reconciled,
-    /// hyprshade's filter is retired (this engine replaces it; both would double the warmth),
-    /// and anyone else's shader is left alone.
-    fn adopt_screen_shader(&mut self) {
-        let Some(h) = &self.hypr else { return };
-        match h.owner(&self.paths.runtime) {
-            Ok(ShaderOwner::Hyprshade(p)) => {
-                eprintln!("mugen-display: clearing hyprshade's screen shader {p}");
-                let _ = h.set_screen_shader(None);
-            }
-            Ok(ShaderOwner::Ours(p)) => {
-                // A previous run's shader: forget it, the plan re-applies what is wanted.
-                if self.plan.shader.is_none() {
-                    let _ = h.set_screen_shader(None);
-                } else {
-                    self.shader_applied = Some((PathBuf::from(p), ShaderParams::neutral(), None));
-                }
-            }
-            Ok(ShaderOwner::Other(p)) => self.foreign_shader = p,
-            Ok(ShaderOwner::None) | Err(_) => {}
-        }
-        self.clean_shader_files(None);
     }
 
     pub fn run(&mut self) -> Result<(), String> {
@@ -364,10 +290,6 @@ impl Daemon {
             fds.push(PollFd::new(&self.mono_timer, PollFlags::IN));
             fds.push(PollFd::new(&self.notify, PollFlags::IN));
             fds.push(PollFd::new(&self.listener, PollFlags::IN));
-            let events_at = fds.len();
-            if let Some(ev) = &self.events {
-                fds.push(PollFd::new(ev, PollFlags::IN));
-            }
             let clients_at = fds.len();
             for c in &self.clients {
                 let mut flags = PollFlags::IN;
@@ -409,9 +331,6 @@ impl Daemon {
             }
             if hit(5) {
                 self.accept_clients();
-            }
-            if self.events.is_some() && hit(events_at) {
-                self.read_hypr_events();
             }
             let client_flags: Vec<PollFlags> = ready[clients_at..].to_vec();
             self.service_clients(&client_flags);
@@ -564,11 +483,8 @@ impl Daemon {
             "set" => {
                 let patch = req.get("patch").ok_or("missing patch")?;
                 self.settings.apply_patch(patch)?;
-                self.previewing = req.get("preview").and_then(Value::as_bool).unwrap_or(false);
-                if self.previewing {
-                    // Each slider step pushes the shader back; it compiles once the hand rests.
-                    self.shader_at = Some(Instant::now() + SHADER_DELAY);
-                } else {
+                // A moving slider follows the hand at once; a discrete change eases.
+                if !req.get("preview").and_then(Value::as_bool).unwrap_or(false) {
                     self.begin_fade(FADE);
                 }
             }
@@ -593,14 +509,12 @@ impl Daemon {
                 self.begin_fade(FADE);
             }
             "reset" => {
-                // Emergency: neutral at once, no fade, no shader.
+                // Emergency: neutral at once, no fade.
                 self.settings.night_light.mode = config::NightMode::Off;
                 self.settings.night_light.override_kind = config::Override::None;
                 self.settings.night_light.override_until = 0;
                 self.settings.profile = ProfileId::Natural;
                 self.fade = None;
-                self.previewing = false;
-                self.shader_at = None;
             }
             "defaults" => {
                 let migrated = self.settings.migrated_from.take();
@@ -613,14 +527,6 @@ impl Daemon {
             "retry" => {
                 self.retry_at = None;
                 self.wl.retry();
-                if let Some(h) = &self.hypr
-                    && let Ok(owner) = h.owner(&self.paths.runtime)
-                {
-                    self.foreign_shader = match owner {
-                        ShaderOwner::Other(p) => p,
-                        _ => String::new(),
-                    };
-                }
             }
             other => return Err(format!("unknown cmd: {other}")),
         }
@@ -635,52 +541,11 @@ impl Daemon {
     }
 
     fn begin_fade(&mut self, duration: Duration) {
-        self.previewing = false;
         self.fade = Some(Fade {
             from: self.shown,
             start: Instant::now(),
             duration,
         });
-    }
-
-    fn read_hypr_events(&mut self) {
-        let mut reloaded = false;
-        let mut closed = false;
-        if let Some(ev) = &mut self.events {
-            let mut chunk = [0u8; 4096];
-            loop {
-                match ev.read(&mut chunk) {
-                    Ok(0) => {
-                        closed = true;
-                        break;
-                    }
-                    Ok(n) => self.events_buf.extend_from_slice(&chunk[..n]),
-                    Err(e) if e.kind() == ErrorKind::WouldBlock => break,
-                    Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-                    Err(_) => {
-                        closed = true;
-                        break;
-                    }
-                }
-            }
-            while let Some(pos) = self.events_buf.iter().position(|b| *b == b'\n') {
-                let line: Vec<u8> = self.events_buf.drain(..=pos).collect();
-                if line.starts_with(b"configreloaded>>") {
-                    reloaded = true;
-                }
-            }
-        }
-        if closed {
-            self.events = None;
-            self.events_buf.clear();
-        }
-        if reloaded {
-            // A reload resets run-time options to the config: the shader slot is empty again.
-            self.shader_applied = None;
-            self.shader_at = None;
-            // Hardware CTM is protocol state and survives; re-assert it anyway, it costs nothing.
-            self.committed = None;
-        }
     }
 
     /// Re-plans and pushes whatever changed to the screen, the clients and the timers.
@@ -698,7 +563,7 @@ impl Daemon {
         self.plan = engine::plan(&self.settings, &inputs);
         let mono = Instant::now();
 
-        // ---- hardware CTM
+        // ---- gamma ramps
         self.shown = match &self.fade {
             Some(f) => {
                 let t = mono.saturating_duration_since(f.start).as_secs_f64()
@@ -728,9 +593,6 @@ impl Daemon {
             }
         }
 
-        // ---- screen shader (only what the CTM cannot do, or everything without a CTM)
-        self.update_shader(mono, &matrix, ctm_ok);
-
         // ---- persistence
         if let Some(at) = self.save_at
             && at <= mono
@@ -744,7 +606,7 @@ impl Daemon {
             }
         }
 
-        // ---- CTM retry after a block
+        // ---- gamma retry after a block
         if let Some(at) = self.retry_at
             && at <= mono
         {
@@ -754,126 +616,6 @@ impl Daemon {
 
         self.broadcast();
         self.arm_timers(now, mono);
-    }
-
-    fn update_shader(&mut self, mono: Instant, matrix: &[f64; 9], ctm_ok: bool) {
-        let paused = self.plan.shader_paused;
-        let carry = (!ctm_ok && !color::is_identity(matrix)).then_some(*matrix);
-        let wanted: Option<(ShaderParams, Option<[f64; 9]>)> = match (self.plan.shader, carry) {
-            (Some(p), c) => Some((p, c)),
-            (None, Some(m)) => Some((ShaderParams::neutral(), Some(m))),
-            (None, None) => None,
-        };
-        let Some(h) = &self.hypr else {
-            self.shader_status = if wanted.is_some() {
-                ShaderStatus::Unavailable
-            } else {
-                ShaderStatus::None
-            };
-            return;
-        };
-        let applied = self.shader_applied.as_ref().map(|(_, p, m)| (*p, *m));
-        if wanted == applied {
-            self.shader_at = None;
-            self.shader_status = if wanted.is_some() {
-                ShaderStatus::Active
-            } else if paused {
-                ShaderStatus::Paused
-            } else {
-                ShaderStatus::None
-            };
-            self.set_event_stream(wanted.is_some());
-            return;
-        }
-        if !self.foreign_shader.is_empty() {
-            // Someone else's shader is on screen; replacing it is the user's call (Retry).
-            self.shader_status = if wanted.is_some() {
-                ShaderStatus::Foreign
-            } else {
-                ShaderStatus::None
-            };
-            return;
-        }
-        // While a slider moves (or the matrix fades) wait for a pause: every new shader is a
-        // compile inside the compositor.
-        let fading = self.fade.is_some() && carry.is_some();
-        let waiting = self.previewing && self.shader_at.is_some_and(|at| at > mono);
-        if waiting || fading {
-            self.shader_status = ShaderStatus::Pending;
-            return;
-        }
-        self.shader_at = None;
-        match wanted {
-            None => {
-                // Only clear the slot if it still holds ours.
-                if let Ok(ShaderOwner::Ours(_)) = h.owner(&self.paths.runtime)
-                    && let Err(e) = h.set_screen_shader(None)
-                {
-                    self.shader_status = ShaderStatus::Error;
-                    self.shader_error = e.to_string();
-                    return;
-                }
-                self.shader_applied = None;
-                self.shader_status = if paused {
-                    ShaderStatus::Paused
-                } else {
-                    ShaderStatus::None
-                };
-                self.shader_error.clear();
-                self.clean_shader_files(None);
-                self.set_event_stream(false);
-            }
-            Some((params, carry)) => {
-                let src = color::shader_source(&params, carry.as_ref());
-                let path = self
-                    .paths
-                    .runtime
-                    .join(format!("shader-{:016x}.glsl", color::fnv1a(src.as_bytes())));
-                let result =
-                    write_shader(&path, &src).and_then(|()| h.set_screen_shader(Some(&path)));
-                match result {
-                    Ok(()) => {
-                        self.shader_applied = Some((path.clone(), params, carry));
-                        self.shader_status = ShaderStatus::Active;
-                        self.shader_error.clear();
-                        self.clean_shader_files(Some(&path));
-                        self.set_event_stream(true);
-                    }
-                    Err(e) => {
-                        self.shader_status = ShaderStatus::Error;
-                        self.shader_error = e.to_string();
-                        // Remember the attempt so a broken compositor is not hammered; the next
-                        // settings change or reload tries again.
-                        self.shader_applied = Some((path, params, carry));
-                    }
-                }
-            }
-        }
-    }
-
-    /// The event socket is only needed while a shader must survive config reloads.
-    fn set_event_stream(&mut self, wanted: bool) {
-        match (wanted, self.events.is_some()) {
-            (true, false) => self.events = self.hypr.as_ref().and_then(|h| h.events().ok()),
-            (false, true) => {
-                self.events = None;
-                self.events_buf.clear();
-            }
-            _ => {}
-        }
-    }
-
-    fn clean_shader_files(&self, keep: Option<&Path>) {
-        let Ok(dir) = std::fs::read_dir(&self.paths.runtime) else {
-            return;
-        };
-        for entry in dir.flatten() {
-            let p = entry.path();
-            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            if name.starts_with("shader-") && name.ends_with(".glsl") && Some(p.as_path()) != keep {
-                let _ = std::fs::remove_file(&p);
-            }
-        }
     }
 
     fn arm_timers(&mut self, now: i64, mono: Instant) {
@@ -923,7 +665,6 @@ impl Daemon {
         }
         want(self.commit_at);
         want(self.save_at);
-        want(self.shader_at);
         want(self.retry_at);
         let value = match next {
             Some(t) => {
@@ -1025,10 +766,14 @@ impl Daemon {
                 "backend": self.wl.state.backend.as_str(),
                 "protocolVersion": self.wl.state.version,
                 "outputs": outputs,
-                "shader": self.shader_status.as_str(),
-                "shaderError": self.shader_error,
-                "foreignShader": self.foreign_shader,
-                "hyprland": self.hypr.is_some(),
+                // Effects beyond warmth and brightness need a screen shader, which Lilith has not.
+                "shader": if p.shader.is_some() {
+                    "unavailable"
+                } else if p.shader_paused {
+                    "paused"
+                } else {
+                    "none"
+                },
                 "commits": self.commits,
             },
             "gameMode": self.game_mode,
@@ -1038,14 +783,7 @@ impl Daemon {
     }
 
     fn shutdown(&mut self) {
-        if let Some(h) = &self.hypr
-            && self.shader_applied.is_some()
-            && let Ok(ShaderOwner::Ours(_)) = h.owner(&self.paths.runtime)
-        {
-            let _ = h.set_screen_shader(None);
-        }
-        self.clean_shader_files(None);
-        // Destroying the manager hands every output back to identity.
+        // Destroying the gamma controls hands every output back to identity.
         self.wl.release();
         if self.save_at.is_some() {
             let _ = config::save(&self.settings_path, &self.settings);
@@ -1081,14 +819,4 @@ fn flush_client(c: &mut Client) -> std::io::Result<()> {
         return Err(std::io::Error::other("client too slow"));
     }
     Ok(())
-}
-
-fn write_shader(path: &Path, src: &str) -> std::io::Result<()> {
-    if std::fs::read_to_string(path).is_ok_and(|s| s == src) {
-        return Ok(());
-    }
-    let tmp = path.with_extension("tmp");
-    std::fs::write(&tmp, src)?;
-    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600))?;
-    std::fs::rename(&tmp, path)
 }

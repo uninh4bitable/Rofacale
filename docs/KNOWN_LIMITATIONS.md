@@ -16,12 +16,14 @@
   properties are not resolved.
 - **Graph deletions.** `graphify update` refuses to shrink the graph unless forced; after deleting
   files use `make graph` (forced rebuild).
-- **Reload granularity.** Environment variables set in `local.lua` reach only apps started after
+- **Reload granularity.** Environment variables set in `session.local` reach only apps started after
   the next login. Quickshell reload is Quickshell's own file watcher.
 - **Backups grow.** No automatic pruning of `$XDG_STATE_HOME/dotfiles/backups`.
 - **Privacy scanner** is pattern-based (no gitleaks in this environment). It can miss novel token
   formats and can flag harmless strings (`--allow-flagged` after review). Run gitleaks before publishing
   if available.
-- **Assets not shipped.** Wallpapers and the `hand-of-evil` cursor have no clear redistribution
+- **Assets not shipped.** Wallpapers and the cursor theme (`Skyrim-by-ru5tyshark-cursors`) have no clear redistribution
   license; users supply their own.
+- **Cursor size.** The theme ships 24, 32, 48 and 64 px and the session uses 24. Its `forbidden`
+  cursor (also `not-allowed`, `no-drop`) holds 64 px bitmaps at every size, so it is drawn large.
 - **Performance.** `deploy.sh` hashes every managed file (~470) on each run: a few seconds.
