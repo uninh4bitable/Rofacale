@@ -1,13 +1,14 @@
 # AGENTS.md — shared rules for coding agents (Claude Code, Codex)
 
-Arch + Hyprland (Lua) + Mugen Shell (Quickshell/QML) dotfiles. This repo is the **dev copy**;
+Arch + Lilith (patched dwl compositor) + Mugen Shell (Quickshell/QML) dotfiles — "LitMugen", the
+only graphical session (no Hyprland). This repo is the **dev copy**;
 installed files change only through `./deploy.sh --apply`. Private host notes: `local/NOTES.md`.
 Shell vs upstream (what changed and why): `docs/UPSTREAM.md`; local features: `docs/FEATURES.md`.
 
 ## Map
 `config/quickshell/mugen-shell/` shell (upstream + local changes, `docs/UPSTREAM.md`) ·
-`config/hypr/configs/{user,keybind}-overrides.lua` the only Hyprland files we own (the rest is
-rewritten by the `mugen-shell` package at login) · `manifest.tsv` repo → install map ·
+`compositor/lilith/` patches + `config_*.h` · `config/lilith/` session · `native/` Rust tools
+(`lilithctl`, `mugen-display`) · `manifest.tsv` repo → install map ·
 `packages/packages.tsv` deps · `lib/` deploy engine · `local/` gitignored host overlays ·
 `docs/` on demand (`docs/ai/` = agent workflow, tools, benchmarks).
 
@@ -20,18 +21,18 @@ Indexes are not truth: confirm in the source before editing.
 
 ## Change
 - Touch only what the task needs; no drive-by refactors, renames or reformatting.
-- Shell/QML/Hyprland work: use skill `mugen-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`,
+- Shell/QML/Lilith work: use skill `mugen-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`,
   `lib/Motion.qml`, `lib/Colors.qml`); honour `Motion.reduced` / Game Mode.
 - New file under `config/` or `home/` → `manifest.tsv`. New dependency → `packages/packages.tsv`.
 - New native client, daemon, backend or system utility → Rust in `native/` (D12); never C++, Python,
   Go or shell. `make native` checks and builds; `make native-install APPLY=1` installs.
-  `*.frag` edit → `make shaders`. Host values → `configs/local.lua` or `local/`, never shared files.
+  `*.frag` edit → `make shaders`. Host values → `~/.config/lilith/session.local` or `local/`, never shared files.
 - Do not edit `~/.config/…` or `~/mugen-shell/…` unless asked (then `./sync.sh`).
 
 ## Validate → deploy
-`make validate-fast` (seconds) · `make validate` (qmllint, shaders, Hyprland verify) ·
+`make validate-fast` (seconds) · `make validate` (qmllint, shaders, native) ·
 `make diff C=<component>` · `./deploy.sh --apply -c <component>` only when the user asked.
-Never restart Hyprland, log out, reboot, kill `mugen-screenrec`, or start a second shell/preview on
+Never restart Lilith, log out, reboot, kill `mugen-screenrec`, or start a second shell/preview on
 the live desktop: ask. After integrating: `make graph-update`. Decisions → `docs/DECISIONS.md`;
 unfinished work → `PROGRESS.md` (skill `agent-handoff`).
 

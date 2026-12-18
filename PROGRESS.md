@@ -241,6 +241,69 @@ this branch.
   removed 2026-12-13. Handoff:
   `local/handoff/lilith-window-physics.md` (gitignored, this host).
 
+### Lilith fullscreen navigation (0034, Codex, migration/lilith)
+Staged for the next login, not installed. See `FULLSCREEN_NAVIGATION_HANDOFF.md` for D24,
+the isolated Wayland results, the Xwayland and hardware checks still open, and rollback to +33.
+
+### Lilith X11 pointer routing (0035–0036) and cursor theme (Claude, migration/lilith)
+2026-12-14: +38 installed (`build/window-glitch-0038/switch activate`, includes 0036 = D26) and
+the cursor applied (D27: `scripts/cursor-theme.sh`, `deploy.sh --apply -c lilith`); both load at
+the next Lilith login, the open session still runs +35. The +36 package keeps only evidence. See
+`POINTER_ROUTING_HANDOFF.md` for results, protocol limits, open real-desktop checks, rollback.
+
+### Spawn Region and Cyberpsychosis V3 (Codex, 4d959ec, migration/lilith, 2026-12-14)
+Installed Lilith is +41 with RustCord and V3. Candidate +42 fixes Super+Z with Spawn Region
+in `build/spawn-sone-0042`. D31 and D32 cover the native selection and the visual changes.
+See `SPAWN_REGION_HANDOFF.md` and `WINDOW_GLITCH_ANIMATION_HANDOFF.md` for the launch
+contract and regression tests. Use the +42 switch for activation and rollback to +41. The live installation and
+session are unchanged. Next check the selected binary on real hardware after login.
+
+### Games lost the dGPU at random boots (Claude, 2026-12-14) — fixed, verified after reboot
+Boot check 19:01 passed: all five nodes made by udev at 19:01:54 (boot coldplug, before login),
+correct minors; power/control `auto`, dGPU `suspended`; a sandbox enumerates the GTX 1650.
+Root cause: since `20-igpu-only.conf` (2026-12-12 13:50) nothing creates `/dev/nvidia0`,
+`nvidiactl`, `nvidia-modeset` at boot (Arch's 60-nvidia.rules skips because nvidia_uvm, loaded in
+the initramfs, already made `/dev/nvidia-uvm`). Steam Runtime and Flatpak sandboxes cannot create
+them: started first, CS2/Sober saw only the iGPU (CS2 ~5 fps, desktop stutter, i915 GPU hang ->
+`VK_ERROR_DEVICE_LOST`), or without `nvidia-modeset` got `VK_ERROR_UNKNOWN` creating a swapchain.
+Evidence: CS2 cores 4844 (Intel device, kernel `GPU HANG in cs2[4844]`) and 7099/7904; Steam
+`vkEnumeratePhysicalDevices failed` in exactly the boots where it saw no NVIDIA; Sober logs pick
+Intel in the same boots; reproduced with bwrap hiding the nodes. Not the cause: Lilith patches,
+Mugen Game Mode (only `lilithctl animations`), Feral GameMode, driver 620.85, Mesa, sniper.
+Fix: `compositor/lilith/system/61-nvidia-device-nodes.rules`, installed in `/etc/udev/rules.d/`
+(identical, `udevadm test` runs `nvidia-modprobe -c0 -u -m` on the nvidia_drm event).
+First version failed at the 18:30 boot (CS2 on Intel, i915 hang again): with `-u`,
+nvidia-modprobe applies the `-c` minors to the UVM nodes instead of the GPU ones, so `-c0 -u -m`
+never made nvidia0/nvidiactl (a hand test of `-c 255 -u` even re-made nvidia-uvm as 235:255;
+restored with `nvidia-modprobe -u -c 0`). Now three calls: `-c 0 -c 255`, `-m`, `-u -c 0`
+(each checked by hand). 80-nvidia-runtime-pm.rules also matched
+only `bind`, which the boot coldplug never replays (driver bound in the initramfs): now `add|bind`.
+Validated through udevd 2026-12-14 18:47 (nodes deleted, `udevadm trigger --action=add` on the
+module and the PCI device): nvidia0/nvidiactl/nvidia-modeset re-made with correct minors,
+power/control `auto`, dGPU suspended within 1 s, a bwrap sandbox enumerates the GTX 1650.
+Pending only the next boot: `ls /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset`, power/control `auto`,
+CS2 logs `Vulkan Physical Device: NVIDIA`. Rollback: delete the rule files.
+Feral GameMode with CS2 works: the host-side launcher registers (governor set and restored); the
+`gamemodeauto: dlopen failed` lines come from the game inside the container and cost nothing with
+this `gamemode.ini` (renice 0, no GPU options; SCHED_ISO unsupported by the kernel).
+Also: dGPU `power/control` read `on` (official packages ship no runtime-PM rule), so RTD3 never
+suspended it (~4.5 W idle). `compositor/lilith/system/80-nvidia-runtime-pm.rules` (NVIDIA README
+rules); tested live with a hand-written `auto`: suspended, woke for a Steam Runtime Vulkan client,
+suspended again ~25 s later, Lilith 143-144 fps throughout. Install to `/etc/udev/rules.d/`; same
+reboot check: `cat /sys/bus/pci/devices/0000:01:00.0/power/{control,runtime_status}`.
+
+### LitMugen: shell optimization + Hyprland removal (Astra → Claude, 2026-12-14) — done 2026-12-15, uncommitted
+Astra (Codex) removed the obsolete shell features, fixed lock focus, restored Caffeine and compacted
+Settings; Claude resumed after the usage limit, removed Hyprland from the repo (D34) and installed the
+gamma-only `mugen-display`. Details and numbers: `MUGEN_SHELL_OPTIMIZATION_HANDOFF.md`,
+`HYPRLAND_PURGE_HANDOFF.md`. Uncommitted. Pending, in order (user): `./deploy.sh --activate-lilith
+--apply` + re-login; `scripts/lilith/purge-hyprland.sh user --apply`; `sudo
+scripts/lilith/purge-hyprland.sh system --apply build/litmugen-packages/mugen-shell-0.1.0-1.1-any.pkg.tar.zst`;
+then the checks listed in the purge handoff.
+Activation applied 2026-12-14 23:37 (release `20261214T233747-vGVETR`), effective next login.
+Login verified 23:48; user phase 23:51; system phase 2026-12-15 00:03 via pkexec: Hyprland removed,
+LitMugen the only SDDM session (`HYPRLAND_PURGE_HANDOFF.md`). Migration complete; uncommitted.
+
 ## Next steps
 
 1. Optional packages installed 2026-12-09 (libva-nvidia-driver, shellcheck, gitleaks); validate runs both linters, doctor clean.
