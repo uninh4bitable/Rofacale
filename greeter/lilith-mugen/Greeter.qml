@@ -1,10 +1,18 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import "components"
 
 // The login screen. Everything it shows comes from its properties, so it runs the same under
-// SDDM (Main.qml) and in the tests and the preview harness.
-Item {
+// SDDM (Main.qml) and in the tests and the preview harness. Keys: Enter logs in, Esc clears,
+// Up/Down change the user, Tab edits the name, F10 the session, F9 the keyboard layout, and F1,
+// F2 or F3 held for 0.7 s sleep, reboot or power off.
+FocusScope {
     id: root
+
+    component NameEntry: QtObject {
+        required property string name
+    }
 
     property var proxy: null
     property var users: null
@@ -17,9 +25,285 @@ Item {
 
     readonly property GreeterPalette theme: GreeterPalette { cfg: root.cfg }
     readonly property GreeterMotion motion: GreeterMotion { cfg: root.cfg }
+    readonly property LoginController login: LoginController {
+        proxy: root.proxy
+        userName: root.userName
+        sessionIndex: root.sessionIndex
+        password: entry.text
+        onClearRequested: entry.clear()
+    }
+
+    readonly property var userNames: namesOf(userList)
+    readonly property var sessionNames: namesOf(sessionList)
+    // SDDM's last user: by index, else by name, else the first.
+    readonly property int startUser: {
+        const n = userNames.length
+        if (!users || n === 0)
+            return 0
+        if (users.lastIndex >= 0 && users.lastIndex < n)
+            return users.lastIndex
+        return Math.max(0, userNames.indexOf(users.lastUser ?? ""))
+    }
+    property int userIndex: startUser
+    property int sessionIndex: sessions && sessions.lastIndex >= 0 ? sessions.lastIndex : 0
+    // A name typed by hand (Tab) that is not in the list.
+    property string typedUser
+    property bool editingUser: false
+    readonly property string userName: typedUser !== "" ? typedUser : userNames[userIndex] ?? ""
+    readonly property string sessionName: sessionNames[sessionIndex] ?? ""
+    readonly property var layouts: kbd?.layouts ?? []
+    readonly property string layoutName: layouts[kbd?.currentLayout ?? 0]?.shortName ?? ""
+    readonly property bool capsLock: kbd?.capsLock ?? false
+    readonly property int passwordLength: entry.length
+    readonly property bool passwordFocused: entry.activeFocus
+    readonly property string fontFamily: gallant.status === FontLoader.Ready ? gallant.font.family : "monospace"
+
+    function namesOf(list: Instantiator): var {
+        const out = []
+        for (let i = 0; i < list.count; ++i) {
+            const item = list.objectAt(i) as NameEntry
+            out.push(item ? item.name : "")
+        }
+        return out
+    }
+
+    function cycleUser(step: int) {
+        const n = userNames.length
+        if (n < 2)
+            return
+        finishUserEdit(false)
+        typedUser = ""
+        userIndex = ((userIndex + step) % n + n) % n
+    }
+
+    function cycleSession(step: int) {
+        const n = sessionNames.length
+        if (n < 2)
+            return
+        sessionIndex = ((sessionIndex + step) % n + n) % n
+    }
+
+    function cycleLayout() {
+        const n = layouts.length
+        if (!kbd || n < 2)
+            return
+        kbd.currentLayout = (kbd.currentLayout + 1) % n
+    }
+
+    function editUser() {
+        if (!primary || login.status === "verifying" || login.status === "granted")
+            return
+        editingUser = true
+        const field = terminal.userField
+        field.text = userName
+        field.selectAll()
+        field.forceActiveFocus()
+    }
+
+    // Back to the password; with commit, the typed name becomes the user (a listed one by index).
+    function finishUserEdit(commit: bool) {
+        if (!editingUser)
+            return
+        const name = terminal.userField.text.trim()
+        editingUser = false
+        if (commit && name !== "") {
+            const i = userNames.indexOf(name)
+            typedUser = i >= 0 ? "" : name
+            if (i >= 0)
+                userIndex = i
+        }
+        entry.forceActiveFocus()
+    }
+
+    // Runs before the focused field; keys it does not accept reach the field.
+    function routeKey(event: KeyEvent, pressed: bool) {
+        const hold = [Qt.Key_F1, Qt.Key_F2, Qt.Key_F3].indexOf(event.key)
+        if (hold >= 0) {
+            event.accepted = true
+            if (event.isAutoRepeat)
+                return
+            const action = ["sleep", "reboot", "off"][hold]
+            if (pressed)
+                power.beginHold(action)
+            else
+                power.endHold(action)
+            return
+        }
+        if (!pressed)
+            return
+        switch (event.key) {
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            if (editingUser)
+                finishUserEdit(true)
+            else
+                login.submit()
+            break
+        case Qt.Key_Escape:
+            if (editingUser)
+                finishUserEdit(false)
+            else
+                login.clear()
+            break
+        case Qt.Key_Tab:
+        case Qt.Key_Backtab:
+            if (editingUser)
+                finishUserEdit(true)
+            else
+                editUser()
+            break
+        case Qt.Key_Up:
+            cycleUser(-1)
+            break
+        case Qt.Key_Down:
+            cycleUser(1)
+            break
+        case Qt.Key_F10:
+            cycleSession(1)
+            break
+        case Qt.Key_F9:
+            cycleLayout()
+            break
+        default:
+            return
+        }
+        event.accepted = true
+    }
+
+    focus: true
+
+    FontLoader {
+        id: gallant
+
+        source: "fonts/GallantRasterTerm.ttf"
+    }
+
+    Instantiator {
+        id: userList
+
+        model: root.users
+        delegate: NameEntry {}
+    }
+
+    Instantiator {
+        id: sessionList
+
+        model: root.sessions
+        delegate: NameEntry {}
+    }
+
+    LockGrid {
+        id: grid
+
+        width: root.width
+        height: root.height
+    }
 
     Rectangle {
         anchors.fill: parent
         color: root.theme.ground
+    }
+
+    // A click anywhere else returns to the password.
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.primary
+        onPressed: {
+            root.finishUserEdit(true)
+            entry.forceActiveFocus()
+        }
+    }
+
+    ClockBox {
+        visible: root.primary
+        theme: root.theme
+        motion: root.motion
+        fontFamily: root.fontFamily
+        x: Math.round(grid.colLeft(0))
+        y: Math.round(grid.rowTop(0))
+        width: Math.round(grid.colSpan(0, 1))
+        height: Math.round(grid.rowSpan(2))
+    }
+
+    TerminalBox {
+        id: terminal
+
+        objectName: "terminal"
+        visible: root.primary
+        theme: root.theme
+        motion: root.motion
+        fontFamily: root.fontFamily
+        login: root.login
+        userName: root.userName
+        passwordLength: root.passwordLength
+        capsLock: root.capsLock
+        editingUser: root.editingUser
+        keyRouter: router
+        x: Math.round(grid.colLeft(1))
+        y: Math.round(grid.rowTop(0))
+        width: Math.round(grid.colSpan(1, 1))
+        height: Math.round(grid.rowSpan(2))
+        onUserLineClicked: root.userNames.length > 1 ? root.cycleUser(1) : root.editUser()
+    }
+
+    PowerColumn {
+        id: power
+
+        visible: root.primary
+        theme: root.theme
+        motion: root.motion
+        fontFamily: root.fontFamily
+        proxy: root.proxy
+        x: Math.round(grid.colLeft(2))
+        y: Math.round(grid.rowTop(0))
+        width: Math.round(grid.colSpan(2, 1))
+        height: Math.round(grid.rowSpan(2))
+    }
+
+    StatusStrip {
+        objectName: "strip"
+        visible: root.primary
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: grid.margin
+        width: implicitWidth
+        height: implicitHeight
+        theme: root.theme
+        motion: root.motion
+        fontFamily: root.fontFamily
+        sessionName: root.sessionName
+        layoutName: root.layoutName
+        hostName: root.hostName
+        capsLock: root.capsLock
+        sessionSwitchable: root.sessionNames.length > 1
+        layoutSwitchable: root.layouts.length > 1
+        onSessionClicked: root.cycleSession(1)
+        onLayoutClicked: root.cycleLayout()
+    }
+
+    // The password is typed here and never drawn: the terminal shows only its length.
+    TextInput {
+        id: entry
+
+        objectName: "password"
+        focus: true
+        enabled: root.primary
+        width: 1
+        height: 1
+        opacity: 0
+        echoMode: TextInput.Password
+        readOnly: root.login.status === "verifying" || root.login.status === "granted"
+        inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+            | Qt.ImhHiddenText
+        Keys.forwardTo: [router]
+        Accessible.name: qsTr("Password")
+        Accessible.passwordEdit: true
+    }
+
+    Item {
+        id: router
+
+        Keys.onPressed: event => root.routeKey(event, true)
+        Keys.onReleased: event => root.routeKey(event, false)
     }
 }
