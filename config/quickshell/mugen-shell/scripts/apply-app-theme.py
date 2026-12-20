@@ -17,7 +17,8 @@ In the raster style (the Lilith session, docs/LILITH.md) the payload also carrie
 and the same tones go to the compositor's palette (~/.config/lilith/palette, applied live with
 `lilithctl reload-colors`), to foot (~/.config/foot/colors.ini for new terminals, OSC sequences for open ones) and to a
 raster rendering of a still wallpaper (duotone in the palette plus scanlines), shown by Lilith's
-own canvas wallpaper so it keeps following zoom and pan.
+own canvas wallpaper so it keeps following zoom and pan. The login theme gets the same palette and
+ASCII field in a shared directory (write_greeter, docs/GREETER.md).
 
 GTK 3 never rereads a theme's files, but it reloads when the theme *name* changes, so every
 update flips between MugenShell and MugenShell-Refresh, a link to the same files. The GTK and
@@ -1011,10 +1012,17 @@ def magick_gray(args, expect):
     return out if len(out) == expect else None
 
 
-def ascii_tiles(cw, ch, ground=ASCII_GROUND):
-    """One cw x ch tile per ramp level: the glyph's ink at the level's brightness on a faint
-    ground of the same level, so the picture still reads between the characters. Paper passes
-    ground 0: on paper that faint ground is a tinted block per cell, so only the glyphs print."""
+def ascii_geometry(size):
+    """(cell width, cell height, columns, rows) of the ASCII rendering for an output of `size`:
+    about ASCII_ROWS text rows in Gallant's 12:22 cell."""
+    w, h = size
+    ch = max(8, round(h / ASCII_ROWS))
+    cw = max(4, round(ch * 12 / 22))      # Gallant's cell is 12 x 22
+    return cw, ch, w // cw, h // ch
+
+
+def glyph_strip(cw, ch):
+    """The ramp's glyphs in Gallant, one cw x ch cell each, side by side: raw ink, 8-bit."""
     font = subprocess.run(["fc-match", "-f", "%{file}", "Gallant Raster Term"],
                           capture_output=True, text=True, check=False).stdout.strip()
     n = len(ASCII_RAMP)
@@ -1025,9 +1033,17 @@ def ascii_tiles(cw, ch, ground=ASCII_GROUND):
     for i, c in enumerate(ASCII_RAMP):
         if c != " ":
             args += ["-annotate", "+%d+0" % (i * cw), c]
-    strip = magick_gray(args, n * cw * ch)
+    return magick_gray(args, n * cw * ch)
+
+
+def ascii_tiles(cw, ch, ground=ASCII_GROUND):
+    """One cw x ch tile per ramp level: the glyph's ink at the level's brightness on a faint
+    ground of the same level, so the picture still reads between the characters. Paper passes
+    ground 0: on paper that faint ground is a tinted block per cell, so only the glyphs print."""
+    strip = glyph_strip(cw, ch)
     if strip is None:
         return None
+    n = len(ASCII_RAMP)
     tiles = []
     for i in range(n):
         v = ((i + 1) / n) ** ASCII_GAMMA
@@ -1050,36 +1066,53 @@ def big_jpeg(src, w, h):
         return False
 
 
-def raster_wallpaper(src, r, size):
-    """`src` as ASCII art in the raster palette, as on the reference: Gallant glyphs on a cell
-    grid, ground to accent through the deep tone. Made once per wallpaper, palette and output
-    size, so showing it costs the compositor nothing beyond any still. Paper sends `ink`: the
-    same glyphs, levels and picture, printed in that ink on the bare paper (no cell ground)."""
-    ink = r.get("ink")
-    out = os.path.join(CACHE, "mugen-shell", "wallp", "raster.png")
+def cell_levels(src, size):
+    """Brightness per cell of the ASCII grid for an output of `size`, 8-bit, row-major."""
     w, h = size
-    ch = max(8, round(h / ASCII_ROWS))
-    cw = max(4, round(ch * 12 / 22))      # Gallant's cell is 12 x 22
-    cols, rows = w // cw, h // ch
-    key = json.dumps([src, os.path.getmtime(src), r["background"], r["deep"], r["accent"], size,
-                      ASCII_RAMP, ASCII_GAMMA, ASCII_GROUND, ASCII_BOLD, ASCII_CONTRAST, cw, ch,
-                      *([ink] if ink else [])])
-    try:
-        with open(out + ".key") as f:
-            if f.read() == key and os.path.exists(out):
-                return out
-    except OSError:
-        pass
-    # Brightness per cell: cover the output, then average each cell's area. A JPEG well over the
+    _, _, cols, rows = ascii_geometry(size)
+    # Cover the output, then average each cell's area. A JPEG well over the
     # output is decoded by libjpeg at twice the output size: an 8K still peaked at 526 MiB in
     # ImageMagick's float pixels, 241 with it, cells within 1/255. Only then: with a smaller
     # image ImageMagick enlarges it to the hint (1080p: 63 -> 183 MiB).
     hint = []
     if big_jpeg(src, 2 * w, 2 * h):
         hint = ["-define", "jpeg:size=%dx%d" % (2 * w, 2 * h)]
-    lum = magick_gray([*hint, src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
-                       "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
-                       "-sigmoidal-contrast", ASCII_CONTRAST, "-filter", "Box", "-resize", "%dx%d!" % (cols, rows)], cols * rows)
+    return magick_gray([*hint, src + "[0]", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
+                        "-extent", "%dx%d" % (w, h), "-colorspace", "Gray", "-auto-level",
+                        "-sigmoidal-contrast", ASCII_CONTRAST, "-filter", "Box", "-resize", "%dx%d!" % (cols, rows)], cols * rows)
+
+
+def raster_key(src, r, size):
+    """What a raster rendering depends on: the picture, the palette tones it uses and the grid."""
+    ink = r.get("ink")
+    cw, ch, _, _ = ascii_geometry(size)
+    return json.dumps([src, os.path.getmtime(src), r["background"], r["deep"], r["accent"], size,
+                       ASCII_RAMP, ASCII_GAMMA, ASCII_GROUND, ASCII_BOLD, ASCII_CONTRAST, cw, ch,
+                       *([ink] if ink else [])])
+
+
+def read_text(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def raster_wallpaper(src, r, size, out=None):
+    """`src` as ASCII art in the raster palette, as on the reference: Gallant glyphs on a cell
+    grid, ground to accent through the deep tone. Made once per wallpaper, palette and output
+    size, so showing it costs the compositor nothing beyond any still. Paper sends `ink`: the
+    same glyphs, levels and picture, printed in that ink on the bare paper (no cell ground).
+    `out` puts it elsewhere than the desktop's copy (the login's fallback picture)."""
+    ink = r.get("ink")
+    out = out or os.path.join(CACHE, "mugen-shell", "wallp", "raster.png")
+    w, h = size
+    cw, ch, cols, rows = ascii_geometry(size)
+    key = raster_key(src, r, size)
+    if read_text(out + ".key") == key and os.path.exists(out):
+        return out
+    lum = cell_levels(src, size)
     tiles = ascii_tiles(cw, ch, 0 if ink else ASCII_GROUND)
     if lum is None or tiles is None:
         return None
@@ -1156,6 +1189,144 @@ def write_wallpaper(r):
     return "wallpaper: %s" % (out or "raster rendering failed")
 
 
+# The login screen (greeter/lilith-mugen in the dotfiles, docs/GREETER.md) runs as the `sddm`
+# user, who cannot read this home: its installer makes this directory, owned by the user, and every
+# export leaves the palette, the settings and the ASCII field there. No directory, no login theme.
+GREETER_DIR = os.environ.get("MUGEN_GREETER_DIR") or "/var/lib/lilith-mugen-greeter"
+GREETER_PREFS = {"clock24": True, "clockSeconds": False, "reduceMotion": False, "motionScale": 1.0}
+# theme.conf.user key <- raster set key, in the order written.
+GREETER_ROLES = (("ground", "background"), ("face", "surface"), ("raised", "raised"),
+                 ("deep", "deep"), ("muted", "muted"), ("secondary", "secondary"),
+                 ("text", "foreground"), ("accent", "accent"), ("highlight", "highlight"),
+                 ("urgent", "urgent"), ("border", "border"), ("borderFocus", "border_focus"),
+                 ("onAccent", "onAccent"), ("ink", "ink"))
+
+
+def greeter_prefs(prefs):
+    """The login's clock and motion settings: the shell's payload, else settings.json (an older
+    shell, or the command line), else the shell's defaults; each value checked."""
+    try:
+        with open(os.path.join(CONFIG, "mugen-shell", "settings.json")) as f:
+            s = json.load(f)
+        clock, anim = s.get("clock") or {}, s.get("animations") or {}
+        saved = {"clock24": clock.get("show24Hour"), "clockSeconds": clock.get("showSeconds"),
+                 "reduceMotion": anim.get("reduceMotion"),
+                 "motionScale": anim.get("durationMultiplier")}
+    except (OSError, ValueError, AttributeError):
+        saved = {}
+    prefs = prefs if isinstance(prefs, dict) else {}
+    out = {}
+    for key, default in GREETER_PREFS.items():
+        out[key] = default
+        for v in (prefs.get(key), saved.get(key)):
+            if isinstance(default, bool) and isinstance(v, bool):
+                out[key] = v
+                break
+            if (isinstance(default, float) and isinstance(v, (int, float))
+                    and not isinstance(v, bool) and 0 <= v <= 10):
+                out[key] = float(v)
+                break
+    theme = prefs.get("theme")
+    out["theme"] = theme if isinstance(theme, str) and re.fullmatch(r"[a-z0-9-]{1,32}", theme) else ""
+    return out
+
+
+def greeter_conf(r, prefs, size):
+    """theme.conf.user for the login theme: SDDM merges it over the theme's own theme.conf.
+    Plain values only (no paths, no commas: QSettings would read a list)."""
+    p = greeter_prefs(prefs)
+    cw, ch, cols, rows = ascii_geometry(size)
+    ink = r.get("ink")
+    colours = {}
+    for key, src in GREETER_ROLES:
+        c = r.get(src)
+        if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", c):
+            colours[key] = c[:7].lower()
+    if "ground" in colours:
+        colours.setdefault("onAccent", colours["ground"])
+    if "accent" in colours:
+        colours.setdefault("ink", colours["accent"])
+
+    def flag(b):
+        return "true" if b else "false"
+    lines = ["; Written by apply-app-theme.py (mugen-shell) on every theme export.",
+             "[General]", "version=1", "theme=%s" % p["theme"]]
+    lines += ["%s=%s" % (key, colours[key]) for key, _ in GREETER_ROLES if key in colours]
+    lines += ["paper=%s" % flag(ink), "light=%s" % flag(r.get("light") is True),
+              "cols=%d" % cols, "rows=%d" % rows, "cellWidth=%d" % cw, "cellHeight=%d" % ch,
+              "outputWidth=%d" % size[0], "outputHeight=%d" % size[1],
+              "ramp=%d" % len(ASCII_RAMP), "gamma=%s" % ASCII_GAMMA,
+              "cellGround=%s" % (0.0 if ink else ASCII_GROUND), "bold=%s" % ASCII_BOLD,
+              "clock24=%s" % flag(p["clock24"]), "clockSeconds=%s" % flag(p["clockSeconds"]),
+              "reduceMotion=%s" % flag(p["reduceMotion"]), "motionScale=%s" % p["motionScale"]]
+    return "\n".join(lines) + "\n"
+
+
+def greeter_source(r):
+    """The picture the login's ASCII field is made from: the still, or a video's first frame."""
+    src = r.get("wallpaper") or ""
+    if src.lower().endswith(VIDEO_SUFFIXES):
+        src = os.path.join(CACHE, "mugen-shell", "wallp", "video-first.png")
+    return src if src and os.path.isfile(src) else None
+
+
+def gray_png(path, data, w, h):
+    """Writes 8-bit grey `data` (w x h) as a PNG, atomically; False on failure."""
+    tmp = path + ".tmp.png"
+    try:
+        subprocess.run(["magick", "-size", "%dx%d" % (w, h), "-depth", "8", "gray:-", "-strip",
+                        "-define", "png:color-type=0", "-define", "png:bit-depth=8", tmp],
+                       input=data, check=True, timeout=60, capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+    return True
+
+
+def write_greeter(r, prefs=None):
+    """Leaves the login theme's data in GREETER_DIR: theme.conf.user (palette, settings, grid),
+    levels.png (brightness per cell), glyphs.png (the ramp's glyphs) and raster.png (the same
+    field as a picture, its fallback). Each file is only rewritten when what it depends on
+    changed: the rendering is the desktop's own when that one is current. None: no greeter."""
+    d = GREETER_DIR
+    if not os.path.isdir(d) or not os.access(d, os.W_OK):
+        return None
+    size = output_size()
+    cw, ch, cols, rows = ascii_geometry(size)
+    notes = []
+    src = greeter_source(r)
+    if src:
+        levels, glyphs = os.path.join(d, "levels.png"), os.path.join(d, "glyphs.png")
+        key = json.dumps([src, os.path.getmtime(src), size, ASCII_RAMP, ASCII_GAMMA, ASCII_BOLD,
+                          ASCII_CONTRAST, ASCII_ROWS, cw, ch])
+        if (read_text(os.path.join(d, "levels.key")) != key or not os.path.exists(levels)
+                or not os.path.exists(glyphs)):
+            lum, strip = cell_levels(src, size), glyph_strip(cw, ch)
+            if (lum is not None and strip is not None and gray_png(levels, lum, cols, rows)
+                    and gray_png(glyphs, strip, len(ASCII_RAMP) * cw, ch)):
+                atomic_write(os.path.join(d, "levels.key"), key)
+            else:
+                notes.append("ASCII field failed")
+        out = os.path.join(d, "raster.png")
+        key = raster_key(src, r, size)
+        desk = os.path.join(CACHE, "mugen-shell", "wallp", "raster.png")
+        if read_text(out + ".key") != key or not os.path.exists(out):
+            if read_text(desk + ".key") == key and os.path.exists(desk):
+                shutil.copyfile(desk, out + ".tmp.png")
+                os.replace(out + ".tmp.png", out)
+                atomic_write(out + ".key", key)
+            elif not raster_wallpaper(src, r, size, out):
+                notes.append("fallback picture failed")
+            if os.path.exists(out):
+                os.chmod(out, 0o644)
+    else:
+        notes.append("no wallpaper picture")
+    # Last, so the grid it describes is already on disk.
+    atomic_write(os.path.join(d, "theme.conf.user"), greeter_conf(r, prefs, size))
+    return "greeter: %s%s" % (d, "".join(" (%s)" % n for n in notes))
+
+
 def main():
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"),
                          "mugen-shell", "app-theme.json")
@@ -1177,6 +1348,23 @@ def main():
             return 1
         lilithctl("wallpaper", out)
         return 0
+    # The login theme's data alone: from the last export (greeter.sh install), or from a
+    # payload file (scripts/greeter/preview.sh).
+    if (len(sys.argv) == 2 and sys.argv[1] == "--greeter"
+            or len(sys.argv) == 3 and sys.argv[1] == "--greeter-from"):
+        path = cache if len(sys.argv) == 2 else sys.argv[2]
+        try:
+            with open(path) as f:
+                t = json.load(f)
+        except (OSError, ValueError):
+            t = None
+        r = t.get("raster") if isinstance(t, dict) else None
+        if not isinstance(r, dict):
+            print("greeter: no raster set in %s" % path, file=sys.stderr)
+            return 1
+        msg = write_greeter(r, t.get("greeter"))
+        print(msg or "greeter: %s is missing or not writable" % GREETER_DIR)
+        return 0 if msg else 1
     if len(sys.argv) == 2 and sys.argv[1] == "--remove-equibop":
         print(remove_equibop_theme())
         return 0
@@ -1189,7 +1377,8 @@ def main():
     elif len(sys.argv) == 2:
         raw = sys.argv[1]
     else:
-        print("usage: apply-app-theme.py '<json>' | --reapply", file=sys.stderr)
+        print("usage: apply-app-theme.py '<json>' | --reapply | --greeter | --greeter-from FILE",
+              file=sys.stderr)
         return 2
     t = json.loads(raw)
     for key in ("face", "text", "textSecondary", "textFaint", "accent", "chipBg", "chipBorder",
@@ -1209,6 +1398,9 @@ def main():
         print(write_equibop(t["raster"]))
         write_cava(t["raster"])
         msg = write_wallpaper(t["raster"])
+        if msg:
+            print(msg)
+        msg = write_greeter(t["raster"], t.get("greeter"))
         if msg:
             print(msg)
 

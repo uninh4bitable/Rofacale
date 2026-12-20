@@ -20,6 +20,8 @@ Item {
     readonly property bool rofacale: theme.rofacale
     readonly property bool paper: theme.paper
     required property string wallpaperPath
+    // The login theme's clock and motion settings (apply-app-theme.py write_greeter).
+    property var greeterSettings: ({})
     readonly property var rasterSet: ({
         background: hex(theme.rasterGround),
         surface: hex(theme.rasterFace),
@@ -66,7 +68,8 @@ Item {
             : Qt.hsla(theme.rasterHue, theme.rasterAccent.hslSaturation * 0.55, 0.12, 0.92)),
         popupText: hex(paper ? theme.rasterText : rofacale ? theme.rofacaleText : crimson ? Qt.color("#fff5f5") : theme.darkTextPrimary),
         // kitty overrides of its static (Crimson Red) colours; null = none.
-        kitty: theme.kittyColors
+        kitty: theme.kittyColors,
+        greeter: Object.assign({ theme: theme.activeTheme }, greeterSettings)
     })
 
     property string written: ""

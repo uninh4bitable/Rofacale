@@ -273,6 +273,12 @@ PanelWindow {
         theme: theme
         fontFamily: typo.fontFamily
         wallpaperPath: wallpaperManager.currentWallpaperPath
+        greeterSettings: ({
+            clock24: settingsManager.clockShow24Hour,
+            clockSeconds: settingsManager.clockShowSeconds,
+            reduceMotion: settingsManager.reduceMotion,
+            motionScale: settingsManager.animationDurationMultiplier
+        })
     }
 
     Theme.IconProvider { id: icons }
