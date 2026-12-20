@@ -21,8 +21,9 @@ skip() { SKIPPED=$((SKIPPED + 1)); printf '  \e[2mskip %s\e[0m\n' "$*"; }
 fresh() {
   local d="$BASE/$1"
   rm -rf -- "$d"; mkdir -p "$d/home"
-  # build/ and native/target are gigabytes of ignored output; per-case copies would fill /tmp.
-  (cd "$SRC" && tar --exclude=./.git --exclude=./graphify-out --exclude=./local --exclude=./tests/.tmp --exclude=./build --exclude=./native/target -cf - .) | (mkdir -p "$d/repo" && tar -C "$d/repo" -xf -)
+  # build/ and the Rust target dirs are gigabytes of ignored output; per-case copies would fill /tmp.
+  (cd "$SRC" && tar --exclude=./.git --exclude=./graphify-out --exclude=./local --exclude=./tests/.tmp --exclude=./build --exclude=./native/target \
+    --exclude='./tests/lilith/clients/*/target' -cf - .) | (mkdir -p "$d/repo" && tar -C "$d/repo" -xf -)
   R="$d/repo" H="$d/home"
   cat "$R/tests/fixtures/deploy/manifest.extra.tsv" >> "$R/manifest.tsv"
 }
@@ -335,6 +336,102 @@ if test_case "17 quickshell reload plan"; then
   check "no root outside the config tree" test "$rc" -ne 0
   check "never live under DOTFILES_TEST" bash -c '! env -i PATH="$1" HOME="$2" DOTFILES_TEST=1 LILITH_SOCKET=/x bash -c "source \"\$0\"; df_qs_live" "$3"' _ "$PATH" "$H" "$R/lib/dotfiles.sh"
   check "live inside a Lilith session" env -i PATH="$PATH" HOME="$H" LILITH_SOCKET=/x bash -c 'source "$0"; df_qs_live' "$R/lib/dotfiles.sh"
+fi
+
+# 18 -------------------------------------------------------------------------
+# The SDDM login installer against a fake root and a pacman stub: no pkexec, no real system
+# path, no package change. The stub logs its arguments and keeps the installed set in a file.
+if test_case "18 greeter install/uninstall/rollback in a fake root"; then
+  fresh t18
+  F="$BASE/t18/root" P="$BASE/t18/pacman"
+  T="$F/usr/share/sddm/themes/lilith-mugen" C="$F/etc/sddm.conf.d" D="$F/var/lib/lilith-mugen-greeter"
+  K="$F/usr/share/icons/Skyrim-by-ru5tyshark-cursors" B="$H/.local/state/dotfiles/greeter-backups"
+  mkdir -p "$F/usr/share/sddm/themes/material-you" "$C" "$F/var/lib/sddm/.cache/qml" "$F/var/cache/pacman/pkg"
+  echo 'Item {}' > "$F/usr/share/sddm/themes/material-you/Main.qml"
+  printf '[Theme]\nCurrent=material-you\n' > "$C/10-material-you.conf"
+  touch "$F/var/lib/sddm/.cache/qml/x"
+  mkdir -p "$H/.local/share/fonts/gallant" "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors"
+  echo ttf > "$H/.local/share/fonts/gallant/GallantRasterTerm.ttf"
+  echo bsd > "$H/.local/share/fonts/gallant/LICENSE"
+  echo cursor > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors/default"
+  ln -s default "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors/left_ptr"
+  printf '[Icon Theme]\nName=Skyrim\n' > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/index.theme"
+  echo 'rm -rf /' > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/install"
+  printf '%s\n' qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects > "$BASE/t18/pacman.state"
+  cat > "$P" <<'EOF'
+#!/usr/bin/env bash
+d=$(dirname -- "$0")
+printf '%s\n' "$*" >> "$d/pacman.log"
+case $1 in
+  -Qq) grep -qx -- "$2" "$d/pacman.state" && echo "$2" ;;
+  -Q) grep -qx -- "$2" "$d/pacman.state" && echo "$2 5.15.19-1" ;;
+  -Qk) echo "$2: 0 total files, 0 missing files" ;;
+  -Rsp) shift 3; printf '%s\n' "$@" ;;
+  -Rns) shift 2; for p in "$@"; do sed -i "/^$p\$/d" "$d/pacman.state"; done ;;
+  -S) [[ ! -e "$d/fail-S" ]] || exit 1; shift 3; printf '%s\n' "$@" >> "$d/pacman.state" ;;
+esac
+EOF
+  chmod +x "$P"
+  G() { SB_ENV="GREETER_ROOT=$F GREETER_PACMAN=$P" sb "$R/scripts/greeter/greeter.sh" "$@"; }
+  rc=0; G install > "$BASE/t18/install.log" 2>&1 || rc=$?
+  check "install exits 0" test "$rc" -eq 0
+  ((rc == 0)) || tail -n 5 "$BASE/t18/install.log" | sed 's/^/       /'
+  check "theme installed with its shaders" test -f "$T/Main.qml" -a -f "$T/metadata.desktop" -a -f "$T/shaders/ascii.frag.qsb"
+  check "Gallant and its LICENSE in fonts/" test -f "$T/fonts/GallantRasterTerm.ttf" -a -f "$T/fonts/LICENSE"
+  check "conf selects the theme" grep -qx 'Current=lilith-mugen' "$C/10-lilith-mugen.conf"
+  check "conf names the copied cursor" grep -qx 'CursorTheme=Skyrim-by-ru5tyshark-cursors' "$C/10-lilith-mugen.conf"
+  check "theme.conf.user links into the data dir" test "$(readlink "$T/theme.conf.user")" == "$D/theme.conf.user"
+  check "data dir is 755" test "$(stat -c %a "$D")" == 755
+  check "cursor copied with links resolved, marked" test -f "$K/cursors/left_ptr" -a ! -L "$K/cursors/left_ptr" -a -f "$K/.lilith-mugen-greeter"
+  check "only the cursor theme's own files are copied" test -f "$K/index.theme" -a ! -e "$K/install"
+  check "material-you and its conf removed" test ! -e "$F/usr/share/sddm/themes/material-you" -a ! -e "$C/10-material-you.conf"
+  check "SDDM's QML cache removed" test ! -e "$F/var/lib/sddm/.cache"
+  check "backup holds material-you" bash -c 'tar -tf "$1"/*/material-you.tar | grep -q "material-you/Main.qml"' _ "$B"
+  check "the three Qt5 packages removed" grep -qx -- '-Rns --noconfirm qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects' "$BASE/t18/pacman.log"
+  check "dotfiles backups left alone" test ! -e "$H/.local/state/dotfiles/backups"
+  before=$(cd "$F" && find . | sort)
+  rc=0; G install > "$BASE/t18/install2.log" 2>&1 || rc=$?
+  check "second install exits 0" test "$rc" -eq 0
+  check "second install leaves the same files" test "$before" == "$(cd "$F" && find . | sort)"
+  rc=0; G uninstall > /dev/null 2>&1 || rc=$?
+  check "uninstall exits 0" test "$rc" -eq 0
+  check "uninstall removes theme, conf, data dir and its cursor" test ! -e "$T" -a ! -e "$C/10-lilith-mugen.conf" -a ! -e "$D" -a ! -e "$K"
+  check "material-you stays absent" test ! -e "$F/usr/share/sddm/themes/material-you"
+  rc=0; G rollback last > "$BASE/t18/rollback.log" 2>&1 || rc=$?
+  check "rollback exits 0" test "$rc" -eq 0
+  check "rollback restores material-you" test -f "$F/usr/share/sddm/themes/material-you/Main.qml"
+  check "rollback restores its conf" grep -qx 'Current=material-you' "$C/10-material-you.conf"
+  check "rollback reinstalls the Qt5 packages" grep -qx -- '-S --needed --noconfirm qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects' "$BASE/t18/pacman.log"
+  check "rollback leaves no lilith-mugen conf" test ! -e "$C/10-lilith-mugen.conf"
+  rc=0; env -i PATH="$PATH" HOME="$H" "$R/scripts/greeter/greeter.sh" --root uninstall "$(id -un)" "$H" - < /dev/null > /dev/null 2>&1 || rc=$?
+  check "--root refuses to run outside pkexec" test "$rc" -ne 0
+  mkdir -p "$B/20000101T000000-1" "$BASE/t18/evil/etc"
+  echo x > "$BASE/t18/evil/etc/evil"
+  tar -C "$BASE/t18/evil" -cf "$B/20000101T000000-1/material-you.tar" etc/evil
+  rc=0; G rollback 20000101T000000-1 > /dev/null 2>&1 || rc=$?
+  check "rollback refuses a tar reaching outside material-you" test "$rc" -ne 0 -a ! -e "$F/etc/evil"
+  # "last" is the newest backup that holds material-you, even when a newer one only lists packages.
+  rc=0; G install > /dev/null 2>&1 || rc=$?
+  check "install again after a rollback" test "$rc" -eq 0
+  mkdir -p "$B/29991231T235959-1"
+  echo 'qt5-quickcontrols 5.15.19-1 -' > "$B/29991231T235959-1/packages.txt"
+  rc=0; G rollback last > /dev/null 2>&1 || rc=$?
+  check "rollback last prefers a backup holding material-you" test "$rc" -eq 0 -a -f "$F/usr/share/sddm/themes/material-you/Main.qml"
+  # A rollback that cannot bring the packages back changes nothing.
+  rm -rf "$B/29991231T235959-1"
+  mkdir -p "$F/usr/share/sddm/themes/material-you"
+  echo 'Item {}' > "$F/usr/share/sddm/themes/material-you/Main.qml"
+  printf '[Theme]\nCurrent=material-you\n' > "$C/10-material-you.conf"
+  G install > /dev/null 2>&1 || true
+  touch "$BASE/t18/fail-S"
+  rc=0; G rollback last > /dev/null 2>&1 || rc=$?
+  check "rollback without its packages changes nothing" \
+    test "$rc" -ne 0 -a -f "$T/Main.qml" -a -f "$C/10-lilith-mugen.conf" -a ! -e "$F/usr/share/sddm/themes/material-you"
+  rm -f "$BASE/t18/fail-S"
+  G uninstall > /dev/null 2>&1 || true
+  ln -s "$BASE/t18/elsewhere" "$D"
+  rc=0; G install > /dev/null 2>&1 || rc=$?
+  check "install refuses a symlinked data dir" test "$rc" -ne 0 -a ! -e "$BASE/t18/elsewhere" -a ! -e "$T"
 fi
 
 echo
