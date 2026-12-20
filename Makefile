@@ -126,12 +126,14 @@ ai-observe: ## agents: start a Claude session with the opt-in task-observer skil
 .PHONY: sentinel-baseline sentinel-metabolism sentinel-pulse
 sentinel-baseline: ## detach a Stage 01 reference (60 s clean, 3 x 60 s, 20 min soak)
 sentinel-metabolism: ## repeat the clean reference after deploying Stage 02
-sentinel-pulse: ## repeat it after deploying Stage 03, plus 5 min of shell activity (pulse)
+sentinel-pulse: ## repeat it after deploying Stage 03, plus 5 min of shell activity (pulse); HISTORY=cold|warm
 sentinel-baseline sentinel-metabolism sentinel-pulse:
 	@set -euo pipefail; umask 077; \
 	if pgrep -x codex >&2; then \
 	  echo "Codex still running (PIDs above). Capture NOT started. Inspect with ps -C codex -o pid,ppid,etime,comm." >&2; exit 1; \
 	else test "$$?" -eq 1 || exit 1; fi; \
+	history="$${HISTORY:-unrecorded}"; \
+	case $$history in cold|warm|unrecorded) ;; *) echo "HISTORY is cold or warm (docs/SENTINEL.md)" >&2; exit 2 ;; esac; \
 	s="$$PWD/native/target/release/mugen-sentinel"; \
 	"$$s" --help >/dev/null; \
 	mkdir -p local/sentinel; \
@@ -158,6 +160,9 @@ sentinel-baseline sentinel-metabolism sentinel-pulse:
 	    printf 'caffeine %s (ipc at launch; per sample in the JSON)\n' "$$c"; \
 	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/mugen-shell/settings.json")"; \
 	  fi; \
+	  pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
+	  [[ $$pid =~ ^[1-9][0-9]*$$ ]] && printf 'shell age %s s\n' "$$(ps -o etimes= -p "$$pid" | tr -d ' ')"; \
+	  printf 'panel history %s\n' "$$history"; \
 	} > "$$d/install.txt"; \
 	nohup setsid -f "$$s" "$$stage" "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \
 	echo "Close external apps. Allow 25 minutes after closing the last one. See sentinel.log for status."

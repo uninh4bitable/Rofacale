@@ -265,3 +265,25 @@ must agree. The run covers these phases:
 - three hot reloads while on;
 - off again, which checks that no inhibitor is left behind;
 - a process restart, which starts off.
+
+### Cold and warm GPU memory
+
+The shell's DRM resident memory holds glyph atlases, textures and pipelines for everything
+shown since it started. It grows with panel history and does not shrink when panels close.
+Two captures of the same code can differ by tens of MiB for that reason alone. Neither state
+is an improvement or a regression of the code.
+
+- **Cold:** the shell started, nothing opened since, at least 30 s settled. The Pulse
+  reference showed this state only by chance.
+- **Warm:** after `scripts/lilith/panel-warmup.sh SHELL_DIR 2`. This opens and closes the
+  thirteen inline bar panels in a fixed order, twice. It is visible on the desktop it drives.
+
+On three fresh starts of the Stage 03.5 tree (2026-12-20), cold was 17 376 KiB every time. Warm
+ranged from 50.8 to 57.1 MiB, a spread of 6.2 MiB, depending on what each panel loaded. Use cold
+as the reference state. Compare warm captures only as repeated sets.
+
+Declare the state you used: `make sentinel-pulse HISTORY=cold|warm`. `install.txt` records it
+together with the shell's age. `scripts/lilith/test-drm-warmup.sh [SHELL_DIR] [BOOTS]` measures
+both states on BOOTS fresh starts on the Intel node. The spread inside each column is the
+noise, and the step from cold to warm is the cache. Compare GPU memory only between captures
+that share both the state and the code path that drew them.
