@@ -133,10 +133,15 @@ QtObject {
             colors = nextColors
     }
 
-    function syncThumbnails() {
+    // The listing (paths and modification times) that the last thumbnail sync was started for.
+    // Reset when the picker opens, so each opening checks the thumbnail cache once.
+    property string _syncedListing: ""
+
+    function syncThumbnails(listing) {
         if (thumbSyncProcess.running)
             return
 
+        _syncedListing = listing
         thumbSyncProcess.command = [
             "bash",
             Quickshell.shellDir + "/scripts/sync-wallpaper-thumbs.sh",
@@ -184,12 +189,14 @@ QtObject {
 
     property Process wallpaperProcess: Process {
         // The sentinel stands in for find's exit status, which onStreamFinished cannot see.
+        // Each line is "<mtime> <path>", sorted on the path as before; the mtime lets the open
+        // picker skip the thumbnail pass when nothing changed (-L: the target's time, as -nt uses).
         command: [
             "bash", "-c",
             "set -o pipefail; find -L \"$1\" -maxdepth 2 -type f \\( " +
             "-iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o " +
             "-iname '*.webp' -o -iname '*.mp4' -o -iname '*.webm' -o " +
-            "-iname '*.mkv' -o -iname '*.gif' \\) | sort && echo __END__",
+            "-iname '*.mkv' -o -iname '*.gif' \\) -printf '%T@ %p\\n' | sort -k2 && echo __END__",
             "_", wallpaperManager.wallpaperDir
         ]
         running: false
@@ -202,20 +209,26 @@ QtObject {
                 if (lines.indexOf("__END__") === -1)
                     return
 
-                let found = lines.filter(l => l.length > 0 && l !== "__END__")
+                let entries = lines.filter(l => l.length > 0 && l !== "__END__")
+                let found = entries.map(l => l.slice(l.indexOf(" ") + 1))
+                let listing = entries.join("\n")
                 let changed = !wallpaperManager.sameList(found, wallpaperManager.wallpapers)
                 if (changed)
                     wallpaperManager.wallpapers = found
 
-                // A file replaced in place leaves the listing identical, so recheck while it is visible.
-                if (changed || wallpaperManager.pickerOpen)
-                    wallpaperManager.syncThumbnails()
+                // A file replaced in place keeps its path but not its mtime, so the open picker
+                // still catches it on the next poll; an unchanged folder costs no thumbnail pass.
+                if (changed || (wallpaperManager.pickerOpen && listing !== wallpaperManager._syncedListing))
+                    wallpaperManager.syncThumbnails(listing)
             }
         }
     }
 
     // Listing and thumbnail work belongs to the open picker.
-    onPickerOpenChanged: if (pickerOpen) refreshWallpapers()
+    onPickerOpenChanged: if (pickerOpen) {
+        _syncedListing = ""
+        refreshWallpapers()
+    }
     property Timer refreshTimer: Timer {
         interval: 2000
         running: wallpaperManager.pickerOpen

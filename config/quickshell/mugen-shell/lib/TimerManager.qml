@@ -128,10 +128,32 @@ QtObject {
         }
     }
 
+    // Every consumer shows whole seconds, so the tick lands just after remainingSec changes (and just
+    // after endTime) instead of polling five times a second: one GUI-thread wake per displayed second,
+    // and expiry within tickSlackMs of endTime rather than up to a whole 200 ms poll late. The slack
+    // covers a coarse timer firing slightly early; an early wake only re-arms for the remainder.
+    readonly property int tickSlackMs: 10
+
+    // restart() stops and starts the timer, which emits runningChanged and would re-enter.
+    property bool _rearming: false
+
+    function _rearm() {
+        if (_rearming || !tick || !tick.running) return
+        _rearming = true
+        const left = endTime - Date.now()
+        const toBoundary = left > 0 ? (left % 1000 || 1000) : 0
+        tick.interval = toBoundary + tickSlackMs
+        tick.restart()
+        _rearming = false
+    }
+
+    onEndTimeChanged: _rearm()
+
     property Timer tick: Timer {
-        interval: 200
+        interval: 1000
         running: timerManager.running && !timerManager.paused
         repeat: true
+        onRunningChanged: timerManager._rearm()
         onTriggered: {
             timerManager.now = Date.now()
             if (timerManager.running && !timerManager.paused && timerManager.remainingSec === 0) {
@@ -142,7 +164,9 @@ QtObject {
                 timerManager.alerting = true
                 timerManager.save()
                 timerManager.completed()
+                return
             }
+            timerManager._rearm()
         }
     }
 

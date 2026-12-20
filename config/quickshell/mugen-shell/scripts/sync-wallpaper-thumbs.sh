@@ -45,10 +45,12 @@ thumb_name() {
   name=${name//\//%2F}.png
 }
 
+# A builtin read: one `tr` per wallpaper used to be most of the processes this script started.
 emit() {
-  local state=$1 src=$2 out=$3
-  if [[ -s "$out.color" ]]; then
-    printf '%s\t%s\t%s\n' "$state" "$src" "$(tr ' ' '\t' < "$out.color")"
+  local state=$1 src=$2 out=$3 h c l
+  # `|| [[ -n $h ]]` keeps a last line without its newline, as tr did.
+  if [[ -s "$out.color" ]] && { IFS=' ' read -r h c l || [[ -n $h ]]; } < "$out.color"; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$state" "$src" "$h" "$c" "$l"
   else
     printf '%s\t%s\n' "$state" "$src"
   fi

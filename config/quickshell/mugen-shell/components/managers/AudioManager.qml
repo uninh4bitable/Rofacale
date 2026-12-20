@@ -21,49 +21,120 @@ QtObject {
     // pactl translates its labels and yes/no, and every parser here matches the English text.
     readonly property var cLocaleEnv: ({ "LC_ALL": "C" })
 
-    property Process volumeProcess: Process {
+    // One snapshot of the server replaces eight pipelines per event (about 37 processes and nine
+    // pactl connections, ~43 ms of CPU; now four processes, ~8 ms). pactl's JSON lists are one line
+    // each with no trailing newline, so the separators are printed here.
+    property Process stateProcess: Process {
         running: false
         environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "set -o pipefail; pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\\d+%' | head -1 | tr -d '%'"]
+        command: ["bash", "-c", "pactl -f json info && echo && pactl -f json list sinks && echo && pactl -f json list sources && echo"]
 
         property string outputData: ""
 
         stdout: SplitParser {
-            onRead: data => volumeProcess.outputData += data
+            onRead: data => stateProcess.outputData += data + "\n"
         }
 
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let output = outputData.trim()
-                if (output !== "") {
-                    audioManager.volume = parseInt(output)
-                    audioManager.isAvailable = true
+            const docs = stateProcess.outputData.split("\n").filter(l => l.length > 0)
+            stateProcess.outputData = ""
+            let parsed = null
+            if (exitCode === 0 && docs.length === 3) {
+                try {
+                    parsed = docs.map(d => JSON.parse(d))
+                } catch (e) {
+                    console.warn("AudioManager: unreadable pactl state:", e)
                 }
-            } else {
-                audioManager.isAvailable = false
             }
-            outputData = ""
+            audioManager._applyState(parsed)
+            if (audioManager._refreshPending) {
+                audioManager._refreshPending = false
+                audioManager.refresh()
+            }
         }
     }
 
-    property Process muteProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "pactl get-sink-mute @DEFAULT_SINK@ | grep -oP '(yes|no)'"]
+    // A change during a snapshot may be missing from it, so it earns exactly one more.
+    property bool _refreshPending: false
 
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => muteProcess.outputData += data
+    function refresh() {
+        if (stateProcess.running) {
+            _refreshPending = true
+            return
         }
+        stateProcess.running = true
+    }
 
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let output = outputData.trim()
-                audioManager.isMuted = (output === "yes")
+    // Kept for callers of the per-property refreshers; all read the same snapshot now.
+    function updateVolume() { refresh() }
+    function updateMuteStatus() { refresh() }
+    function updateMicVolume() { refresh() }
+    function updateMicMuteStatus() { refresh() }
+    function updateHeadphoneStatus() { refresh() }
+    function updateDevices() { refresh() }
+
+    // First channel, as `get-sink-volume | grep -oP '\\d+%' | head -1` read it.
+    function _firstPercent(volume) {
+        if (!volume) return NaN
+        const channels = Object.keys(volume)
+        if (channels.length === 0) return NaN
+        return parseInt(volume[channels[0]].value_percent)
+    }
+
+    function _deviceList(list, defaultName, skipMonitors) {
+        let out = []
+        for (const d of list) {
+            if (skipMonitors && d.name.endsWith(".monitor")) continue
+            out.push({ name: d.name, description: d.description || "", isDefault: d.name === defaultName })
+        }
+        return out
+    }
+
+    // Same results, per property, as the separate queries had; a failed snapshot fails each query.
+    function _applyState(state) {
+        const info = state ? state[0] : null
+        const sinkList = state && Array.isArray(state[1]) ? state[1] : []
+        const sourceList = state && Array.isArray(state[2]) ? state[2] : []
+        const sinkName = info ? (info.default_sink_name || "") : ""
+        const sourceName = info ? (info.default_source_name || "") : ""
+        const sink = sinkList.find(d => d.name === sinkName)
+        const source = sourceList.find(d => d.name === sourceName)
+
+        if (sink) {
+            const pct = _firstPercent(sink.volume)
+            if (!isNaN(pct)) {
+                volume = pct
+                isAvailable = true
             }
-            outputData = ""
+            isMuted = sink.mute === true
+        } else {
+            isAvailable = false
         }
+
+        if (source) {
+            const pct = _firstPercent(source.volume)
+            if (!isNaN(pct)) {
+                micVolume = pct
+                micAvailable = true
+            }
+            micMuted = source.mute === true
+        } else {
+            micAvailable = false
+        }
+
+        // The old query matched these words in the sink's name as well as its active port.
+        const port = sink ? ("name:" + sinkName + " active port: " + (sink.active_port || "")).toLowerCase() : ""
+        isHeadphone = ["headphone", "headset", "earphone", "earbud", "ear-piece"].some(w => port.includes(w))
+        headphoneReady = true
+
+        if (!info) return
+        defaultSinkName = sinkName
+        defaultSourceName = sourceName
+        // Device menus are Repeater models: an identical list must not rebuild their delegates.
+        const nextSinks = _deviceList(sinkList, sinkName, false)
+        if (JSON.stringify(nextSinks) !== JSON.stringify(sinks)) sinks = nextSinks
+        const nextSources = _deviceList(sourceList, sourceName, true)
+        if (JSON.stringify(nextSources) !== JSON.stringify(sources)) sources = nextSources
     }
 
     property Process setVolumeProcess: Process {
@@ -112,63 +183,6 @@ QtObject {
         unmuteProcess.running = true
     }
 
-    function updateVolume() {
-        if (!volumeProcess.running) {
-            volumeProcess.running = true
-        }
-    }
-
-    function updateMuteStatus() {
-        if (!muteProcess.running) {
-            muteProcess.running = true
-        }
-    }
-
-    property Process micVolumeProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "set -o pipefail; pactl get-source-volume @DEFAULT_SOURCE@ | grep -oP '\\d+%' | head -1 | tr -d '%'"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => micVolumeProcess.outputData += data
-        }
-
-        onExited: (exitCode) => {
-            if (exitCode === 0) {
-                let output = micVolumeProcess.outputData.trim()
-                if (output !== "") {
-                    audioManager.micVolume = parseInt(output)
-                    audioManager.micAvailable = true
-                }
-            } else {
-                audioManager.micAvailable = false
-            }
-            micVolumeProcess.outputData = ""
-        }
-    }
-
-    property Process micMuteProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "pactl get-source-mute @DEFAULT_SOURCE@ | grep -oP '(yes|no)'"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => micMuteProcess.outputData += data
-        }
-
-        onExited: (exitCode) => {
-            if (exitCode === 0) {
-                let output = micMuteProcess.outputData.trim()
-                audioManager.micMuted = (output === "yes")
-            }
-            micMuteProcess.outputData = ""
-        }
-    }
-
     property Process setMicVolumeProcess: Process {
         running: false
         command: []
@@ -210,161 +224,13 @@ QtObject {
         unmuteMicProcess.running = true
     }
 
-    function updateMicVolume() {
-        if (!micVolumeProcess.running) {
-            micVolumeProcess.running = true
-        }
-    }
-
-    function updateMicMuteStatus() {
-        if (!micMuteProcess.running) {
-            micMuteProcess.running = true
-        }
-    }
-
-    property Process headphoneProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "DEFAULT_SINK=$(pactl info | grep 'Default Sink:' | cut -d' ' -f3); if [ -n \"$DEFAULT_SINK\" ]; then echo \"NAME:$DEFAULT_SINK\"; pactl list sinks | awk -v sink=\"$DEFAULT_SINK\" '/Name: / {flag=0} $0 ~ (\"Name: \" sink) {flag=1} flag {print}' | grep -i 'active port:' | tr '\\n' ' '; fi"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => headphoneProcess.outputData += data
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let output = headphoneProcess.outputData.trim().toLowerCase()
-                audioManager.isHeadphone = output.length > 0 && (
-                    output.includes("headphone") ||
-                    output.includes("headset") ||
-                    output.includes("earphone") ||
-                    output.includes("earbud") ||
-                    output.includes("ear-piece")
-                )
-            } else {
-                audioManager.isHeadphone = false
-            }
-            headphoneProcess.outputData = ""
-            audioManager.headphoneReady = true
-        }
-    }
-
-    function updateHeadphoneStatus() {
-        if (!headphoneProcess.running) {
-            headphoneProcess.running = true
-        }
-    }
-
-    property Process sinksProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "pactl list sinks | grep -E '(Name:|Description:)' | paste - - | sed 's/\\tName: /|/g; s/\\tDescription: /|/g'"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => sinksProcess.outputData += data + "\n"
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let lines = outputData.trim().split("\n")
-                let newSinks = []
-                for (let line of lines) {
-                    let parts = line.split("|")
-                    if (parts.length >= 3) {
-                        let name = parts[1].trim()
-                        let description = parts[2].trim()
-                        newSinks.push({
-                            name: name,
-                            description: description,
-                            isDefault: (name === audioManager.defaultSinkName)
-                        })
-                    }
-                }
-                audioManager.sinks = newSinks
-            }
-            outputData = ""
-        }
-    }
-
-    property Process sourcesProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "pactl list sources | grep -E '(Name:|Description:)' | paste - - | sed 's/\\tName: /|/g; s/\\tDescription: /|/g'"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => sourcesProcess.outputData += data + "\n"
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let lines = outputData.trim().split("\n")
-                let newSources = []
-                for (let line of lines) {
-                    let parts = line.split("|")
-                    if (parts.length >= 3) {
-                        let name = parts[1].trim()
-                        let description = parts[2].trim()
-                        if (!name.endsWith(".monitor")) {
-                            newSources.push({
-                                name: name,
-                                description: description,
-                                isDefault: (name === audioManager.defaultSourceName)
-                            })
-                        }
-                    }
-                }
-                audioManager.sources = newSources
-            }
-            outputData = ""
-        }
-    }
-
-    property Process defaultDevicesProcess: Process {
-        running: false
-        environment: audioManager.cLocaleEnv
-        command: ["bash", "-c", "pactl info | grep -E '(Default Sink:|Default Source:)'"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => defaultDevicesProcess.outputData += data + "\n"
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let lines = outputData.trim().split("\n")
-                for (let line of lines) {
-                    if (line.includes("Default Sink:")) {
-                        audioManager.defaultSinkName = line.substring(line.indexOf(":") + 1).trim()
-                    } else if (line.includes("Default Source:")) {
-                        audioManager.defaultSourceName = line.substring(line.indexOf(":") + 1).trim()
-                    }
-                }
-                if (!sinksProcess.running) sinksProcess.running = true
-                if (!sourcesProcess.running) sourcesProcess.running = true
-            }
-            outputData = ""
-        }
-    }
-
     property Process setDefaultSinkProcess: Process {
         running: false
         command: []
 
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
-                Qt.callLater(() => {
-                    updateDevices()
-                    updateVolume()
-                    updateMuteStatus()
-                    updateHeadphoneStatus()
-                })
+                Qt.callLater(audioManager.refresh)
             }
         }
     }
@@ -375,16 +241,8 @@ QtObject {
 
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
-                Qt.callLater(() => {
-                    updateDevices()
-                })
+                Qt.callLater(audioManager.refresh)
             }
-        }
-    }
-
-    function updateDevices() {
-        if (!defaultDevicesProcess.running) {
-            defaultDevicesProcess.running = true
         }
     }
 
@@ -438,36 +296,10 @@ QtObject {
     property Timer audioDebounceTimer: Timer {
         interval: 100
         repeat: false
-        onTriggered: {
-            if (!volumeProcess.running) {
-                updateVolume()
-            }
-            if (!muteProcess.running) {
-                updateMuteStatus()
-            }
-            if (!micVolumeProcess.running) {
-                updateMicVolume()
-            }
-            if (!micMuteProcess.running) {
-                updateMicMuteStatus()
-            }
-            if (!headphoneProcess.running) {
-                updateHeadphoneStatus()
-            }
-            if (!defaultDevicesProcess.running) {
-                updateDevices()
-            }
-        }
+        onTriggered: audioManager.refresh()
     }
 
-    Component.onCompleted: {
-        updateVolume()
-        updateMuteStatus()
-        updateMicVolume()
-        updateMicMuteStatus()
-        updateHeadphoneStatus()
-        updateDevices()
-    }
+    Component.onCompleted: refresh()
 
     Component.onDestruction: {
         if (pulseEventMonitor.running) {

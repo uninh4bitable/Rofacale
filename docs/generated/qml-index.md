@@ -1061,12 +1061,12 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### components/managers/AudioManager.qml
 
-- root: `QtObject` · 478 lines
+- root: `QtObject` · 310 lines
 - modules: QtQuick, Quickshell.Io
-- properties: `int volume`, `bool isMuted`, `bool isAvailable`, `bool isHeadphone`, `bool headphoneReady`, `int micVolume`, `bool micMuted`, `bool micAvailable`, `var sinks`, `var sources`, `string defaultSinkName`, `string defaultSourceName`, `var cLocaleEnv`, `Process volumeProcess`, `string outputData`, `Process muteProcess`, `string outputData`, `Process setVolumeProcess`, `Process toggleMuteProcess`, `Process unmuteProcess`, `Process micVolumeProcess`, `string outputData`, `Process micMuteProcess`, `string outputData`, `Process setMicVolumeProcess`, `Process toggleMicMuteProcess`, `Process unmuteMicProcess`, `Process headphoneProcess`, `string outputData`, `Process sinksProcess`, `string outputData`, `Process sourcesProcess`, `string outputData`, `Process defaultDevicesProcess`, `string outputData`, `Process setDefaultSinkProcess`, `Process setDefaultSourceProcess`, `bool monitorWasOffline`, `Timer monitorRestartTimer`, `var refreshingFacilities` … (+2)
-- functions: `setVolume(newVolume, limit = 100)`, `toggleMute()`, `unmute()`, `updateVolume()`, `updateMuteStatus()`, `setMicVolume(newVolume)`, `toggleMicMute()`, `unmuteMic()`, `updateMicVolume()`, `updateMicMuteStatus()`, `updateHeadphoneStatus()`, `updateDevices()`, `setDefaultSink(sinkName)`, `setDefaultSource(sourceName)`
+- properties: `int volume`, `bool isMuted`, `bool isAvailable`, `bool isHeadphone`, `bool headphoneReady`, `int micVolume`, `bool micMuted`, `bool micAvailable`, `var sinks`, `var sources`, `string defaultSinkName`, `string defaultSourceName`, `var cLocaleEnv`, `Process stateProcess`, `string outputData`, `bool _refreshPending`, `Process setVolumeProcess`, `Process toggleMuteProcess`, `Process unmuteProcess`, `Process setMicVolumeProcess`, `Process toggleMicMuteProcess`, `Process unmuteMicProcess`, `Process setDefaultSinkProcess`, `Process setDefaultSourceProcess`, `bool monitorWasOffline`, `Timer monitorRestartTimer`, `var refreshingFacilities`, `Process pulseEventMonitor`, `Timer audioDebounceTimer`
+- functions: `refresh()`, `updateVolume()`, `updateMuteStatus()`, `updateMicVolume()`, `updateMicMuteStatus()`, `updateHeadphoneStatus()`, `updateDevices()`, `_firstPercent(volume)`, `_deviceList(list, defaultName, skipMonitors)`, `_applyState(state)`, `setVolume(newVolume, limit = 100)`, `toggleMute()`, `unmute()`, `setMicVolume(newVolume)`, `toggleMicMute()`, `unmuteMic()`, `setDefaultSink(sinkName)`, `setDefaultSource(sourceName)`
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
-- commands (text refs): DEFAULT_SINK, bash, pactl, set
+- commands (text refs): bash, pactl
 
 ### components/managers/BatteryManager.qml
 
@@ -1126,10 +1126,10 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### components/managers/MusicPlayerManager.qml
 
-- root: `QtObject` · 542 lines
+- root: `QtObject` · 600 lines
 - modules: QtQuick, Quickshell.Io
-- properties: `var playerPriority`, `var ignoredPlayers`, `string activePlayer`, `var availablePlayers`, `string title`, `string artist`, `string album`, `string artUrl`, `string metadataSeparator`, `string safeArtUrl`, `string _artTrackKey`, `bool _artIsFallback`, `string _artCachedUrl`, `string _artCachedSource`, `string _artBroken`, `string _artVideoId`, `string _artWanted`, `real _artTrackSince`, `string status`, `bool isPlaying`, `bool isAvailable`, `real position`, `real duration`, `bool seekingSuspended`, `bool positionWanted`, `Process listPlayersProcess`, `string outputData`, `string firefoxArtSource`, `int artStageGraceSeconds`, `string artCacheScript`, `string _artFetching`, `string _artUnreachable`, `string _artCacheOutput`, `Process artCacheProcess`, `Timer artRetryTimer`, `Process metadataProcess`, `string outputData`, `Process controlProcess`, `Process altMetadataProcess`, `string outputData` … (+7)
-- functions: `selectBestPlayer(availablePlayers)`, `reportArtFailure(url)`, `extractYoutubeId(url)`, `youtubeThumbnail(id)`, `wantArt(url)`, `cacheRemoteArt()`, `refetchFirefoxArt()`, `playPause()`, `next()`, `previous()`, `updateMetadata()`, `refreshPlayerList()`, `resetMetadata()`, `switchToPlayer(playerName)`, `updatePosition()`, `seek(seconds)`
+- properties: `var playerPriority`, `var ignoredPlayers`, `string activePlayer`, `var availablePlayers`, `string title`, `string artist`, `string album`, `string artUrl`, `string metadataSeparator`, `string safeArtUrl`, `string _artTrackKey`, `bool _artIsFallback`, `string _artCachedUrl`, `string _artCachedSource`, `string _artBroken`, `string _artVideoId`, `string _artWanted`, `real _artTrackSince`, `string status`, `bool isPlaying`, `bool isAvailable`, `real position`, `real duration`, `bool seekingSuspended`, `bool positionWanted`, `Process listPlayersProcess`, `string outputData`, `string firefoxArtSource`, `int artStageGraceSeconds`, `string artCacheScript`, `string _artFetching`, `string _artUnreachable`, `string _artCacheOutput`, `Process artCacheProcess`, `Timer artRetryTimer`, `Process metadataProcess`, `string outputData`, `Process controlProcess`, `Process altMetadataProcess`, `string outputData` … (+14)
+- functions: `selectBestPlayer(availablePlayers)`, `reportArtFailure(url)`, `extractYoutubeId(url)`, `youtubeThumbnail(id)`, `wantArt(url)`, `cacheRemoteArt()`, `refetchFirefoxArt()`, `playPause()`, `next()`, `previous()`, `updateMetadata()`, `refreshPlayerList()`, `resetMetadata()`, `switchToPlayer(playerName)`, `_extrapolatedPosition()`, `resyncPosition()`, `updatePosition()`, `seek(seconds)`
 - used by: [lock-shell.qml] (instantiates), [lock-shell.qml] (references), [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 - commands (text refs): dbus-monitor, playerctl
 
@@ -1169,10 +1169,10 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### components/managers/WallpaperManager.qml
 
-- root: `QtObject` · 288 lines
+- root: `QtObject` · 301 lines
 - modules: QtQuick, Quickshell, Quickshell.Io
-- properties: `string cacheDir`, `string dataDir`, `string wallpaperDir`, `string thumbDir`, `string currentWallpaperFile`, `var wallpapers`, `string currentWallpaperPath`, `bool isLoading`, `bool isInitialized`, `bool pickerOpen`, `bool currentWallpaperExists`, `var thumbTokens`, `var colors`, `Process mkdirProcess`, `Process thumbSyncProcess`, `Process wallpaperProcess`, `Timer refreshTimer`, `FileView currentWallpaperWatcher`, `real neutralChroma`, `real darkLightness`, `var orderedWallpapers`, `string searchQuery`, `var visibleWallpapers`
-- functions: `applyColor(path, h, c, l)`, `loadWallpapers()`, `refreshWallpapers()`, `setWallpaper(path)`, `isVideoFile(path)`, `thumbnailPathFor(path)`, `thumbnailSource(path)`, `applyThumbState(state, videoPath)`, `pruneThumbTokens()`, `syncThumbnails()`, `sameList(a, b)`, `colorRank(path)`, `displayName(path)`
+- properties: `string cacheDir`, `string dataDir`, `string wallpaperDir`, `string thumbDir`, `string currentWallpaperFile`, `var wallpapers`, `string currentWallpaperPath`, `bool isLoading`, `bool isInitialized`, `bool pickerOpen`, `bool currentWallpaperExists`, `var thumbTokens`, `var colors`, `Process mkdirProcess`, `string _syncedListing`, `Process thumbSyncProcess`, `Process wallpaperProcess`, `Timer refreshTimer`, `FileView currentWallpaperWatcher`, `real neutralChroma`, `real darkLightness`, `var orderedWallpapers`, `string searchQuery`, `var visibleWallpapers`
+- functions: `applyColor(path, h, c, l)`, `loadWallpapers()`, `refreshWallpapers()`, `setWallpaper(path)`, `isVideoFile(path)`, `thumbnailPathFor(path)`, `thumbnailSource(path)`, `applyThumbState(state, videoPath)`, `pruneThumbTokens()`, `syncThumbnails(listing)`, `sameList(a, b)`, `colorRank(path)`, `displayName(path)`
 - uses: [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 - scripts (text refs): `config/quickshell/mugen-shell/scripts/change-wallpaper.sh`, `config/quickshell/mugen-shell/scripts/sync-wallpaper-thumbs.sh`
@@ -1453,7 +1453,7 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### lib/IpcRouter.qml
 
-- root: `Item` · 284 lines
+- root: `Item` · 287 lines
 - modules: QtQuick, Quickshell, Quickshell.Io
 - properties: `var audioManager`, `var musicPlayerManager`, `var modeManager`, `var brightnessManager`, `var wallpaperManager`, `var notificationManager`, `var timerManager`, `var settingsManager`, `var shellMetacharPattern`, `var _detachedScripts`
 - functions: `set_volume(vol: int)`, `get_volume()`, `toggle_mute()`, `set_mic_volume(vol: int)`, `get_mic_volume()`, `toggle_mic_mute()`, `toggle()`, `next()`, `previous()`, `now_playing()`, `active()`, `open(name: string)`, `close()`, `current()`, `set(percent: int)`, `get()`, `set(path: string)`, `current()`, `random()`, `list()`, `launch(cmd: string)`, `start(seconds: int)`, `pause()`, `resume()`, `cancel()`, `dismiss()`, `get()`, `toggle_dnd()`, `set_dnd(enabled: bool)`, `get_dnd()`, `clear_all()`, `unread()`
@@ -1560,11 +1560,11 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### lib/TimerManager.qml
 
-- root: `QtObject` · 186 lines
+- root: `QtObject` · 210 lines
 - modules: QtQuick, Quickshell.Io
-- properties: `string stateFile`, `bool running`, `bool paused`, `int durationSec`, `real endTime`, `int pausedRemainingSec`, `bool alerting`, `real now`, `int remainingSec`, `bool _applyingExternal`, `Timer tick`, `FileView stateWatcher`, `Process readProcess`, `string output`, `Process saveProcess`
+- properties: `string stateFile`, `bool running`, `bool paused`, `int durationSec`, `real endTime`, `int pausedRemainingSec`, `bool alerting`, `real now`, `int remainingSec`, `bool _applyingExternal`, `int tickSlackMs`, `bool _rearming`, `Timer tick`, `FileView stateWatcher`, `Process readProcess`, `string output`, `Process saveProcess`
 - signals: `completed()`
-- functions: `start(seconds)`, `dismissAlert()`, `pause()`, `resume()`, `cancel()`, `save()`, `loadState()`, `applyFromJson(jsonString)`
+- functions: `start(seconds)`, `dismissAlert()`, `pause()`, `resume()`, `cancel()`, `save()`, `loadState()`, `applyFromJson(jsonString)`, `_rearm()`
 - uses: [lib/JsonStore.qml] (singleton, same-dir), [lib/Paths.qml] (singleton, same-dir)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 

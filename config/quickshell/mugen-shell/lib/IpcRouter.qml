@@ -84,7 +84,10 @@ Item {
                 status: m.status,
                 title: m.title,
                 artist: m.artist,
-                player: m.activePlayer
+                player: m.activePlayer,
+                // What the open music panel shows; only advanced while that panel is open.
+                position: m.position,
+                duration: m.duration
             })
         }
     }

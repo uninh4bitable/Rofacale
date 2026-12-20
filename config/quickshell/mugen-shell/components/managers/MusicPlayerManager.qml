@@ -443,6 +443,8 @@ QtObject {
             "dbus-monitor",
             "--session",
             "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',arg0='org.mpris.MediaPlayer2.Player'",
+            // Position is never in PropertiesChanged (MPRIS): a jump the player makes itself arrives here.
+            "type='signal',interface='org.mpris.MediaPlayer2.Player',member='Seeked'",
             "type='signal',interface='org.freedesktop.DBus.ObjectManager',member='InterfacesAdded'",
             "type='signal',interface='org.freedesktop.DBus.ObjectManager',member='InterfacesRemoved'",
             "type='signal',sender='org.freedesktop.DBus',interface='org.freedesktop.DBus',member='NameOwnerChanged',arg0namespace='org.mpris.MediaPlayer2'"
@@ -476,6 +478,8 @@ QtObject {
             if (activePlayer !== "" && !metadataProcess.running) {
                 updateMetadata()
             }
+            // Any player event can move the playhead (seek, track change, resume).
+            musicManager.resyncPosition()
         }
     }
 
@@ -489,9 +493,46 @@ QtObject {
         }
     }
 
+    // The panel's progress is extrapolated from the last reported position, as MPRIS intends
+    // (Position is not signalled; Seeked is). playerctl is asked again when playback starts, on any
+    // player event and positionResyncMs after the last answer, instead of every second: each query
+    // also woke the player and the bus. A player whose playhead does not follow the extrapolation
+    // (another rate, buffering, a coarse Position) is asked every second again, as before, until it
+    // does. The drift allowed is relative, so a 1.5x player never passes after a short interval;
+    // at 5 s it is 0.25 s, against up to a second for the once-a-second sample it replaces.
+    readonly property int positionResyncMs: 5000
+    readonly property real positionDrift: 0.05
+    property real _positionBase: 0
+    property real _positionAt: 0
+    property bool _positionSteady: false
+    // NaN after an event: the jump is expected, so it does not count against the player.
+    property real _positionExpected: NaN
+    property real _positionExpectedAfter: 0
+
+    // A switch needs no bus event to make the old player's playhead meaningless.
+    onActivePlayerChanged: {
+        _positionAt = 0
+        _positionSteady = false
+    }
+
+    function _extrapolatedPosition() {
+        const p = _positionBase + (Date.now() - _positionAt) / 1000
+        return duration > 0 ? Math.min(duration, p) : p
+    }
+
+    function resyncPosition() {
+        if (positionTimer.running) {
+            _positionAt = 0
+            updatePosition()
+        }
+    }
+
     function updatePosition() {
         if (activePlayer === "" || seekingSuspended) return
         if (!positionProcess.running) {
+            _positionExpected = _positionAt > 0 ? _extrapolatedPosition() : NaN
+            _positionExpectedAfter = _positionAt > 0 ? (Date.now() - _positionAt) / 1000 : 0
+            positionProcess.command = ["playerctl", "-p", activePlayer, "position"]
             positionProcess.running = true
         }
     }
@@ -503,6 +544,8 @@ QtObject {
         seekProcess.running = true
         // optimistic local: slider follows cursor instantly
         position = clamped
+        _positionBase = clamped
+        _positionAt = Date.now()
     }
 
     property Process positionProcess: Process {
@@ -519,6 +562,12 @@ QtObject {
             positionProcess.outputData = ""
             if (musicManager.seekingSuspended) return
             musicManager.position = isNaN(pos) ? 0 : pos
+            musicManager._positionBase = musicManager.position
+            // A failed read is retried on the next tick rather than extrapolated from 0.
+            musicManager._positionAt = isNaN(pos) ? 0 : Date.now()
+            const expected = musicManager._positionExpected
+            const allowed = Math.max(0.05, musicManager.positionDrift * musicManager._positionExpectedAfter)
+            musicManager._positionSteady = !isNaN(pos) && !isNaN(expected) && Math.abs(pos - expected) <= allowed
         }
     }
 
@@ -532,10 +581,19 @@ QtObject {
         repeat: true
         running: musicManager.isPlaying && musicManager.activePlayer !== "" && musicManager.positionWanted
         triggeredOnStart: true
+        // Paused, hidden or another player: the stored base is stale by the next start.
+        onRunningChanged: {
+            musicManager._positionAt = 0
+            musicManager._positionSteady = false
+        }
         onTriggered: {
             if (musicManager.activePlayer === "" || musicManager.seekingSuspended) return
-            positionProcess.command = ["playerctl", "-p", musicManager.activePlayer, "position"]
-            musicManager.updatePosition()
+            // The margin absorbs tick jitter: the answer lands a few ms after its tick.
+            const due = (musicManager._positionSteady ? musicManager.positionResyncMs : musicManager.positionTimer.interval) - 100
+            if (musicManager._positionAt === 0 || Date.now() - musicManager._positionAt >= due)
+                musicManager.updatePosition()
+            else
+                musicManager.position = musicManager._extrapolatedPosition()
         }
     }
 }
