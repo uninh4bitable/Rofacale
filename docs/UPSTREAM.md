@@ -73,7 +73,8 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
   drops its owner tracking. `windows/Bar.qml` grows the surface for the menu, adds input-mask
   regions that follow the curve, takes keyboard focus while the menu is open, and sets the layer
   namespace `quickshell`.
-- **App theme export**. `windows/Bar.qml` hosts `managers/AppThemeExport.qml`.
+- **App theme export**. `windows/Bar.qml` hosts `managers/AppThemeExport.qml` and hands it the
+  clock and motion settings that the SDDM login reads (`greeterSettings`; `GREETER.md`).
 - **Text antialiasing**. Every entry file (`shell.qml`, `settings-shell.qml`, `calendar-shell.qml`,
   `clock-shell.qml`, `lock-shell.qml`) sets
   `//@ pragma Env QSG_DISTANCEFIELD_ANTIALIASING=gray`: unset, Qt chose subpixel or greyscale text
@@ -95,7 +96,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
   `ModuleBackdrop`, `BlobEffect`, `Workspaces`, `SymbioteSelector`, `TraySymbiote` and the lock
   surface get raster variants; glow layers and hue-shifted accents switch off in raster.
   `AppThemeExport` + `scripts/apply-app-theme.py` write the palette to Lilith, foot, cava and an
-  ASCII-art wallpaper; `wallpaper-opts.sh` replaces awww on Lilith; `change-wallpaper.sh` takes a
+  ASCII-art wallpaper, and the SDDM login's palette and ASCII data (`GREETER.md`); `wallpaper-opts.sh` replaces awww on Lilith; `change-wallpaper.sh` takes a
   video's palette from five frames instead of the first.
 
 - **LitMugen only (2026-12, D34).** Lilith is the only compositor, so the Hyprland paths are gone:

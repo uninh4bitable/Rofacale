@@ -101,6 +101,15 @@ back to Automatic regenerates the current wallpaper's palette once. The choice p
 `settings.json` (`appearance.theme`) and reaches the shell, Lilith, foot, kitty, GTK, cava and
 Equibop through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
 
+## Login screen
+The SDDM theme `lilith-mugen` (repo `greeter/`, outside the shell) shows the lock's clock,
+terminal and power boxes and a status strip over the wallpaper's live ASCII field, in the active
+theme. The app theme export writes its palette, clock and motion settings and ASCII data to
+`/var/lib/lilith-mugen-greeter/` (owned by the user), so the login follows every theme or
+wallpaper change without root. It types, ripples and plays the Cyberpsychosis glitch on a failed
+login and on exit, and it can be used entirely from the keyboard. `scripts/greeter/greeter.sh`
+installs it, replacing material-you. Details: [GREETER.md](GREETER.md).
+
 ## System tray menus
 
 Hover over the chevron to reveal the tray, then move onto an app icon to open its menu. Right-click the icon to pin the menu and right-click again to close it. Left-click keeps the app's primary action. For a menu-only app it also pins or closes the menu. Use the arrow keys to move between entries and submenus, Enter to select, and Escape or an outside click to dismiss. [Tray controls](../config/quickshell/mugen-shell/components/ui/Tray.qml)

@@ -12,6 +12,7 @@ Shell vs upstream (what changed and why): `docs/UPSTREAM.md`; local features: `d
 `compositor/lilith/` patches + `config_*.h` · `config/lilith/` session · `native/` Rust tools
 (`lilithctl`, `mugen-display`) · `manifest.tsv` repo → install map ·
 `packages/packages.tsv` deps · `lib/` deploy engine · `local/` gitignored host overlays ·
+`greeter/` SDDM login theme (`scripts/greeter/`, `docs/GREETER.md`) ·
 `docs/` on demand (`docs/ai/` = agent workflow, tools, benchmarks).
 
 ## Find before reading (cheapest first)
