@@ -3,7 +3,7 @@
 use crate::{
     Result, capture,
     linux::{Graphics, Inventory},
-    report,
+    pulse, report,
 };
 use serde::Deserialize;
 use std::{
@@ -99,6 +99,39 @@ pub fn run(dir: &str, revision: &str) -> Result<()> {
         }
     }
     eprintln!("Finished both reports");
+    if revision == "installed-C" {
+        pulse_phase(dir)?;
+    }
+    Ok(())
+}
+
+/// Stage 03: after the reference, what the shell starts and how often its threads wake over
+/// five minutes, and the thread and descriptor kinds of shell and compositor, so a later
+/// count difference can be attributed. Separate files; the reference above is unchanged.
+fn pulse_phase(dir: &Path) -> Result<()> {
+    let inventory = Inventory::scan(Path::new("/proc"), &Graphics::default(), None)?;
+    let pid = |group: &str| {
+        inventory
+            .processes
+            .iter()
+            .find(|(_, p)| p.group == group)
+            .map(|(pid, _)| *pid)
+            .ok_or(format!("no {group} process"))
+    };
+    let (shell, lilith) = (pid("mugen")?, pid("lilith")?);
+    for (file, target, seconds, interval) in [
+        ("pulse-lilith.json", lilith, 1.0, 50),
+        ("pulse-shell.json", shell, 300.0, 5),
+    ] {
+        eprintln!("Starting pulse {file}");
+        let json = pulse::measure(target, seconds, interval)?;
+        fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(dir.join(file))?
+            .write_all(json.as_bytes())?;
+    }
+    eprintln!("Finished pulse");
     Ok(())
 }
 

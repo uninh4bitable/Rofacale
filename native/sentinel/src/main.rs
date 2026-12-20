@@ -2,12 +2,14 @@ mod audit;
 mod capture;
 mod linux;
 mod metrics;
+mod pulse;
 mod report;
 mod stage;
 use std::{env, process::ExitCode};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const HELP: &str = "mugen-sentinel
- stage01 DIR | stage02 DIR   wait for clean desktop, then 3 x 60 s and 20 min (installed-A/B)
+ stage01 DIR | stage02 DIR | stage03 DIR   wait for clean desktop, then 3 x 60 s and 20 min
+                             (installed-A/B/C); stage03 adds 5 min of pulse on the shell
  audit QML_DIR
  bench FILE | baseline FILE   [--full] [--seconds 60] [--repeat N] [--interval-ms 5000] [--delay SEC]
    --profile development-idle|clean-idle|sandbox|diagnostic [--sandbox-root PID]
@@ -17,6 +19,7 @@ const HELP: &str = "mugen-sentinel
  report FILE[,FILE...]        Markdown
  compare BEFORE AFTER [--relative-pct 5]   0 clear, 1 regression, 2 error, 3 inconclusive
  frames PLOCK_TRACE_LOG       JSON pacing and presentation latency
+ pulse PID [--seconds 60] [--interval-ms 2]   JSON: children started, switches per thread, CPU
 Passive capture only. See docs/SENTINEL.md for scenario drivers.";
 fn run() -> Result<u8> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -47,7 +50,9 @@ fn run() -> Result<u8> {
         [s, path] if s == "detail" => stage::detail(path)?,
         [s, dir] if s == "stage01" => stage::run(dir, "installed-A")?,
         [s, dir] if s == "stage02" => stage::run(dir, "installed-B")?,
+        [s, dir] if s == "stage03" => stage::run(dir, "installed-C")?,
         [s, dir] if s == "audit" => audit::audit(dir)?,
+        [s, rest @ ..] if s == "pulse" => pulse::run(rest)?,
         [s, file] if s == "frames" => println!(
             "{}",
             serde_json::to_string_pretty(&audit::frames(&std::fs::read_to_string(file)?)?)?

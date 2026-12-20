@@ -102,3 +102,52 @@ fn delayed_full_report_matches_replay() {
     fs::remove_file(path).unwrap();
 }
 
+#[test]
+fn pulse_counts_short_children_by_name_only() {
+    // Three 0.2 s children; sh then execs the last command itself, so that is no new child.
+    let mut parent = Command::new("sh")
+        .args([
+            "-c",
+            "sleep 0.3; for i in 1 2 3; do sleep 0.2; done; sleep 3",
+        ])
+        .spawn()
+        .unwrap();
+    // Start the window once the first child exists, however loaded the machine is.
+    let children = format!("/proc/{0}/task/{0}/children", parent.id());
+    for _ in 0..400 {
+        if !fs::read_to_string(&children)
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_mugen-sentinel"))
+        .args([
+            "pulse",
+            &parent.id().to_string(),
+            "--seconds",
+            "1.5",
+            "--interval-ms",
+            "5",
+        ])
+        .output()
+        .unwrap();
+    parent.kill().unwrap();
+    parent.wait().unwrap();
+    assert!(out.status.success());
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["schema"], "pulse-1");
+    // The first sleep was already running when the window opened: resident, not a spawn.
+    assert_eq!(v["resident_children_start"], json!(["sleep"]), "{v}");
+    assert_eq!(
+        v["spawns"],
+        json!([{ "comm": "sleep", "count": 3, "per_min": v["spawns"][0]["per_min"] }])
+    );
+    assert!(v["thread_switches"][0]["switches"].as_u64().unwrap() > 0);
+    // Arguments never leave /proc: only names are reported.
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("0.2"));
+    assert_eq!(cli(&["pulse", "999999999"]), 2);
+}

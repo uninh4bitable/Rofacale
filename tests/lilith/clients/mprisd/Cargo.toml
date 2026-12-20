@@ -1,0 +1,9 @@
+[package]
+name = "mprisd"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Test-only MPRIS player for the private sandbox bus (scripts/lilith/test-pulse.sh).
+[dependencies]
+dbus = "0.9"

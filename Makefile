@@ -123,10 +123,11 @@ ai-skills-remove: ## agents: remove those skill links
 ai-observe: ## agents: start a Claude session with the opt-in task-observer skill
 	@scripts/ai/ai.sh observe
 
-.PHONY: sentinel-baseline sentinel-metabolism
+.PHONY: sentinel-baseline sentinel-metabolism sentinel-pulse
 sentinel-baseline: ## detach a Stage 01 reference (60 s clean, 3 x 60 s, 20 min soak)
 sentinel-metabolism: ## repeat the clean reference after deploying Stage 02
-sentinel-baseline sentinel-metabolism:
+sentinel-pulse: ## repeat it after deploying Stage 03, plus 5 min of shell activity (pulse)
+sentinel-baseline sentinel-metabolism sentinel-pulse:
 	@set -euo pipefail; umask 077; \
 	if pgrep -x codex >&2; then \
 	  echo "Codex still running (PIDs above). Capture NOT started. Inspect with ps -C codex -o pid,ppid,etime,comm." >&2; exit 1; \
@@ -134,12 +135,12 @@ sentinel-baseline sentinel-metabolism:
 	s="$$PWD/native/target/release/mugen-sentinel"; \
 	"$$s" --help >/dev/null; \
 	mkdir -p local/sentinel; \
-	stage=$(if $(filter sentinel-metabolism,$@),stage02,stage01); \
+	stage=$(if $(filter sentinel-metabolism,$@),stage02,$(if $(filter sentinel-pulse,$@),stage03,stage01)); \
 	d=$$(mktemp -d "$$PWD/local/sentinel/$$stage-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
 	echo "Results: $$d"; \
 	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/quickshell/mugen-shell"; \
 	  sha256sum "$$s" "$$HOME/.local/opt/lilith/bin/lilith" "$$HOME/.config/mugen-shell/settings.json"; \
-	  if [[ $$stage == stage02 ]]; then \
+	  if [[ $$stage != stage01 ]]; then \
 	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{shell.qml,components/bar/BarPanels.qml,lock-shell.qml}; \
 	    systemctl --user show mugen-shell.service -p MainPID -p DropInPaths; \
 	    pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
@@ -149,6 +150,11 @@ sentinel-baseline sentinel-metabolism:
 	    idle=$$(systemctl --user show mugen-idle.service -p MainPID --value); \
 	    [[ $$idle =~ ^[1-9][0-9]*$$ ]] || exit 1; \
 	    readlink "/proc/$$idle/exe"; sha256sum "/proc/$$idle/exe"; \
+	  fi; \
+	  if [[ $$stage == stage03 ]]; then \
+	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{components/managers/{AudioManager,MusicPlayerManager,WallpaperManager}.qml,lib/TimerManager.qml}; \
+	    printf 'caffeine %s\n' "$$(jq -r .enabled "$${XDG_STATE_HOME:-$$HOME/.local/state}/mugen-shell/idle-inhibitor.json" 2>/dev/null || echo unknown)"; \
+	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/mugen-shell/settings.json")"; \
 	  fi; \
 	} > "$$d/install.txt"; \
 	nohup setsid -f "$$s" "$$stage" "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \

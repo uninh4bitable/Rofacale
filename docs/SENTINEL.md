@@ -144,6 +144,31 @@ after identical cycles and cooldowns before claiming a leak. Increase the interv
 for longer sessions (100 ms minimum, 20,000 intervals per run, up to 24 h). Raw
 inventories stream to disk. Plan disk space from a short pilot at the same cadence.
 
+## Activity of one process (Stage 03)
+
+`pulse PID [--seconds 60] [--interval-ms 2]` prints one JSON window (schema `pulse-1`):
+the descendants the process starts, counted by `comm`, context switches per thread name,
+CPU and reaped child CPU, thread counts and descriptor kinds (`dmabuf`, `socket`,
+`anon:eventfd`… never paths). It polls `/proc/PID/task/*/children`, so a child shorter
+than one interval can be missed: counts are a lower bound. Voluntary plus involuntary
+switches approximate wakeups; they are not timer or interrupt counts. Arguments,
+environment and open paths are not read. The observer costs CPU at 2 ms; use 5 ms or
+more beside a reference capture.
+
+```sh
+"$S" pulse "$(systemctl --user show mugen-shell.service -p MainPID --value)" --seconds 120 > local/sentinel/pulse.json
+```
+
+`scripts/lilith/test-pulse.sh SHELL_DIR SCENARIO [SECONDS]` measures one shell tree in a
+disposable Lilith with a private PipeWire (null nodes made with `pw-cli`), session bus and
+the test MPRIS player `tests/lilith/clients/mprisd` (`cargo build --release --offline` in
+that directory). Scenarios: `idle`, `timer`, `expiry`, `wallpaper`, `audio`, `music`,
+`cycles`. Each prints a private `local/sentinel/pulse-*` directory with `pulse.json` and
+`checks.log`; functional checks exit 1 on failure. Default settings, panel auto-close off.
+`MUGEN_TEST_INTEL=1` renders on the Intel node as the desktop does. To compare trees, copy
+the reference tree under `local/` (bwrap hides `/tmp`), alternate A and B, repeat, and
+compare medians. Results and the A/B protocol of Stage 03: [Cortex handoff](CORTEX.md).
+
 ## Data contract and limits
 
 Schema 1 JSON contains plan, version, revision, Unix start, delay, runs and samples
@@ -204,3 +229,12 @@ and the two allocator variables when present. Build the release sampler first. K
 for the default and optional allocator and record which process settings were
 actually in effect. See [the acceptance steps](PULSE.md#clean-reference).
 
+### Stage 03 deferred reference
+
+After deploying Pulse, run `make sentinel-pulse`. It is the same clean protocol with
+`stage03` and revision `installed-C`, then five minutes of `pulse` on the shell
+(`pulse-shell.json`, 5 ms) and a descriptor and thread record of Lilith
+(`pulse-lilith.json`). `install.txt` adds the Pulse file hashes, the Caffeine state and
+`clock.showSeconds`: Caffeine maps a second shell window (a render thread, two Mesa driver
+thread pairs, about seven compositor descriptors) and seconds redraw the bar every second.
+Compare like with like. See [the acceptance steps](CORTEX.md#deferred-reference).
