@@ -69,6 +69,11 @@ QtObject {
     Component.onCompleted: {
         Motion.settings = settingsManager
     }
+    // A hot reload destroys this manager while the old Motion singleton still points at it; its two
+    // settings bindings then re-evaluated in a torn-down context and warned. Let go while it is valid.
+    Component.onDestruction: {
+        if (Motion.settings === settingsManager) Motion.settings = null
+    }
 
     function _isPlainObject(v) {
         return v !== null && typeof v === "object" && !Array.isArray(v)
