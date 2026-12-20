@@ -1,6 +1,6 @@
 use crate::Result;
 use crate::{
-    linux::{Graphics, Inventory, System},
+    linux::{Graphics, Inventory, System, caffeine},
     metrics::{Metrics, Run, activity, gauges, global_rates, median},
 };
 use serde::{Deserialize, Serialize};
@@ -99,8 +99,11 @@ fn measure(
         sleep(deadline.saturating_sub(origin.elapsed()));
         let at = origin.elapsed();
         let t = at.as_secs_f64();
-        let system = System::sample(Path::new("/proc"), Path::new("/sys"), &mut graphics)?;
+        let mut system = System::sample(Path::new("/proc"), Path::new("/sys"), &mut graphics)?;
         let inv = Inventory::scan(Path::new("/proc"), &graphics, root)?;
+        system
+            .shell
+            .insert("caffeine".into(), caffeine(Path::new("/proc"), &inv).into());
         let scan = origin.elapsed() - at;
         if root.is_some_and(|(pid, _)| !inv.processes.contains_key(&pid)) {
             return Err("sandbox root exited".into());

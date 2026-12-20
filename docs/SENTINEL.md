@@ -238,3 +238,30 @@ After deploying Pulse, run `make sentinel-pulse`. It is the same clean protocol 
 `clock.showSeconds`: Caffeine maps a second shell window (a render thread, two Mesa driver
 thread pairs, about seven compositor descriptors) and seconds redraw the bar every second.
 Compare like with like. See [the acceptance steps](CORTEX.md#deferred-reference).
+
+### Caffeine state
+
+Each sample records Caffeine as `system.shell.caffeine`: `on`, `off` or `unknown`. Each run
+records the states it saw (`runs[].caffeine`). The source is the file that the running shell
+publishes whenever its inhibitor changes: `$XDG_RUNTIME_DIR/mugen-caffeine`, as `on PID` or
+`off PID`. It is written from `IdleInhibitorManager.isInhibited`, so it states what the shell
+asked the compositor for.
+
+Sentinel finds the runtime directory in the shell's own environment and accepts the file only
+when exactly one shell runs and the file names that shell's PID. A missing shell, several
+shells, a stale file or a shell older than Stage 03.5 all give `unknown`. A change during a run
+adds the warning `caffeine changed`.
+
+`report` prints the states. `compare` prints both sides and treats captures as incompatible
+when both recorded Caffeine and they differ, or when either side is not a single known state.
+Captures from before the field have no claim either way and replay unchanged.
+`install.txt` also notes the IPC answer (`caffeine active`) at launch.
+
+`scripts/lilith/test-caffeine.sh` checks the whole chain in a disposable Lilith. A fresh
+`ext-idle-notify` client (`tests/lilith/clients/idleprobe`, 1 s) must see the compositor go
+idle exactly when Caffeine is off. The IPC answer, the published file and every Sentinel sample
+must agree. The run covers these phases:
+- off, then on;
+- three hot reloads while on;
+- off again, which checks that no inhibitor is left behind;
+- a process restart, which starts off.

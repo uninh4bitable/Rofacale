@@ -11,6 +11,10 @@ pub struct Run {
     pub metrics: Metrics,
     pub conditions: BTreeSet<String>,
     pub warnings: BTreeSet<String>,
+    /// Caffeine states seen in this run ("on", "off", "unknown"); empty in older captures. Kept apart
+    /// from `conditions` so captures from before it stay comparable.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub caffeine: BTreeSet<String>,
 }
 pub fn median(v: &[f64]) -> f64 {
     let mut v = v.to_vec();
@@ -168,6 +172,14 @@ impl Run {
     }
     pub fn observe(&mut self, s: &System, i: &Inventory) {
         self.samples += 1;
+        if let Some(c) = s.shell.get("caffeine") {
+            self.caffeine.insert(c.clone());
+            // An inhibitor that comes or goes changes the shell's windows, threads and the
+            // compositor's descriptors mid-run.
+            if self.caffeine.len() > 1 {
+                self.warnings.insert("caffeine changed".into());
+            }
+        }
         for (k, v) in s.power.iter().chain(&s.gpu) {
             self.conditions.insert(format!("{k}={v}"));
         }

@@ -153,7 +153,9 @@ sentinel-baseline sentinel-metabolism sentinel-pulse:
 	  fi; \
 	  if [[ $$stage == stage03 ]]; then \
 	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{components/managers/{AudioManager,MusicPlayerManager,WallpaperManager}.qml,lib/TimerManager.qml}; \
-	    printf 'caffeine %s\n' "$$(jq -r .enabled "$${XDG_STATE_HOME:-$$HOME/.local/state}/mugen-shell/idle-inhibitor.json" 2>/dev/null || echo unknown)"; \
+	    c=$$(timeout 5 "$$HOME/.config/quickshell/mugen-shell/scripts/qs-ipc.sh" caffeine active 2>/dev/null | tail -n1 || true); \
+	    case $$c in true) c=on ;; false) c=off ;; *) c=unknown ;; esac; \
+	    printf 'caffeine %s (ipc at launch; per sample in the JSON)\n' "$$c"; \
 	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/mugen-shell/settings.json")"; \
 	  fi; \
 	} > "$$d/install.txt"; \

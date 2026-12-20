@@ -46,6 +46,9 @@ pub fn show(r: &Report, all: bool) {
         if all {
             println!("  - {:?}", run.conditions);
         }
+        if !run.caffeine.is_empty() {
+            println!("  - caffeine {}", states(&run.caffeine));
+        }
     }
     println!("\nMetric | Median | MAD | Runs\n---|---:|---:|---:");
     for k in keys(r) {
@@ -119,6 +122,20 @@ fn rule(k: &str) -> Option<f64> {
         None
     }
 }
+fn states(s: &BTreeSet<String>) -> String {
+    s.iter().map(String::as_str).collect::<Vec<_>>().join("+")
+}
+/// Caffeine states across a capture; empty for captures that predate the record.
+fn caffeine(r: &Report) -> BTreeSet<String> {
+    r.runs
+        .iter()
+        .flat_map(|run| run.caffeine.iter().cloned())
+        .collect()
+}
+/// Both recorded: the same single known state. One side unrecorded: no claim either way.
+fn caffeine_compatible(a: &BTreeSet<String>, b: &BTreeSet<String>) -> bool {
+    a.is_empty() || b.is_empty() || (a == b && a.len() == 1 && !a.contains("unknown"))
+}
 fn compatible(a: &Report, b: &Report) -> bool {
     let p = &a.plan;
     let expected = &a.runs[0].conditions;
@@ -126,6 +143,7 @@ fn compatible(a: &Report, b: &Report) -> bool {
         && a.version == b.version
         && p.profile != "diagnostic"
         && !p.conditions.trim().is_empty()
+        && caffeine_compatible(&caffeine(a), &caffeine(b))
         && a.runs.iter().chain(&b.runs).all(|r| {
             r.warnings.is_empty()
                 && r.conditions == *expected
@@ -156,6 +174,17 @@ pub fn compare(a: &Report, b: &Report, relative: f64) -> u8 {
         a.revision, b.revision, a.plan.profile, a.plan.scenario
     );
     let compatible = compatible(a, b);
+    let (ca, cb) = (caffeine(a), caffeine(b));
+    if !ca.is_empty() || !cb.is_empty() {
+        let show = |c: &BTreeSet<String>| {
+            if c.is_empty() {
+                "unrecorded".to_string()
+            } else {
+                states(c)
+            }
+        };
+        println!("Caffeine: before {} · after {}\n", show(&ca), show(&cb));
+    }
     if !compatible {
         println!("Incompatible conditions or warnings. Inspect both reports.\n");
     }
@@ -250,5 +279,29 @@ mod tests {
             decision((95., 0.), (87., 0.), 1., 0.05, true),
             Status::Regression
         );
+    }
+}
+#[cfg(test)]
+mod caffeine_tests {
+    use super::*;
+    fn set(v: &[&str]) -> BTreeSet<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+    #[test]
+    fn caffeine_rules() {
+        let (none, on, off) = (set(&[]), set(&["on"]), set(&["off"]));
+        assert!(
+            caffeine_compatible(&none, &on),
+            "older reference stays comparable"
+        );
+        assert!(caffeine_compatible(&on, &none));
+        assert!(caffeine_compatible(&on, &on));
+        assert!(!caffeine_compatible(&on, &off));
+        assert!(!caffeine_compatible(&set(&["unknown"]), &set(&["unknown"])));
+        assert!(!caffeine_compatible(
+            &set(&["off", "on"]),
+            &set(&["off", "on"])
+        ));
+        assert_eq!(states(&set(&["on", "off"])), "off+on");
     }
 }

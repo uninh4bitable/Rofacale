@@ -1,5 +1,5 @@
 use serde::Serialize;
-use std::{collections::BTreeMap, fs, io, path::Path};
+use std::{collections::BTreeMap, ffi::OsStr, fs, io, os::unix::ffi::OsStrExt, path::Path};
 
 pub type Counters = BTreeMap<String, u64>;
 fn read(p: impl AsRef<Path>) -> Option<String> {
@@ -29,6 +29,9 @@ pub struct System {
     pub gpu: BTreeMap<String, String>,
     pub rc6_ms: Counters,
     pub power: BTreeMap<String, String>,
+    /// State published by the running shell (see `caffeine`); absent from older captures.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub shell: BTreeMap<String, String>,
 }
 fn events(stat: &str) -> Counters {
     let mut e = Counters::new();
@@ -291,6 +294,36 @@ fn drm(dev: &str, s: &str) -> Option<(String, Counters)> {
         }
     }
     Some((format!("{dev}/{}", id?), c))
+}
+/// Caffeine as the running Mugen shell publishes it (IdleInhibitorManager.qml writes
+/// `$XDG_RUNTIME_DIR/mugen-caffeine` as "on PID" or "off PID" whenever its inhibitor changes).
+/// "on" or "off" only when exactly one shell runs and the file names that shell's PID; otherwise
+/// "unknown": no shell or several, a shell that predates the file, or a file left by another process.
+/// Read from the shell's own environment, so the same code serves the desktop and the sandbox.
+pub fn caffeine(proc: &Path, inv: &Inventory) -> &'static str {
+    let mut shells = inv
+        .processes
+        .keys()
+        .filter(|id| inv.processes[id].group == "mugen");
+    let (Some(pid), None) = (shells.next(), shells.next()) else {
+        return "unknown";
+    };
+    let Ok(env) = fs::read(proc.join(pid.to_string()).join("environ")) else {
+        return "unknown";
+    };
+    let Some(dir) = env
+        .split(|b| *b == 0)
+        .find_map(|v| v.strip_prefix(b"XDG_RUNTIME_DIR="))
+        .filter(|d| !d.is_empty())
+    else {
+        return "unknown";
+    };
+    let state = read(Path::new(OsStr::from_bytes(dir)).join("mugen-caffeine")).unwrap_or_default();
+    match state.split_whitespace().collect::<Vec<_>>()[..] {
+        ["on", owner] if owner == pid.to_string() => "on",
+        ["off", owner] if owner == pid.to_string() => "off",
+        _ => "unknown",
+    }
 }
 #[derive(Serialize, Default)]
 pub struct Inventory {
@@ -604,6 +637,41 @@ mod tests {
         let m = gauges(&System::default(), &i);
         assert_eq!(m["services.pss_mib_partial"], 3. / 1024.);
         assert!(!m.contains_key("services.pss_mib"));
+    }
+    #[test]
+    fn caffeine_needs_the_running_shells_own_file() {
+        let root = std::env::temp_dir().join(format!("sentinel-caffeine-{}", std::process::id()));
+        let run = root.join("run");
+        fs::create_dir_all(root.join("40")).unwrap();
+        fs::create_dir_all(root.join("41")).unwrap();
+        fs::create_dir_all(&run).unwrap();
+        let env = format!("HOME=/h\0XDG_RUNTIME_DIR={}\0", run.display());
+        fs::write(root.join("40/environ"), &env).unwrap();
+        let mut i = Inventory::default();
+        assert_eq!(caffeine(&root, &i), "unknown", "no shell");
+        i.processes.insert(40, proc(1, 0, 0, "mugen"));
+        assert_eq!(
+            caffeine(&root, &i),
+            "unknown",
+            "no file: a shell from before Stage 03.5"
+        );
+        for (text, want) in [
+            ("on 40\n", "on"),
+            ("off 40\n", "off"),
+            ("on 39\n", "unknown"),
+            ("maybe 40", "unknown"),
+            ("on", "unknown"),
+        ] {
+            fs::write(run.join("mugen-caffeine"), text).unwrap();
+            assert_eq!(caffeine(&root, &i), want, "{text:?}");
+        }
+        fs::write(run.join("mugen-caffeine"), "on 40").unwrap();
+        i.processes.insert(41, proc(1, 0, 0, "mugen"));
+        assert_eq!(caffeine(&root, &i), "unknown", "two shells");
+        i.processes.remove(&41);
+        fs::write(root.join("40/environ"), "HOME=/h\0").unwrap();
+        assert_eq!(caffeine(&root, &i), "unknown", "no runtime dir");
+        fs::remove_dir_all(&root).unwrap();
     }
     fn proc(start: u64, ticks: u64, ppid: u32, group: &'static str) -> Process {
         Process {

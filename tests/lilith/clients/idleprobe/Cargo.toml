@@ -1,0 +1,11 @@
+[package]
+name = "idleprobe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Test-only ext-idle-notify client for scripts/lilith/test-caffeine.sh: what the compositor decides
+# about idleness, as an independent check of the shell's idle inhibitor.
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
