@@ -1,7 +1,7 @@
 import QtQuick
 import "../../lib" as Theme
 
-// Crimson liquid behind the three power profiles; the field itself is drawn by
+// Liquid behind a three-way choice (power profiles, Night Light); the field itself is drawn by
 // assets/shaders/symbiote.frag. Every moving part is a spring on a plain property: a cursor
 // move or a change of option only retargets the springs, which keep their velocity, so the
 // liquid redirects mid-flight instead of restarting. Once every spring has settled no uniform
@@ -26,6 +26,41 @@ Item {
     property real fontSize: 14
     property real underlineWidth: 14
     property real underlineHeight: 2.5
+    // Strength of the halo outside the liquid and of its lit rim; 1 is the full look. A panel with
+    // many other controls can soften it so the selector does not outshine them.
+    property real glow: 1.0
+    // The theme colour the liquid takes its hue from (callers pass theme.glowPrimary, which
+    // cross-fades on a wallpaper change). Crimson #DC143C gives the original design tones.
+    property color baseColor: root.refBody
+
+    // ---- tones: the crimson design ramp turned to the hue of baseColor
+
+    readonly property color refBody: "#dc143c"
+    // core, deep, body, intense, highlight, shadow, ink, specular tint
+    readonly property var refTones: ["#45000d", "#800018", "#dc143c", "#ef2345", "#ff667a", "#210006", "#050001", "#ffdbe0"]
+
+    function luma(c) {
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+    }
+    // Keeps each reference tone's luminance, so the liquid, its rim and the inked labels hold the
+    // contrast they were tuned for whatever the hue: a green or a blue at crimson's HSL lightness
+    // would glare or sink into the panel. HSL is linear in lightness on either side of 0.5, so the
+    // lightness with a given luminance has a closed form.
+    function tone(ref, hueShift, satScale, grey) {
+        const h = grey ? 0 : (hueShift + ref.hslHue + 1) % 1
+        const s = grey ? 0 : Math.min(1, ref.hslSaturation * satScale)
+        const target = luma(ref)
+        const mid = luma(Qt.hsla(h, s, 0.5, 1))
+        const l = target <= mid ? 0.5 * target / mid : 0.5 + 0.5 * (target - mid) / (1 - mid)
+        return Qt.hsla(h, s, Math.max(0, Math.min(1, l)), 1)
+    }
+    readonly property var tones: {
+        const c = root.baseColor
+        const grey = c.hslHue < 0 || c.hslSaturation <= 0
+        const hueShift = grey ? 0 : c.hslHue - refBody.hslHue
+        const satScale = grey ? 0 : c.hslSaturation / refBody.hslSaturation
+        return refTones.map(hex => root.tone(Qt.color(hex), hueShift, satScale, grey))
+    }
 
     readonly property bool springy: !Theme.Motion.reduced
     function centerOf(i) { return pad + segmentWidth * (i + 0.5) }
@@ -171,6 +206,15 @@ Item {
         property real pulsePhase: root.pulsePhase
         property real pulseX: root.pulseX
         property real aa: 1.2
+        property real glowGain: root.glow
+        property color toneCore: root.tones[0]
+        property color toneDeep: root.tones[1]
+        property color toneBody: root.tones[2]
+        property color toneIntense: root.tones[3]
+        property color toneHighlight: root.tones[4]
+        property color toneShadow: root.tones[5]
+        property color toneInk: root.tones[6]
+        property color toneSpec: root.tones[7]
         property variant labels: labelTexture
 
         fragmentShader: Qt.resolvedUrl("../../assets/shaders/symbiote.frag.qsb")

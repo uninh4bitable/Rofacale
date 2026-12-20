@@ -17,6 +17,7 @@
 
 # --- Caches, build output, logs, backups ---
 __pycache__/
+native/target/
 *.py[cod]
 *.qmlc
 *.jsc

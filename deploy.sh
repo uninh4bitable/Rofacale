@@ -15,7 +15,7 @@ Usage: deploy.sh [--dry-run | --apply] [options]
   --force              also overwrite CONFLICT / LIVE_DELETED files (backup first)
   --prune              remove installed files that were deleted from the repo
                        (only when unchanged since the last deploy; backup first)
-  --no-reload          do not reload Hyprland / systemd after applying
+  --no-reload          do not reload Hyprland / systemd / Quickshell after applying
   --adopt              record the installed files as the sync base (state only, no file
                        is written): first run on a machine whose files predate this repo,
                        so repo edits show as UPDATE instead of CONFLICT. Needs --apply.
@@ -174,8 +174,18 @@ fi
 
 # ---------------------------------------------------------------- apply
 df_backup_begin deploy "${COMPONENTS[*]:-all}"
-declare -A RELOADS=() CHANGED_UNITS=()
+declare -A RELOADS=() CHANGED_UNITS=() QS_ROOTS=()
 written=0
+# The Quickshell config root (the directory holding shell.qml) above an installed file, if any.
+qs_root_of() {
+  local d
+  d=$(dirname -- "$1")
+  while [[ "$d" == "$DF_CONFIG"/* ]]; do
+    [[ -f "$d/shell.qml" ]] && { printf '%s' "$d"; return 0; }
+    d=$(dirname -- "$d")
+  done
+  return 1
+}
 on_fail() { printf 'failed=1\n' >> "$DF_BK/meta"; df_state_save; df_err "deploy stopped after $written write(s); undo with: ./rollback.sh --restore $(basename -- "$DF_BK")"; }
 for it in "${PLAN[@]}"; do
   IFS=$'\t' read -r st comp target srcf reload pol <<< "$it"
@@ -207,6 +217,7 @@ for it in "${PLAN[@]}"; do
   written=$((written + 1))
   RELOADS[$reload]=1
   [[ "$reload" == systemd-user ]] && CHANGED_UNITS["$(basename -- "$target")"]=1
+  if [[ "$reload" == quickshell ]] && qs_root=$(qs_root_of "$target"); then QS_ROOTS["$qs_root"]=1; fi
 done
 df_backup_end
 df_state_save
@@ -232,7 +243,16 @@ for kind in "${!RELOADS[@]}"; do
         df_say "reload: Hyprland -> hyprctl reload"
       fi ;;
     quickshell)
-      df_say "reload: Quickshell watches its config and hot-reloads by itself" ;;
+      # Quickshell hot-reloads on the first write it sees, so a deploy of several files can load a
+      # half-written tree (a panel using a property its new component has not received yet). One
+      # more touch after the last write makes the final reload see the whole set.
+      if ((RELOAD && live_session)); then
+        for root in "${!QS_ROOTS[@]}"; do
+          touch -c -- "$root/shell.qml" && df_info "Quickshell reload requested ($(df_pretty "$root"))"
+        done
+      else
+        df_say "reload: Quickshell watches its config and hot-reloads by itself"
+      fi ;;
     systemd-user)
       if ((RELOAD && live_session)); then
         systemctl --user daemon-reload && df_info "systemd --user daemon reloaded"

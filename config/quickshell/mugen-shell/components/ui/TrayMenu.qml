@@ -383,14 +383,12 @@ Item {
                 readonly property int hoveredRow: bodyPointer.containsMouse && contains(pointerInList)
                     ? indexAt(pointerInList.x + contentX, pointerInList.y + contentY) : -1
                 highlightFollowsCurrentItem: false
-                TrayRowInk {
-                    parent: list.contentItem
-                    width: list.width
-                    height: level.rowHeight
-                    radius: menu.scaled(7)
-                    targetRow: level.keyboardSelection ? list.currentItem
-                        : list.hoveredRow >= 0 ? list.itemAtIndex(list.hoveredRow) : null
-                }
+                readonly property Item hoveredItem: hoveredRow >= 0 ? itemAtIndex(hoveredRow) : null
+                // Crossing a separator keeps the liquid on the last row instead of withdrawing it.
+                property Item heldRow: null
+                onHoveredItemChanged: if (hoveredItem && !hoveredItem.separator) heldRow = hoveredItem
+                readonly property Item inkRow: level.keyboardSelection ? currentItem
+                    : hoveredItem && hoveredItem.separator ? heldRow : hoveredItem
                 delegate: ItemDelegate {
                     id: row
                     required property int index
@@ -448,6 +446,40 @@ Item {
                         }
                     }
                     onClicked: level.activate(entry)
+                }
+            }
+            // Beneath the list; its ink pass sits above it and darkens the glyphs the liquid covers.
+            TraySymbiote {
+                id: symbiote
+                readonly property Item row: list.inkRow
+                z: -1
+                anchors.fill: list
+                anchors.margins: -contentMargin
+                contentMargin: menu.scaled(8)
+                content: list
+                vertical: true
+                active: !!row && row.enabled && !row.separator
+                trackOrigin: contentMargin + list.contentItem.y
+                halfAlong: level.rowHeight / 2 - menu.scaled(1)
+                halfCross: list.width / 2 - menu.scaled(1)
+                spacing: level.rowHeight
+                baseColor: menu.theme.glowPrimary
+                accentColor: menu.theme.glowSecondary
+                // Keep the last place while withdrawing over a gap or a disabled row.
+                Binding on targetU {
+                    when: symbiote.active
+                    value: symbiote.row ? symbiote.row.y + symbiote.row.height / 2 : 0
+                    restoreMode: Binding.RestoreNone
+                }
+                Binding on cursorU {
+                    when: symbiote.active
+                    value: level.keyboardSelection ? symbiote.targetU : list.pointerInList.y - list.contentItem.y
+                    restoreMode: Binding.RestoreNone
+                }
+                Binding on cursorCross {
+                    when: symbiote.active
+                    value: level.keyboardSelection ? symbiote.crossMid : list.pointerInList.x + symbiote.contentMargin
+                    restoreMode: Binding.RestoreNone
                 }
             }
         }

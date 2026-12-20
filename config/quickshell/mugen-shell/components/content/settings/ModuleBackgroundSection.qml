@@ -90,6 +90,7 @@ Rectangle {
                         anchors.fill: parent
                         surfaceRadius: 18
                         theme: section.theme
+                        paletteMesh: true
                         running: swatch.visible && section.inView
 
                         satMin: swatch.modelData.satMin

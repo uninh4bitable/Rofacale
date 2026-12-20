@@ -30,6 +30,13 @@ do
     end
 end
 
+-- Qt file dialogs: under XDG_CURRENT_DESKTOP=Hyprland Qt picks no platform theme and self-draws an
+-- unthemed FileDialog (Telegram's "Look in:" window). The portal theme hands it to
+-- xdg-desktop-portal-gtk, which wears the wallpaper's colours like every other file chooser.
+-- Upstream does the same for its Yura window (scripts/yura-window.sh). Apps started by Hyprland only:
+-- the bar runs under systemd, whose environment this does not touch.
+hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+
 -- Legcord
 hl.window_rule({
     name = "Legcord scratchpad",
@@ -40,11 +47,11 @@ hl.window_rule({
     center = true,
 })
 
--- TIDAL
+-- SONE (TIDAL)
 hl.window_rule({
-    name = "TIDAL scratchpad",
-    match = { class = "tidal-hifi" },
-    workspace = "special:tidal silent",
+    name = "SONE scratchpad",
+    match = { class = "sone" },
+    workspace = "special:sone silent",
     float = true,
     size = { 924, 693 },
     center = true,
@@ -52,11 +59,8 @@ hl.window_rule({
 
 -- AUTOSTART
 hl.on("hyprland.start", function()
-    hl.exec_cmd("legcord --disable-gpu --ozone-platform=wayland")
-end)
-
-hl.on("hyprland.start", function()
-    hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd HYPRLAND_INSTANCE_SIGNATURE && hyprshade auto'")
+    -- GPU on (Intel render node): software rendering cost Legcord's renderer ~15 % CPU at rest.
+    hl.exec_cmd("legcord --ozone-platform=wayland")
 end)
 
 -- Keep blur behind the bar, but exclude the low-coverage pixels along its animated edge.

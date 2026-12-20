@@ -58,6 +58,21 @@ It complements Graphify (output size vs. navigation). `rtk gain` shows measured 
 `rtk discover` lists missed opportunities, `rtk bypass <cmd>` prints unfiltered output.
 Savings depend on usage; quote only numbers from `rtk gain`.
 
+## Measuring the shell
+
+`scripts/dev/shell-bench.sh [-d SECONDS] [-l LABEL] [-c] [-- COMMAND]` samples every Quickshell
+process, `mugen-display` and Hyprland from `/proc` over a window: CPU % (own and reaped children),
+context switches/s, threads, RSS/PSS and, for i915 clients, GPU render-engine busy % and GPU memory.
+Read-only; `-c` also lists child processes seen (50 ms sampler: very short children are missed, child
+CPU is exact). Frame timing: run a test instance with `QSG_RENDER_TIMING=1` and
+`quickshell --log-times`; repaint sources: `QSG_VISUALIZE=changes`. Both replace the live shell for the
+run, so restart `mugen-shell.service` afterwards.
+
+Conditions decide the numbers: ambient motion runs until 90 s without input (`Motion.ambient`), so
+compare "active" and "true idle" separately, and remember the bar layer stays grown after the first
+tall panel (`windows/Bar.qml`). `perf` cannot attach here (`perf_event_paranoid` 2, Yama ptrace 1).
+Method and results: `docs/reports/2026-12-10-shell-repair.md`.
+
 ## Tests
 
 `make test` (≈6 min) runs 16 scenarios against a copy of the repo with a temporary `HOME`:

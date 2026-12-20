@@ -35,7 +35,9 @@ interrupted install):
 6. **dotfiles** — `deploy.sh`. Existing files that differ are shown; replacing them keeps a backup
    of each (`./rollback.sh --restore last --apply` undoes it). Machine-specific
    `~/.config/hypr/configs/local.lua` is generated from detection.
-7. **services** — `hyprshade.timer` (user), `power-profiles-daemon` (system, confirmed).
+7. **services** — builds and installs `mugen-display` (needs `rust`) and enables its user unit;
+   the legacy `hyprshade.timer` is disabled once the engine runs; `power-profiles-daemon`
+   (system, confirmed).
    `mugen-shell.service` and `mugen-ai.service` are enabled by `mugen-shell-session` at first login.
 8. **checks** — `./doctor.sh --quick`, then a summary of done / skipped / pending items.
 
@@ -78,6 +80,20 @@ git pull
 To move to a newer upstream Mugen Shell: update `MUGEN_UPSTREAM_COMMIT`, merge upstream `shell/`
 changes into `config/quickshell/mugen-shell` (see `UPSTREAM.md`), rebuild the packages
 (`makepkg` in the upstream checkout's `arch/mugen-shell`), validate, deploy.
+
+Native components rebuild separately: `make native` (fmt, clippy, tests, release build), then
+`make native-install APPLY=1` (keeps the previous binary as `~/.local/bin/mugen-display.prev`;
+`make native-rollback APPLY=1` puts it back).
+
+### Back to hyprshade
+
+```bash
+systemctl --user disable --now mugen-display.service   # the screen returns to identity
+systemctl --user enable --now hyprshade.timer
+hyprshade auto
+```
+
+`hyprshade` must be installed (`./install.sh --with legacy`); its files stay deployed.
 
 ## Uninstall
 

@@ -23,7 +23,7 @@ measured tool selection. Overview `docs/ai/README.md`, evidence `docs/ai/TOOLS.m
 numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3–5.
 
 ## Active work
-<!-- One block per unfinished task, written by its coordinator (skill agent-handoff). None open. -->
+<!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
 ## Next steps
 
@@ -38,3 +38,40 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
    unquoted into recipes (`COMP := --component $(C)`); quote them in a later change.
 7. Codex hit the ChatGPT usage limit on 2026-12-09 (resets 2026-12-14): until then Claude-side
    reviews use `scripts/ai/ask-claude.sh --model opus`; the stop-review gate is off.
+
+## Shell repair + performance audit (2026-12-10): deployed, uncommitted
+
+Done, deployed and verified live; full write-up, numbers and rollback in
+`docs/reports/2026-12-10-shell-repair.md`, rules in `docs/DECISIONS.md` D13 (theme defaults vs
+settings) and D14 (measured, no-compromise performance work). Symbiote liquid follows the theme;
+crimson no longer overrides settings; greyscale text AA pinned in every entry file; brightness is
+read on kernel uevents and the battery with one `cat` per poll (42 → 6 process launches/min);
+crimson detection runs beside matugen (no double accent cross-fade). User state restored
+(wallpaper `772768.png`, dark, `settings.json`/`display.json` identical to the checkpoint).
+Checkpoint: git ref `refs/checkpoints/20261210T030307`, `~/.local/state/dotfiles/checkpoints/20261210T030307/`.
+
+Follow-up, deployed: no bar outline on any theme (Settings switch removed).
+Bar layer shrink at rest + Hyprland layer geometry animation off (−13 points compositor GPU in A/B):
+dropped. Deployed twice, reverted twice; the second time the user's recording showed the bar squashed
+into an ~8 px strip for a frame at each shrink, a layer-shell resize race QML cannot avoid (report).
+Live is grow-only with default layer animations; the repo matches except a comment in
+`windows/Bar.qml` (next deploy carries it).
+Open: (1) only a Quickshell or Hyprland change could make a layer shrink clean; not pursued.
+(2) Ambient motion still costs ~18–21 % shell CPU, mostly the fixed price of a 144 Hz frame; only
+fewer frames would cut it (rejected). Blob shaders add ~2.4 % (combining them: not worth it).
+(3) Nothing is committed; commit in logical pieces when the user asks.
+
+## Native display engine + Night Light (2026-12-10): deployed, uncommitted
+
+Done and verified live: `mugen-display` (Rust, `native/`) drives `hyprland-ctm-control-v1`; unit
+enabled in the graphical session; hyprshade timer disabled and its autostart removed (files kept,
+rollback in `docs/INSTALLATION.md`). Bar button, panel and previews deployed and checked in the
+running shell (grim captures). Root cause, design and rationale: `docs/DECISIONS.md` D12; usage:
+`docs/FEATURES.md`. Deploy now writes `qmldir` first (`lib/dotfiles.sh`), after a mid-deploy hot
+reload registered a new singleton as a plain type (Qt keeps that per URL across reloads).
+
+Not verified live (needs the user): suspend/resume and a real compositor restart (logic: realtime
+timer with cancel-on-set, BOOTTIME jump re-commit, unit restart on failure); the NVIDIA output
+path; direct scanout (off in this config, `render:direct_scanout = 0`).
+Orphan: the installed `lib/DisplayEngine.qml` (pre-rename) is unused; `./deploy.sh --prune` would
+remove it together with the older tray experiments.

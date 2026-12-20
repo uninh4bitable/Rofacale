@@ -17,7 +17,8 @@ QtObject {
         const offset = position - target
         if (offset === 0 && velocity === 0) return false
         const omega = 6638.35 / Math.max(1, milliseconds)
-        const zeta = Math.min(1, Math.max(0.85, damping))
+        // Below 1 the step overshoots; the symbiote's tendrils use that for their whip.
+        const zeta = Math.min(1, Math.max(0.3, damping))
         const decay = zeta * omega
         const envelope = Math.exp(-decay * dt)
         let c = 1

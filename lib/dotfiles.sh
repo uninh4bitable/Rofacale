@@ -195,6 +195,8 @@ df_excluded() {
 }
 
 # Lists relative file paths (NUL-separated) under directory $1, honouring excludes in $2.
+# qmldir files come first: a running Quickshell hot-reloads on .qml writes but does not watch
+# qmldir, so a new singleton has to be registered before the files that trigger the reload land.
 df_list_dir() {
   local dir=$1 extra=$2 f rel skip seg
   [[ -d "$dir" ]] || return 0
@@ -205,7 +207,10 @@ df_list_dir() {
     for seg in $rel; do df_excluded "$seg" "$extra" && { skip=1; break; }; done
     unset IFS
     (( skip )) || printf '%s\0' "$rel"
-  done < <(find "$dir" -mindepth 1 \( -type f -o -type l \) -print0 | sort -z)
+  done < <(
+    find "$dir" -mindepth 1 \( -type f -o -type l \) -name qmldir -print0 | sort -z
+    find "$dir" -mindepth 1 \( -type f -o -type l \) ! -name qmldir -print0 | sort -z
+  )
 }
 
 # ---------------------------------------------------------------- classification

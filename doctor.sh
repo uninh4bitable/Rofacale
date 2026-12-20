@@ -68,11 +68,21 @@ if command -v quickshell > /dev/null; then
     || bd quickshell "Mugen.Audio QML module missing (mugen-audio package)"
   pgrep -x quickshell > /dev/null || pgrep -f 'quickshell -c mugen-shell' > /dev/null || info quickshell "not running in this session"
 else bd quickshell "not installed"; fi
-for u in mugen-shell.service mugen-ai.service hyprshade.timer; do
+for u in mugen-shell.service mugen-ai.service mugen-display.service; do
   st=$(systemctl --user is-enabled "$u" 2> /dev/null || true)
   case "$st" in enabled | static | linked) ;; *) wn services "$u is ${st:-unknown}" ;; esac
 done
 systemctl is-active power-profiles-daemon > /dev/null 2>&1 || wn services "power-profiles-daemon inactive (Power Profiles panel)"
+if [[ -x "$HOME/.local/bin/mugen-display" ]]; then
+  ctm=$("$HOME/.local/bin/mugen-display" status 2> /dev/null | grep -o '"ctm":"[a-z]*"' | cut -d'"' -f4 || true)
+  case "$ctm" in
+    active) ok display "mugen-display: hardware colour transform active" ;;
+    "") info display "mugen-display not running in this session" ;;
+    *) wn display "mugen-display: hardware colour transform $ctm (mugen-display retry)" ;;
+  esac
+else bd display "mugen-display not installed (make native-install APPLY=1)"; fi
+systemctl --user is-enabled hyprshade.timer > /dev/null 2>&1 \
+  && wn display "legacy hyprshade.timer enabled: it fights mugen-display (systemctl --user disable --now hyprshade.timer)"
 
 # ---- drivers / kernel
 HW=$(hw_report)

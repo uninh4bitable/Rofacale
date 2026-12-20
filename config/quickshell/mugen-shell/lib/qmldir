@@ -9,6 +9,7 @@ singleton Motion 1.0 Motion.qml
 singleton Rig 1.0 Rig.qml
 singleton WallpaperRules 1.0 WallpaperRules.qml
 singleton BarLayoutRules 1.0 BarLayoutRules.qml
+singleton DisplayBackend 1.0 DisplayBackend.qml
 singleton Metrics 1.0 Metrics.qml
 singleton Paths 1.0 Paths.qml
 singleton LauncherSearch 1.0 LauncherSearch.qml

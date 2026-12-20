@@ -114,33 +114,8 @@ Rectangle {
             onReleased: section.commit()
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 24
-            spacing: 12
-            enabled: section.custom
-            opacity: enabled ? 1 : 0.35
-
-            Text {
-                Layout.fillWidth: true
-                text: "Border"
-                color: section.theme ? section.theme.textSecondary : Qt.rgba(0.72, 0.72, 0.82, 0.90)
-                font.pixelSize: 12
-                font.family: "M PLUS 2"
-                font.letterSpacing: 0.5
-            }
-
-            Common.Switch {
-                checked: section.settingsManager ? section.settingsManager.barSurfaceBorder : true
-                theme: section.theme
-
-                onToggled: value => {
-                    if (!section.settingsManager) return
-                    section.settingsManager.barSurfaceBorder = value
-                    section.commit()
-                }
-            }
-        }
+        // No "Border" switch: the bar never draws an outline (windows/Bar.qml), so it would do nothing.
+        // The saved `border` key stays in the schema for older settings files.
 
         Rectangle {
             Layout.fillWidth: true
@@ -155,8 +130,6 @@ Rectangle {
                 anchors.fill: parent
                 radius: parent.radius
                 color: section.previewColor
-                border.width: section.settingsManager && section.settingsManager.barSurfaceBorder ? 1 : 0
-                border.color: section.theme ? section.theme.surfaceBorder : Qt.rgba(0.70, 0.65, 0.90, 0.3)
             }
         }
     }

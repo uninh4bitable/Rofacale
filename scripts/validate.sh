@@ -160,6 +160,11 @@ if ((!FAST)); then
     done
   else skip hyprland "Hyprland or the mugen-shell package base not available"; fi
 
+  if command -v cargo > /dev/null; then
+    if out=$(scripts/native.sh check 2>&1); then pass native "cargo fmt, clippy -D warnings, tests ($(grep -o '[0-9]* passed' <<< "$out" | awk '{n+=$1} END{print n+0}') passed)"
+    else fail native "scripts/native.sh check"; grep -E '^(error|warning)|FAILED|panicked|Diff in' <<< "$out" | head -10 | sed 's/^/  /'; fi
+  else skip native "cargo not installed (rust)"; fi
+
   if command -v systemd-analyze > /dev/null; then
     if out=$(systemd-analyze --user verify config/systemd/user/*.service config/systemd/user/*.timer 2>&1); then pass systemd "units verify"
     else warn systemd "$(head -3 <<< "$out" | tr '\n' ' ')"; fi

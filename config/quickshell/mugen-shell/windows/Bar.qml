@@ -227,7 +227,11 @@ PanelWindow {
         HoverHandler { id: revealStripHover }
     }
 
-    // The layer only ever grows: every resize shifts the bar content for two frames, and a shrink would do that on each close.
+    // The layer only ever grows. A shrink cannot be made clean from QML: Hyprland applies the new layer size
+    // on the commit that requests it and draws the old, taller buffer squashed into it until Qt has acked the
+    // configure and drawn at the new size, so the bar shows as a thin strip for a frame or more (seen in a
+    // user recording 2026-12-10, even with Hyprland's layer animation off). The cost of staying grown is
+    // ~2x compositor GPU under ambient motion; see docs/reports/2026-12-10-shell-repair.md.
     readonly property int targetHeight: Math.max(modeManager.currentBarSize.height,
         trayExtension.visible ? Math.ceil(trayExtension.y + surface.height + trayExtension.maxMenuHeight) : 0)
     onTargetHeightChanged: if (targetHeight > implicitHeight) implicitHeight = targetHeight
@@ -241,6 +245,7 @@ PanelWindow {
             readonly property var pal: Theme.ModulePalettes.byId(settingsManager.moduleBackdropPalette)
 
             theme: barWindow.themeRef
+            paletteMesh: true
             satMin: defaultBackdrop.pal.satMin
             satMax: defaultBackdrop.pal.satMax
             hueOffsets: defaultBackdrop.pal.hueOffsets
@@ -579,9 +584,12 @@ PanelWindow {
 
             z: 0
             baseRadius: settingsManager.barRadius
+            // No outline on any theme: the tray menu grows out of this shape and cannot carry it, so a
+            // border vanished whenever the tray opened (user decision 2026-12-10).
             showBorder: false
             baseColor: theme.configuredFace
-            moduleBackground: Theme.Motion.gameMode || surface.matte ? null : modeManager.currentSurfaceBackground
+            // Module backdrops follow their setting in every palette; only Game Mode drops them.
+            moduleBackground: Theme.Motion.gameMode ? null : modeManager.currentSurfaceBackground
                 ? modeManager.currentSurfaceBackground
                 : (modeManager.currentModeInstance && settingsManager.moduleBackdropEnabled
                     ? barWindow.defaultModuleBackground

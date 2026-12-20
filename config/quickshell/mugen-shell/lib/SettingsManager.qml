@@ -71,6 +71,7 @@ QtObject {
         { id: "idle", side: "right", visible: true },
         { id: "brightness", side: "right", visible: true },
         { id: "game-mode", side: "right", visible: true },
+        { id: "night-light", side: "right", visible: true },
         { id: "battery", side: "right", visible: true },
         { id: "separator", side: "right", visible: true },
         { id: "airplane", side: "right", visible: true },

@@ -19,6 +19,7 @@ RowLayout {
     property bool opensTowardRight: false
     property bool pinned: false
     readonly property bool menuOpen: !!trayMenu && trayMenu.visible && !!trayMenu.owner && trayMenu.owner.tray === root
+    property Item hoveredIcon: null
     onExpandedChanged: if (!expanded && menuOpen) trayMenu.dismiss()
     onEnabledChanged: if (!enabled && menuOpen) trayMenu.dismiss()
 
@@ -139,6 +140,7 @@ RowLayout {
             }
 
             Image {
+                id: trayIcon
                 anchors.fill: parent
                 source: trayDelegate.modelData.icon
                 fillMode: Image.PreserveAspectFit
@@ -147,10 +149,36 @@ RowLayout {
                 sourceSize.height: height * 2
                 smooth: true
                 opacity: trayMouse.containsMouse || trayDelegate.activeFocus || trayDelegate.isMenuOwner ? 1 : 0.75
-                scale: Theme.Motion.reduced ? 1 : trayMouse.containsMouse ? 1.25 : trayDelegate.isMenuOwner ? 1.1 : 1
+                readonly property real hoverScale: Theme.Motion.reduced ? 1 : trayMouse.containsMouse ? 1.25 : trayDelegate.isMenuOwner ? 1.1 : 1
+                transform: Scale {
+                    origin.x: trayIcon.width / 2
+                    origin.y: trayIcon.height / 2
+                    xScale: stretchX.position
+                    yScale: stretchY.position
+                }
+
+                // Width answers first and height follows, so the icon swells and settles like a
+                // drop instead of zooming. The clock runs only while the springs move.
+                TraySpring { id: stretchX; position: 1; tolerance: 0.0005 }
+                TraySpring { id: stretchY; position: 1; tolerance: 0.0005 }
+                FrameAnimation {
+                    id: jelly
+                    onTriggered: {
+                        const t = frameTime / Theme.Motion.speed
+                        let moving = stretchX.advance(trayIcon.hoverScale, 260, t, 0.5)
+                        moving = stretchY.advance(trayIcon.hoverScale, 360, t, 0.45) || moving
+                        if (!moving) stop()
+                    }
+                }
+                onHoverScaleChanged: {
+                    if (Theme.Motion.reduced || Theme.Motion.speed <= 0) {
+                        jelly.stop()
+                        stretchX.snap(hoverScale)
+                        stretchY.snap(hoverScale)
+                    } else jelly.start()
+                }
 
                 Behavior on opacity { NumberAnimation { duration: Theme.Motion.reduced ? 0 : Theme.Motion.gentle; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: Theme.Motion.reduced ? 0 : Theme.Motion.slow; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {
@@ -162,10 +190,14 @@ RowLayout {
                 enabled: trayDelegate.shouldShow
 
                 onEntered: {
+                    root.hoveredIcon = trayDelegate
                     if (trayDelegate.modelData.hasMenu) root.trayMenu.present(trayDelegate)
                     else root.trayMenu.dismiss()
                 }
-                onExited: root.trayMenu.leave(trayDelegate)
+                onExited: {
+                    if (root.hoveredIcon === trayDelegate) root.hoveredIcon = null
+                    root.trayMenu.leave(trayDelegate)
+                }
 
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton) trayDelegate.activatePrimary()
@@ -183,6 +215,8 @@ RowLayout {
 
     Item {
         id: chevronButton
+        // Hosts the pool below, which a layout child cannot hold; z keeps it beneath the icons.
+        z: -1
         Layout.preferredWidth: root.scaled(24)
         Layout.preferredHeight: root.scaled(24)
         Layout.alignment: Qt.AlignVCenter
@@ -213,6 +247,32 @@ RowLayout {
                 }
             } else return
             event.accepted = true
+        }
+
+        // Liquid under the hovered icon, or under the one whose menu is open; it flows from icon
+        // to icon with tendrils and withdraws when neither remains.
+        TraySymbiote {
+            id: pool
+            readonly property real margin: root.scaled(12)
+            readonly property Item rest: root.hoveredIcon && root.hoveredIcon.shouldShow ? root.hoveredIcon
+                : root.menuOpen ? root.trayMenu.owner : null
+            z: -1
+            x: -chevronButton.x - margin
+            y: -chevronButton.y - margin
+            width: root.width + 2 * margin
+            height: root.height + 2 * margin
+            active: !!rest
+            trackOrigin: margin
+            halfAlong: root.scaled(13)
+            halfCross: root.scaled(13)
+            spacing: root.scaled(20) + root.spacing
+            baseColor: root.theme ? root.theme.glowPrimary : "transparent"
+            accentColor: root.theme ? root.theme.glowSecondary : "transparent"
+            Binding on targetU {
+                when: pool.active
+                value: pool.rest ? pool.rest.x + pool.rest.width / 2 : 0
+                restoreMode: Binding.RestoreNone
+            }
         }
 
         Common.ChevronRig {
