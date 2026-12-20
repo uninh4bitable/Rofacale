@@ -25,7 +25,7 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; migration/lilith)
+### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 committed, not deployed; migration/lilith)
 
 Stage 02 (D38–D40, [delivery](docs/PULSE.md)) is deployed and has a clean reference
 (2026-12-20, ignored host index `local/sentinel/STAGE02.md`). Stage 03 (D41) changes
@@ -34,8 +34,19 @@ It passed its functional checks in private Lilith sessions and on the desktop. I
 deployed on 2026-12-20 and its clean `make sentinel-pulse` capture was accepted the same
 day ([result](docs/CORTEX.md#result-2026-12-20-accepted); host index `local/sentinel/STAGE03.md`).
 Still open: physical checks with a headset or Bluetooth, real MPRIS players and a
-recording. Stage 04 (Cortex) has not started; its inputs, including the reload and
-Caffeine findings, are listed in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
+recording.
+
+Stage 03.5 (Deployment Hardening, D42) is committed and has not been deployed to the live
+session. It fixes four Stage 03 findings:
+- deploys and rollbacks now end with one explicit reload of the whole set;
+- Caffeine survives hot reloads;
+- Sentinel records Caffeine per sample;
+- the Motion warnings on reload are gone.
+
+It also adds cold and warm GPU-memory protocols. The sandbox tests `test-deploy-reload.sh`,
+`test-caffeine.sh` and `test-drm-warmup.sh` pass. The first live deploy goes from the Stage 03
+shell: it takes the upgrade path, which the `--from` test covers. Stage 04 (Cortex) has not
+started; its inputs are in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup

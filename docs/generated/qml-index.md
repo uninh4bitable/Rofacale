@@ -6,7 +6,7 @@ QML imports and existing files only (`via`: import | same-dir | qmldir).
 Scripts/shaders/commands are regex matches on string literals (text references).
 Query one component: `graphify section "<path>.qml"` or `make qml Q=<Name>`.
 
-Files: 172 · edges: 665 · singletons: 16
+Files: 172 · edges: 666 · singletons: 16
 
 ## Directories
 
@@ -65,9 +65,10 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### shell.qml
 
-- root: `ShellRoot` · 59 lines
-- modules: QtQuick, Quickshell, Quickshell.Services.Notifications as NS
-- functions: `onReloadCompleted()`, `onReloadFailed(errorString)`, `onNotification(n)`
+- root: `ShellRoot` · 128 lines
+- modules: QtQuick, Quickshell, Quickshell.Io, Quickshell.Services.Notifications as NS
+- properties: `bool enabled`, `int generation`, `string error`
+- functions: `onReloadCompleted()`, `onReloadFailed(errorString)`, `hold()`, `release()`, `reload()`, `status()`, `onNotification(n)`
 - uses: [windows/Bar.qml] (instantiates, import), [windows/Bar.qml] (references, import)
 
 ## components/bar/
@@ -1118,10 +1119,11 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### components/managers/IdleInhibitorManager.qml
 
-- root: `PanelWindow` · 37 lines
+- root: `PanelWindow` · 60 lines
 - modules: QtQuick, Quickshell, Quickshell.Io, Quickshell.Wayland
-- properties: `bool isInhibited`
-- functions: `toggle()`, `toggle()`, `active()`
+- properties: `QtObject store`, `bool isInhibited`, `bool _live`
+- functions: `toggle()`, `_publish()`, `toggle()`, `active()`
+- uses: [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
 ### components/managers/MusicPlayerManager.qml
@@ -1528,7 +1530,7 @@ Files: 172 · edges: 665 · singletons: 16
 - modules: QtQuick, Quickshell
 - properties: `string dataHome`, `string dataDir`, `string cacheDir`, `string stateDir`, `string soundsDir`, `string timerSoundsDir`, `string runtimeDir`
 - functions: `externalArgv(argv)`, `fileUrl(path)`
-- used by: [components/bar/TimerAlertSound.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/ScreenshotGalleryContent.qml] (singleton), [components/content/SettingsFloatingContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherStore.qml] (singleton), [components/managers/ClipboardManager.qml] (singleton), [components/managers/NotificationManager.qml] (singleton), [components/managers/ScreenRecorderManager.qml] (singleton), [components/managers/ScreenshotManager.qml] (singleton), [components/managers/WallpaperManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [lib/DisplayBackend.qml] (singleton), [lib/IconResolver.qml] (singleton), [lib/IpcRouter.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Motion.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lib/TimerManager.qml] (singleton), [lock-shell.qml] (singleton)
+- used by: [components/bar/TimerAlertSound.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/ScreenshotGalleryContent.qml] (singleton), [components/content/SettingsFloatingContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherStore.qml] (singleton), [components/managers/ClipboardManager.qml] (singleton), [components/managers/IdleInhibitorManager.qml] (singleton), [components/managers/NotificationManager.qml] (singleton), [components/managers/ScreenRecorderManager.qml] (singleton), [components/managers/ScreenshotManager.qml] (singleton), [components/managers/WallpaperManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [lib/DisplayBackend.qml] (singleton), [lib/IconResolver.qml] (singleton), [lib/IpcRouter.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Motion.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lib/TimerManager.qml] (singleton), [lock-shell.qml] (singleton)
 
 ### lib/Rig.qml
 
@@ -1541,7 +1543,7 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### lib/SettingsManager.qml
 
-- root: `QtObject` · 325 lines
+- root: `QtObject` · 330 lines
 - modules: QtQuick, Quickshell, Quickshell.Io
 - properties: `string configDir`, `string defaultSettingsFile`, `string userSettingsFile`, `int autoCloseTimerInterval`, `string animationSpeed`, `real animationDurationMultiplier`, `string notificationSound`, `bool notificationsEnabled`, `int notificationPopupTimeout`, `bool notificationSuppressOnFullscreen`, `string launcherTerminal`, `bool launcherTypeToSearch`, `bool recorderSystemAudio`, `bool recorderMicrophone`, `string timerSound`, `int volumeStep`, `int volumeMax`, `string wallpaperPauseWhen`, `var wallpaperPauseApps`, `real wallpaperSpeed`, `bool wallpaperSound`, `int wallpaperVolume`, `string wallpaperFit`, `int lockTimerMinutes`, `int idleSuspendMinutes`, `int idleDpmsMinutes`, `bool lockShowEvents`, `string dateFormat`, `bool clockShow24Hour`, `bool clockShowSeconds`, `int calendarWeekStart`, `bool reduceMotion`, `bool barAutoHide`, `string themeChoice`, `string displayMonitor`, `string initialDisplayMonitor`, `bool _displayMonitorLatched`, `bool _applyingExternal`, `var _rawSettings`, `bool _settingsLoaded` … (+7)
 - signals: `settingsChanged()`
@@ -1589,9 +1591,9 @@ Files: 172 · edges: 665 · singletons: 16
 
 ### windows/Bar.qml
 
-- root: `PanelWindow` · 725 lines
+- root: `PanelWindow` · 731 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io, Quickshell.Services.SystemTray, Quickshell.Wayland
-- properties: `string outputName`, `bool fullscreenActive`, `bool fullscreenHidden`, `bool lockHidden`, `bool barHidden`, `var trayService`, `bool trayWantsKeys`, `bool autoCloseEligible`, `bool up`, `real trayTop`, `real collarBottom`, `real farEdge`, `int targetHeight`, `var themeRef`, `point lastScene`, `bool stepGrow`, `real leftEased`, `real rightEased`, `int sidePadding`, `bool isFirstShow`, `alias notificationManager`
+- properties: `QtObject caffeineState`, `string outputName`, `bool fullscreenActive`, `bool fullscreenHidden`, `bool lockHidden`, `bool barHidden`, `var trayService`, `bool trayWantsKeys`, `bool autoCloseEligible`, `bool up`, `real trayTop`, `real collarBottom`, `real farEdge`, `int targetHeight`, `var themeRef`, `point lastScene`, `bool stepGrow`, `real leftEased`, `real rightEased`, `int sidePadding`, `bool isFirstShow`, `alias notificationManager`
 - functions: `screenByName(name)`, `restoreClosedSurface()`, `onCurrentModeChanged()`, `onFocusReleased()`, `onInteraction()`, `rect()`, `hide(pid: int)`, `restore()`
 - uses: [components/bar/AutoHide.qml] (instantiates, import), [components/bar/AutoHide.qml] (references, import), [components/bar/BarPanels.qml] (instantiates, import), [components/bar/BarPanels.qml] (references, import), [components/bar/BarSection.qml] (instantiates, import), [components/bar/BarSection.qml] (references, import), [components/bar/LockHide.qml] (instantiates, import), [components/bar/LockHide.qml] (references, import), [components/bar/TimerAlertSound.qml] (instantiates, import), [components/bar/TimerAlertSound.qml] (references, import), [components/content/AppLauncherContent.qml] (references, import), [components/content/NotificationPopupContent.qml] (instantiates, import), [components/content/NotificationPopupContent.qml] (references, import), [components/managers/AppThemeExport.qml] (instantiates, import), [components/managers/AppThemeExport.qml] (references, import), [components/managers/AudioManager.qml] (instantiates, import), [components/managers/AudioManager.qml] (references, import), [components/managers/BatteryManager.qml] (instantiates, import), [components/managers/BatteryManager.qml] (references, import), [components/managers/BrightnessManager.qml] (instantiates, import), [components/managers/BrightnessManager.qml] (references, import), [components/managers/CavaManager.qml] (instantiates, import), [components/managers/CavaManager.qml] (references, import), [components/managers/ClipboardManager.qml] (instantiates, import), [components/managers/ClipboardManager.qml] (references, import), [components/managers/IdleInhibitorManager.qml] (instantiates, import), [components/managers/IdleInhibitorManager.qml] (references, import), [components/managers/MusicPlayerManager.qml] (instantiates, import), [components/managers/MusicPlayerManager.qml] (references, import), [components/managers/NotificationManager.qml] (instantiates, import), [components/managers/NotificationManager.qml] (references, import), [components/managers/ScreenRecorderManager.qml] (instantiates, import), [components/managers/ScreenRecorderManager.qml] (references, import), [components/managers/ScreenshotManager.qml] (instantiates, import), [components/managers/ScreenshotManager.qml] (references, import), [components/managers/WallpaperManager.qml] (instantiates, import), [components/managers/WallpaperManager.qml] (references, import), [components/managers/WallpaperPlayback.qml] (instantiates, import), [components/managers/WallpaperPlayback.qml] (references, import), [components/ui/MugenSurface.qml] (instantiates, import), [components/ui/MugenSurface.qml] (references, import), [components/ui/TrayMenu.qml] (instantiates, import), [components/ui/TrayMenu.qml] (references, import), [lib/Colors.qml] (instantiates, import), [lib/Colors.qml] (references, import), [lib/IconProvider.qml] (instantiates, import), [lib/IconProvider.qml] (references, import), [lib/IpcRouter.qml] (instantiates, import), [lib/IpcRouter.qml] (references, import), [lib/Lilith.qml] (singleton, import), [lib/ModeManager.qml] (instantiates, import), [lib/ModeManager.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/SettingsManager.qml] (instantiates, import), [lib/SettingsManager.qml] (references, import), [lib/TimerManager.qml] (instantiates, import), [lib/TimerManager.qml] (references, import), [lib/Typography.qml] (instantiates, import), [lib/Typography.qml] (references, import)
 - used by: [shell.qml] (instantiates), [shell.qml] (references)

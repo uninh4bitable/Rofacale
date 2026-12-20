@@ -192,18 +192,30 @@ Inputs, not plans; Stage 03 did not start any of them.
 - Tools: `mugen-sentinel pulse`, `test-pulse.sh` and the A/B protocol above;
   the accepted Stage 03 capture is the reference to beat.
 
-Found while deploying and capturing Stage 03 (none changed yet):
-- **Partial reload.** `deploy.sh` ends with `touch shell.qml` to force a final
-  reload, but this Quickshell build reloads only when content changes. The first
-  write starts the reload, and the rest of the set can arrive during the load,
-  which leaves a mixed tree. A reload after the last write must change content or
-  call the reload API.
-- **Caffeine and reloads.** Caffeine does not survive a hot reload
-  (`IdleInhibitorManager` starts with `visible: false`); Stage 02 behaves the same.
-  After a deploy the session locks at the lock timeout. Keep the state in
-  `PersistentProperties` or in `mugen-idle`, alongside the GL window question above.
-- **Caffeine record.** `make sentinel-*` reads Caffeine from an old state file that
-  nothing writes. Use `qs ipc call caffeine active`, or count the shell's render
-  threads (two with Caffeine on).
-- **GPU memory comparisons.** Compare shell GPU memory only between captures with
-  the same history since boot, with no panel opened before the capture.
+Found while deploying and capturing Stage 03, fixed in Stage 03.5 (Deployment Hardening):
+- **Partial reload.** Quickshell reloads only on content changes and can miss files written
+  during a load, so the final `touch shell.qml` did nothing. A multi-file deploy left the shell
+  on a mix of old and new files. Now `deploy.sh` and `rollback.sh` hold the watcher, write the
+  set, call `shell reload` and wait for the new generation; a failed load fails the deploy and
+  keeps the previous generation running (D42, [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set)).
+  `scripts/lilith/test-deploy-reload.sh` reproduces the old behaviour (`--engine` an export of
+  Stage 03) and checks the new one.
+- **Caffeine and reloads.** The state is a `PersistentProperties` in `shell.qml`, so it survives
+  hot reloads and deploys. A process restart and a new session still start with it off. The
+  deploy restores it if a reload ever comes back without it.
+- **Caffeine record.** Every Sentinel sample records `on`, `off` or `unknown`. The source is a
+  file the running shell publishes with its own PID, read from that shell's runtime directory.
+  `compare` refuses mismatched states, and old captures replay unchanged. `test-caffeine.sh`
+  checks that the record matches what the compositor reports through `ext-idle-notify`.
+- **Motion warnings on reload.** The old `Motion` singleton kept a reference to the destroyed
+  `SettingsManager`, and its two bindings re-ran in a torn-down context. `SettingsManager` now
+  clears the reference when it is destroyed. Animations and timing are unchanged.
+- **GPU memory comparisons.** The shell's DRM memory follows panel history. Captures now
+  declare `HISTORY=cold|warm` and record the shell's age. `panel-warmup.sh` gives a fixed
+  history, and `test-drm-warmup.sh` measures both states on fresh starts
+  ([SENTINEL.md](SENTINEL.md#cold-and-warm-gpu-memory)).
+
+Cortex starts from these rules:
+- Deploy with `./deploy.sh --apply -c mugen-shell`. Expect "Quickshell reloaded the full set";
+  exit 3 means the shell kept the previous files.
+- Capture with Caffeine recorded and the history declared.

@@ -2977,6 +2977,12 @@
    "via": "import"
   },
   {
+   "from": "components/managers/IdleInhibitorManager.qml",
+   "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
    "from": "components/managers/NotificationManager.qml",
    "rel": "singleton",
    "to": "lib/JsonStore.qml",
@@ -8064,10 +8070,11 @@
    "commands": [],
    "functions": [
     "toggle()",
+    "_publish()",
     "toggle()",
     "active()"
    ],
-   "lines": 37,
+   "lines": 60,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -8075,7 +8082,9 @@
     "Quickshell.Wayland"
    ],
    "properties": [
-    "bool isInhibited"
+    "QtObject store",
+    "bool isInhibited",
+    "bool _live"
    ],
    "scripts": [],
    "shaders": [],
@@ -10146,7 +10155,7 @@
     "applySettingsFromJson(jsonString)",
     "updateAnimationMultiplier()"
    ],
-   "lines": 325,
+   "lines": 330,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -10513,15 +10522,24 @@
    "functions": [
     "onReloadCompleted()",
     "onReloadFailed(errorString)",
+    "hold()",
+    "release()",
+    "reload()",
+    "status()",
     "onNotification(n)"
    ],
-   "lines": 59,
+   "lines": 128,
    "modules": [
     "QtQuick",
     "Quickshell",
+    "Quickshell.Io",
     "Quickshell.Services.Notifications as NS"
    ],
-   "properties": [],
+   "properties": [
+    "bool enabled",
+    "int generation",
+    "string error"
+   ],
    "scripts": [],
    "shaders": [],
    "signals": [],
@@ -10540,7 +10558,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 725,
+   "lines": 731,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -10550,6 +10568,7 @@
     "Quickshell.Wayland"
    ],
    "properties": [
+    "QtObject caffeineState",
     "string outputName",
     "bool fullscreenActive",
     "bool fullscreenHidden",
