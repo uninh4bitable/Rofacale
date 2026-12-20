@@ -18,6 +18,8 @@ Rectangle {
     property bool capsLock
     property bool sessionSwitchable
     property bool layoutSwitchable
+    // The cells type in when it turns true and erase when it turns false.
+    property bool revealed: true
     readonly property bool capsShown: capsLock
     // Which cells show, in order: session, layout, caps, host.
     readonly property var shown: [sessionName !== "", layoutName !== "", capsLock, hostName !== ""]
@@ -95,7 +97,7 @@ Rectangle {
 
                     TypedText {
                         motion: strip.motion
-                        text: cell.label
+                        text: strip.revealed ? cell.label : ""
                         color: cell.lit ? strip.theme.textOnAccent
                             : area.containsMouse ? strip.theme.highlight : strip.theme.text
                         font.family: strip.fontFamily

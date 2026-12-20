@@ -145,7 +145,8 @@ RasterBox {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !box.editingUser
                     motion: box.motion
-                    text: box.userName
+                    // Types once the box is drawn.
+                    text: box.drawn ? box.userName : ""
                     color: box.theme.text
                     font.family: box.fontFamily
                     font.pixelSize: box.lineSize
@@ -227,7 +228,7 @@ RasterBox {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(box.height * 0.75 + (box.height * 0.25 - height) / 2)
         motion: box.motion
-        text: box.statusText
+        text: box.drawn ? box.statusText : ""
         color: box.denied ? box.theme.urgent : box.theme.text
         cursor: true
         font.family: box.fontFamily

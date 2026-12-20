@@ -72,6 +72,12 @@ Item {
         visible: box.drawn
     }
 
+    // Ends a draw at once (the intro was skipped).
+    function finishDraw() {
+        drawAnimation.stop()
+        reveal = 1
+    }
+
     SequentialAnimation {
         id: drawAnimation
 

@@ -146,6 +146,25 @@ TestCase {
         verify(b.drawn)
     }
 
+    function test_box_finish_draw() {
+        const b = createTemporaryObject(boxComponent, test)
+        b.draw(400)
+        verify(!b.drawn)
+        b.finishDraw()
+        verify(b.drawn)
+        wait(1200)
+        compare(b.reveal, 1)
+    }
+
+    function test_clock_lights_when_drawn() {
+        const c = createTemporaryObject(clockComponent, test)
+        const digits = findChild(c, "digits")
+        c.draw(0)
+        c.finishDraw()
+        verify(digits.litCount < digits.cells.length)
+        tryCompare(digits, "litCount", digits.cells.length, 2000)
+    }
+
     function test_box_draws_in() {
         const b = createTemporaryObject(boxComponent, test, { reveal: 0 })
         b.draw(0)

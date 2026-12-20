@@ -7,6 +7,10 @@ import "components"
 // SDDM (Main.qml) and in the tests and the preview harness. Keys: Enter logs in, Esc clears,
 // Up/Down change the user, Tab edits the name, F10 the session, F9 the keyboard layout, and F1,
 // F2 or F3 held for 0.7 s sleep, reboot or power off.
+//
+// Phases: intro (the ASCII prints; the boxes draw in by column, then the strip), ready, and
+// leaving (the boxes glitch out while the ASCII unprints). A key or a click ends the intro at
+// once, and the key still reaches the password.
 FocusScope {
     id: root
 
@@ -31,7 +35,11 @@ FocusScope {
         sessionIndex: root.sessionIndex
         password: entry.text
         onClearRequested: entry.clear()
+        onFailed: root.glitchError()
+        onSucceeded: root.leave()
     }
+    // intro | ready | leaving
+    readonly property string phase: stage.phase
 
     readonly property var userNames: namesOf(userList)
     readonly property var sessionNames: namesOf(sessionList)
@@ -65,6 +73,64 @@ FocusScope {
             out.push(item ? item.name : "")
         }
         return out
+    }
+
+    function startIntro() {
+        field.startPrint()
+        if (motion.reduced) {
+            stage.phase = "ready"
+            showStrip()
+            return
+        }
+        stage.phase = "intro"
+        // The lock's column stagger; each box then types its text.
+        clock.draw(350)
+        terminal.draw(440)
+        power.draw(530)
+        stripTimer.interval = motion.dur(620)
+        stripTimer.start()
+        introTimer.interval = motion.dur(1150)
+        introTimer.start()
+    }
+
+    function skipIntro() {
+        if (stage.phase !== "intro")
+            return
+        stripTimer.stop()
+        introTimer.stop()
+        field.finishPrint()
+        clock.finishDraw()
+        terminal.finishDraw()
+        power.finishDraw()
+        showStrip()
+        stage.phase = "ready"
+    }
+
+    function showStrip() {
+        stage.stripShown = true
+        strip.revealed = true
+    }
+
+    function glitchError() {
+        errorFx.play("error")
+        const cw = field.cover.cellW, ch = field.cover.cellH
+        field.tear(Qt.rect(board.x + terminal.x - 3 * cw, board.y + terminal.y - 3 * ch,
+                           terminal.width + 6 * cw, terminal.height + 6 * ch))
+    }
+
+    function leave() {
+        stage.phase = "leaving"
+        errorFx.stop()
+        closeFx.play("close")
+        strip.revealed = false
+        field.unprint()
+    }
+
+    // A ripple from the terminal for each character typed.
+    function typed(length: int) {
+        if (length > stage.typedLength)
+            field.ripple(board.x + terminal.x + terminal.width / 2, board.y + terminal.y + terminal.height / 2)
+        stage.typedLength = length
     }
 
     function cycleUser(step: int) {
@@ -117,6 +183,7 @@ FocusScope {
 
     // Runs before the focused field; keys it does not accept reach the field.
     function routeKey(event: KeyEvent, pressed: bool) {
+        skipIntro()
         const hold = [Qt.Key_F1, Qt.Key_F2, Qt.Key_F3].indexOf(event.key)
         if (hold >= 0) {
             event.accepted = true
@@ -171,6 +238,27 @@ FocusScope {
     }
 
     focus: true
+    Component.onCompleted: startIntro()
+
+    QtObject {
+        id: stage
+
+        property string phase: "intro"
+        property bool stripShown: false
+        property int typedLength: 0
+    }
+
+    Timer {
+        id: stripTimer
+
+        onTriggered: root.showStrip()
+    }
+
+    Timer {
+        id: introTimer
+
+        onTriggered: stage.phase = "ready"
+    }
 
     FontLoader {
         id: gallant
@@ -199,70 +287,104 @@ FocusScope {
         height: root.height
     }
 
-    Rectangle {
+    AsciiField {
+        id: field
+
         anchors.fill: parent
-        color: root.theme.ground
+        theme: root.theme
+        motion: root.motion
+        dataDir: root.dataDir
     }
 
-    // A click anywhere else returns to the password.
+    // A click anywhere else ends the intro and returns to the password.
     MouseArea {
         anchors.fill: parent
-        enabled: root.primary
         onPressed: {
+            root.skipIntro()
             root.finishUserEdit(true)
             entry.forceActiveFocus()
         }
     }
 
-    ClockBox {
+    Item {
+        id: board
+
         visible: root.primary
-        theme: root.theme
-        motion: root.motion
-        fontFamily: root.fontFamily
-        x: Math.round(grid.colLeft(0))
-        y: Math.round(grid.rowTop(0))
-        width: Math.round(grid.colSpan(0, 1))
-        height: Math.round(grid.rowSpan(2))
+        x: Math.round(grid.left)
+        y: Math.round(grid.top)
+        width: Math.round(grid.gridW)
+        height: Math.round(grid.gridH)
+
+        ClockBox {
+            id: clock
+
+            theme: root.theme
+            motion: root.motion
+            fontFamily: root.fontFamily
+            x: Math.round(grid.colLeft(0) - grid.left)
+            width: Math.round(grid.colSpan(0, 1))
+            height: Math.round(grid.rowSpan(2))
+        }
+
+        TerminalBox {
+            id: terminal
+
+            objectName: "terminal"
+            theme: root.theme
+            motion: root.motion
+            fontFamily: root.fontFamily
+            login: root.login
+            userName: root.userName
+            passwordLength: root.passwordLength
+            capsLock: root.capsLock
+            editingUser: root.editingUser
+            keyRouter: router
+            x: Math.round(grid.colLeft(1) - grid.left)
+            width: Math.round(grid.colSpan(1, 1))
+            height: Math.round(grid.rowSpan(2))
+            onUserLineClicked: root.userNames.length > 1 ? root.cycleUser(1) : root.editUser()
+        }
+
+        PowerColumn {
+            id: power
+
+            theme: root.theme
+            motion: root.motion
+            fontFamily: root.fontFamily
+            proxy: root.proxy
+            x: Math.round(grid.colLeft(2) - grid.left)
+            width: Math.round(grid.colSpan(2, 1))
+            height: Math.round(grid.rowSpan(2))
+        }
+
+        Cyberpsychosis {
+            id: errorFx
+
+            objectName: "cyber"
+            target: terminal
+            theme: root.theme
+            motion: root.motion
+            cell: Math.max(4, field.cover.cellW)
+        }
     }
 
-    TerminalBox {
-        id: terminal
+    Cyberpsychosis {
+        id: closeFx
 
-        objectName: "terminal"
-        visible: root.primary
+        objectName: "cyber-close"
+        target: board
         theme: root.theme
         motion: root.motion
-        fontFamily: root.fontFamily
-        login: root.login
-        userName: root.userName
-        passwordLength: root.passwordLength
-        capsLock: root.capsLock
-        editingUser: root.editingUser
-        keyRouter: router
-        x: Math.round(grid.colLeft(1))
-        y: Math.round(grid.rowTop(0))
-        width: Math.round(grid.colSpan(1, 1))
-        height: Math.round(grid.rowSpan(2))
-        onUserLineClicked: root.userNames.length > 1 ? root.cycleUser(1) : root.editUser()
-    }
-
-    PowerColumn {
-        id: power
-
-        visible: root.primary
-        theme: root.theme
-        motion: root.motion
-        fontFamily: root.fontFamily
-        proxy: root.proxy
-        x: Math.round(grid.colLeft(2))
-        y: Math.round(grid.rowTop(0))
-        width: Math.round(grid.colSpan(2, 1))
-        height: Math.round(grid.rowSpan(2))
+        cell: Math.max(4, field.cover.cellW)
+        onFinished: stage.stripShown = false
     }
 
     StatusStrip {
+        id: strip
+
         objectName: "strip"
-        visible: root.primary
+        visible: root.primary && stage.stripShown
+        revealed: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: grid.margin
@@ -297,6 +419,7 @@ FocusScope {
             | Qt.ImhHiddenText
         Keys.forwardTo: [router]
         Accessible.name: qsTr("Password")
+        onTextChanged: root.typed(length)
         Accessible.passwordEdit: true
     }
 

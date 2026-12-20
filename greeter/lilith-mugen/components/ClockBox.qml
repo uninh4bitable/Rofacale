@@ -39,6 +39,10 @@ RasterBox {
     }
 
     Component.onCompleted: sync()
+    onDrawnChanged: {
+        if (drawn)
+            lightUp()
+    }
 
     Column {
         anchors.centerIn: parent
@@ -46,6 +50,8 @@ RasterBox {
 
         RasterDigits {
             id: digits
+
+            objectName: "digits"
 
             anchors.horizontalCenter: parent.horizontalCenter
             motion: box.motion
