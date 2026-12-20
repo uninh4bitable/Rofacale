@@ -19,7 +19,7 @@ SELF=$(realpath -- "${BASH_SOURCE[0]}")
 SRC=$(cd -- "$(dirname -- "$SELF")/../.." && pwd -P)
 ROOT=${GREETER_ROOT:-}
 PACMAN=${GREETER_PACMAN:-pacman}
-QSB=/usr/lib/qt6/bin/qsb
+QSB=${GREETER_QSB:-/usr/lib/qt6/bin/qsb}
 QSB_FLAGS=(--glsl "100 es,120,150" --hlsl 50 --msl 12)
 
 ID=lilith-mugen
@@ -69,10 +69,15 @@ qt5_removable() {
 
 # ---------------------------------------------------------------- as you
 
-# A stale .qsb would draw the old effect: each must match a fresh compile of its .frag.
+# A stale .qsb would draw the old effect: each must match a fresh compile of its .frag. Without
+# qsb (qt6-shadertools is a dev package) the committed .qsb files, which validate.sh keeps
+# current, are used as they are.
 check_shaders() {
   local f n=0
-  [[ -x "$QSB" ]] || die "qsb not found (qt6-shadertools)"
+  if [[ ! -x "$QSB" ]]; then
+    warn "no qsb (qt6-shadertools): shaders not checked against their sources"
+    return 0
+  fi
   while IFS= read -r -d '' f; do
     n=$((n + 1))
     [[ -f "$f.qsb" ]] || die "missing ${f#"$SRC"/}.qsb (run: $0 shaders)"

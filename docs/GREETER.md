@@ -70,7 +70,7 @@ dialog. Root never reads your files: what it installs reaches it as a stream mad
 
 | Command | Effect |
 |---|---|
-| `install` | Checks that the shaders match their sources, then backs up `material-you`, its conf and the list of packages it removes. Installs the theme, Gallant, the cursor, the data directory and the conf. Removes `material-you`, its conf, SDDM's QML cache and `qt5-quickcontrols`, `qt5-quickcontrols2` and `qt5-graphicaleffects` (only when removing them takes nothing else along). Then writes the login's data as you and prints `status`. Running it again updates the theme. |
+| `install` | Checks that the shaders match their sources (when `qt6-shadertools` is installed; otherwise it uses the committed `.qsb` files and says so), then backs up `material-you`, its conf and the list of packages it removes. Installs the theme, Gallant, the cursor, the data directory and the conf. Removes `material-you`, its conf, SDDM's QML cache and `qt5-quickcontrols`, `qt5-quickcontrols2` and `qt5-graphicaleffects` (only when removing them takes nothing else along). Then writes the login's data as you and prints `status`. Running it again updates the theme. |
 | `uninstall` | Removes the theme, its conf, the data directory and the copied cursor. SDDM falls back to its default theme. |
 | `rollback [ID\|last]` | Reinstalls the Qt5 packages (from the repos, else from pacman's cache), restores `material-you` and its conf, then uninstalls. If the packages cannot come back, nothing changes. `last` is the newest backup that holds `material-you`. |
 | `status` | What is installed. |
@@ -97,7 +97,7 @@ Everything works without a mouse.
 
 Any key or click skips the intro. With the mouse:
 
-- click the login line to type a name;
+- click the login line: the next user, or, with a single user listed, type a name;
 - hold a power tile (each one shows only when SDDM allows that action);
 - click the session or layout in the strip.
 

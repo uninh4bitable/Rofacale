@@ -429,6 +429,12 @@ EOF
     test "$rc" -ne 0 -a -f "$T/Main.qml" -a -f "$C/10-lilith-mugen.conf" -a ! -e "$F/usr/share/sddm/themes/material-you"
   rm -f "$BASE/t18/fail-S"
   G uninstall > /dev/null 2>&1 || true
+  # Without qt6-shadertools (an optional dev package) the committed .qsb files are used as they are.
+  rc=0; SB_ENV="GREETER_ROOT=$F GREETER_PACMAN=$P GREETER_QSB=$BASE/t18/no-qsb" sb "$R/scripts/greeter/greeter.sh" install \
+    > "$BASE/t18/noqsb.log" 2>&1 || rc=$?
+  check "install without qsb goes on" test "$rc" -eq 0 -a -f "$T/shaders/ascii.frag.qsb"
+  check "install without qsb says the shaders were not checked" grep -q 'shaders not checked' "$BASE/t18/noqsb.log"
+  G uninstall > /dev/null 2>&1 || true
   ln -s "$BASE/t18/elsewhere" "$D"
   rc=0; G install > /dev/null 2>&1 || rc=$?
   check "install refuses a symlinked data dir" test "$rc" -ne 0 -a ! -e "$BASE/t18/elsewhere" -a ! -e "$T"
