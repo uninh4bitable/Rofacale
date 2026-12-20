@@ -330,3 +330,12 @@ covers the README, the agent notes and the docs only: binaries, paths, packages,
 `lilith`/`mugen-shell` directories keep the upstream names, because the live session, the deploy
 manifest and the rollback history depend on them. Renaming them is separate work. The Rofacale
 colour theme (D35) keeps its name.
+
+### D37 — Passive session accounting (Stage 01)
+
+[Sentinel](SENTINEL.md) is an on-demand Rust workspace tool. Keep it out of the
+installed session. Global RAM uses MemTotal minus MemAvailable. Process PSS,
+kernel categories and DRM clients are overlapping diagnostics. Keep raw measurements
+private, isolate active scenarios and compare matched, repeated observations.
+The experimental end target is independent of the regression policy.
+

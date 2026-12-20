@@ -85,6 +85,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mugen-sentinel"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"

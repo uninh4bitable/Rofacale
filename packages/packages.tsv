@@ -103,6 +103,8 @@ lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
 zen-browser-bin	aur	optional:apps	lilith	SUPER+Q
 equibop-git	aur	optional:apps	lilith	Super+D special window
 sone-bin	aur	optional:apps	lilith	SUPER+Z scratchpad
+# --- Optional isolation for active Sentinel scenarios only
+bubblewrap	repo	optional:dev	build	private PID, device and network namespaces for headless tests
 # --- Build tools (upstream packages, AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream

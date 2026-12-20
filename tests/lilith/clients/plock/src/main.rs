@@ -57,6 +57,7 @@ struct St {
     pres: Option<pt::wp_presentation::WpPresentation>,
     clock: i32,
     commits: Vec<f64>,
+    trace: Option<Vec<(f64, f64, u32)>>,
     lat: Vec<(f64, bool)>,
     discarded: u32,
     refresh_ns: u32,
@@ -123,6 +124,7 @@ impl Dispatch<WlSeat, ()> for St {
 }
 impl Dispatch<WlPointer, ()> for St {
     fn event(s: &mut Self, _: &WlPointer, e: wl_pointer::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        if s.trace.is_some() { return; }
         match e {
             wl_pointer::Event::Enter { surface_x, surface_y, .. } => {
                 s.entered = true;
@@ -137,6 +139,7 @@ impl Dispatch<WlPointer, ()> for St {
 }
 impl Dispatch<ZwpRelativePointerV1, ()> for St {
     fn event(s: &mut Self, _: &ZwpRelativePointerV1, e: zwp_relative_pointer_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        if s.trace.is_some() { return; }
         if let zwp_relative_pointer_v1::Event::RelativeMotion { dx, dy, dx_unaccel, dy_unaccel, .. } = e {
             println!("{:7.3} rel {:.2},{:.2} unaccel {:.2},{:.2}", s.t(), dx, dy, dx_unaccel, dy_unaccel);
         }
@@ -163,7 +166,12 @@ impl Dispatch<ZwpConfinedPointerV1, ()> for St {
 delegate_noop!(St: ignore WlCompositor);
 delegate_noop!(St: ignore WlShm);
 delegate_noop!(St: ignore WlShmPool);
-delegate_noop!(St: ignore WlBuffer);
+// A continuous probe must release each SHM backing store during the run.
+impl Dispatch<WlBuffer, ()> for St {
+    fn event(_: &mut Self, b: &WlBuffer, e: wayland_client::protocol::wl_buffer::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        if let wayland_client::protocol::wl_buffer::Event::Release = e { b.destroy(); }
+    }
+}
 delegate_noop!(St: ignore WlSurface);
 delegate_noop!(St: ignore ZwpPointerConstraintsV1);
 delegate_noop!(St: ignore ZwpRelativePointerManagerV1);
@@ -176,7 +184,9 @@ fn buffer(st: &St, qh: &QueueHandle<St>, w: i32, h: i32, argb: u32) -> WlBuffer 
     use std::io::Write;
     (&f).write_all(&px).unwrap();
     let pool = st.shm.as_ref().unwrap().create_pool(f.as_fd(), size as i32, qh, ());
-    pool.create_buffer(0, w, h, w * 4, wl_shm::Format::Xrgb8888, qh, ())
+    let b = pool.create_buffer(0, w, h, w * 4, wl_shm::Format::Xrgb8888, qh, ());
+    pool.destroy();
+    b
 }
 
 fn main() {
@@ -188,7 +198,7 @@ fn main() {
     let mut q = conn.new_event_queue();
     let qh = q.handle();
     conn.display().get_registry(&qh, ());
-    let mut st = St { want_constraint: mode != "none", t0: Some(Instant::now()), size: (800, 600), ..Default::default() };
+    let mut st = St { trace: std::env::var_os("PLOCK_TRACE").map(|_| Vec::new()), want_constraint: mode != "none", t0: Some(Instant::now()), size: (800, 600), ..Default::default() };
     q.roundtrip(&mut st).unwrap();
     q.roundtrip(&mut st).unwrap();
     let comp = st.comp.clone().unwrap();
@@ -246,7 +256,7 @@ fn main() {
         // Every acked configure needs a commit, with a new buffer when the size changed.
         // A game presents continuously; a static surface would never reach a second frame.
         let period = Duration::from_millis(lat_ms.unwrap_or(7));
-        if (tear || lat_ms.is_some()) && redraw.elapsed() >= period {
+        if st.size == last && (tear || lat_ms.is_some()) && redraw.elapsed() >= period {
             redraw = Instant::now();
             shade = (shade + 8) & 0xff;
             let b = buffer(&st, &qh, last.0, last.1, 0xff000000 | (shade << 16) | 0x4060);
@@ -273,6 +283,13 @@ fn main() {
         }
     }
     if lat_ms.is_some() {
+        // Emit only after collection so stdout cannot pace presentation.
+        if let Some(frames) = &st.trace {
+            for (t, latency, refresh) in frames {
+                println!("presented {t} {latency} {refresh}");
+            }
+            println!("discarded {}", st.discarded);
+        }
         // Skip the first second: mapping, fullscreen configure and the open animation.
         let mut l: Vec<f64> = st.lat.iter().skip(1000 / lat_ms.unwrap().max(1) as usize).map(|x| x.0).collect();
         let zc = st.lat.iter().filter(|x| x.1).count();
@@ -310,6 +327,9 @@ impl Dispatch<pt::wp_presentation_feedback::WpPresentationFeedback, u32> for St 
                 let t = (((tv_sec_hi as u64) << 32) | tv_sec_lo as u64) as f64 * 1e3 + tv_nsec as f64 / 1e6;
                 let zero_copy = match flags { WEnum::Value(f) => f.contains(pt::wp_presentation_feedback::Kind::ZeroCopy), WEnum::Unknown(b) => b & 8 != 0 };
                 s.refresh_ns = refresh;
+                if let Some(trace) = &mut s.trace {
+                    trace.push((t, t - s.commits[*idx as usize], refresh));
+                }
                 s.lat.push((t - s.commits[*idx as usize], zero_copy));
             }
             Event::Discarded => s.discarded += 1,

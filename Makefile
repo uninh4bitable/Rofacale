@@ -122,3 +122,34 @@ ai-skills-remove: ## agents: remove those skill links
 
 ai-observe: ## agents: start a Claude session with the opt-in task-observer skill
 	@scripts/ai/ai.sh observe
+
+.PHONY: sentinel-baseline sentinel-metabolism
+sentinel-baseline: ## detach a Stage 01 reference (60 s clean, 3 x 60 s, 20 min soak)
+sentinel-metabolism: ## repeat the clean reference after deploying Stage 02
+sentinel-baseline sentinel-metabolism:
+	@set -euo pipefail; umask 077; \
+	if pgrep -x codex >&2; then \
+	  echo "Codex still running (PIDs above). Capture NOT started. Inspect with ps -C codex -o pid,ppid,etime,comm." >&2; exit 1; \
+	else test "$$?" -eq 1 || exit 1; fi; \
+	s="$$PWD/native/target/release/mugen-sentinel"; \
+	"$$s" --help >/dev/null; \
+	mkdir -p local/sentinel; \
+	stage=$(if $(filter sentinel-metabolism,$@),stage02,stage01); \
+	d=$$(mktemp -d "$$PWD/local/sentinel/$$stage-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
+	echo "Results: $$d"; \
+	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/quickshell/mugen-shell"; \
+	  sha256sum "$$s" "$$HOME/.local/opt/lilith/bin/lilith" "$$HOME/.config/mugen-shell/settings.json"; \
+	  if [[ $$stage == stage02 ]]; then \
+	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{shell.qml,components/bar/BarPanels.qml,lock-shell.qml}; \
+	    systemctl --user show mugen-shell.service -p MainPID -p DropInPaths; \
+	    pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
+	    [[ $$pid =~ ^[1-9][0-9]*$$ ]] && test -r "/proc/$$pid/environ" || exit 1; \
+	    readlink "/proc/$$pid/exe"; sha256sum "/proc/$$pid/exe"; \
+	    awk -v RS='\0' '/^(MUGEN_SCOPED_ALLOCATOR|MALLOC_CONF)=/' "/proc/$$pid/environ"; \
+	    idle=$$(systemctl --user show mugen-idle.service -p MainPID --value); \
+	    [[ $$idle =~ ^[1-9][0-9]*$$ ]] || exit 1; \
+	    readlink "/proc/$$idle/exe"; sha256sum "/proc/$$idle/exe"; \
+	  fi; \
+	} > "$$d/install.txt"; \
+	nohup setsid -f "$$s" "$$stage" "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \
+	echo "Close external apps. Allow 25 minutes after closing the last one. See sentinel.log for status."
