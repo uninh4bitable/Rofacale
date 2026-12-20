@@ -9,7 +9,7 @@ import "../../lib" as Theme
 PanelWindow {
     id: anchor
 
-    visible: !!store && store.enabled
+    visible: store ? store.enabled : _ownEnabled
     implicitWidth: 1
     implicitHeight: 1
     color: "transparent"
@@ -23,9 +23,15 @@ PanelWindow {
     // only. A restarted shell or a new session starts with Caffeine off, so locking never depends on
     // state left by another process.
     property QtObject store: null
+    // Without a store (this file loaded next to an older shell.qml, as a shell that cannot be held
+    // does part way through an upgrade) Caffeine still works, without surviving reloads.
+    property bool _ownEnabled: false
 
     readonly property bool isInhibited: inhibitor.enabled
-    function toggle() { if (store) store.enabled = !store.enabled }
+    function toggle() {
+        if (store) store.enabled = !store.enabled
+        else _ownEnabled = !_ownEnabled
+    }
 
     IdleInhibitor {
         id: inhibitor

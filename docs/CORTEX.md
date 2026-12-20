@@ -193,8 +193,9 @@ Inputs, not plans; Stage 03 did not start any of them.
   the accepted Stage 03 capture is the reference to beat.
 
 Found while deploying and capturing Stage 03, fixed in Stage 03.5 (Deployment Hardening):
-- **Partial reload.** Quickshell reloads only on content changes and can miss files written
-  during a load, so the final `touch shell.qml` did nothing. A multi-file deploy left the shell
+- **Partial reload.** Quickshell reloads only on content changes and misses files written
+  during a load. It can also miss the last file replaced by rename until the next directory
+  event, so the final `touch shell.qml` did nothing. A multi-file deploy left the shell
   on a mix of old and new files. Now `deploy.sh` and `rollback.sh` hold the watcher, write the
   set, call `shell reload` and wait for the new generation; a failed load fails the deploy and
   keeps the previous generation running (D42, [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set)).

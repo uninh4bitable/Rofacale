@@ -97,9 +97,12 @@ only reach apps started after the next login.
 ### Quickshell: one reload of the complete set
 
 Quickshell hot-reloads when a watched file's content changes. It reloads on the first write
-and can miss files written while that load runs. A `touch` afterwards changes nothing, because
-it reloads only on content. So a multi-file deploy used to leave the shell on a mix of old and
-new files. Matching hashes on disk did not show it.
+and misses events while that load runs, because each generation has its own watcher. A file
+replaced by rename, as every deploy write is, is only noted as deleted, and its content is
+checked on the next directory event. When the rename's own directory event arrives first, the
+last file written goes unnoticed (Quickshell `src/core/generation.cpp`). A `touch` afterwards
+changes nothing, because it reloads only on content. So a multi-file deploy used to leave the
+shell on a mix of old and new files. Matching hashes on disk did not show it.
 
 The shell answers `qs -p ROOT ipc call shell …` (`shell.qml`):
 
@@ -112,7 +115,7 @@ The shell answers `qs -p ROOT ipc call shell …` (`shell.qml`):
 
 For each running shell whose files it will write, `deploy.sh --apply` does the following:
 1. Hold.
-2. Write everything. The order is `qmldir`, the root `shell.qml`, then the rest.
+2. Write everything. The order is `qmldir`, the rest in plan order, then the root `shell.qml`.
 3. Call `reload`.
 4. Wait up to 20 s (`DF_QS_WAIT_S`) for the generation to advance.
 
@@ -122,17 +125,37 @@ The result is one of these:
   and exits 3; roll back or fix and deploy again.
 - **Write fails part way.** The EXIT trap releases the hold without reloading, so the old
   generation keeps running.
-- **No answer.** Either no shell runs that config, or the shell predates the `shell` target.
-  The deploy warns that no running shell answered and exits 0.
+- **No shell running.** The deploy warns and exits 0: the shell loads the files when it starts.
 
 `rollback.sh --apply` follows the same steps. `--no-reload` skips the hold as well, so a
 running shell then picks up the files as before. The lock screen, `lock-shell.qml`, is a
 separate config that runs only while the session is locked, so it needs no reload.
 
-Upgrade from a shell without the `shell` target (Stage 03): `shell.qml` is written second, so
-the old shell's own reload brings up the new target. The deploy then waits for it and asks for
-the full reload. That one deploy reloads twice. Tearing down the old generation prints its two
-`Motion.qml` warnings for the last time.
+Upgrade from a shell without the `shell` target (Stage 03). Such a shell cannot be held: it
+reloads by itself on the first write and misses writes made while it loads. The first live
+upgrade on 2026-12-20 hit this. With `shell.qml` written second, the old shell loaded the new
+`shell.qml` before the new `Bar.qml` existed, failed, and kept its old generation. The deploy
+waited 20 s and reported no shell. Now:
+
+1. The root `shell.qml` is written last.
+2. Before that write, the deploy waits until the old shell has finished the load the earlier
+   writes started. It reads the shell's own log (`quickshell log`) for the last
+   `Reloading configuration` / `Configuration Loaded` / `Failed to load configuration` event.
+3. The final write starts a load of the complete set. To make sure the shell notices that last
+   replace, the deploy creates and removes a `.dotfiles-tmp.*` file in the config root, as
+   every atomic write does, and repeats this every 2 s while it waits. Each such event makes the
+   shell compare its files with what it loaded. Only the new `shell.qml` has the `shell` target,
+   so a shell that answers it is running that load. This upgrade reloads two or three times.
+   Tearing down the old generations prints the old `Motion.qml` warnings for the last time.
+4. If that load fails, the old generation keeps running, and the deploy prints the load error
+   and exits 3. A shell that never answers is also an error.
+5. If this deploy did not write `shell.qml` because an earlier one already had, a load that
+   began part way through could answer. The deploy then reloads once more under reload control.
+
+The partial loads in between run the new managers next to the old `shell.qml`. Caffeine then
+has no persistent store and keeps its own state, so it still works. The deploy turns Caffeine
+back on if it was on before, whether the upgrade succeeds or fails. `rollback.sh` writes in the
+same order.
 
 `scripts/lilith/test-deploy-reload.sh` checks this against a real shell in a disposable Lilith.
 Six files carry IPC probes; the shell must answer the new revision from all of them after
@@ -143,7 +166,8 @@ exactly one reload. The script covers these deploys:
 - a write that fails part way;
 - rollbacks.
 
-`--engine`/`--from` run an older checkout's engine, or upgrade from it.
+`--engine` runs an older checkout's engine. `--from` upgrades from an older checkout's shell, and
+`--upgrade-broken` first deploys a set that fails to load onto that shell.
 
 ### Caffeine across reloads
 

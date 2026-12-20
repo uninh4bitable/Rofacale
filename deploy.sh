@@ -189,7 +189,7 @@ if ((ADOPT)); then
 fi
 
 # ---------------------------------------------------------------- apply
-mapfile -d '' -t PLAN < <(df_qs_order "${PLAN[@]}")
+mapfile -d '' -t PLAN < <(df_qs_order 3 "${PLAN[@]}")
 # Shells whose files this run writes stop reloading until the whole set is on disk.
 if ((RELOAD)) && df_qs_live; then
   declare -A HOLD=()
@@ -231,6 +231,7 @@ for it in "${PLAN[@]}"; do
     GONE) df_state_set "$target" absent; continue ;;
     *) continue ;;
   esac
+  [[ "$reload" == quickshell ]] && df_qs_before_write "$target"
   df_backup_add "$target"
   if ! df_atomic_copy "$srcf" "$target"; then
     df_backup_done "$DF_BK_LAST" "$(df_hash "$target")"
@@ -267,7 +268,7 @@ for kind in "${!RELOADS[@]}"; do
           case $rc in
             1) reload_failed=1
                df_err "fix the files and deploy again, or undo with: ./rollback.sh --restore $(basename -- "$DF_BK") --apply" ;;
-            2) df_warn "no running shell answered at $(df_pretty "$root"): it loads these files when it starts" ;;
+            2) df_warn "no shell was running at $(df_pretty "$root"): it loads these files when it starts" ;;
           esac
         done
       else

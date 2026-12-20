@@ -314,17 +314,21 @@ fi
 if test_case "17 quickshell reload plan"; then
   fresh t17
   out=$(SB_ENV="LILITH_SOCKET=/x" sb "$R/deploy.sh" --apply -c mugen-shell 2>&1) || true
-  check "deploy under DOTFILES_TEST makes no shell IPC" bash -c '! grep -q -e "Quickshell reloaded" -e "no running shell" <<< "$1"' _ "$out"
+  check "deploy under DOTFILES_TEST makes no shell IPC" bash -c '! grep -q -e "Quickshell reloaded" -e "Quickshell loaded" -e "no shell was running" <<< "$1"' _ "$out"
   q="$H/.config/quickshell/mugen-shell"
   check "test deploy installed the shell" test -f "$q/shell.qml"
   mkdir -p "$q/windows/sub"
   touch "$q/windows/sub/shell.qml"
   lib() { sb bash -c "source '$R/lib/dotfiles.sh'; $1"; }
   item() { printf 'UPDATE\tmugen-shell\t%s\tquickshell' "$q/$1"; }
-  order=$(lib "df_qs_order '$(item windows/Bar.qml)' '$(item windows/sub/shell.qml)' '$(item shell.qml)' '$(item lib/qmldir)' '$(item lib/A.qml)'" | tr '\0' '\n' | cut -f3)
-  # windows/sub holds its own shell.qml: a nested config root, also written before ordinary files.
-  want=$(printf '%s\n' "$q/lib/qmldir" "$q/windows/sub/shell.qml" "$q/shell.qml" "$q/windows/Bar.qml" "$q/lib/A.qml")
-  check "qmldir, then each config root's shell.qml, then the rest in plan order" test "$order" == "$want"
+  order=$(lib "df_qs_order 3 '$(item windows/Bar.qml)' '$(item windows/sub/shell.qml)' '$(item shell.qml)' '$(item lib/qmldir)' '$(item lib/A.qml)'" | tr '\0' '\n' | cut -f3)
+  # windows/sub holds its own shell.qml: a nested config root, also written after ordinary files.
+  want=$(printf '%s\n' "$q/lib/qmldir" "$q/windows/Bar.qml" "$q/lib/A.qml" "$q/windows/sub/shell.qml" "$q/shell.qml")
+  check "qmldir, the rest in plan order, each config root's shell.qml last" test "$order" == "$want"
+  # rollback.sh plans carry the target in field 5.
+  rb() { printf 'RESTORE\t%s\tb\ta\t%s' "$1" "$q/$2"; }
+  order=$(lib "df_qs_order 5 '$(rb 1 shell.qml)' '$(rb 2 windows/Bar.qml)'" | tr '\0' '\n' | cut -f5)
+  check "rollback plans keep shell.qml last too" test "$order" == "$(printf '%s\n' "$q/windows/Bar.qml" "$q/shell.qml")"
   check "root of a nested file is the nearest shell.qml above it" test "$(lib "df_qs_root_of '$q/windows/sub/X.qml'")" == "$q/windows/sub"
   check "root of a library file" test "$(lib "df_qs_root_of '$q/lib/A.qml'")" == "$q"
   rc=0; lib "df_qs_root_of '$H/elsewhere/x.qml'" > /dev/null || rc=$?

@@ -2,7 +2,7 @@
 # Stage 03.5: does a deploy leave the running shell on one complete revision? Real deploy.sh and
 # rollback.sh against a shell running in a disposable Lilith; never touches the desktop.
 #
-#   scripts/lilith/test-deploy-reload.sh [--engine REPO] [--from REPO]
+#   scripts/lilith/test-deploy-reload.sh [--engine REPO] [--from REPO [--upgrade-broken]]
 #
 # Six installed QML files in four directories each carry an IPC probe naming the revision; a
 # deploy passes only when every probe answers the new revision after exactly one reload. Cases:
@@ -10,18 +10,20 @@
 # that fails to load (then rollback), and a write that fails half way (then rollback and redeploy).
 # --engine runs another checkout's deploy engine and shell (e.g. an export of an older commit) to
 # reproduce what it did. --from installs and starts that checkout's shell first, so round 1 is the
-# upgrade from a shell without reload control. Prints a private result directory with checks.log,
-# shell.log and every deploy's output.
+# upgrade from a shell without reload control; --upgrade-broken first deploys a set that fails to
+# load onto that shell, then the fix (shell.qml already new, so not rewritten). Prints a private
+# result directory with checks.log, shell.log and every deploy's output.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-engine=$PWD from=$PWD
+engine=$PWD from=$PWD broken_first=0
 while (($#)); do
   case $1 in
-    --engine) engine=$(realpath "${2:?REPO}") ;;
-    --from) from=$(realpath "${2:?REPO}") ;;
-    *) echo "usage: $0 [--engine REPO] [--from REPO]" >&2; exit 2 ;;
+    --engine) engine=$(realpath "${2:?REPO}"); shift ;;
+    --from) from=$(realpath "${2:?REPO}"); shift ;;
+    --upgrade-broken) broken_first=1 ;;
+    *) echo "usage: $0 [--engine REPO] [--from REPO [--upgrade-broken]]" >&2; exit 2 ;;
   esac
-  shift 2
+  shift
 done
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 binary=${MUGEN_TEST_QS:-$HOME/.local/opt/mugen-quickshell/current/bin/quickshell}
@@ -37,9 +39,9 @@ exec nice -n 12 bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc
   --setenv LANG C.UTF-8 --setenv SANDBOX /tmp/home/sbx --setenv LILITH_PREFIX "$prefix" \
   --setenv WLR_RENDERER pixman --setenv QT_QUICK_BACKEND software \
   --ro-bind "$binary" /usr/bin/quickshell --ro-bind "$engine" /tmp/engine \
-  --ro-bind "$from" /tmp/from bash -s -- /tmp/engine /tmp/from "$([[ $from != "$engine" ]] && echo 1 || echo 0)" <<'INNER'
+  --ro-bind "$from" /tmp/from bash -s -- /tmp/engine /tmp/from "$([[ $from != "$engine" ]] && echo 1 || echo 0)" "$broken_first" <<'INNER'
 set -euo pipefail
-engine=$1 from=$2 upgrade=$3
+engine=$1 from=$2 upgrade=$3 broken_first=$4
 sb="$PWD/scripts/lilith/sandbox.sh"
 res=/tmp/results
 mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR"
@@ -112,9 +114,19 @@ before=$(snapshot)
 log "start threads fds children: $before"
 
 field() { jq -r ".$1" <<< "$(ipc shell status)" 2> /dev/null || echo none; }
+ipc caffeine toggle > /dev/null  # on through round 1, the upgrade when there is one
+sleep 0.5
+if [[ $upgrade == 1 && $broken_first == 1 ]]; then
+  # The new set fails to load on the shell without reload control: the deploy must say so (not
+  # "no shell"). The shell keeps running (its own files or a load of the earlier writes) with
+  # Caffeine still on.
+  revise r0 broken; rc=0; deploy || rc=$?; settle
+  check upgrade-broken-reported "$([[ $rc == 3 ]] && grep -q 'failed to load' "$res/deploy.$n.out"; echo $?)" "deploy exit $rc"
+  check upgrade-broken-shell-alive "$([[ $(ipc shell status) == 'Target not found.' && $(ipc panel current) == normal && $(ipc caffeine active) == true ]]; echo $?)" \
+    "shell target: $(ipc shell status) caffeine=$(ipc caffeine active)"
+fi
 for r in 1 2 3 4; do
   revise "r$r"
-  [[ $r == 1 ]] && { ipc caffeine toggle > /dev/null; sleep 0.5; }
   l0=$(loads)
   rc=0; deploy || rc=$?
   settle
@@ -123,7 +135,12 @@ for r in 1 2 3 4; do
   check "round$r-coherent" "$(all_are "r$r"; echo $?)" "probes=[$(probes)]"
   # Upgrading, the old shell reloads on its own at the first write, then the deploy reloads the set.
   if [[ $r == 1 && $upgrade == 1 ]]; then
-    check round1-upgrade-reloads "$([[ $((l1 - l0)) -ge 1 && $((l1 - l0)) -le 2 ]]; echo $?)" "loads +$((l1 - l0))"
+    # The old shell's own load(s) of the first writes, then the load of the complete set; after a
+    # broken upgrade shell.qml is not rewritten, so the deploy adds one explicit reload.
+    check round1-upgrade-reloads "$([[ $((l1 - l0)) -ge 2 && $((l1 - l0)) -le 3 ]]; echo $?)" "loads +$((l1 - l0))"
+    check round1-upgrade-reported "$(grep -qE 'Quickshell (loaded|reloaded) the full set' "$res/deploy.$n.out"; echo $?)" "$(grep -E 'Quickshell|Caffeine' "$res/deploy.$n.out" | tr '\n' ' ')"
+    check round1-upgrade-caffeine-restored "$(grep -q 'Caffeine restored after the reload' "$res/deploy.$n.out"; echo $?)" "the old generations dropped it; the deploy put it back"
+    check round1-upgrade-no-failed-load "$([[ $broken_first == 1 ]] || ! "$sb" run qs -p "$root" log 2> /dev/null | grep -q 'Failed to load'; echo $?)" "failed loads during a clean upgrade"
     w1=$(warnings)
     log "info upgrade: $w1 warning line(s) from tearing down the old generation"
   else

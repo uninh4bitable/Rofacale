@@ -392,7 +392,9 @@ miss files written during that load. A deploy therefore holds the watcher
 waits for a completed load. All of it goes through the shell's own IPC (`shell hold|release|
 reload|status`). There is no extra process, no polling in the shell, and no artificial edits to
 sources. A failed load keeps the previous generation running and fails the deploy. A hold is
-released on any exit and expires by itself after 120 s. State that must survive a hot reload
+released on any exit and expires by itself after 120 s. A shell older than this control cannot
+be held. It gets its root `shell.qml` last, once its own load of the earlier writes has finished;
+that file is what brings the control. State that must survive a hot reload
 lives in a ShellRoot-level `PersistentProperties`, as Caffeine does now. It does not survive a
 process restart or a new session. A `reloadableId` on a window nested in another window
 crashed this Quickshell on reload, so do not use one there. See [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set).

@@ -1119,9 +1119,9 @@ Files: 172 · edges: 666 · singletons: 16
 
 ### components/managers/IdleInhibitorManager.qml
 
-- root: `PanelWindow` · 60 lines
+- root: `PanelWindow` · 66 lines
 - modules: QtQuick, Quickshell, Quickshell.Io, Quickshell.Wayland
-- properties: `QtObject store`, `bool isInhibited`, `bool _live`
+- properties: `QtObject store`, `bool _ownEnabled`, `bool isInhibited`, `bool _live`
 - functions: `toggle()`, `_publish()`, `toggle()`, `active()`
 - uses: [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)

@@ -115,6 +115,7 @@ case "$MODE" in
     if ((!APPLY)); then df_say "dry run — re-run with --apply to restore."; ((blocking)) && exit 2; exit 0; fi
     ((blocking)) && ! ((FORCE)) && df_die "conflicts or unsafe targets above; nothing restored (use --force for CONFLICT only)"
     # A running shell loads the restored set with one confirmed reload, as after a deploy.
+    mapfile -d '' -t PLAN < <(df_qs_order 5 "${PLAN[@]}")
     declare -A HOLD=() QS_ROOTS=()
     if df_qs_live; then
       for p in "${PLAN[@]}"; do
@@ -130,6 +131,7 @@ case "$MODE" in
     for p in "${PLAN[@]}"; do
       IFS=$'\t' read -r st n before after target <<< "$p"
       case "$st" in RESTORE) ;; CONFLICT) ((FORCE)) || continue ;; *) continue ;; esac
+      df_qs_before_write "$target"
       df_backup_add "$target"
       if [[ "$before" == absent ]]; then
         rm -f -- "$target"

@@ -8074,7 +8074,7 @@
     "toggle()",
     "active()"
    ],
-   "lines": 60,
+   "lines": 66,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -8083,6 +8083,7 @@
    ],
    "properties": [
     "QtObject store",
+    "bool _ownEnabled",
     "bool isInhibited",
     "bool _live"
    ],
