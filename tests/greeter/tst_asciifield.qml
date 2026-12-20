@@ -8,6 +8,8 @@ TestCase {
     id: test
     name: "AsciiField"
     when: windowShown
+    // TestCase is hidden by default; the pieces here only animate while visible.
+    visible: true
     width: 400
     height: 300
 
