@@ -144,6 +144,36 @@ with the Stage 02 directory from `local/sentinel/STAGE02.md` as in
 `pulse-lilith.json` beside `install.txt` (Caffeine, seconds). Record accepted
 results only in the private host index.
 
+### Result (2026-12-20, accepted)
+
+Pulse was deployed and captured on a fresh boot with Caffeine on, as for Stage 02.
+Both reports replay exactly. `compare` against Stage 02 returns 0. Against Stage 01
+it returns 1, only for the two alerts Stage 02 already had (+3 shell threads,
++8 compositor descriptors). Both stay fixed over 280 samples.
+
+| Idle median | Stage 01 | Stage 02 | Stage 03 | 03 vs 02 |
+|---|---:|---:|---:|---:|
+| Global RAM MiB | 1430.94 | 1332.43 | 1318.34 | −1.06 % |
+| Shell PSS / USS MiB | 200.72 / 185.06 | 116.10 / 100.88 | 116.06 / 100.88 | −0.04 % / 0.00 % |
+| Shell CPU % (20 min, with children) | 0.163 | 0.157 | 0.171 | +1 tick/min, within range |
+| Shell threads / FDs | 16 / 65 | 19 / 62 | 19 / 62 | = |
+| Lilith PSS MiB / FDs | 40.58 / 114 | 40.62 / 122 | 40.58 / 122 | −0.11 % / = |
+| Shell PSS drift over 20 min, MiB | −0.106 | +0.215 | +0.016 | flatter |
+
+Without a Stage 02 equivalent, the clean `pulse` window of Stage 03 sets the first
+baseline:
+- **Shell activity (300 s at 5 ms):** 0.13 % CPU; 6 `cat`/min for the battery and no
+  other spawns; the three resident monitors.
+- **Context switches per thread:** main 345/min, Wayland events 241/min, render 60/min.
+
+Two results are not effects of Pulse:
+- **Shell GPU memory** fell from 45.3 to 24.8 MiB, and render engine time fell 37 %.
+  On a fresh start in the sandbox both trees show the same 16.4 MiB, and the live
+  shell is back at 45.8 MiB after an hour of use. This memory follows what has
+  been shown since boot.
+- **System-wide context switches (+7 %) and I/O pressure** follow the later start of
+  sampling after boot. The shell and Lilith kept their CPU.
+
 ## Handoff for Stage 04 (Cortex)
 
 Inputs, not plans; Stage 03 did not start any of them.
@@ -160,4 +190,20 @@ Inputs, not plans; Stage 03 did not start any of them.
   backend is Stage 04's question; the lifetimes of D38 and these sources are the
   baseline to keep.
 - Tools: `mugen-sentinel pulse`, `test-pulse.sh` and the A/B protocol above;
-  `make sentinel-pulse` for the first clean reference after deploy.
+  the accepted Stage 03 capture is the reference to beat.
+
+Found while deploying and capturing Stage 03 (none changed yet):
+- **Partial reload.** `deploy.sh` ends with `touch shell.qml` to force a final
+  reload, but this Quickshell build reloads only when content changes. The first
+  write starts the reload, and the rest of the set can arrive during the load,
+  which leaves a mixed tree. A reload after the last write must change content or
+  call the reload API.
+- **Caffeine and reloads.** Caffeine does not survive a hot reload
+  (`IdleInhibitorManager` starts with `visible: false`); Stage 02 behaves the same.
+  After a deploy the session locks at the lock timeout. Keep the state in
+  `PersistentProperties` or in `mugen-idle`, alongside the GL window question above.
+- **Caffeine record.** `make sentinel-*` reads Caffeine from an old state file that
+  nothing writes. Use `qs ipc call caffeine active`, or count the shell's render
+  threads (two with Caffeine on).
+- **GPU memory comparisons.** Compare shell GPU memory only between captures with
+  the same history since boot, with no panel opened before the capture.
