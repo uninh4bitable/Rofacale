@@ -87,6 +87,17 @@ See `DEPLOYMENT.md`. In short: each managed file is classified from three hashes
 (repo, installed, last-synced base); only `CREATE`/`UPDATE` are written, atomically, after a
 backup; conflicts are never resolved silently.
 
+## Measurement and tests
+
+`native/sentinel` (`mugen-sentinel`) samples the running session from `/proc`, sysfs and
+DRM: memory, CPU, GPU power state, and with `pulse` the helpers a process starts and
+its thread wake-ups. It never installs a unit or monitor. Private captures and reports
+stay under ignored `local/sentinel/`. Headless scenarios run in a disposable Lilith
+under `bwrap` (`scripts/lilith/sandbox.sh`, `test-sentinel.sh`, `test-metabolism.sh`,
+`test-pulse.sh`) with small Rust clients in `tests/lilith/clients/` (`plock` frame
+pacing, `mprisd` test MPRIS player, input and X11 probes). Stage hand-offs:
+[Metabolism](METABOLISM.md) → [Pulse](PULSE.md) → [Cortex](CORTEX.md).
+
 ## AI context
 
 - `AGENTS.md` (shared rules) + `CLAUDE.md` (imports it, adds Claude specifics).

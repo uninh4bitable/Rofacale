@@ -370,3 +370,16 @@ re-arms on resume and consumes the existing shell settings via inotify.
 Keep the locker outside the lifetime of the idle unit. D34's compositor
 migration stands. The legacy idle dependency is removed from the next
 filtered package. See [the lock lifecycle](PULSE.md#lock-first).
+
+### D41 — Event-led shell sources, measured polling kept
+
+Replace a poll with an event only when the event is reliable and the result costs
+less in total, helpers included. The countdown re-arms on second boundaries;
+audio reads one JSON snapshot per `pactl subscribe` burst; music extrapolates the
+playhead and re-reads it only when it drifts, on `Seeked` or on a player change;
+wallpaper thumbnails sync only when the listing or a modification time changes.
+Battery keeps its 10 s sysfs read: a cold read is an ACPI EC round trip under any
+mechanism, and UPower would add a resident system daemon. Never trade a cheap
+timer for a resident process, nor lower a refresh rate, precision or animation.
+Measure with `mugen-sentinel pulse` on alternating trees. See
+[the Stage 03 delivery](CORTEX.md).

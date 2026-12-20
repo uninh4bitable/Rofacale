@@ -25,18 +25,16 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Metabolism → Pulse (owner Codex, base 80a3aa1, migration/lilith)
+### Pulse → Cortex (Stage 03 implemented, not deployed; base 80a3aa1, migration/lilith)
 
-State in review. D38–D40 cover the secure locker, QML lifetimes, scoped
-allocator, private Qt-compatible runtime and Rust idle replacement.
-[Implementation and acceptance](docs/PULSE.md). The ignored host index is
-`local/sentinel/STAGE02.md`. It links measurements and the two rollback IDs.
-
-Stage 02 is active in the authorized user session. The idle client and
-launcher were exercised on private Lilith desktops. Physical authentication,
-sleep, presentation timing and clean Sentinel acceptance remain pending.
-Next, use the physical procedure and `make sentinel-metabolism` in a clean
-session. Stage 03 has not started.
+Stage 02 (D38–D40, [delivery](docs/PULSE.md)) is deployed and has a clean reference
+(2026-12-20, ignored host index `local/sentinel/STAGE02.md`). Stage 03 (D41) changes
+four shell sources and adds `mugen-sentinel pulse` plus `scripts/lilith/test-pulse.sh`.
+It passed its functional checks in private Lilith sessions and is **not deployed**.
+Next, only when the user asks: `./deploy.sh --dry-run`, `./deploy.sh --apply -c
+mugen-shell`, the physical checks and `make sentinel-pulse` in a clean session
+([steps](docs/CORTEX.md#deploy-and-rollback)). Stage 04 (Cortex) has not started;
+its inputs are listed in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup

@@ -1,6 +1,6 @@
 # Stage 02 delivery · handoff for Stage 03
 
-Stage 03 has not started. Keep the [Stage 01 evidence](METABOLISM.md) and
+Stage 03 is delivered in [Cortex](CORTEX.md). Keep the [Stage 01 evidence](METABOLISM.md) and
 the Stage 02 synthetic controls separate. The host report, traces, lock
 previews, rejected variants and QML review live under ignored
 `local/sentinel/stage02/`. The source changes and optional user policy can

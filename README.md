@@ -21,6 +21,25 @@ Details: [docs/FEATURES.md](docs/FEATURES.md) · look and motion rules: [docs/DE
 
 > Screenshots are not included yet.
 
+## Performance
+
+Measured on the test laptop with the local sampler `mugen-sentinel`
+([docs/SENTINEL.md](docs/SENTINEL.md)): a clean desktop, three 60 s idle windows and
+20 minutes of samples, the same protocol before and after each change.
+
+| Idle desktop | Before (Stage 01) | After Stage 02 |
+|---|---:|---:|
+| Shell memory (PSS) | 200.7 MiB | 116.1 MiB (−42 %) |
+| Shell CPU | 0.15 % | 0.15 % |
+| Whole system RAM in use | 1431 MiB | 1332 MiB |
+| Swap · NVIDIA GPU suspended · Intel RC6 | 0 · 100 % · 99.7 % | 0 · 100 % · 99.8 % |
+
+Stage 03 cuts the helper processes the shell starts while a panel is active, without
+changing what it shows: audio changes 763 → 86 a minute, the open wallpaper picker
+510 → 80, music position reads 61 → 10, measured in private test sessions with
+`scripts/lilith/test-pulse.sh`. It awaits its clean reference. Method and limits:
+[Stage 02](docs/PULSE.md), [Stage 03](docs/CORTEX.md).
+
 ## Install
 
 ```bash
