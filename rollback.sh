@@ -114,6 +114,17 @@ case "$MODE" in
     done
     if ((!APPLY)); then df_say "dry run — re-run with --apply to restore."; ((blocking)) && exit 2; exit 0; fi
     ((blocking)) && ! ((FORCE)) && df_die "conflicts or unsafe targets above; nothing restored (use --force for CONFLICT only)"
+    # A running shell loads the restored set with one confirmed reload, as after a deploy.
+    declare -A HOLD=() QS_ROOTS=()
+    if df_qs_live; then
+      for p in "${PLAN[@]}"; do
+        IFS=$'\t' read -r st n before after target <<< "$p"
+        case "$st" in RESTORE) ;; CONFLICT) ((FORCE)) || continue ;; *) continue ;; esac
+        root=$(df_qs_root_of "$target") && HOLD[$root]=1
+      done
+      trap 'df_qs_release' EXIT
+      ((${#HOLD[@]})) && df_qs_hold "${!HOLD[@]}"
+    fi
     df_backup_begin rollback "$id"
     restored=0
     for p in "${PLAN[@]}"; do
@@ -129,9 +140,17 @@ case "$MODE" in
       df_backup_done "$DF_BK_LAST" "$h"
       [[ "$target" != "$DF_REPO/"* ]] && df_state_set "$target" "$h"
       restored=$((restored + 1))
+      root=$(df_qs_root_of "$target") && QS_ROOTS[$root]=1
     done
     df_backup_end
     df_state_save
     df_info "restored $restored file(s) from $id${DF_BK:+; undo with: ./rollback.sh --restore $(basename -- "$DF_BK") --apply}"
+    rc=0
+    if df_qs_live; then
+      for root in "${!QS_ROOTS[@]}"; do
+        df_qs_reload "$root" || { r=$?; ((r == 1)) && rc=3; }
+      done
+    fi
+    exit "$rc"
     ;;
 esac

@@ -308,6 +308,31 @@ if test_case "16 uninstall"; then
   check "uninstall undone by rollback" test -f "$(CFG cava/config)"
 fi
 
+# 17 -------------------------------------------------------------------------
+# Stage 03.5 (D42): the write order and config-root lookup behind the single Quickshell reload.
+# The live reload itself needs a running shell: scripts/lilith/test-deploy-reload.sh.
+if test_case "17 quickshell reload plan"; then
+  fresh t17
+  out=$(SB_ENV="LILITH_SOCKET=/x" sb "$R/deploy.sh" --apply -c mugen-shell 2>&1) || true
+  check "deploy under DOTFILES_TEST makes no shell IPC" bash -c '! grep -q -e "Quickshell reloaded" -e "no running shell" <<< "$1"' _ "$out"
+  q="$H/.config/quickshell/mugen-shell"
+  check "test deploy installed the shell" test -f "$q/shell.qml"
+  mkdir -p "$q/windows/sub"
+  touch "$q/windows/sub/shell.qml"
+  lib() { sb bash -c "source '$R/lib/dotfiles.sh'; $1"; }
+  item() { printf 'UPDATE\tmugen-shell\t%s\tquickshell' "$q/$1"; }
+  order=$(lib "df_qs_order '$(item windows/Bar.qml)' '$(item windows/sub/shell.qml)' '$(item shell.qml)' '$(item lib/qmldir)' '$(item lib/A.qml)'" | tr '\0' '\n' | cut -f3)
+  # windows/sub holds its own shell.qml: a nested config root, also written before ordinary files.
+  want=$(printf '%s\n' "$q/lib/qmldir" "$q/windows/sub/shell.qml" "$q/shell.qml" "$q/windows/Bar.qml" "$q/lib/A.qml")
+  check "qmldir, then each config root's shell.qml, then the rest in plan order" test "$order" == "$want"
+  check "root of a nested file is the nearest shell.qml above it" test "$(lib "df_qs_root_of '$q/windows/sub/X.qml'")" == "$q/windows/sub"
+  check "root of a library file" test "$(lib "df_qs_root_of '$q/lib/A.qml'")" == "$q"
+  rc=0; lib "df_qs_root_of '$H/elsewhere/x.qml'" > /dev/null || rc=$?
+  check "no root outside the config tree" test "$rc" -ne 0
+  check "never live under DOTFILES_TEST" bash -c '! env -i PATH="$1" HOME="$2" DOTFILES_TEST=1 LILITH_SOCKET=/x bash -c "source \"\$0\"; df_qs_live" "$3"' _ "$PATH" "$H" "$R/lib/dotfiles.sh"
+  check "live inside a Lilith session" env -i PATH="$PATH" HOME="$H" LILITH_SOCKET=/x bash -c 'source "$0"; df_qs_live' "$R/lib/dotfiles.sh"
+fi
+
 echo
 printf 'tests: %d passed, %d failed, %d skipped\n' "$PASSED" "$FAILED" "$SKIPPED"
 for f in "${FAILS[@]}"; do printf '  - %s\n' "$f"; done

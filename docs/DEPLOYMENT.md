@@ -85,7 +85,7 @@ an installed directory are listed as `NEW_LIVE` and imported with `--new`.
 
 | reload= | Action (live session only) |
 |---|---|
-| `quickshell` | none: Quickshell watches its config and hot-reloads by itself |
+| `quickshell` | one explicit reload of the whole set, after the last write (below) |
 | `systemd-user` | `systemctl --user daemon-reload`; changed timers `try-restart` |
 | `none` | nothing (apps read the file on next start) |
 
@@ -93,6 +93,65 @@ an installed directory are listed as `NEW_LIVE` and imported with `--new`.
 rebooting, restarting `mugen-shell.service`, or touching the transient `mugen-screenrec`
 unit (an active recording lives there). Environment changes in `~/.config/lilith/session.local`
 only reach apps started after the next login.
+
+### Quickshell: one reload of the complete set
+
+Quickshell hot-reloads when a watched file's content changes. It reloads on the first write
+and can miss files written while that load runs. A `touch` afterwards changes nothing, because
+it reloads only on content. So a multi-file deploy used to leave the shell on a mix of old and
+new files. Matching hashes on disk did not show it.
+
+The shell answers `qs -p ROOT ipc call shell …` (`shell.qml`):
+
+| Call | Effect |
+|---|---|
+| `hold` | `Quickshell.watchFiles = false`; expires after 120 s if the caller dies |
+| `release` | watching on again; no reload |
+| `reload` | `Quickshell.reload(false)`, which loads every file as it is now |
+| `status` | `{generation, error, watching, pid}`: generation counts completed loads; error is the last failed load |
+
+For each running shell whose files it will write, `deploy.sh --apply` does the following:
+1. Hold.
+2. Write everything. The order is `qmldir`, the root `shell.qml`, then the rest.
+3. Call `reload`.
+4. Wait up to 20 s (`DF_QS_WAIT_S`) for the generation to advance.
+
+The result is one of these:
+- **Loaded.** It reports "Quickshell reloaded the full set (generation N)".
+- **Failed load.** Quickshell keeps the previous generation running. The deploy prints the error
+  and exits 3; roll back or fix and deploy again.
+- **Write fails part way.** The EXIT trap releases the hold without reloading, so the old
+  generation keeps running.
+- **No answer.** Either no shell runs that config, or the shell predates the `shell` target.
+  The deploy warns that no running shell answered and exits 0.
+
+`rollback.sh --apply` follows the same steps. `--no-reload` skips the hold as well, so a
+running shell then picks up the files as before. The lock screen, `lock-shell.qml`, is a
+separate config that runs only while the session is locked, so it needs no reload.
+
+Upgrade from a shell without the `shell` target (Stage 03): `shell.qml` is written second, so
+the old shell's own reload brings up the new target. The deploy then waits for it and asks for
+the full reload. That one deploy reloads twice. Tearing down the old generation prints its two
+`Motion.qml` warnings for the last time.
+
+`scripts/lilith/test-deploy-reload.sh` checks this against a real shell in a disposable Lilith.
+Six files carry IPC probes; the shell must answer the new revision from all of them after
+exactly one reload. The script covers these deploys:
+- consecutive and back-to-back deploys;
+- a deploy with no changes;
+- a set that fails to load;
+- a write that fails part way;
+- rollbacks.
+
+`--engine`/`--from` run an older checkout's engine, or upgrade from it.
+
+### Caffeine across reloads
+
+The inhibitor's on/off state is a `PersistentProperties` in `shell.qml`
+(`reloadableId: "caffeine"`), so a hot reload keeps it. A new process or a new session starts
+with it off, as it always has. The deploy records `caffeine active` before writing. If a reload
+ever comes back with it off, for example on the upgrade from a shell without persistence, the
+deploy turns it back on.
 
 Shaders: QML loads `*.frag.qsb`. After editing a `.frag`, run `make shaders` before deploying;
 `make validate` fails when a `.qsb` does not match its source.

@@ -2,13 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../../lib" as Theme
 
 // The bar unmaps in fullscreen. A separate, input-empty surface below clients
 // keeps its Wayland lifetime independent of bar visibility and panel changes.
 PanelWindow {
     id: anchor
 
-    visible: false
+    visible: !!store && store.enabled
     implicitWidth: 1
     implicitHeight: 1
     color: "transparent"
@@ -18,8 +19,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "mugen-caffeine"
 
+    // shell.qml's PersistentProperties: kept across hot reloads (deploys, edits) of this process
+    // only. A restarted shell or a new session starts with Caffeine off, so locking never depends on
+    // state left by another process.
+    property QtObject store: null
+
     readonly property bool isInhibited: inhibitor.enabled
-    function toggle() { visible = !visible }
+    function toggle() { if (store) store.enabled = !store.enabled }
 
     IdleInhibitor {
         id: inhibitor
@@ -27,6 +33,23 @@ PanelWindow {
         enabled: anchor.visible && !!anchor.contentItem.Window.window
             && anchor.contentItem.Window.window.visible
     }
+
+    // "on|off PID" for Sentinel (docs/SENTINEL.md), written when the inhibitor changes and when this
+    // generation loads. The PID tells a reader whether the file belongs to the running shell.
+    FileView {
+        id: stateFile
+        path: Theme.Paths.runtimeDir ? Theme.Paths.runtimeDir + "/mugen-caffeine" : ""
+        blockLoading: false
+        printErrors: false
+    }
+    // A generation being torn down by a reload must not overwrite what its successor wrote.
+    property bool _live: true
+    function _publish() {
+        if (_live && stateFile.path) stateFile.setText((isInhibited ? "on " : "off ") + Quickshell.processId + "\n")
+    }
+    onIsInhibitedChanged: _publish()
+    Component.onCompleted: _publish()
+    Component.onDestruction: _live = false
 
     IpcHandler {
         target: "caffeine"

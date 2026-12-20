@@ -13,6 +13,9 @@ import "../lib" as Theme
 PanelWindow {
     id: barWindow
 
+    // From shell.qml: Caffeine's state, kept across hot reloads.
+    property QtObject caffeineState: null
+
     // SettingsManager lives inside this window, so the monitor choice can only resolve here.
     function screenByName(name) {
         if (!name || name === "") return Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
@@ -384,7 +387,10 @@ PanelWindow {
         videoPath: wallpaperManager.isVideoFile(wallpaperManager.currentWallpaperPath) ? wallpaperManager.currentWallpaperPath : ""
     }
 
-    Managers.IdleInhibitorManager { id: idleInhibitorManager }
+    Managers.IdleInhibitorManager {
+        id: idleInhibitorManager
+        store: barWindow.caffeineState
+    }
 
 
 

@@ -383,3 +383,16 @@ mechanism, and UPower would add a resident system daemon. Never trade a cheap
 timer for a resident process, nor lower a refresh rate, precision or animation.
 Measure with `mugen-sentinel pulse` on alternating trees. See
 [the Stage 03 delivery](CORTEX.md).
+
+### D42 — A deploy ends with one explicit reload of the complete set
+
+Quickshell's file watcher is not a transaction: it reloads on the first content change and can
+miss files written during that load. A deploy therefore holds the watcher
+(`Quickshell.watchFiles = false`), writes the whole set, asks for `Quickshell.reload(false)` and
+waits for a completed load. All of it goes through the shell's own IPC (`shell hold|release|
+reload|status`). There is no extra process, no polling in the shell, and no artificial edits to
+sources. A failed load keeps the previous generation running and fails the deploy. A hold is
+released on any exit and expires by itself after 120 s. State that must survive a hot reload
+lives in a ShellRoot-level `PersistentProperties`, as Caffeine does now. It does not survive a
+process restart or a new session. A `reloadableId` on a window nested in another window
+crashed this Quickshell on reload, so do not use one there. See [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set).

@@ -330,3 +330,119 @@ df_private_name() {
   esac
   return 1
 }
+
+# ---------------------------------------------------------------- Quickshell reload control
+# deploy.sh and rollback.sh write a set of files. A running Quickshell reloads on the first changed
+# file and misses files written while that load runs, so the shell could run a mix of revisions.
+# Its "shell" IPC target (shell.qml) holds file watching while the set is written, then loads the
+# whole set with one reload confirmed by the generation counter. docs/DEPLOYMENT.md.
+declare -gA DF_QS_HELD=() DF_QS_CAFFEINE=()
+DF_QS_WAIT_S=${DF_QS_WAIT_S:-20}
+
+df_qs_live() { [[ -n "${LILITH_SOCKET:-}" && -z "${DOTFILES_TEST:-}" ]]; }
+
+# The Quickshell config root (the directory holding shell.qml) above an installed file, if any.
+df_qs_root_of() {
+  local d=${1%/*}
+  while [[ "$d" == "$DF_CONFIG"/* ]]; do
+    [[ -f "$d/shell.qml" ]] && { printf '%s' "$d"; return 0; }
+    d=${d%/*}
+  done
+  return 1
+}
+
+# df_qs_call ROOT TARGET FUNCTION [ARGS...]: one IPC call to the instance running ROOT; prints the
+# reply (its last line: Qt may print a locale notice first). 3 = no instance runs ROOT;
+# 1 = no answer from that target (an older shell without it).
+df_qs_call() {
+  local root=$1 runner out
+  shift
+  # shellcheck source=/dev/null # the installed shell's own runner choice
+  runner=$(source "$root/scripts/qs-runtime.sh" > /dev/null 2>&1 && printf '%s' "$runner") || return 1
+  out=$(timeout 5 "$runner" -p "$root" ipc call "$@" 2> /dev/null) || return 3
+  out=${out##*$'\n'}
+  [[ -n "$out" && "$out" != "Target not found." && "$out" != "Function not found." ]] || return 1
+  printf '%s' "$out"
+}
+
+# Field of the shell's reload status ({generation, error, watching, pid}), or failure.
+df_qs_status() { df_qs_call "$1" shell status | jq -er ".$2" 2> /dev/null; }
+
+# df_qs_hold ROOT...: stop each running shell from reloading while files are written.
+df_qs_hold() {
+  local root g c
+  for root; do
+    c=$(df_qs_call "$root" caffeine active) && DF_QS_CAFFEINE[$root]=$c
+    if g=$(df_qs_call "$root" shell hold) && [[ "$g" =~ ^[0-9]+$ ]]; then
+      DF_QS_HELD[$root]=$g
+    fi
+  done
+}
+
+# Watch again without reloading (a failed write: the shell keeps running the previous files).
+df_qs_release() {
+  local root
+  for root in "${!DF_QS_HELD[@]}"; do df_qs_call "$root" shell release > /dev/null || true; done
+  DF_QS_HELD=()
+}
+
+# df_qs_reload ROOT: load the written set with one reload and confirm it. 0 = new generation
+# running; 1 = the shell kept its previous generation (error printed); 2 = no reload control.
+df_qs_reload() {
+  local root=$1 before='' g='' err='' i rc was='' now=''
+  if [[ -n "${DF_QS_HELD[$root]:-}" ]]; then
+    before=${DF_QS_HELD[$root]}
+  else
+    # The running shell predates reload control. shell.qml is written first, so the reload Quickshell
+    # started by itself brings the handler; wait for it, then reload once more with every file on disk.
+    for ((i = 0; i < DF_QS_WAIT_S * 5; i++)); do
+      before=$(df_qs_call "$root" shell status | jq -er .generation 2> /dev/null) && break
+      before=''
+      # Nothing runs this config: it loads the files when it starts.
+      rc=0
+      df_qs_call "$root" shell status > /dev/null || rc=$?
+      ((rc == 3)) && return 2
+      sleep 0.2
+    done
+    [[ -n "$before" ]] || return 2
+  fi
+  df_qs_call "$root" shell reload > /dev/null || return 2
+  unset 'DF_QS_HELD[$root]'
+  for ((i = 0; i < DF_QS_WAIT_S * 5; i++)); do
+    sleep 0.2
+    g=$(df_qs_status "$root" generation) || continue
+    if ((g > before)); then
+      df_info "Quickshell reloaded the full set (generation $g, $(df_pretty "$root"))"
+      # Caffeine survives a reload; an older shell's did not, so put back what the user had.
+      was=${DF_QS_CAFFEINE[$root]:-}
+      if [[ "$was" == true ]] && now=$(df_qs_call "$root" caffeine active) && [[ "$now" == false ]]; then
+        df_qs_call "$root" caffeine toggle > /dev/null && df_info "Caffeine restored after the reload"
+      fi
+      return 0
+    fi
+    err=$(df_qs_status "$root" error) && [[ -n "$err" ]] && {
+      df_err "Quickshell kept the previous files running; the new set failed to load:"
+      printf '%s\n' "$err" | sed 's/^/    /' >&2
+      return 1
+    }
+  done
+  df_err "Quickshell did not confirm a reload within ${DF_QS_WAIT_S}s ($(df_pretty "$root"))"
+  return 1
+}
+
+# Order a plan so that qmldir files come first, then each Quickshell root's shell.qml: a shell that
+# predates reload control then gets the handler from the reload it starts on the first write.
+df_qs_order() {
+  local it target root first=() root_qml=() rest=()
+  for it; do
+    IFS=$'\t' read -r _ _ target _ <<< "$it"
+    case "$target" in
+      */qmldir) first+=("$it") ;;
+      */shell.qml)
+        root=$(df_qs_root_of "$target") || root=''
+        if [[ "$target" == "$root/shell.qml" ]]; then root_qml+=("$it"); else rest+=("$it"); fi ;;
+      *) rest+=("$it") ;;
+    esac
+  done
+  for it in "${first[@]}" "${root_qml[@]}" "${rest[@]}"; do printf '%s\0' "$it"; done
+}
