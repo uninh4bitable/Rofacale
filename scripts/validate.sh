@@ -123,6 +123,16 @@ while IFS= read -r line; do
 done < <(grep -rHoE '^\s*import\s+"[^"]+"' --include='*.qml' "$SHELL_DIR" | sed -E 's/:\s*import\s+"/:/; s/"$//')
 ((bad)) && fail qml-refs "$bad broken reference(s)" || pass qml-refs "imports, scripts, shaders, literal assets resolve"
 
+# The SDDM login theme: its shader and import paths are relative to the file that names them.
+GREETER_DIR=greeter/lilith-mugen
+bad=0
+while IFS= read -r line; do
+  f=${line%%:*}; ref=${line#*:}
+  [[ -e "$(dirname "$f")/$ref" ]] || { echo "  missing in ${f#"$GREETER_DIR"/}: $ref"; bad=$((bad + 1)); }
+done < <(grep -rHoE '"[^"$]*\.frag\.qsb"' --include='*.qml' "$GREETER_DIR" | tr -d '"'
+  grep -rHoE '^\s*import\s+"[^"]+"' --include='*.qml' "$GREETER_DIR" | sed -E 's/:\s*import\s+"/:/; s/"$//')
+((bad)) && fail greeter-refs "$bad broken reference(s)" || pass greeter-refs "login theme shaders and imports resolve"
+
 if [[ -f docs/generated/qml-graph.json ]]; then
   stale=$(find "$SHELL_DIR" -name '*.qml' -newer docs/generated/qml-graph.json | wc -l)
   ((stale)) && warn qml-index "$stale QML file(s) newer than the index (make qml-index)" || pass qml-index "up to date"
@@ -139,6 +149,14 @@ if ((!FAST)); then
       if ((crit)); then fail qmllint "$crit critical/syntax error(s)"; jq -r '.files[] | .filename as $f | .warnings[] | select(.type=="critical" or .id=="syntax") | "  \($f):\(.line) \(.message)"' "$TMP/ql.json" | head -20
       else pass qmllint "$nf files, 0 critical ($nw style/type warnings; Quickshell qmltypes are incomplete)"; fi
     else warn qmllint "produced no report"; fi
+    (cd "$GREETER_DIR" && find . -name '*.qml' -print0 | xargs -0 "$QMLLINT" -I . --json "$TMP/qlg.json" > /dev/null 2>&1)
+    if [[ -s "$TMP/qlg.json" ]]; then
+      crit=$(jq '[.files[].warnings[] | select(.type=="critical" or .id=="syntax")] | length' "$TMP/qlg.json")
+      nw=$(jq '[.files[].warnings[] | select(.type=="warning")] | length' "$TMP/qlg.json")
+      nf=$(jq '.files | length' "$TMP/qlg.json")
+      if ((crit)); then fail qmllint-greeter "$crit critical/syntax error(s)"; jq -r '.files[] | .filename as $f | .warnings[] | select(.type=="critical" or .id=="syntax") | "  \($f):\(.line) \(.message)"' "$TMP/qlg.json" | head -20
+      else pass qmllint-greeter "$nf files, 0 critical ($nw warnings)"; fi
+    else warn qmllint-greeter "produced no report"; fi
   else skip qmllint "qt6-declarative qmllint not found"; fi
 
   QSB=/usr/lib/qt6/bin/qsb
@@ -147,8 +165,9 @@ if ((!FAST)); then
     while IFS= read -r -d '' f; do
       n=$((n + 1))
       "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$TMP/s.qsb" "$f" > "$TMP/e" 2>&1 || { echo "  compile error: $f"; bad=$((bad + 1)); continue; }
-      cmp -s "$TMP/s.qsb" "$f.qsb" || { echo "  stale or missing: $f.qsb (make shaders)"; bad=$((bad + 1)); }
-    done < <(find "$SHELL_DIR" -name '*.frag' -print0)
+      fix='make shaders'; [[ "$f" == greeter/* ]] && fix='scripts/greeter/greeter.sh shaders'
+      cmp -s "$TMP/s.qsb" "$f.qsb" || { echo "  stale or missing: $f.qsb ($fix)"; bad=$((bad + 1)); }
+    done < <(find "$SHELL_DIR" greeter -name '*.frag' -print0)
     ((bad)) && fail shaders "$bad shader(s)" || pass shaders "$n .frag compile and match their .qsb"
   else skip shaders "qsb missing (qt6-shadertools)"; fi
 

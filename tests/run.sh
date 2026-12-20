@@ -434,6 +434,26 @@ EOF
   check "install refuses a symlinked data dir" test "$rc" -ne 0 -a ! -e "$BASE/t18/elsewhere" -a ! -e "$T"
 fi
 
+# 19 -------------------------------------------------------------------------
+# The login theme's own tests: the export (python) and the QML components (qmltestrunner on the
+# offscreen software backend, where the shaders' fallbacks run). Clean env: no cache lands in HOME.
+if test_case "19 greeter unit tests"; then
+  fresh t19
+  U() { (cd "$R" && env -i PATH="$PATH" HOME="$H" LANG=C.UTF-8 "$@"); }
+  rc=0; U python3 -I -m unittest discover -s tests/greeter > "$BASE/t19/py.log" 2>&1 || rc=$?
+  check "export tests (python unittest)" test "$rc" -eq 0
+  ((rc == 0)) || tail -n 5 "$BASE/t19/py.log" | sed 's/^/       /'
+  if [[ -x /usr/lib/qt6/bin/qmltestrunner ]]; then
+    rc=0
+    U QML_XHR_ALLOW_FILE_READ=1 QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+      /usr/lib/qt6/bin/qmltestrunner -input tests/greeter > "$BASE/t19/qml.log" 2>&1 || rc=$?
+    check "QML tests (qmltestrunner)" test "$rc" -eq 0
+    ((rc == 0)) || grep -E '^(FAIL|Totals)' "$BASE/t19/qml.log" | head -n 5 | sed 's/^/       /'
+  else
+    skip "QML tests: no qmltestrunner (qt6-declarative)"
+  fi
+fi
+
 echo
 printf 'tests: %d passed, %d failed, %d skipped\n' "$PASSED" "$FAILED" "$SKIPPED"
 for f in "${FAILS[@]}"; do printf '  - %s\n' "$f"; done
