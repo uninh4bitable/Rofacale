@@ -25,6 +25,19 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### Metabolism → Pulse (owner Codex, base 80a3aa1, migration/lilith)
+
+State in review. D38–D40 cover the secure locker, QML lifetimes, scoped
+allocator, private Qt-compatible runtime and Rust idle replacement.
+[Implementation and acceptance](docs/PULSE.md). The ignored host index is
+`local/sentinel/STAGE02.md`. It links measurements and the two rollback IDs.
+
+Stage 02 is active in the authorized user session. The idle client and
+launcher were exercised on private Lilith desktops. Physical authentication,
+sleep, presentation timing and clean Sentinel acceptance remain pending.
+Next, use the physical procedure and `make sentinel-metabolism` in a clean
+session. Stage 03 has not started.
+
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup
 `20261212T000022-156994-deploy`), not merged, nothing published. Guide `docs/LILITH.md`;

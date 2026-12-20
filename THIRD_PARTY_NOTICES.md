@@ -4,7 +4,7 @@
 `config/quickshell/mugen-shell/` is derived from https://github.com/tmy7533018/mugen-shell
 (commit pinned in `upstream.env`), including its icons, branding images and shaders, with local
 modifications (`docs/UPSTREAM.md`). `home/.zshrc` sources the upstream zsh snippet at runtime
-(not copied). `config/hypridle/hypridle.conf` is upstream's `system/hypr/hypridle.conf`, unchanged.
+(not copied).
 Built packages (`mugen-shell`, `mugen-ai`, `mugen-audio`) come from upstream source.
 
 ```

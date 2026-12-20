@@ -5,6 +5,8 @@ import "../../lib" as Theme
 Item {
     id: root
 
+    readonly property bool keepAlive: focusScope.opacity > 0
+
     required property var modeManager
     property var theme
     required property var timerManager

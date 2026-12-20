@@ -6,6 +6,8 @@ import "../../lib" as Theme
 FocusScope {
     id: root
 
+    readonly property bool keepAlive: buttonsRow.opacity > 0
+
     required property var modeManager
     required property var screenshotManager
     required property var icons
@@ -52,7 +54,7 @@ FocusScope {
     Timer {
         id: focusTimer
         interval: 500
-        onTriggered: buttonsRow.forceActiveFocus()
+        onTriggered: if (root.modeManager.isMode("screenshot-menu")) buttonsRow.forceActiveFocus()
     }
 
     MouseArea {

@@ -35,7 +35,7 @@ systemctl --user is-enabled --quiet mugen-shell.service && systemctl --user star
 
 (sleep 1; exec "$shell/scripts/wallp-restore.sh") &
 # Keep lock and sleep hooks running even while a client inhibits idle.
-systemctl --user start hypridle.service
+systemctl --user start mugen-idle.service
 wl-paste --type text --watch cliphist store &
 wl-paste --type image --watch cliphist store &
 systemctl --user start hyprpolkitagent

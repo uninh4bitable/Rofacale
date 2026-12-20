@@ -9,9 +9,21 @@ import "./launcher" as Launcher
 
 FocusScope {
     id: root
+
+    readonly property bool keepAlive: launcherLayer.opacity > 0 || launcherStore.saving || recentHome.running
+
+    Timer {
+        id: recentHome
+        interval: 1500
+    }
+
+    function launchExternal(argv) {
+        Quickshell.execDetached(Theme.Paths.externalArgv(argv))
+    }
+
     function launchTerminal(terminal, cmd) {
         const args = Theme.LauncherSearch.terminalArgvPrefix(terminal)
-        Quickshell.execDetached(["sh", "-c",
+        launchExternal(["sh", "-c",
             'if command -v xdg-terminal-exec >/dev/null; then exec xdg-terminal-exec sh -c "$1"; fi; shift; exec "$@"',
             "sh", cmd].concat(args, ["sh", "-c", cmd]))
     }
@@ -192,7 +204,7 @@ FocusScope {
             let terminal = (settingsManager && settingsManager.launcherTerminal) ? settingsManager.launcherTerminal : "kitty"
             launchTerminal(terminal, execCmd)
         } else {
-            Quickshell.execDetached(["sh", "-c", execCmd])
+            launchExternal(["sh", "-c", execCmd])
         }
         modeManager.closeAllModes()
     }
@@ -263,7 +275,7 @@ FocusScope {
         let terminal = (settingsManager && settingsManager.launcherTerminal) ? settingsManager.launcherTerminal : "kitty"
         let argv = Theme.AppUninstall.argv(app, terminal)
         if (!argv) return
-        Quickshell.execDetached(argv)
+        launchExternal(argv)
         modeManager.closeAllModes()
     }
 
@@ -431,6 +443,13 @@ FocusScope {
             focusTimer.restart()
         }
         function onCurrentModeChanged() {
+            if (modeManager.isMode("launcher")) {
+                recentHome.stop()
+                homeView.reset()
+            }
+            else if (launcherLayer.opacity > 0 && root.isHome && homeView.atStart
+                    && root.dragExec === "" && root.openGroupId === "" && !contextMenu.shown)
+                recentHome.restart()
             contextMenu.shown = false
             root.openGroupId = ""
             root.groupNameEditing = false
@@ -473,6 +492,7 @@ FocusScope {
         running: false
         repeat: false
         onTriggered: {
+            if (!root.modeManager.isMode("launcher")) return
             if (launcherLayer) {
                 launcherLayer.forceActiveFocus()
             }
@@ -480,7 +500,7 @@ FocusScope {
                 searchField.searchFieldItem.forceActiveFocus()
                 if (!searchField.searchFieldItem.activeFocus) {
                     Qt.callLater(() => {
-                        if (searchField && searchField.searchFieldItem) {
+                        if (root.enabled && searchField && searchField.searchFieldItem) {
                             searchField.searchFieldItem.forceActiveFocus()
                         }
                     })
@@ -767,10 +787,10 @@ FocusScope {
             Launcher.LauncherGrid {
                 id: appGrid
                 visible: !root.isHome
+                results: root.isHome ? [] : root.filteredApps
                 Layout.fillHeight: true
                 Layout.preferredWidth: mainColumn.gridWidth
                 Layout.alignment: Qt.AlignHCenter
-                results: root.filteredApps
                 delegate: tileDelegate
 
                 onActivity: if (root.modeManager.isMode("launcher")) root.modeManager.bump()
@@ -913,7 +933,7 @@ FocusScope {
                 let df = app ? (app.desktopFile || "") : ""
                 let dir = df.substring(0, df.lastIndexOf("/"))
                 if (dir.length > 0) {
-                    Quickshell.execDetached(["xdg-open", dir])
+                    root.launchExternal(["xdg-open", dir])
                     modeManager.closeAllModes()
                 }
             }

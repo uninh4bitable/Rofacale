@@ -25,7 +25,7 @@
 # component	source	target	policy	options
 mugen-shell	config/quickshell/mugen-shell	@CONFIG/quickshell/mugen-shell	managed	reload=quickshell,root-link,exclude=*.qsb.tmp
 mugen-shell-settings	config/mugen-shell/settings.json	@CONFIG/mugen-shell/settings.json	seed	private
-hypridle	config/hypridle/hypridle.conf	@CONFIG/hypr/hypridle.conf	seed	reload=none
+mugen-idle	config/systemd/user/mugen-idle.service	@CONFIG/systemd/user/mugen-idle.service	managed	reload=systemd-user
 mugen-display	config/systemd/user/mugen-display.service	@CONFIG/systemd/user/mugen-display.service	managed	reload=systemd-user
 lilith	config/lilith/session.sh	@CONFIG/lilith/session.sh	managed	reload=none
 lilith	config/lilith/startup.sh	@CONFIG/lilith/startup.sh	managed	reload=none

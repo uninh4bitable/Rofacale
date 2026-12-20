@@ -3,15 +3,19 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
+import "../managers" as Managers
 import "../common" as Common
 import "../ui" as UI
 import "../../lib" as Theme
 
 Item {
     id: root
+
+    readonly property bool keepAlive: wifiLayer.opacity > 0 || wifiManager.isConnecting
+        || wifiManager.isModifyingConnection || wifiManager.isTogglingPower
     
     required property var modeManager
-    required property var wifiManager
+    readonly property Managers.WiFiManager wifiManager: Managers.WiFiManager {}
     property var theme
     property var icons
     
@@ -64,7 +68,7 @@ Item {
             } else {
                 root.connectingSsid = ""
                 networkList.expandedIndex = -1
-                modeManager.closeAllModes()
+                if (root.modeManager.isMode("wifi")) root.modeManager.closeAllModes()
             }
         }
     }

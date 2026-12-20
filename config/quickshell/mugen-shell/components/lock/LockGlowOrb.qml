@@ -40,8 +40,8 @@ Item {
     // Monotonic: typing shoves the wander on rather than firing over it.
     property real advance: 0
 
-    property real orbX: 0
-    property real orbY: 0
+    property real orbX: width / 2
+    property real orbY: height / 2
 
     property var trail: []
     property real trailClock: 0
@@ -175,6 +175,15 @@ Item {
     FrameAnimation {
         running: root.running && root.visible && !Theme.Motion.gameMode
         onTriggered: root.step(Math.min(0.05, frameTime))
+    }
+
+    Rectangle {
+        visible: GraphicsInfo.api === GraphicsInfo.Software
+        width: root.cell * 4
+        height: width
+        x: Math.round(root.orbX - width / 2)
+        y: Math.round(root.orbY - height / 2)
+        color: root.glow
     }
 
     ShaderEffect {

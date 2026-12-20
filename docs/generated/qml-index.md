@@ -6,7 +6,7 @@ QML imports and existing files only (`via`: import | same-dir | qmldir).
 Scripts/shaders/commands are regex matches on string literals (text references).
 Query one component: `graphify section "<path>.qml"` or `make qml Q=<Name>`.
 
-Files: 174 · edges: 658 · singletons: 16
+Files: 172 · edges: 665 · singletons: 16
 
 ## Directories
 
@@ -23,7 +23,7 @@ Files: 174 · edges: 658 · singletons: 16
 - `components/content/launcher/` — 4 files
 - `components/content/settings/` — 18 files
 - `components/content/volume/` — 1 files
-- `components/lock/` — 13 files
+- `components/lock/` — 11 files
 - `components/managers/` — 16 files
 - `components/notification/` — 2 files
 - `components/ui/` — 18 files
@@ -47,21 +47,20 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### lock-shell.qml
 
-- root: `ShellRoot` · 632 lines
+- root: `ShellRoot` · 701 lines
 - modules: QtQuick, Quickshell, Quickshell.Io, Quickshell.Services.Pam, Quickshell.Wayland
-- properties: `var pamServices`, `int pamService`, `bool lockEngaged`, `bool refusedToLock`, `bool armed`, `bool authenticating`, `bool pamPrompted`, `bool unlocking`, `bool pamFaulted`, `string pamNotice`, `string pendingPamNotice`, `double pamStartedAt`, `bool pamNoticeRefreshable`, `bool instantEntry`, `string password`, `string readyFile`, `bool barPresent`, `bool barRectValid`, `string barScreen`, `real barX`, `real barY`, `real barW`, `real barH`, `real barOpacity`, `color barSurfaceColor`, `bool barSurfaceBorder`, `real barExitX`, `real barExitY`, `real barExitW`, `real barExitH`, `string uiScreen`, `bool rectHandled`, `bool hideSent`, `bool restoreSent`, `int surfacesReady`, `bool entryStarted`, `bool entryMorph`, `string entryScreen`, `int unlockGrace`, `int morphDuration` … (+9)
+- properties: `var pamServices`, `int pamService`, `bool lockEngaged`, `bool refusedToLock`, `bool armed`, `bool authenticating`, `bool pamPrompted`, `bool unlocking`, `bool pamFaulted`, `string pamNotice`, `string pendingPamNotice`, `double pamStartedAt`, `bool pamNoticeRefreshable`, `bool instantEntry`, `string password`, `string readyFile`, `bool barPresent`, `bool barRectValid`, `string barScreen`, `real barX`, `real barY`, `real barW`, `real barH`, `real barOpacity`, `color barSurfaceColor`, `bool barSurfaceBorder`, `real barExitX`, `real barExitY`, `real barExitW`, `real barExitH`, `string uiScreen`, `bool rectHandled`, `bool hideSent`, `bool restoreSent`, `int surfacesReady`, `bool entryStarted`, `bool entryMorph`, `string entryScreen`, `int unlockGrace`, `int morphDuration` … (+12)
 - signals: `keystroke()`
-- functions: `engageLock()`, `largestScreenName()`, `reloadCalendar()`, `applyCalendar(parsed)`, `runPowerAction(action)`, `refreshClock()`, `scheduleClockTick()`, `typeCharacter(text)`, `eraseCharacter()`, `clearPassword()`, `submit()`, `startPam()`, `nextPamService()`, `applyBarRect(text)`, `maybeSendHide()`, `sendBarRestore()`, `beginEntry()`, `beginUnlock()`, `onSettingsChanged()`, `quitAfterStamp()`, `onKeystroke()`, `onAuthFailed()`
+- functions: `engageLock()`, `largestScreenName()`, `reloadCalendar()`, `applyCalendar(parsed)`, `runPowerAction(action)`, `refreshClock()`, `scheduleClockTick()`, `typeCharacter(text)`, `eraseCharacter()`, `clearPassword()`, `submit()`, `startPam()`, `nextPamService()`, `applyBarRect(text)`, `maybeSendHide()`, `sendBarRestore()`, `beginEntry()`, `beginUnlock()`, `onSettingsChanged()`, `quitAfterStamp()`, `requestSleep()`, `suspend(owner: int)`, `beforeSleep()`, `onKeystroke()`, `onAuthFailed()`
 - uses: [components/lock/LockInput.qml] (instantiates, import), [components/lock/LockInput.qml] (references, import), [components/lock/LockSurface.qml] (instantiates, import), [components/lock/LockSurface.qml] (references, import), [components/managers/CavaManager.qml] (instantiates, import), [components/managers/CavaManager.qml] (references, import), [components/managers/MusicPlayerManager.qml] (instantiates, import), [components/managers/MusicPlayerManager.qml] (references, import), [lib/CalendarCli.qml] (singleton, import), [lib/Colors.qml] (instantiates, import), [lib/Colors.qml] (references, import), [lib/Format.qml] (singleton, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/SettingsManager.qml] (instantiates, import), [lib/SettingsManager.qml] (references, import)
 - scripts (text refs): `config/quickshell/mugen-shell/scripts/qs-ipc.sh`
-- commands (text refs): bash, mkdir, notify-send, sid
+- commands (text refs): bash, busctl, mkdir, notify-send, sid
 
 ### settings-shell.qml
 
-- root: `ShellRoot` · 80 lines
+- root: `ShellRoot` · 40 lines
 - modules: QtQuick, Quickshell, Quickshell.Io
-- properties: `var pending`, `var lastTimers`
-- functions: `openCategory(category: string)`, `applyNext()`, `onSettingsChanged()`
+- functions: `openCategory(category: string)`
 - uses: [components/content/SettingsFloatingContent.qml] (instantiates, import), [components/content/SettingsFloatingContent.qml] (references, import), [lib/Colors.qml] (instantiates, import), [lib/Colors.qml] (references, import), [lib/SettingsManager.qml] (instantiates, import), [lib/SettingsManager.qml] (references, import)
 
 ### shell.qml
@@ -83,10 +82,11 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/bar/BarPanels.qml
 
-- root: `Item` · 366 lines
+- root: `Item` · 263 lines
 - modules: QtQuick
-- properties: `var audioManagerRef`, `var brightnessManagerRef`, `var cavaManagerRef`, `var clipboardManagerRef`, `var iconsRef`, `var micCavaManagerRef`, `var modeManagerRef`, `var musicPlayerManagerRef`, `var notificationManagerRef`, `var screenshotManagerRef`, `var screenRecorderManagerRef`, `var settingsManagerRef`, `var themeRef`, `var timerManagerRef`, `var typoRef`, `var wallpaperManagerRef`, `var launcherItem`, `var wifiItem`, `var bookmarksItem`, `bool open`, `var modeManagerRef`, `var themeRef`, `var timerManagerRef`, `var modeManagerRef`, `var themeRef`, `var iconsRef`, `var musicManagerRef`, `var cavaManagerRef`, `var modeManagerRef`, `var themeRef`, `var iconsRef`, `var typoRef`, `var settingsManagerRef`, `var modeManagerRef`, `var themeRef`, `var typoRef`, `var audioManagerRef`, `var cavaManagerRef`, `var micCavaManagerRef`, `var musicPlayerManagerRef` … (+39)
-- uses: [components/content/AppLauncherContent.qml] (instantiates, import), [components/content/AppLauncherContent.qml] (references, import), [components/content/BluetoothContent.qml] (instantiates, import), [components/content/BluetoothContent.qml] (references, import), [components/content/BookmarksContent.qml] (instantiates, import), [components/content/BookmarksContent.qml] (references, import), [components/content/BrightnessContent.qml] (instantiates, import), [components/content/BrightnessContent.qml] (references, import), [components/content/ClipboardContent.qml] (instantiates, import), [components/content/ClipboardContent.qml] (references, import), [components/content/DisplayContent.qml] (instantiates, import), [components/content/DisplayContent.qml] (references, import), [components/content/MusicPlayerContent.qml] (instantiates, import), [components/content/MusicPlayerContent.qml] (references, import), [components/content/NotificationContent.qml] (instantiates, import), [components/content/NotificationContent.qml] (references, import), [components/content/PowerProfileContent.qml] (instantiates, import), [components/content/PowerProfileContent.qml] (references, import), [components/content/RecordingGalleryContent.qml] (instantiates, import), [components/content/RecordingGalleryContent.qml] (references, import), [components/content/ScreenRecorderContent.qml] (instantiates, import), [components/content/ScreenRecorderContent.qml] (references, import), [components/content/ScreenshotGalleryContent.qml] (instantiates, import), [components/content/ScreenshotGalleryContent.qml] (references, import), [components/content/ScreenshotMenuContent.qml] (instantiates, import), [components/content/ScreenshotMenuContent.qml] (references, import), [components/content/TimerContent.qml] (instantiates, import), [components/content/TimerContent.qml] (references, import), [components/content/VolumeContent.qml] (instantiates, import), [components/content/VolumeContent.qml] (references, import), [components/content/WallpaperContent.qml] (instantiates, import), [components/content/WallpaperContent.qml] (references, import), [components/content/WiFiContent.qml] (instantiates, import), [components/content/WiFiContent.qml] (references, import), [components/managers/BluetoothManager.qml] (instantiates, import), [components/managers/BluetoothManager.qml] (references, import), [components/managers/WiFiManager.qml] (instantiates, import), [components/managers/WiFiManager.qml] (references, import), [lib/Lilith.qml] (singleton, import), [lib/Motion.qml] (singleton, import)
+- properties: `var audioManagerRef`, `var brightnessManagerRef`, `var cavaManagerRef`, `var clipboardManagerRef`, `var iconsRef`, `var micCavaManagerRef`, `var modeManagerRef`, `var musicPlayerManagerRef`, `var notificationManagerRef`, `var screenshotManagerRef`, `var screenRecorderManagerRef`, `var settingsManagerRef`, `var themeRef`, `var timerManagerRef`, `var typoRef`, `var wallpaperManagerRef`, `var launcherItem`, `var wifiItem`, `var bookmarksItem`, `string mode`, `bool open`, `var page`, `bool needed`, `bool open`, `bool open`, `bool open`
+- functions: `release()`
+- uses: [components/content/AppLauncherContent.qml] (instantiates, import), [components/content/AppLauncherContent.qml] (references, import), [components/content/BluetoothContent.qml] (instantiates, import), [components/content/BluetoothContent.qml] (references, import), [components/content/BookmarksContent.qml] (instantiates, import), [components/content/BookmarksContent.qml] (references, import), [components/content/BrightnessContent.qml] (instantiates, import), [components/content/BrightnessContent.qml] (references, import), [components/content/ClipboardContent.qml] (instantiates, import), [components/content/ClipboardContent.qml] (references, import), [components/content/DisplayContent.qml] (instantiates, import), [components/content/DisplayContent.qml] (references, import), [components/content/MusicPlayerContent.qml] (instantiates, import), [components/content/MusicPlayerContent.qml] (references, import), [components/content/NotificationContent.qml] (instantiates, import), [components/content/NotificationContent.qml] (references, import), [components/content/PowerProfileContent.qml] (instantiates, import), [components/content/PowerProfileContent.qml] (references, import), [components/content/RecordingGalleryContent.qml] (instantiates, import), [components/content/RecordingGalleryContent.qml] (references, import), [components/content/ScreenRecorderContent.qml] (instantiates, import), [components/content/ScreenRecorderContent.qml] (references, import), [components/content/ScreenshotGalleryContent.qml] (instantiates, import), [components/content/ScreenshotGalleryContent.qml] (references, import), [components/content/ScreenshotMenuContent.qml] (instantiates, import), [components/content/ScreenshotMenuContent.qml] (references, import), [components/content/TimerContent.qml] (instantiates, import), [components/content/TimerContent.qml] (references, import), [components/content/VolumeContent.qml] (instantiates, import), [components/content/VolumeContent.qml] (references, import), [components/content/WallpaperContent.qml] (instantiates, import), [components/content/WallpaperContent.qml] (references, import), [components/content/WiFiContent.qml] (instantiates, import), [components/content/WiFiContent.qml] (references, import), [lib/Lilith.qml] (singleton, import), [lib/Motion.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
 ### components/bar/BarSection.qml
@@ -414,22 +414,22 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/AppLauncherContent.qml
 
-- root: `FocusScope` · 985 lines
+- root: `FocusScope` · 1005 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io
-- properties: `var modeManager`, `var theme`, `var typo`, `var icons`, `var settingsManager`, `var requiredBarSize`, `var apps`, `string lastAppsJson`, `var filteredApps`, `bool appsLoaded`, `bool isLoading`, `bool appsFailed`, `string searchText`, `string activeGenre`, `var presentGenres`, `var tabs`, `var homeFavorites`, `var homeGroups`, `var homeAllApps`, `bool isHome`, `string dragExec`, `var dragApp`, `var dragSourceView`, `real dragX`, `real dragY`, `real dragGrabX`, `real dragGrabY`, `string dropTargetExec`, `bool dropArmed`, `string openGroupId`, `bool groupNameEditing`, `var openGroupMembers`, `string shownGroupId`, `var shownGroup`, `var shownGroupMembers`, `string output`, `string lastError`, `bool isCurrentItem`, `var wrapperModelData`, `int gridColumns` … (+6)
-- functions: `launchTerminal(terminal, cmd)`, `selectGenre(label)`, `dragStart(app, view, x, y, grabX, grabY)`, `dragMove(x, y)`, `dragEnd(x, y)`, `dragCancel()`, `createGroupAndOpen(execA, execB)`, `findDropTarget(execKey)`, `pointInPanel(x, y)`, `tileAt(x, y)`, `launchExec(execCmd, inTerminal)`, `launchApp(app)`, `openGroup(id, editName)`, `closeGroup()`, `openContextMenu(app, px, py)`, `startUninstall(app)`, `loadApps()`, `scoreApp(app, search)`, `applyPendingFilter()`, `filterApps()`, `onLauncherQueryRequested(text, append)`, `onCurrentModeChanged()`, `forwardKeyToSearch(event)`
-- uses: [components/common/SegmentedControl.qml] (instantiates, import), [components/common/SegmentedControl.qml] (references, import), [components/content/LauncherHome.qml] (instantiates, same-dir), [components/content/launcher/LauncherDragGhost.qml] (instantiates, import), [components/content/launcher/LauncherDragGhost.qml] (references, import), [components/content/launcher/LauncherGrid.qml] (instantiates, import), [components/content/launcher/LauncherGrid.qml] (references, import), [components/content/launcher/LauncherGroupPanel.qml] (instantiates, import), [components/content/launcher/LauncherGroupPanel.qml] (references, import), [components/content/launcher/LauncherStore.qml] (instantiates, import), [components/content/launcher/LauncherStore.qml] (references, import), [components/ui/AppContextMenu.qml] (instantiates, import), [components/ui/AppContextMenu.qml] (references, import), [components/ui/AppItemDelegate.qml] (instantiates, import), [components/ui/AppItemDelegate.qml] (references, import), [components/ui/SearchField.qml] (instantiates, import), [components/ui/SearchField.qml] (references, import), [lib/AppUninstall.qml] (singleton, import), [lib/IconResolver.qml] (instantiates, import), [lib/IconResolver.qml] (references, import), [lib/LauncherSearch.qml] (singleton, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- properties: `bool keepAlive`, `var modeManager`, `var theme`, `var typo`, `var icons`, `var settingsManager`, `var requiredBarSize`, `var apps`, `string lastAppsJson`, `var filteredApps`, `bool appsLoaded`, `bool isLoading`, `bool appsFailed`, `string searchText`, `string activeGenre`, `var presentGenres`, `var tabs`, `var homeFavorites`, `var homeGroups`, `var homeAllApps`, `bool isHome`, `string dragExec`, `var dragApp`, `var dragSourceView`, `real dragX`, `real dragY`, `real dragGrabX`, `real dragGrabY`, `string dropTargetExec`, `bool dropArmed`, `string openGroupId`, `bool groupNameEditing`, `var openGroupMembers`, `string shownGroupId`, `var shownGroup`, `var shownGroupMembers`, `string output`, `string lastError`, `bool isCurrentItem`, `var wrapperModelData` … (+7)
+- functions: `launchExternal(argv)`, `launchTerminal(terminal, cmd)`, `selectGenre(label)`, `dragStart(app, view, x, y, grabX, grabY)`, `dragMove(x, y)`, `dragEnd(x, y)`, `dragCancel()`, `createGroupAndOpen(execA, execB)`, `findDropTarget(execKey)`, `pointInPanel(x, y)`, `tileAt(x, y)`, `launchExec(execCmd, inTerminal)`, `launchApp(app)`, `openGroup(id, editName)`, `closeGroup()`, `openContextMenu(app, px, py)`, `startUninstall(app)`, `loadApps()`, `scoreApp(app, search)`, `applyPendingFilter()`, `filterApps()`, `onLauncherQueryRequested(text, append)`, `onCurrentModeChanged()`, `forwardKeyToSearch(event)`
+- uses: [components/common/SegmentedControl.qml] (instantiates, import), [components/common/SegmentedControl.qml] (references, import), [components/content/LauncherHome.qml] (instantiates, same-dir), [components/content/launcher/LauncherDragGhost.qml] (instantiates, import), [components/content/launcher/LauncherDragGhost.qml] (references, import), [components/content/launcher/LauncherGrid.qml] (instantiates, import), [components/content/launcher/LauncherGrid.qml] (references, import), [components/content/launcher/LauncherGroupPanel.qml] (instantiates, import), [components/content/launcher/LauncherGroupPanel.qml] (references, import), [components/content/launcher/LauncherStore.qml] (instantiates, import), [components/content/launcher/LauncherStore.qml] (references, import), [components/ui/AppContextMenu.qml] (instantiates, import), [components/ui/AppContextMenu.qml] (references, import), [components/ui/AppItemDelegate.qml] (instantiates, import), [components/ui/AppItemDelegate.qml] (references, import), [components/ui/SearchField.qml] (instantiates, import), [components/ui/SearchField.qml] (references, import), [lib/AppUninstall.qml] (singleton, import), [lib/IconResolver.qml] (instantiates, import), [lib/IconResolver.qml] (references, import), [lib/LauncherSearch.qml] (singleton, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references), [windows/Bar.qml] (references)
 - scripts (text refs): `config/quickshell/mugen-shell/scripts/list-apps.py`
-- commands (text refs): bash, grep, python3, sh, xdg-open
+- commands (text refs): bash, grep, python3
 
 ### components/content/BluetoothContent.qml
 
-- root: `Item` · 704 lines
+- root: `Item` · 708 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io
-- properties: `var modeManager`, `var bluetoothManager`, `var theme`, `var icons`, `var requiredBarSize`, `int connectingDeviceIndex`, `int pairingDeviceIndex`, `bool showAvailableDevices`, `real baseWidth`, `real animatedWidth`
+- properties: `bool keepAlive`, `var modeManager`, `Managers.BluetoothManager bluetoothManager`, `var theme`, `var icons`, `var requiredBarSize`, `int connectingDeviceIndex`, `int pairingDeviceIndex`, `bool showAvailableDevices`, `real baseWidth`, `real animatedWidth`
 - functions: `onIsConnectingChanged()`, `onIsPairingChanged()`, `clearDeviceErrors()`, `onCurrentModeChanged()`
-- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/bluetooth/AvailableDeviceItem.qml] (instantiates, import), [components/content/bluetooth/AvailableDeviceItem.qml] (references, import), [components/content/bluetooth/PairedDeviceItem.qml] (instantiates, import), [components/content/bluetooth/PairedDeviceItem.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/bluetooth/AvailableDeviceItem.qml] (instantiates, import), [components/content/bluetooth/AvailableDeviceItem.qml] (references, import), [components/content/bluetooth/PairedDeviceItem.qml] (instantiates, import), [components/content/bluetooth/PairedDeviceItem.qml] (references, import), [components/managers/BluetoothManager.qml] (instantiates, import), [components/managers/BluetoothManager.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 
 ### components/content/BookmarksContent.qml
@@ -444,9 +444,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/BrightnessContent.qml
 
-- root: `Item` · 278 lines
+- root: `Item` · 280 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell
-- properties: `var modeManager`, `var brightnessManager`, `var theme`, `var typo`, `var requiredBarSize`, `int currentBrightness`, `real animatedIntensity`, `real ratio`
+- properties: `bool keepAlive`, `var modeManager`, `var brightnessManager`, `var theme`, `var typo`, `var requiredBarSize`, `int currentBrightness`, `real animatedIntensity`, `real ratio`
 - functions: `onUserChanged()`, `setCurrent(v)`, `resetAutoClose()`, `startChangeTimer()`, `onCurrentModeChanged()`, `onTextPrimaryChanged()`, `valueAt(x)`
 - uses: [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
@@ -462,9 +462,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/ClipboardContent.qml
 
-- root: `FocusScope` · 635 lines
+- root: `FocusScope` · 641 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell.Io
-- properties: `var modeManager`, `var clipboardManager`, `var theme`, `var icons`, `var requiredBarSize`, `var history`, `int currentIndex`, `bool clearArmed`, `color danger`, `bool activateWhenLoaded`, `bool suppressHover`, `real pendingContentY`, `real baseWidth`, `real animatedWidth`, `var modelData`, `int index`, `real swipeThreshold`, `real swipeProgress`, `string thumbnail`, `bool isCurrent`, `bool isActive`, `bool swiped`
+- properties: `bool keepAlive`, `var modeManager`, `var clipboardManager`, `var theme`, `var icons`, `var requiredBarSize`, `var history`, `int currentIndex`, `bool clearArmed`, `color danger`, `bool activateWhenLoaded`, `bool suppressHover`, `real pendingContentY`, `real baseWidth`, `real animatedWidth`, `var modelData`, `int index`, `real swipeThreshold`, `real swipeProgress`, `string thumbnail`, `bool isCurrent`, `bool isActive`, `bool swiped`
 - functions: `activateEntry(index)`, `onCurrentModeChanged()`, `onCurrentIndexChanged()`
 - uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/ui/SearchField.qml] (instantiates, import), [components/ui/SearchField.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
@@ -482,9 +482,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/LauncherHome.qml
 
-- root: `Item` · 326 lines
+- root: `Item` · 327 lines
 - modules: QtQuick
-- properties: `var theme`, `var typo`, `var favorites`, `var groups`, `var allApps`, `Component tileDelegate`, `int columns`, `int cellWidth`, `int cellHeight`, `int bandGap`, `int titleGap`, `int section`, `int local`, `var current`, `int sectionIndex`, `int sectionIndex`, `int sectionIndex`
+- properties: `var theme`, `var typo`, `var favorites`, `var groups`, `var allApps`, `Component tileDelegate`, `int columns`, `int cellWidth`, `int cellHeight`, `int bandGap`, `int titleGap`, `int section`, `int local`, `var current`, `bool atStart`, `int sectionIndex`, `int sectionIndex`, `int sectionIndex`
 - signals: `launch(var item)`, `contextMenu(var item, real px, real py)`, `leaveToSearch()`, `closeRequested()`, `activity()`
 - functions: `count(s)`, `list(s)`, `grid(s)`, `itemAt(s, i)`, `total()`, `reset()`, `apply()`, `hoverSelect(s, i)`, `firstBand(from, step)`, `virtualIndex()`, `setVirtual(v)`, `enterFrom(backwards)`, `moveFlat(delta)`, `moveDown()`, `moveUp()`, `ensureVisible()`, `tileAt(px, py)`, `currentTilePoint(target)`, `isModifierKey(k)`
 - uses: [components/common/SectionTitle.qml] (instantiates, import), [components/common/SectionTitle.qml] (references, import)
@@ -501,26 +501,26 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/MusicPlayerContent.qml
 
-- root: `Item` · 356 lines
+- root: `Item` · 358 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts
-- properties: `var modeManager`, `var musicManager`, `var cavaManager`, `var theme`, `var icons`, `color controlAccent`, `var requiredBarSize`, `bool seekable`, `real ratio`
+- properties: `bool keepAlive`, `var modeManager`, `var musicManager`, `var cavaManager`, `var theme`, `var icons`, `color controlAccent`, `var requiredBarSize`, `bool seekable`, `real ratio`
 - functions: `resetAutoCloseTimer()`, `seekFromX(x)`
 - uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/AlbumArtDisplay.qml] (instantiates, import), [components/content/AlbumArtDisplay.qml] (references, import), [components/content/MusicControlButton.qml] (instantiates, import), [components/content/MusicControlButton.qml] (references, import), [components/content/SongInfoDisplay.qml] (instantiates, import), [components/content/SongInfoDisplay.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 
 ### components/content/NotificationContent.qml
 
-- root: `Item` · 777 lines
+- root: `Item` · 779 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell.Io
-- properties: `var modeManager`, `var notificationManager`, `var settingsManager`, `var theme`, `var icons`, `var requiredBarSize`, `var notifications`, `var removingNotifications`, `var pendingDismissals`, `int dismissAnimationMs`, `int dismissFlagClearMs`, `string errorOutput`, `bool isClearingAll`, `int clearAllCurrentIndex`, `double clearAllStartedAt`, `bool shown`, `real revealWidth`, `bool hasMoreBelow`, `real yOffset`, `real pulseOpacity`
+- properties: `bool keepAlive`, `var modeManager`, `var notificationManager`, `var settingsManager`, `var theme`, `var icons`, `var requiredBarSize`, `var notifications`, `var removingNotifications`, `var pendingDismissals`, `int dismissAnimationMs`, `int dismissFlagClearMs`, `string errorOutput`, `bool isClearingAll`, `int clearAllCurrentIndex`, `double clearAllStartedAt`, `bool shown`, `real revealWidth`, `bool hasMoreBelow`, `real yOffset`, `real pulseOpacity`
 - functions: `refreshRows()`, `syncNotificationsToModel()`, `removeNotificationImmediate(key)`, `removeNotification(key)`, `clearAllNotifications()`, `onCurrentModeChanged()`, `resetAutoCloseTimer()`, `rowNotification(idx)`, `openNotification(notif)`, `toggleNotificationsAndPreview()`
-- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/notification/NotificationItem.qml] (instantiates, import), [components/notification/NotificationItem.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/notification/NotificationItem.qml] (instantiates, import), [components/notification/NotificationItem.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 - commands (text refs): lilithctl
 
 ### components/content/NotificationPopupContent.qml
 
-- root: `Item` · 343 lines
+- root: `Item` · 354 lines
 - modules: QtQuick, QtQuick.Layouts
 - properties: `var modeManager`, `var notificationManager`, `var settingsManager`, `bool fullscreenActive`, `var theme`, `var icons`, `var requiredBarSize`, `var currentNotification`, `int repopCooldownMs`, `var hiddenAt`, `bool popupWasOpen`, `var iconPaths`, `int currentPathIndex`, `string directImage`, `bool imageFailed`
 - functions: `markHidden(key)`, `restartAutoClose()`, `suppressed(notification)`, `show(notification)`, `onNotificationReceived(notification)`, `onNotificationUpdated(entry)`, `onCurrentModeChanged()`
@@ -545,9 +545,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/ScreenRecorderContent.qml
 
-- root: `Item` · 555 lines
+- root: `Item` · 557 lines
 - modules: QtQuick, QtQuick.Layouts, QtQuick.Shapes, Quickshell
-- properties: `var modeManager`, `var recorder`, `var theme`, `var requiredBarSize`, `bool isOpen`, `string recState`, `bool showActive`, `bool locked`, `color recordRed`, `color pausedTint`, `color textPrimary`, `color textSecondary`, `color textFaint`, `color glow`, `string geometryText`, `string encoderText`, `string idleStatus`, `bool idleStatusIsError`, `string label`, `color tint`, `bool outlined`, `bool busy`, `real breath`
+- properties: `bool keepAlive`, `var modeManager`, `var recorder`, `var theme`, `var requiredBarSize`, `bool isOpen`, `string recState`, `bool showActive`, `bool locked`, `color recordRed`, `color pausedTint`, `color textPrimary`, `color textSecondary`, `color textFaint`, `color glow`, `string geometryText`, `string encoderText`, `string idleStatus`, `bool idleStatusIsError`, `string label`, `color tint`, `bool outlined`, `bool busy`, `real breath`
 - signals: `activated()`
 - functions: `primaryAction()`, `onCurrentModeChanged()`
 - uses: [components/common/Chip.qml] (instantiates, import), [components/common/Chip.qml] (references, import), [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
@@ -555,17 +555,18 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/ScreenshotGalleryContent.qml
 
-- root: `Gallery.MediaGallery` · 30 lines
-- modules: QtQuick
-- properties: `var screenshotManager`
-- uses: [components/content/gallery/MediaGallery.qml] (instantiates, import), [components/content/gallery/MediaGallery.qml] (references, import)
+- root: `Gallery.MediaGallery` · 47 lines
+- modules: Qt.labs.folderlistmodel, QtQuick
+- properties: `var screenshotManager`, `url directory`, `bool resetting`
+- functions: `onRefreshRequested()`
+- uses: [components/content/gallery/MediaGallery.qml] (instantiates, import), [components/content/gallery/MediaGallery.qml] (references, import), [lib/Paths.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 
 ### components/content/ScreenshotMenuContent.qml
 
-- root: `FocusScope` · 189 lines
+- root: `FocusScope` · 191 lines
 - modules: QtQuick, QtQuick.Layouts
-- properties: `var modeManager`, `var screenshotManager`, `var icons`, `var theme`, `var requiredBarSize`, `int currentIndex`
+- properties: `bool keepAlive`, `var modeManager`, `var screenshotManager`, `var icons`, `var theme`, `var requiredBarSize`, `int currentIndex`
 - functions: `choose(mode)`, `enter()`, `onCurrentModeChanged()`
 - uses: [components/ui/PowerButton.qml] (instantiates, import), [components/ui/PowerButton.qml] (references, import), [lib/Motion.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
@@ -602,32 +603,30 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/TimerContent.qml
 
-- root: `Item` · 605 lines
+- root: `Item` · 607 lines
 - modules: QtQuick, QtQuick.Layouts
-- properties: `var modeManager`, `var theme`, `var timerManager`, `var requiredBarSize`, `string visualState`, `bool isUrgent`, `color urgentColor`, `string inputBuffer`, `bool hasInput`, `int minutes`, `real pulseScale`, `real pulseScale`
+- properties: `bool keepAlive`, `var modeManager`, `var theme`, `var timerManager`, `var requiredBarSize`, `string visualState`, `bool isUrgent`, `color urgentColor`, `string inputBuffer`, `bool hasInput`, `int minutes`, `real pulseScale`, `real pulseScale`
 - functions: `parseInputSeconds()`, `formatSec(total)`, `durationLabel(sec)`, `formatInputDisplay()`, `startFromInput()`, `stepMinutes(delta)`, `onCurrentModeChanged()`
 - uses: [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 
 ### components/content/VolumeContent.qml
 
-- root: `Item` · 743 lines
+- root: `Item` · 745 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io
-- properties: `var modeManager`, `var audioManager`, `var cavaManager`, `var micCavaManager`, `var musicPlayerManager`, `var settingsManager`, `var theme`, `var typo`, `var requiredBarSize`, `int tabIndex`, `bool isMicMode`, `real audioLevel`, `int currentVolume`, `bool currentMuted`, `int currentLimit`, `string speakerLabel`, `string micLabel`, `string currentLabel`, `real blobSize`, `color _cachedBlobColor`, `real _lastAudioLevel`, `bool _lastMuted`, `real _lastVolume`, `color blobColor`, `bool isInteracting`, `bool isHovering`, `real pulseScale`, `real targetScale`, `real cavaScale`, `real startY`, `int startVolume`, `bool isDragging`, `bool wasDragging`, `bool deviceDropdownVisible`
+- properties: `bool keepAlive`, `var modeManager`, `var audioManager`, `var cavaManager`, `var micCavaManager`, `var musicPlayerManager`, `var settingsManager`, `var theme`, `var typo`, `var requiredBarSize`, `int tabIndex`, `bool isMicMode`, `real audioLevel`, `int currentVolume`, `bool currentMuted`, `int currentLimit`, `string speakerLabel`, `string micLabel`, `string currentLabel`, `real blobSize`, `color _cachedBlobColor`, `real _lastAudioLevel`, `bool _lastMuted`, `real _lastVolume`, `color blobColor`, `bool isInteracting`, `bool isHovering`, `real pulseScale`, `real targetScale`, `real cavaScale`, `real startY`, `int startVolume`, `bool isDragging`, `bool wasDragging`, `bool deviceDropdownVisible`
 - functions: `unmuteCurrent()`, `setCurrentVolume(v)`, `moveCurrentVolume(from, delta)`, `nudgeVolume(direction, coarse)`, `toggleCurrentMute()`, `micShift(c)`, `resetAutoCloseTimer()`, `startVolumeChangeTimer()`, `onCurrentModeChanged()`, `updateMicCavaState()`, `calculateBlobColor()`, `updateBlobColor(forceUpdate)`, `onAudioLevelChanged()`, `onCurrentMutedChanged()`, `onCurrentVolumeChanged()`, `onIsMicModeChanged()`, `onAccentChanged()`, `onGlowPrimaryChanged()`, `onTextFaintChanged()`, `startInteraction()`, `onVolumeChanged()`, `onMicVolumeChanged()`, `onIsMutedChanged()`, `onMicMutedChanged()`
-- uses: [components/common/BlobEffect.qml] (instantiates, import), [components/common/BlobEffect.qml] (references, import), [components/common/GlowSvgIcon.qml] (instantiates, import), [components/common/GlowSvgIcon.qml] (references, import), [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/volume/DeviceDropdown.qml] (instantiates, import), [components/content/volume/DeviceDropdown.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- uses: [components/common/BlobEffect.qml] (instantiates, import), [components/common/BlobEffect.qml] (references, import), [components/common/GlowSvgIcon.qml] (instantiates, import), [components/common/GlowSvgIcon.qml] (references, import), [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/volume/DeviceDropdown.qml] (instantiates, import), [components/content/volume/DeviceDropdown.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
-- commands (text refs): pavucontrol
 
 ### components/content/WallpaperContent.qml
 
-- root: `FocusScope` · 713 lines
+- root: `FocusScope` · 716 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell
-- properties: `var modeManager`, `var wallpaperManager`, `var theme`, `var icons`, `bool expanded`, `int expandedMargin`, `int collapsedMargin`, `int layerInset`, `int tileInset`, `int tileImageInset`, `int expandedContentWidth`, `int gridLeftGap`, `int gridRightGap`, `var requiredBarSize`, `var listModel`, `string anchorPath`, `bool isCurrent`, `bool isAddCell`, `string wallpaperPath`, `bool isCurrent`, `bool isAddCell`, `string wallpaperPath`, `bool canToggle`, `color textColor`
+- properties: `bool keepAlive`, `var modeManager`, `var wallpaperManager`, `var theme`, `var icons`, `bool expanded`, `int expandedMargin`, `int collapsedMargin`, `int layerInset`, `int tileInset`, `int tileImageInset`, `int expandedContentWidth`, `int gridLeftGap`, `int gridRightGap`, `var requiredBarSize`, `var listModel`, `string anchorPath`, `bool isCurrent`, `bool isAddCell`, `string wallpaperPath`, `bool isCurrent`, `bool isAddCell`, `string wallpaperPath`, `bool canToggle`, `color textColor`
 - functions: `onSearchQueryChanged()`, `setWallpaper(path)`, `onCurrentModeChanged()`, `resetAutoCloseTimer()`, `openWallpaperFolder()`, `activeView()`, `moveTo(index)`, `activateCurrent()`, `focusResults(backwards)`, `isPrintable(text)`, `forwardPrintableToSearch(event)`, `restoreSelection()`, `onWallpapersChanged()`, `onCurrentWallpaperPathChanged()`
-- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/WallpaperTile.qml] (instantiates, same-dir), [components/ui/SearchField.qml] (instantiates, import), [components/ui/SearchField.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import), [lib/Typography.qml] (instantiates, import), [lib/Typography.qml] (references, import)
+- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/content/WallpaperTile.qml] (instantiates, same-dir), [components/ui/SearchField.qml] (instantiates, import), [components/ui/SearchField.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/Style.qml] (singleton, import), [lib/Typography.qml] (instantiates, import), [lib/Typography.qml] (references, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
-- commands (text refs): xdg-open
 
 ### components/content/WallpaperTile.qml
 
@@ -640,11 +639,11 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/WiFiContent.qml
 
-- root: `Item` · 717 lines
+- root: `Item` · 721 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io
-- properties: `var modeManager`, `var wifiManager`, `var theme`, `var icons`, `var requiredBarSize`, `int draftIndex`, `bool hasDraft`, `string connectingSsid`, `int connectingHint`, `int connectingNetworkIndex`, `real baseWidth`, `real animatedWidth`, `int expandedIndex`, `var itemData`, `int itemIndex`, `real dotOpacity`
+- properties: `bool keepAlive`, `var modeManager`, `Managers.WiFiManager wifiManager`, `var theme`, `var icons`, `var requiredBarSize`, `int draftIndex`, `bool hasDraft`, `string connectingSsid`, `int connectingHint`, `int connectingNetworkIndex`, `real baseWidth`, `real animatedWidth`, `int expandedIndex`, `var itemData`, `int itemIndex`, `real dotOpacity`
 - functions: `toggleExpanded(idx)`, `noteDraft(idx, active)`, `startConnecting(ssid, rowIndex, password)`, `onIsConnectingChanged()`, `onCurrentModeChanged()`
-- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/ui/NetworkItem.qml] (instantiates, import), [components/ui/NetworkItem.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/managers/WiFiManager.qml] (instantiates, import), [components/managers/WiFiManager.qml] (references, import), [components/ui/NetworkItem.qml] (instantiates, import), [components/ui/NetworkItem.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references)
 
 ## components/content/bluetooth/
@@ -719,9 +718,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/gallery/MediaGallery.qml
 
-- root: `FocusScope` · 603 lines
+- root: `FocusScope` · 606 lines
 - modules: QtQuick, QtQuick.Layouts, QtQuick.Shapes, Quickshell
-- properties: `var modeManager`, `var theme`, `string modeName`, `string title`, `string itemNoun`, `string itemNounSingular`, `string emptyText`, `var model`, `var thumbnailFor`, `int revision`, `var captionFor`, `bool videoBadges`, `bool canCopy`, `bool canDelete`, `bool confirmDelete`, `var requiredBarSize`, `int count`, `bool isCurrent`, `string filePathValue`, `string fileNameValue`, `string sigValue`, `string imageSource`, `string caption`, `bool deleteArmed`, `real clickScale`
+- properties: `bool keepAlive`, `var modeManager`, `var theme`, `string modeName`, `string title`, `string itemNoun`, `string itemNounSingular`, `string emptyText`, `var model`, `var thumbnailFor`, `int revision`, `var captionFor`, `bool videoBadges`, `bool canCopy`, `bool canDelete`, `bool confirmDelete`, `var requiredBarSize`, `int count`, `bool isCurrent`, `string filePathValue`, `string fileNameValue`, `string sigValue`, `string imageSource`, `string caption`, `bool deleteArmed`, `real clickScale`
 - signals: `opened()`, `itemShown(string path, string sig)`, `openRequested(string path)`, `deleteRequested(string path)`, `copyRequested(string path)`
 - functions: `pathAt(index)`, `resetAutoCloseTimer()`, `onCurrentModeChanged()`
 - uses: [components/common/GlowText.qml] (instantiates, import), [components/common/GlowText.qml] (references, import), [components/ui/SvgIcon.qml] (instantiates, import), [components/ui/SvgIcon.qml] (references, import), [lib/Motion.qml] (singleton, import), [lib/Paths.qml] (singleton, import), [lib/Style.qml] (singleton, import)
@@ -757,9 +756,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/content/launcher/LauncherStore.qml
 
-- root: `QtObject` · 148 lines
+- root: `QtObject` · 150 lines
 - modules: QtQuick, Quickshell.Io
-- properties: `var apps`, `var favoritesSet`, `var groups`, `Process loadFavoritesProcess`, `string output`, `Process saveFavoritesProcess`
+- properties: `var apps`, `var favoritesSet`, `var groups`, `Process loadFavoritesProcess`, `string output`, `bool saving`, `Process saveFavoritesProcess`
 - signals: `committed()`, `loaded()`
 - functions: `groupsOf(execKey)`, `findGroup(id)`, `commitGroups(next)`, `createGroup(execA, execB)`, `addToGroup(id, execKey)`, `removeFromGroup(id, execKey)`, `renamedGroups(id, name)`, `renameGroup(id, name)`, `findApp(execKey)`, `isFavorite(execKey)`, `toggleFavorite(execKey)`, `stateWriteArgv(groupList)`, `saveState()`, `load()`
 - uses: [lib/JsonStore.qml] (singleton, import), [lib/LauncherSearch.qml] (singleton, import), [lib/Paths.qml] (singleton, import)
@@ -942,9 +941,11 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/lock/LockBox.qml
 
-- root: `Item` · 21 lines
+- root: `Rectangle` · 12 lines
 - modules: QtQuick
-- used by: [components/lock/LockOrbBox.qml] (instantiates), [components/lock/LockSurface.qml] (instantiates)
+- properties: `Theme.Colors theme`
+- uses: [lib/Colors.qml] (references, import), [lib/Style.qml] (singleton, import)
+- used by: [components/lock/LockSurface.qml] (instantiates), [components/lock/LockTerminal.qml] (instantiates)
 
 ### components/lock/LockCalendarMonth.qml
 
@@ -957,7 +958,7 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/lock/LockGlowOrb.qml
 
-- root: `Item` · 332 lines
+- root: `Item` · 341 lines
 - modules: QtQuick
 - properties: `string fontFamily`, `color tint`, `color faintTint`, `color accent`, `color glow`, `color subTone`, `bool running`, `date today`, `real designPx`, `real cell`, `real orbRadius`, `real margin`, `int keystrokes`, `var stamps`, `real energy`, `real time`, `real posX`, `real posY`, `real velX`, `real velY`, `real advance`, `real orbX`, `real orbY`, `var trail`, `real trailClock`, `real trailSpan`, `int trailPoints`, `real trailFloor`, `real trailGain`, `int level`, `string mood`, `real daylight`, `real pulse`, `real radius`, `real coreRadius`, `color mainColor`, `color subColor`, `vector2d res`, `vector2d orb`, `vector2d light` … (+16)
 - functions: `bump()`, `restingEnergy()`, `measuredEnergy()`, `step(dt)`, `trailPoint(slot)`, `spawnSparks()`
@@ -983,9 +984,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/lock/LockMediaBlock.qml
 
-- root: `Item` · 232 lines
+- root: `Item` · 233 lines
 - modules: QtQuick
-- properties: `string fontFamily`, `color tint`, `color faintTint`, `string iconsBase`, `color accent`, `bool isPlaying`, `string title`, `string artist`, `string artUrl`, `string localArt`, `real position`, `real duration`, `real designPx`, `real progress`
+- properties: `string fontFamily`, `color face`, `color tint`, `color faintTint`, `string iconsBase`, `color accent`, `bool isPlaying`, `string title`, `string artist`, `string artUrl`, `string localArt`, `real position`, `real duration`, `real designPx`, `real progress`
 - signals: `previousRequested()`, `nextRequested()`
 - functions: `clock(seconds)`
 - uses: [components/common/CrossfadeArt.qml] (instantiates, import), [components/common/CrossfadeArt.qml] (references, import), [components/lock/LockMediaButton.qml] (instantiates, same-dir), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
@@ -993,7 +994,7 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/lock/LockMediaButton.qml
 
-- root: `Item` · 41 lines
+- root: `Item` · 49 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick
 - properties: `real size`, `real hitPadding`, `color tint`, `alias source`
 - signals: `activated()`
@@ -1008,35 +1009,9 @@ Files: 174 · edges: 658 · singletons: 16
 - uses: [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [components/lock/LockSurface.qml] (instantiates)
 
-### components/lock/LockMote.qml
-
-- root: `Rectangle` · 49 lines
-- modules: QtQuick
-- properties: `int index`, `real orbSize`, `color orbBase`, `real orbCX`, `real orbCY`, `real progress`, `real angle`, `real travel`
-- functions: `launch(moteInner, moteOuter)`
-- uses: [lib/Style.qml] (singleton, import)
-- used by: [components/lock/LockOrb.qml] (instantiates)
-
-### components/lock/LockOrb.qml
-
-- root: `Item` · 177 lines
-- modules: QtQuick
-- properties: `real orbSize`, `real orbCX`, `real orbCY`, `real orbBoxW`, `real orbBoxH`, `color orbBase`, `color errorColor`, `int chargeLength`, `real contentFade`, `bool unlocking`, `bool uiVisible`, `bool authenticating`, `bool reduceMotion`, `bool murking`, `real moteInner`, `real moteOuter`, `int moteCursor`, `real chargeScale`, `real chargeOpacity`, `real wobble`, `real failOffset`, `real murk`, `real bloom`, `real entryScale`
-- functions: `spawnMote()`, `bump()`, `shake()`, `startBloom()`
-- uses: [components/lock/LockMote.qml] (instantiates, same-dir)
-- used by: [components/lock/LockSurface.qml] (instantiates)
-
-### components/lock/LockOrbBox.qml
-
-- root: `LockBox` · 152 lines
-- modules: Qt5Compat.GraphicalEffects, QtQuick
-- properties: `real cellH`, `string faceFontFamily`, `color clockColor`, `color errorColor`, `string iconsBase`, `string faultText`, `string noticeText`, `bool unlocking`, `bool noticeShown`, `bool passwordHintShown`, `real glyphOpacity`
-- uses: [components/lock/LockBox.qml] (instantiates, same-dir), [lib/Style.qml] (singleton, import)
-- used by: [components/lock/LockSurface.qml] (instantiates)
-
 ### components/lock/LockPowerButton.qml
 
-- root: `Item` · 147 lines
+- root: `Item` · 155 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick
 - properties: `string fontFamily`, `color tint`, `color fillColor`, `string source`, `string label`, `real unit`, `int holdDuration`, `real holdProgress`, `real flash`
 - signals: `activated()`
@@ -1046,13 +1021,22 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/lock/LockSurface.qml
 
-- root: `Item` · 648 lines
+- root: `Item` · 610 lines
 - modules: QtQuick
-- properties: `var themeRef`, `string faceFontFamily`, `string screenName`, `bool uiVisible`, `bool entryStarted`, `bool entryMorph`, `string entryScreen`, `int morphDuration`, `real sourceX`, `real sourceY`, `real sourceWidth`, `real sourceHeight`, `real sourceOpacity`, `color sourceColor`, `bool sourceBorder`, `real exitX`, `real exitY`, `real exitWidth`, `real exitHeight`, `real faceOpacity`, `real dimStrength`, `string timeText`, `date today`, `int calendarWeekStart`, `var calendarEvents`, `bool showEvents`, `string iconsBase`, `string texturesBase`, `var cavaManager`, `bool mediaIsPlaying`, `string mediaTitle`, `string mediaArtist`, `string mediaArtUrl`, `real mediaPosition`, `real mediaDuration`, `int passwordLength`, `bool awaitingPassword`, `string faultText`, `string noticeText`, `bool authenticating` … (+61)
+- properties: `Theme.Colors themeRef`, `string faceFontFamily`, `string screenName`, `bool uiVisible`, `bool entryStarted`, `bool entryMorph`, `string entryScreen`, `int morphDuration`, `real sourceX`, `real sourceY`, `real sourceWidth`, `real sourceHeight`, `real sourceOpacity`, `color sourceColor`, `bool sourceBorder`, `real exitX`, `real exitY`, `real exitWidth`, `real exitHeight`, `real faceOpacity`, `real dimStrength`, `string timeText`, `date today`, `int calendarWeekStart`, `var calendarEvents`, `bool showEvents`, `string iconsBase`, `string texturesBase`, `var cavaManager`, `bool mediaIsPlaying`, `string mediaTitle`, `string mediaArtist`, `string mediaArtUrl`, `real mediaPosition`, `real mediaDuration`, `int passwordLength`, `bool awaitingPassword`, `string faultText`, `string noticeText`, `bool authenticating` … (+49)
 - signals: `previousRequested()`, `nextRequested()`
-- functions: `columnReveal(col)`, `colLeft(c)`, `colSpan(c, span)`, `rowTop(r)`, `rowSpan(span)`, `bumpOrb()`, `shakeOrb()`, `skipEntry()`, `startExit()`
-- uses: [components/common/BarVisualizer.qml] (instantiates, import), [components/common/BarVisualizer.qml] (references, import), [components/common/RasterDigits.qml] (instantiates, import), [components/common/RasterDigits.qml] (references, import), [components/lock/LockBox.qml] (instantiates, same-dir), [components/lock/LockCalendarMonth.qml] (instantiates, same-dir), [components/lock/LockGlowOrb.qml] (instantiates, same-dir), [components/lock/LockHourSand.qml] (instantiates, same-dir), [components/lock/LockMediaBlock.qml] (instantiates, same-dir), [components/lock/LockMoonPhase.qml] (instantiates, same-dir), [components/lock/LockOrb.qml] (instantiates, same-dir), [components/lock/LockOrbBox.qml] (instantiates, same-dir), [components/lock/LockPowerButton.qml] (instantiates, same-dir), [components/ui/MugenSurface.qml] (instantiates, import), [components/ui/MugenSurface.qml] (references, import), [lib/Metrics.qml] (singleton, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- functions: `columnReveal(col)`, `colLeft(c)`, `colSpan(c, span)`, `rowTop(r)`, `rowSpan(span)`, `bump()`, `reject()`, `skipEntry()`, `startExit()`
+- uses: [components/common/BarVisualizer.qml] (instantiates, import), [components/common/BarVisualizer.qml] (references, import), [components/common/RasterDigits.qml] (instantiates, import), [components/common/RasterDigits.qml] (references, import), [components/lock/LockBox.qml] (instantiates, same-dir), [components/lock/LockCalendarMonth.qml] (instantiates, same-dir), [components/lock/LockGlowOrb.qml] (instantiates, same-dir), [components/lock/LockHourSand.qml] (instantiates, same-dir), [components/lock/LockMediaBlock.qml] (instantiates, same-dir), [components/lock/LockMoonPhase.qml] (instantiates, same-dir), [components/lock/LockPowerButton.qml] (instantiates, same-dir), [components/lock/LockTerminal.qml] (instantiates, same-dir), [components/ui/MugenSurface.qml] (instantiates, import), [components/ui/MugenSurface.qml] (references, import), [lib/Colors.qml] (references, import), [lib/Metrics.qml] (singleton, import), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
 - used by: [lock-shell.qml] (instantiates), [lock-shell.qml] (references)
+
+### components/lock/LockTerminal.qml
+
+- root: `LockBox` · 128 lines
+- modules: QtQuick
+- properties: `bool armed`, `bool authenticating`, `bool unlocking`, `int passwordLength`, `string fault`, `string notice`, `color ink`, `int pixel`, `int index`
+- functions: `reject()`
+- uses: [components/lock/LockBox.qml] (instantiates, same-dir), [lib/Motion.qml] (singleton, import), [lib/Style.qml] (singleton, import)
+- used by: [components/lock/LockSurface.qml] (instantiates)
 
 ## components/managers/
 
@@ -1077,9 +1061,9 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/managers/AudioManager.qml
 
-- root: `QtObject` · 468 lines
+- root: `QtObject` · 478 lines
 - modules: QtQuick, Quickshell.Io
-- properties: `int volume`, `bool isMuted`, `bool isAvailable`, `bool isHeadphone`, `bool headphoneReady`, `int micVolume`, `bool micMuted`, `bool micAvailable`, `var sinks`, `var sources`, `string defaultSinkName`, `string defaultSourceName`, `var cLocaleEnv`, `Process volumeProcess`, `string outputData`, `Process muteProcess`, `string outputData`, `Process setVolumeProcess`, `Process toggleMuteProcess`, `Process unmuteProcess`, `Process micVolumeProcess`, `string outputData`, `Process micMuteProcess`, `string outputData`, `Process setMicVolumeProcess`, `Process toggleMicMuteProcess`, `Process unmuteMicProcess`, `Process headphoneProcess`, `string outputData`, `Process sinksProcess`, `string outputData`, `Process sourcesProcess`, `string outputData`, `Process defaultDevicesProcess`, `string outputData`, `Process setDefaultSinkProcess`, `Process setDefaultSourceProcess`, `Timer monitorRestartTimer`, `var refreshingFacilities`, `Process pulseEventMonitor` … (+1)
+- properties: `int volume`, `bool isMuted`, `bool isAvailable`, `bool isHeadphone`, `bool headphoneReady`, `int micVolume`, `bool micMuted`, `bool micAvailable`, `var sinks`, `var sources`, `string defaultSinkName`, `string defaultSourceName`, `var cLocaleEnv`, `Process volumeProcess`, `string outputData`, `Process muteProcess`, `string outputData`, `Process setVolumeProcess`, `Process toggleMuteProcess`, `Process unmuteProcess`, `Process micVolumeProcess`, `string outputData`, `Process micMuteProcess`, `string outputData`, `Process setMicVolumeProcess`, `Process toggleMicMuteProcess`, `Process unmuteMicProcess`, `Process headphoneProcess`, `string outputData`, `Process sinksProcess`, `string outputData`, `Process sourcesProcess`, `string outputData`, `Process defaultDevicesProcess`, `string outputData`, `Process setDefaultSinkProcess`, `Process setDefaultSourceProcess`, `bool monitorWasOffline`, `Timer monitorRestartTimer`, `var refreshingFacilities` … (+2)
 - functions: `setVolume(newVolume, limit = 100)`, `toggleMute()`, `unmute()`, `updateVolume()`, `updateMuteStatus()`, `setMicVolume(newVolume)`, `toggleMicMute()`, `unmuteMic()`, `updateMicVolume()`, `updateMicMuteStatus()`, `updateHeadphoneStatus()`, `updateDevices()`, `setDefaultSink(sinkName)`, `setDefaultSource(sourceName)`
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 - commands (text refs): DEFAULT_SINK, bash, pactl, set
@@ -1099,7 +1083,7 @@ Files: 174 · edges: 658 · singletons: 16
 - modules: QtQuick, Quickshell.Io
 - properties: `bool isPowered`, `bool isScanning`, `var pairedDevices`, `var availableDevices`, `var deviceNameQueue`, `bool isConnecting`, `bool isPairing`, `string connectionError`, `string pairingError`, `string pairingAddress`, `string connectionAddress`, `string pendingConnectAddress`, `bool pendingDisconnect`, `string removingAddress`, `string removeError`, `string runningConnectAddress`, `bool runningDisconnect`, `bool hasConnectedDevices`, `bool isTogglingPower`, `bool isRemovingDevice`, `Timer scanTimeoutTimer`, `bool rssiPending`, `Timer deviceNameFetchTimer`, `var addresses`, `int currentIndex`, `Process bluetoothStatusProcess`, `string outputData`, `Process bluetoothToggleProcess`, `var advertisementProperties`, `Process dbusMonitor`, `Timer monitorRestartTimer`, `Timer bluetoothDebounceTimer`, `Process pairedDevicesProcess`, `var devices`, `string allOutput`, `Process bluetoothScanProcess`, `var devices`, `var deviceMap`, `string allOutput`, `Timer rssiPublishTimer` … (+19)
 - functions: `togglePower()`, `startScan()`, `refreshPairedDevices()`, `toggleDeviceConnection(deviceAddress, deviceName, isCurrentlyConnected)`, `pairDevice(deviceAddress, deviceName)`, `forgetDevice(deviceAddress)`, `refreshStatus()`, `applyRssi(address, line)`, `applyPairedName(deviceAddress)`, `fetchDeviceName(deviceAddress)`, `fetchNextQueuedDeviceName()`, `startDeviceNameFetch(deviceAddress)`, `fetchDeviceNamesSequentially(addresses, index)`, `monitorLineMatters(line)`, `parseScanLine(line)`, `refreshAvailableDevices()`
-- used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references), [components/content/SettingsFloatingContent.qml] (instantiates), [components/content/SettingsFloatingContent.qml] (references)
+- used by: [components/content/BluetoothContent.qml] (instantiates), [components/content/BluetoothContent.qml] (references), [components/content/SettingsFloatingContent.qml] (instantiates), [components/content/SettingsFloatingContent.qml] (references)
 - commands (text refs): bash, bluetoothctl, dbus-monitor, pairableBefore, stdbuf
 
 ### components/managers/BrightnessManager.qml
@@ -1114,19 +1098,19 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/managers/CavaManager.qml
 
-- root: `QtObject` · 36 lines
+- root: `QtObject` · 37 lines
 - modules: Mugen.Audio, QtQuick
-- properties: `string source`, `bool isActive`, `Timer drainTimer`, `CavaSource cavaSource`, `alias barLevels`, `alias audioLevel`, `alias rms`
+- properties: `string source`, `bool isActive`, `bool available`, `Timer drainTimer`, `CavaSource cavaSource`, `alias barLevels`, `alias audioLevel`, `alias rms`
 - functions: `start()`, `stop()`
 - uses: [lib/Motion.qml] (singleton, import)
 - used by: [lock-shell.qml] (instantiates), [lock-shell.qml] (references), [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
 ### components/managers/ClipboardManager.qml
 
-- root: `QtObject` · 258 lines
+- root: `QtObject` · 275 lines
 - modules: QtQuick, Quickshell, Quickshell.Io
-- properties: `var history`, `bool isLoading`, `string searchQuery`, `string thumbDir`, `var thumbTokens`, `var imageEntry`, `Process thumbSyncProcess`, `var pending`, `bool reloadQueued`, `Timer searchDebounce`, `var pendingDeletes`, `int maxItems`, `Process historyProcess`, `var lines`, `Process clearProcess`, `Process deleteProcess`, `Process selectProcess`
-- functions: `thumbnailFor(id)`, `syncThumbnails(ids)`, `loadHistory()`, `historyCommand()`, `historyPending()`, `clearHistory()`, `deleteItem(id)`, `_drainDeletes()`, `selectItem(id)`
+- properties: `var history`, `bool panelOpen`, `bool isLoading`, `string searchQuery`, `string thumbDir`, `var thumbTokens`, `var imageEntry`, `Process thumbSyncProcess`, `var pending`, `bool reloadQueued`, `Timer searchDebounce`, `var pendingDeletes`, `int maxItems`, `Process historyProcess`, `var lines`, `Process clearProcess`, `Process deleteProcess`, `Process selectProcess`
+- functions: `releasePreview()`, `thumbnailFor(id)`, `syncThumbnails(ids)`, `loadHistory()`, `historyCommand()`, `historyPending()`, `clearHistory()`, `deleteItem(id)`, `_drainDeletes()`, `selectItem(id)`
 - uses: [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 - scripts (text refs): `config/quickshell/mugen-shell/scripts/sync-clipboard-thumbs.sh`
@@ -1173,10 +1157,11 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/managers/ScreenshotManager.qml
 
-- root: `QtObject` · 119 lines
-- modules: Qt.labs.folderlistmodel, QtQml, QtQuick, Quickshell, Quickshell.Io
-- properties: `string picturesDir`, `string screenshotDir`, `var folderModel`, `var screenshots`, `Process resolveDirProcess`, `Process ensureDirProcess`, `Process openScreenshotProcess`, `Process captureProcess`, `Process deleteScreenshotProcess`, `Process copyScreenshotProcess`
-- functions: `refresh()`, `filePath(index)`, `capture(mode)`, `openScreenshot(filePath)`, `deleteScreenshot(filePath)`, `copyScreenshot(filePath)`
+- root: `QtObject` · 85 lines
+- modules: QtQuick, Quickshell, Quickshell.Io
+- properties: `string picturesDir`, `string screenshotDir`, `bool directoryReady`, `Process resolveDirProcess`, `Process ensureDirProcess`, `Process openScreenshotProcess`, `Process captureProcess`, `Process deleteScreenshotProcess`, `Process copyScreenshotProcess`
+- signals: `refreshRequested()`
+- functions: `capture(mode)`, `openScreenshot(filePath)`, `deleteScreenshot(filePath)`, `copyScreenshot(filePath)`
 - uses: [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 - scripts (text refs): `config/quickshell/mugen-shell/scripts/pictures-dir.sh`, `config/quickshell/mugen-shell/scripts/take-screenshot.sh`
@@ -1208,14 +1193,14 @@ Files: 174 · edges: 658 · singletons: 16
 - modules: QtQuick, Quickshell.Io
 - properties: `bool isPowered`, `bool isConnected`, `string currentSsid`, `int signalStrength`, `var availableNetworks`, `var savedNetworks`, `bool isConnecting`, `string connectionError`, `string actionError`, `string actionNetwork`, `bool isRefreshing`, `bool hasRefreshed`, `bool isTogglingPower`, `bool isModifyingConnection`, `Process savedNetworksProcess`, `string outputData`, `Process disconnectProcess`, `string errorData`, `Process savedNetworkProcess`, `string errorData`, `Process forgetNetworkProcess`, `string errorData`, `Process autoConnectProcess`, `string errorData`, `Process wifiStatusProcess`, `string outputData`, `Process wifiScanProcess`, `var networks`, `Process connectToNetworkProcess`, `string outputData`, `string errorData`, `Process wifiPowerStatusProcess`, `string outputData`, `Process wifiToggleProcess`, `Process dbusMonitor`, `Timer monitorRestartTimer`, `Timer wifiDebounceTimer`
 - functions: `togglePower()`, `refreshWifiStatus()`, `scanNetworks()`, `refreshSavedNetworks()`, `disconnectWifi()`, `connectSavedNetwork(profile)`, `forgetNetwork(profile)`, `setNetworkAutoConnect(profile, enabled)`, `connectToNetwork(ssid, password)`, `describeConnectError(stderr)`, `splitNmcli(line)`, `fullRefresh()`, `checkRefreshComplete()`
-- used by: [components/bar/BarPanels.qml] (instantiates), [components/bar/BarPanels.qml] (references), [components/content/SettingsFloatingContent.qml] (instantiates), [components/content/SettingsFloatingContent.qml] (references)
+- used by: [components/content/SettingsFloatingContent.qml] (instantiates), [components/content/SettingsFloatingContent.qml] (references), [components/content/WiFiContent.qml] (instantiates), [components/content/WiFiContent.qml] (references)
 - commands (text refs): LANG, bash, dbus-monitor, export, nmcli
 
 ## components/notification/
 
 ### components/notification/NotificationItem.qml
 
-- root: `Rectangle` · 443 lines
+- root: `Rectangle` · 444 lines
 - modules: Qt5Compat.GraphicalEffects, QtQuick, QtQuick.Layouts, Quickshell.Io
 - properties: `var modelData`, `var theme`, `var icons`, `var removingNotifications`, `var notifications`, `int index`, `bool isExpanded`, `bool showFullText`, `bool isRemoving`, `int removalIndex`, `bool shouldCollapseHeight`, `real swipeThreshold`, `real swipeProgress`, `var iconPaths`, `int currentPathIndex`, `string directImage`, `bool imageFailed`, `var modelData`, `bool swiped`
 - signals: `removeRequested(var key)`, `swipeRemoved(var key)`, `actionRequested(var notif)`, `actionInvoked(var key, var action)`
@@ -1245,7 +1230,7 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### components/ui/AppItemDelegate.qml
 
-- root: `Item` · 388 lines
+- root: `Item` · 392 lines
 - modules: QtQuick, QtQuick.Layouts
 - properties: `var modelData`, `bool isCurrent`, `var theme`, `var typo`, `var iconResolver`, `var modeManager`, `bool isFavorite`, `bool dragEnabled`, `bool willGroup`, `bool isDragging`, `var currentData`, `bool isGroup`, `color accent`, `real faceAlpha`, `real heartbeatScale`, `var iconPaths`, `int currentPathIndex`, `int index`, `real pressX`, `real pressY`, `bool dragging`, `int dragThreshold`
 - signals: `launchApp(var app)`, `dragStarted(var app, real localX, real localY)`, `dragMoved(real localX, real localY)`, `dragEnded(real localX, real localY)`, `dragCancelled()`, `resetAutoCloseTimer()`, `entered()`, `contextMenuRequested(var app, real posX, real posY)`
@@ -1431,7 +1416,7 @@ Files: 174 · edges: 658 · singletons: 16
 - properties: `string cacheDir`, `string colorsJsonFile`, `FileView colorsSeed`, `color _rasterSeed`, `var themeCatalog`, `string configDir`, `FileView settingsFile`, `string themeChoice`, `bool wallpaperRed`, `string activeTheme`, `bool rofacale`, `bool crimsonWallpaper`, `bool paper`, `bool inkTheme`, `var preset`, `real autoHue`, `real wallpaperColourfulness`, `real autoNeutral`, `real autoChroma`, `real rasterHue`, `real rasterNeutral`, `real rasterChroma`, `color rofacaleGround`, `color rofacaleFace`, `color rofacaleRaised`, `color rofacaleDeep`, `color rofacaleActive`, `color rofacaleBorder`, `color rofacaleHover`, `color rofacaleUrgent`, `color rofacaleText`, `color rofacaleSecondary`, `color rofacaleMuted`, `color rofacaleTermRed`, `var symbioteTones`, `var rofacaleSet`, `var paperSets`, `var fixedSet`, `bool lightTheme`, `var kittyColors` … (+39)
 - functions: `hexOf(c)`, `rampTone(hue, chroma, s, l, a)`, `rasterTone(s, l, a)`, `themePreview(id)`, `toggleFace(on, hover)`, `toggleInk(on, hover)`
 - uses: [lib/Motion.qml] (singleton, same-dir)
-- used by: [calendar-shell.qml] (instantiates), [calendar-shell.qml] (references), [clock-shell.qml] (instantiates), [clock-shell.qml] (references), [lock-shell.qml] (instantiates), [lock-shell.qml] (references), [settings-shell.qml] (instantiates), [settings-shell.qml] (references), [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
+- used by: [calendar-shell.qml] (instantiates), [calendar-shell.qml] (references), [clock-shell.qml] (instantiates), [clock-shell.qml] (references), [components/lock/LockBox.qml] (references), [components/lock/LockSurface.qml] (references), [lock-shell.qml] (instantiates), [lock-shell.qml] (references), [settings-shell.qml] (instantiates), [settings-shell.qml] (references), [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
 ### lib/DisplayBackend.qml
 
@@ -1472,7 +1457,7 @@ Files: 174 · edges: 658 · singletons: 16
 - modules: QtQuick, Quickshell, Quickshell.Io
 - properties: `var audioManager`, `var musicPlayerManager`, `var modeManager`, `var brightnessManager`, `var wallpaperManager`, `var notificationManager`, `var timerManager`, `var settingsManager`, `var shellMetacharPattern`, `var _detachedScripts`
 - functions: `set_volume(vol: int)`, `get_volume()`, `toggle_mute()`, `set_mic_volume(vol: int)`, `get_mic_volume()`, `toggle_mic_mute()`, `toggle()`, `next()`, `previous()`, `now_playing()`, `active()`, `open(name: string)`, `close()`, `current()`, `set(percent: int)`, `get()`, `set(path: string)`, `current()`, `random()`, `list()`, `launch(cmd: string)`, `start(seconds: int)`, `pause()`, `resume()`, `cancel()`, `dismiss()`, `get()`, `toggle_dnd()`, `set_dnd(enabled: bool)`, `get_dnd()`, `clear_all()`, `unread()`
-- uses: [lib/Lilith.qml] (singleton, import)
+- uses: [lib/Lilith.qml] (singleton, import), [lib/Paths.qml] (singleton, import)
 - used by: [windows/Bar.qml] (instantiates), [windows/Bar.qml] (references)
 
 ### lib/JsonStore.qml
@@ -1535,15 +1520,15 @@ Files: 174 · edges: 658 · singletons: 16
 - properties: `FileView gameModeFile`, `bool gameMode`, `var settings`, `real speed`, `bool ambientPaused`, `bool reduced`, `bool ambient`, `int instant`, `int micro`, `int fast`, `int standard`, `int gentle`, `int slow`, `int drift`, `int sweep`, `int easeOut`, `int easeMove`, `int easeOrganic`, `int easeArrive`, `int easeSpring`, `int radiusPanel`, `int radiusSection`, `int radiusCard`, `int radiusSmall`
 - functions: `dur(ms)`
 - uses: [lib/Paths.qml] (singleton, same-dir)
-- used by: [components/bar/BarPanels.qml] (singleton), [components/bar/LockHide.qml] (singleton), [components/bar/canvas/CanvasClock.qml] (singleton), [components/bar/canvas/CanvasCoords.qml] (singleton), [components/bar/left/ScreenRecordButton.qml] (singleton), [components/bar/left/TimerPill.qml] (singleton), [components/bar/left/VolumeIndicator.qml] (singleton), [components/bar/right/GameModeButton.qml] (singleton), [components/bar/right/IdleInhibitorToggle.qml] (singleton), [components/bar/right/NightLightButton.qml] (singleton), [components/bar/right/NotificationIcon.qml] (singleton), [components/bar/right/PowerProfileButton.qml] (singleton), [components/common/BarVisualizer.qml] (singleton), [components/common/BlobEffect.qml] (singleton), [components/common/Chip.qml] (singleton), [components/common/CrossfadeArt.qml] (singleton), [components/common/GlowSvgIcon.qml] (singleton), [components/common/GlowText.qml] (singleton), [components/common/IconButton.qml] (singleton), [components/common/RippleRings.qml] (singleton), [components/common/SegmentedControl.qml] (singleton), [components/common/Switch.qml] (singleton), [components/content/AlbumArtDisplay.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/BluetoothContent.qml] (singleton), [components/content/BookmarksContent.qml] (singleton), [components/content/BrightnessContent.qml] (singleton), [components/content/CalendarFloatingContent.qml] (singleton), [components/content/ClipboardContent.qml] (singleton), [components/content/DisplayContent.qml] (singleton), [components/content/MusicControlButton.qml] (singleton), [components/content/MusicPlayerContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/NotificationPopupContent.qml] (singleton), [components/content/ScreenRecorderContent.qml] (singleton), [components/content/ScreenshotMenuContent.qml] (singleton), [components/content/SongInfoDisplay.qml] (singleton), [components/content/SymbioteSelector.qml] (singleton), [components/content/TimerContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/WiFiContent.qml] (singleton), [components/content/bluetooth/AvailableDeviceItem.qml] (singleton), [components/content/bluetooth/PairedDeviceItem.qml] (singleton), [components/content/calendar/EventForm.qml] (singleton), [components/content/calendar/EventList.qml] (singleton), [components/content/calendar/MonthGrid.qml] (singleton), [components/content/calendar/NavChevron.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherGroupPanel.qml] (singleton), [components/content/volume/DeviceDropdown.qml] (singleton), [components/lock/LockGlowOrb.qml] (singleton), [components/lock/LockMediaBlock.qml] (singleton), [components/lock/LockMoonPhase.qml] (singleton), [components/lock/LockSurface.qml] (singleton), [components/managers/CavaManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [components/notification/NotificationItem.qml] (singleton), [components/notification/NotificationPill.qml] (singleton), [components/ui/AppContextMenu.qml] (singleton), [components/ui/AppItemDelegate.qml] (singleton), [components/ui/Clock.qml] (singleton), [components/ui/MugenSurface.qml] (singleton), [components/ui/NetworkItem.qml] (singleton), [components/ui/PowerButton.qml] (singleton), [components/ui/Tray.qml] (singleton), [components/ui/TrayMenu.qml] (singleton), [components/ui/TrayMotion.qml] (singleton), [components/ui/TraySymbiote.qml] (singleton), [lib/Colors.qml] (singleton), [lib/Rig.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lock-shell.qml] (singleton), [windows/Bar.qml] (singleton)
+- used by: [components/bar/BarPanels.qml] (singleton), [components/bar/LockHide.qml] (singleton), [components/bar/canvas/CanvasClock.qml] (singleton), [components/bar/canvas/CanvasCoords.qml] (singleton), [components/bar/left/ScreenRecordButton.qml] (singleton), [components/bar/left/TimerPill.qml] (singleton), [components/bar/left/VolumeIndicator.qml] (singleton), [components/bar/right/GameModeButton.qml] (singleton), [components/bar/right/IdleInhibitorToggle.qml] (singleton), [components/bar/right/NightLightButton.qml] (singleton), [components/bar/right/NotificationIcon.qml] (singleton), [components/bar/right/PowerProfileButton.qml] (singleton), [components/common/BarVisualizer.qml] (singleton), [components/common/BlobEffect.qml] (singleton), [components/common/Chip.qml] (singleton), [components/common/CrossfadeArt.qml] (singleton), [components/common/GlowSvgIcon.qml] (singleton), [components/common/GlowText.qml] (singleton), [components/common/IconButton.qml] (singleton), [components/common/RippleRings.qml] (singleton), [components/common/SegmentedControl.qml] (singleton), [components/common/Switch.qml] (singleton), [components/content/AlbumArtDisplay.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/BluetoothContent.qml] (singleton), [components/content/BookmarksContent.qml] (singleton), [components/content/BrightnessContent.qml] (singleton), [components/content/CalendarFloatingContent.qml] (singleton), [components/content/ClipboardContent.qml] (singleton), [components/content/DisplayContent.qml] (singleton), [components/content/MusicControlButton.qml] (singleton), [components/content/MusicPlayerContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/NotificationPopupContent.qml] (singleton), [components/content/ScreenRecorderContent.qml] (singleton), [components/content/ScreenshotMenuContent.qml] (singleton), [components/content/SongInfoDisplay.qml] (singleton), [components/content/SymbioteSelector.qml] (singleton), [components/content/TimerContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/WiFiContent.qml] (singleton), [components/content/bluetooth/AvailableDeviceItem.qml] (singleton), [components/content/bluetooth/PairedDeviceItem.qml] (singleton), [components/content/calendar/EventForm.qml] (singleton), [components/content/calendar/EventList.qml] (singleton), [components/content/calendar/MonthGrid.qml] (singleton), [components/content/calendar/NavChevron.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherGroupPanel.qml] (singleton), [components/content/volume/DeviceDropdown.qml] (singleton), [components/lock/LockGlowOrb.qml] (singleton), [components/lock/LockMediaBlock.qml] (singleton), [components/lock/LockMoonPhase.qml] (singleton), [components/lock/LockSurface.qml] (singleton), [components/lock/LockTerminal.qml] (singleton), [components/managers/CavaManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [components/notification/NotificationItem.qml] (singleton), [components/notification/NotificationPill.qml] (singleton), [components/ui/AppContextMenu.qml] (singleton), [components/ui/AppItemDelegate.qml] (singleton), [components/ui/Clock.qml] (singleton), [components/ui/MugenSurface.qml] (singleton), [components/ui/NetworkItem.qml] (singleton), [components/ui/PowerButton.qml] (singleton), [components/ui/Tray.qml] (singleton), [components/ui/TrayMenu.qml] (singleton), [components/ui/TrayMotion.qml] (singleton), [components/ui/TraySymbiote.qml] (singleton), [lib/Colors.qml] (singleton), [lib/Rig.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lock-shell.qml] (singleton), [windows/Bar.qml] (singleton)
 
 ### lib/Paths.qml
 
-- root: singleton `QtObject` · 31 lines
+- root: singleton `QtObject` · 39 lines
 - modules: QtQuick, Quickshell
 - properties: `string dataHome`, `string dataDir`, `string cacheDir`, `string stateDir`, `string soundsDir`, `string timerSoundsDir`, `string runtimeDir`
-- functions: `fileUrl(path)`
-- used by: [components/bar/TimerAlertSound.qml] (singleton), [components/content/SettingsFloatingContent.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherStore.qml] (singleton), [components/managers/ClipboardManager.qml] (singleton), [components/managers/NotificationManager.qml] (singleton), [components/managers/ScreenRecorderManager.qml] (singleton), [components/managers/ScreenshotManager.qml] (singleton), [components/managers/WallpaperManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [lib/DisplayBackend.qml] (singleton), [lib/IconResolver.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Motion.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lib/TimerManager.qml] (singleton), [lock-shell.qml] (singleton)
+- functions: `externalArgv(argv)`, `fileUrl(path)`
+- used by: [components/bar/TimerAlertSound.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/ScreenshotGalleryContent.qml] (singleton), [components/content/SettingsFloatingContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherStore.qml] (singleton), [components/managers/ClipboardManager.qml] (singleton), [components/managers/NotificationManager.qml] (singleton), [components/managers/ScreenRecorderManager.qml] (singleton), [components/managers/ScreenshotManager.qml] (singleton), [components/managers/WallpaperManager.qml] (singleton), [components/managers/WallpaperPlayback.qml] (singleton), [lib/DisplayBackend.qml] (singleton), [lib/IconResolver.qml] (singleton), [lib/IpcRouter.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Motion.qml] (singleton), [lib/SettingsManager.qml] (singleton), [lib/TimerManager.qml] (singleton), [lock-shell.qml] (singleton)
 
 ### lib/Rig.qml
 
@@ -1571,7 +1556,7 @@ Files: 174 · edges: 658 · singletons: 16
 - modules: QtQuick
 - properties: `bool raster`, `string rasterFont`, `string font`, `string codeFont`, `int rasterCell`, `int rasterText`, `int rule`
 - functions: `radius(px)`
-- used by: [clock-shell.qml] (singleton), [components/bar/canvas/CanvasClock.qml] (singleton), [components/bar/canvas/CanvasCoords.qml] (singleton), [components/bar/left/ScreenRecordButton.qml] (singleton), [components/bar/left/TimerPill.qml] (singleton), [components/bar/left/VolumeIndicator.qml] (singleton), [components/bar/right/NotificationIcon.qml] (singleton), [components/common/BarVisualizer.qml] (singleton), [components/common/BlobEffect.qml] (singleton), [components/common/Chip.qml] (singleton), [components/common/GlowSvgIcon.qml] (singleton), [components/common/GlowText.qml] (singleton), [components/common/IconButton.qml] (singleton), [components/common/RippleRings.qml] (singleton), [components/common/SectionTitle.qml] (singleton), [components/common/SegmentedControl.qml] (singleton), [components/common/Slider.qml] (singleton), [components/common/Switch.qml] (singleton), [components/content/AlbumArtDisplay.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/BluetoothContent.qml] (singleton), [components/content/BookmarksContent.qml] (singleton), [components/content/BrightnessContent.qml] (singleton), [components/content/CalendarFloatingContent.qml] (singleton), [components/content/ClipboardContent.qml] (singleton), [components/content/DisplayContent.qml] (singleton), [components/content/MusicPlayerContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/NotificationPopupContent.qml] (singleton), [components/content/PowerProfileContent.qml] (singleton), [components/content/ScreenRecorderContent.qml] (singleton), [components/content/SymbioteSelector.qml] (singleton), [components/content/TimerContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/WallpaperTile.qml] (singleton), [components/content/WiFiContent.qml] (singleton), [components/content/bluetooth/AvailableDeviceItem.qml] (singleton), [components/content/bluetooth/PairedDeviceItem.qml] (singleton), [components/content/calendar/EventForm.qml] (singleton), [components/content/calendar/EventList.qml] (singleton), [components/content/calendar/MonthGrid.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherDragGhost.qml] (singleton), [components/content/launcher/LauncherGroupPanel.qml] (singleton), [components/content/settings/BluetoothSection.qml] (singleton), [components/content/settings/ConnectivityList.qml] (singleton), [components/content/settings/ConnectivityRow.qml] (singleton), [components/content/settings/KeybindsSection.qml] (singleton), [components/content/settings/KnownNetworksSection.qml] (singleton), [components/content/settings/SettingButton.qml] (singleton), [components/content/settings/SettingField.qml] (singleton), [components/content/settings/SettingRow.qml] (singleton), [components/content/settings/SettingSlider.qml] (singleton), [components/content/settings/SettingsFrame.qml] (singleton), [components/content/settings/ThemeSection.qml] (singleton), [components/content/settings/WallpaperPauseAppsSection.qml] (singleton), [components/content/settings/WifiSection.qml] (singleton), [components/content/volume/DeviceDropdown.qml] (singleton), [components/lock/LockCalendarMonth.qml] (singleton), [components/lock/LockGlowOrb.qml] (singleton), [components/lock/LockHourSand.qml] (singleton), [components/lock/LockMediaBlock.qml] (singleton), [components/lock/LockMoonPhase.qml] (singleton), [components/lock/LockMote.qml] (singleton), [components/lock/LockOrbBox.qml] (singleton), [components/lock/LockPowerButton.qml] (singleton), [components/lock/LockSurface.qml] (singleton), [components/managers/AppThemeExport.qml] (singleton), [components/notification/NotificationItem.qml] (singleton), [components/notification/NotificationPill.qml] (singleton), [components/ui/AppContextMenu.qml] (singleton), [components/ui/AppItemDelegate.qml] (singleton), [components/ui/Clock.qml] (singleton), [components/ui/MatteSurface.qml] (singleton), [components/ui/MugenSurface.qml] (singleton), [components/ui/NetworkItem.qml] (singleton), [components/ui/PowerButton.qml] (singleton), [components/ui/SearchField.qml] (singleton), [components/ui/Tray.qml] (singleton), [components/ui/TrayMenu.qml] (singleton), [components/ui/TraySymbiote.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Typography.qml] (singleton)
+- used by: [clock-shell.qml] (singleton), [components/bar/canvas/CanvasClock.qml] (singleton), [components/bar/canvas/CanvasCoords.qml] (singleton), [components/bar/left/ScreenRecordButton.qml] (singleton), [components/bar/left/TimerPill.qml] (singleton), [components/bar/left/VolumeIndicator.qml] (singleton), [components/bar/right/NotificationIcon.qml] (singleton), [components/common/BarVisualizer.qml] (singleton), [components/common/BlobEffect.qml] (singleton), [components/common/Chip.qml] (singleton), [components/common/GlowSvgIcon.qml] (singleton), [components/common/GlowText.qml] (singleton), [components/common/IconButton.qml] (singleton), [components/common/RippleRings.qml] (singleton), [components/common/SectionTitle.qml] (singleton), [components/common/SegmentedControl.qml] (singleton), [components/common/Slider.qml] (singleton), [components/common/Switch.qml] (singleton), [components/content/AlbumArtDisplay.qml] (singleton), [components/content/AppLauncherContent.qml] (singleton), [components/content/BluetoothContent.qml] (singleton), [components/content/BookmarksContent.qml] (singleton), [components/content/BrightnessContent.qml] (singleton), [components/content/CalendarFloatingContent.qml] (singleton), [components/content/ClipboardContent.qml] (singleton), [components/content/DisplayContent.qml] (singleton), [components/content/MusicPlayerContent.qml] (singleton), [components/content/NotificationContent.qml] (singleton), [components/content/NotificationPopupContent.qml] (singleton), [components/content/PowerProfileContent.qml] (singleton), [components/content/ScreenRecorderContent.qml] (singleton), [components/content/SymbioteSelector.qml] (singleton), [components/content/TimerContent.qml] (singleton), [components/content/VolumeContent.qml] (singleton), [components/content/WallpaperContent.qml] (singleton), [components/content/WallpaperTile.qml] (singleton), [components/content/WiFiContent.qml] (singleton), [components/content/bluetooth/AvailableDeviceItem.qml] (singleton), [components/content/bluetooth/PairedDeviceItem.qml] (singleton), [components/content/calendar/EventForm.qml] (singleton), [components/content/calendar/EventList.qml] (singleton), [components/content/calendar/MonthGrid.qml] (singleton), [components/content/gallery/MediaGallery.qml] (singleton), [components/content/launcher/LauncherDragGhost.qml] (singleton), [components/content/launcher/LauncherGroupPanel.qml] (singleton), [components/content/settings/BluetoothSection.qml] (singleton), [components/content/settings/ConnectivityList.qml] (singleton), [components/content/settings/ConnectivityRow.qml] (singleton), [components/content/settings/KeybindsSection.qml] (singleton), [components/content/settings/KnownNetworksSection.qml] (singleton), [components/content/settings/SettingButton.qml] (singleton), [components/content/settings/SettingField.qml] (singleton), [components/content/settings/SettingRow.qml] (singleton), [components/content/settings/SettingSlider.qml] (singleton), [components/content/settings/SettingsFrame.qml] (singleton), [components/content/settings/ThemeSection.qml] (singleton), [components/content/settings/WallpaperPauseAppsSection.qml] (singleton), [components/content/settings/WifiSection.qml] (singleton), [components/content/volume/DeviceDropdown.qml] (singleton), [components/lock/LockBox.qml] (singleton), [components/lock/LockCalendarMonth.qml] (singleton), [components/lock/LockGlowOrb.qml] (singleton), [components/lock/LockHourSand.qml] (singleton), [components/lock/LockMediaBlock.qml] (singleton), [components/lock/LockMoonPhase.qml] (singleton), [components/lock/LockPowerButton.qml] (singleton), [components/lock/LockSurface.qml] (singleton), [components/lock/LockTerminal.qml] (singleton), [components/managers/AppThemeExport.qml] (singleton), [components/notification/NotificationItem.qml] (singleton), [components/notification/NotificationPill.qml] (singleton), [components/ui/AppContextMenu.qml] (singleton), [components/ui/AppItemDelegate.qml] (singleton), [components/ui/Clock.qml] (singleton), [components/ui/MatteSurface.qml] (singleton), [components/ui/MugenSurface.qml] (singleton), [components/ui/NetworkItem.qml] (singleton), [components/ui/PowerButton.qml] (singleton), [components/ui/SearchField.qml] (singleton), [components/ui/Tray.qml] (singleton), [components/ui/TrayMenu.qml] (singleton), [components/ui/TraySymbiote.qml] (singleton), [lib/ModeManager.qml] (singleton), [lib/Typography.qml] (singleton)
 
 ### lib/TimerManager.qml
 
@@ -1604,7 +1589,7 @@ Files: 174 · edges: 658 · singletons: 16
 
 ### windows/Bar.qml
 
-- root: `PanelWindow` · 716 lines
+- root: `PanelWindow` · 725 lines
 - modules: QtQuick, QtQuick.Layouts, Quickshell, Quickshell.Io, Quickshell.Services.SystemTray, Quickshell.Wayland
 - properties: `string outputName`, `bool fullscreenActive`, `bool fullscreenHidden`, `bool lockHidden`, `bool barHidden`, `var trayService`, `bool trayWantsKeys`, `bool autoCloseEligible`, `bool up`, `real trayTop`, `real collarBottom`, `real farEdge`, `int targetHeight`, `var themeRef`, `point lastScene`, `bool stepGrow`, `real leftEased`, `real rightEased`, `int sidePadding`, `bool isFirstShow`, `alias notificationManager`
 - functions: `screenByName(name)`, `restoreClosedSurface()`, `onCurrentModeChanged()`, `onFocusReleased()`, `onInteraction()`, `rect()`, `hide(pid: int)`, `restore()`

@@ -22,6 +22,7 @@ Item {
     property int section: -1
     property int local: -1
     readonly property var current: section < 0 ? null : itemAt(section, local)
+    readonly property bool atStart: !flick.moving && flick.atYBeginning
 
     signal launch(var item)
     signal contextMenu(var item, real px, real py)

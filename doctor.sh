@@ -57,7 +57,7 @@ fi
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 [[ -x "$prefix/bin/lilith" ]] && ok lilith "compositor installed" || bd lilith "missing compositor (scripts/lilith/build.sh all)"
 [[ -x "$HOME/.local/bin/lilithctl" ]] || bd lilith "missing lilithctl (make native-install APPLY=1)"
-[[ -f "$DF_CONFIG/hypr/hypridle.conf" ]] || wn idle "hypridle.conf missing, check lock and suspend before use"
+[[ -x "$HOME/.local/bin/mugen-idle" ]] || bd idle "mugen-idle missing, check lock and suspend before use"
 if command -v quickshell > /dev/null; then
   qv=$(quickshell --version 2> /dev/null | awk '{print $2; exit}')
   qtv=$(pacman -Q qt6-declarative 2> /dev/null | awk '{print $2}')
@@ -70,6 +70,9 @@ case "$ai_state" in
   enabled*|linked*) wn services "mugen-ai.service still starts at login (./deploy.sh --activate-lilith)" ;;
 esac
 systemctl --user is-active --quiet mugen-ai.service 2>/dev/null && wn services "mugen-ai.service is still running"
+if [[ -n ${LILITH_SOCKET:-} ]] && ! systemctl --user is-active --quiet mugen-idle.service; then
+  wn idle "mugen-idle.service is inactive, check the lock and sleep hooks"
+fi
 for u in mugen-shell.service mugen-event-notifier.timer mugen-display.service; do
   st=$(systemctl --user is-enabled "$u" 2> /dev/null || true)
   case "$st" in enabled | static | linked) ;; *) wn services "$u is ${st:-unknown}" ;; esac

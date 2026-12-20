@@ -65,11 +65,11 @@ QtObject {
 
     function setWallpaper(path) {
         // Detached: the script runs for seconds and a hot-reload would SIGTERM a tracked Process.
-        Quickshell.execDetached([
+        Quickshell.execDetached(Theme.Paths.externalArgv([
             "bash",
             Quickshell.shellDir + "/scripts/change-wallpaper.sh",
             path
-        ])
+        ]))
     }
 
     function isVideoFile(path) {

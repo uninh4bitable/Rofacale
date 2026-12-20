@@ -7,7 +7,18 @@ QtObject {
     id: root
     
     property var history: []
-    
+    property bool panelOpen: false
+
+    // Let queued mutations finish. A late listing cannot resurrect a closed model.
+    function releasePreview() {
+        panelOpen = false
+        searchQuery = ""
+        searchDebounce.stop()
+        reloadQueued = false
+        history = []
+        thumbTokens = ({})
+    }
+
     property bool isLoading: false
     property string searchQuery: ""
     readonly property string thumbDir: Theme.Paths.cacheDir + "/clipboard-thumbs"
@@ -49,13 +60,14 @@ QtObject {
         // A sync asked for while one runs is queued by Quickshell and starts right after this.
         onRunningChanged: {
             if (thumbSync.running) return
-            root.thumbTokens = thumbSync.pending
+            root.thumbTokens = root.panelOpen ? thumbSync.pending : ({})
             thumbSync.pending = {}
         }
     }
     property bool reloadQueued: false
 
     function loadHistory() {
+        if (!panelOpen) return
         // A listing that overtakes a queued delete would bring the deleted entry back.
         if (isLoading || deleteProcess.running) {
             reloadQueued = true
@@ -77,7 +89,7 @@ QtObject {
             "bash", query]
     }
 
-    onSearchQueryChanged: searchDebounce.restart()
+    onSearchQueryChanged: if (panelOpen) searchDebounce.restart()
 
     function historyPending() {
         return searchDebounce.running || isLoading || reloadQueued
@@ -119,6 +131,7 @@ QtObject {
     property int maxItems: 50
 
     property Process historyProcess: Process {
+        id: listing
         command: []
         running: false
         property var lines: []
@@ -128,18 +141,22 @@ QtObject {
             onRead: data => {
                 let trimmed = data.trim()
                 if (trimmed.length > 0) {
-                    historyProcess.lines.push(trimmed)
+                    listing.lines.push(trimmed)
                 }
             }
         }
         
         onExited: (exitCode) => {
             isLoading = false
-            if (exitCode === 0 && historyProcess.lines.length > 0) {
+            if (!root.panelOpen) {
+                listing.lines = []
+                return
+            }
+            if (exitCode === 0 && listing.lines.length > 0) {
                 let newHistory = []
                 
-                for (let i = 0; i < historyProcess.lines.length; i++) {
-                    let line = historyProcess.lines[i]
+                for (let i = 0; i < listing.lines.length; i++) {
+                    let line = listing.lines[i]
                     if (line.length === 0) continue
                     
                     // cliphist list format: "ID├──┤CONTENT" or "ID\tCONTENT" or "ID\tTYPE\tCONTENT"
@@ -199,7 +216,7 @@ QtObject {
             } else {
                 root.history = []
             }
-            historyProcess.lines = []
+            listing.lines = []
 
             if (root.reloadQueued) {
                 root.reloadQueued = false

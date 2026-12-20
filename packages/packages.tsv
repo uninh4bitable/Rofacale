@@ -17,8 +17,8 @@ qt6-declarative	repo	required	mugen-shell	QtQuick
 qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
 qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
 qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
-rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display)
-hypridle	repo	required	lilith	idle/lock/suspend (ext-idle-notify; compositor-agnostic, not Hyprland)
+rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display and mugen-idle)
+dbus	repo	required	mugen-idle	libdbus for logind and ScreenSaver inhibitors
 hyprpolkitagent	repo	required	lilith	polkit agent (Qt; compositor-agnostic, not Hyprland)
 xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
 mpvpaper	aur	required	mugen-shell	video wallpapers

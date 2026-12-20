@@ -63,13 +63,21 @@ Item {
             NumberAnimation { duration: 380; easing.type: Easing.InOutCubic }
         }
 
+        // The software backend has no ColorOverlay. Give the black SVG a light plate.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -2
+            visible: GraphicsInfo.api === GraphicsInfo.Software
+            color: Qt.tint(root.tint, Qt.rgba(1, 1, 1, 0.65))
+        }
+
         Image {
             id: icon
             anchors.fill: parent
             source: root.source
             sourceSize.width: width * 2
             sourceSize.height: height * 2
-            visible: false
+            visible: GraphicsInfo.api === GraphicsInfo.Software
         }
 
         ColorOverlay {
@@ -90,7 +98,7 @@ Item {
         anchors.topMargin: root.unit * 0.45
         text: root.label
         color: root.tint
-        opacity: hover.hovered ? 0.75 : 0
+        opacity: hover.hovered ? 1 : 0.72
         font.family: root.fontFamily
         font.pixelSize: root.unit * 0.5
         font.letterSpacing: root.unit * 0.09

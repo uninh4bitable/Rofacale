@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import "../common" as Common
@@ -133,42 +135,44 @@ Item {
             NumberAnimation { duration: Theme.Motion.micro }
         }
 
-        Item {
-            id: selectionEffect
+        Loader {
             anchors.centerIn: parent
             width: parent.width + 24
             height: parent.height + 24
             z: -1
 
-            visible: delegateRoot.isCurrent
+            active: delegateRoot.isCurrent
 
             opacity: 0.6
 
-            property real heartbeatScale: 1.0
+            sourceComponent: Item {
+                id: selectionEffect
+                property real heartbeatScale: 1.0
 
-            SequentialAnimation on heartbeatScale {
-                id: heartbeatAnimation
-                loops: Animation.Infinite
-                running: selectionEffect.visible && delegateRoot.visible && parent.visible
-                paused: heartbeatAnimation.running && !Theme.Motion.ambient
-                NumberAnimation { to: 1.14; duration: 420; easing.type: Easing.OutCubic }
-                NumberAnimation { to: 1.0; duration: 420; easing.type: Easing.InCubic }
-                PauseAnimation { duration: 200 }
-                NumberAnimation { to: 1.12; duration: 360; easing.type: Easing.OutCubic }
-                NumberAnimation { to: 1.0; duration: 360; easing.type: Easing.InCubic }
-                PauseAnimation { duration: 720 }
-            }
+                SequentialAnimation on heartbeatScale {
+                    id: heartbeatAnimation
+                    loops: Animation.Infinite
+                    running: selectionEffect.visible && delegateRoot.visible
+                    paused: heartbeatAnimation.running && !Theme.Motion.ambient
+                    NumberAnimation { to: 1.14; duration: 420; easing.type: Easing.OutCubic }
+                    NumberAnimation { to: 1.0; duration: 420; easing.type: Easing.InCubic }
+                    PauseAnimation { duration: 200 }
+                    NumberAnimation { to: 1.12; duration: 360; easing.type: Easing.OutCubic }
+                    NumberAnimation { to: 1.0; duration: 360; easing.type: Easing.InCubic }
+                    PauseAnimation { duration: 720 }
+                }
 
-            Common.BlobEffect {
-                anchors.fill: parent
-                blobColor: delegateRoot.theme ? delegateRoot.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
-                layers: 3
-                waveAmplitude: 4.0
-                baseOpacity: 0.6
-                animationSpeed: 0.05
-                pointCount: 16
-                running: selectionEffect.visible && delegateRoot.visible && parent.visible
-                scale: Theme.Motion.reduced ? 1.0 : selectionEffect.heartbeatScale
+                Common.BlobEffect {
+                    anchors.fill: parent
+                    blobColor: delegateRoot.theme ? delegateRoot.theme.accent : Qt.rgba(0.65, 0.55, 0.85, 1.0)
+                    layers: 3
+                    waveAmplitude: 4.0
+                    baseOpacity: 0.6
+                    animationSpeed: 0.05
+                    pointCount: 16
+                    running: selectionEffect.visible && delegateRoot.visible
+                    scale: Theme.Motion.reduced ? 1.0 : selectionEffect.heartbeatScale
+                }
             }
         }
 

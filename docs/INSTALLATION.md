@@ -71,15 +71,16 @@ for driver handling. The compositor and its pinned stack build into `~/.local/op
 
 The installer keeps installed Mugen packages. On a new build it verifies the Git pin and the
 upstream PKGBUILD hash, shows a temporary recipe diff, then uses makepkg and proposes
-`pacman -U`. The recipe omits Hyprland, its screen-sharing portal, the extra still wallpaper
+`pacman -U`. The recipe omits Hyprland, hypridle, the Hyprland portal, the extra still wallpaper
 daemon, the Hyprland config data and writer (`mugen-shell-sync`) and the upstream login wrapper,
-and marks the result `pkgrel=1.1`. It retains the lock PAM file, user units, audio plugin, CLI and
+and marks the result `pkgrel=1.2`. It retains the lock PAM file, user units, audio plugin, CLI and
 palette templates. Review the filter again when updating `upstream.env`. Machines that still have
 Hyprland: `docs/LILITH.md` → "Removing Hyprland".
 
 A full install deploys other dotfiles separately, activates the shell as described above, installs
 native tools, seeds missing templates and enables the shell, event notification timer and display
-unit for later use. `hypridle.conf` is seeded from `config/hypridle/`. Personal wallpapers
+unit for later use. The session starts the Rust `mugen-idle` user unit. It reads Mugen's
+settings directly. Personal wallpapers
 belong in `~/.local/share/mugen-shell/wallpapers/`. The optional cursor setup is in
 `scripts/cursor-theme.sh`. Seed overrides in `local/` follow the repo's relative paths.
 

@@ -284,30 +284,6 @@
   },
   {
    "from": "components/bar/BarPanels.qml",
-   "rel": "instantiates",
-   "to": "components/managers/BluetoothManager.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/BarPanels.qml",
-   "rel": "references",
-   "to": "components/managers/BluetoothManager.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/BarPanels.qml",
-   "rel": "instantiates",
-   "to": "components/managers/WiFiManager.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/BarPanels.qml",
-   "rel": "references",
-   "to": "components/managers/WiFiManager.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/BarPanels.qml",
    "rel": "singleton",
    "to": "lib/Lilith.qml",
    "via": "import"
@@ -1131,6 +1107,12 @@
   {
    "from": "components/content/AppLauncherContent.qml",
    "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/AppLauncherContent.qml",
+   "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
   },
@@ -1168,6 +1150,18 @@
    "from": "components/content/BluetoothContent.qml",
    "rel": "references",
    "to": "components/content/bluetooth/PairedDeviceItem.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BluetoothContent.qml",
+   "rel": "instantiates",
+   "to": "components/managers/BluetoothManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/BluetoothContent.qml",
+   "rel": "references",
+   "to": "components/managers/BluetoothManager.qml",
    "via": "import"
   },
   {
@@ -1551,6 +1545,12 @@
   {
    "from": "components/content/NotificationContent.qml",
    "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/NotificationContent.qml",
+   "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
   },
@@ -1672,6 +1672,12 @@
    "from": "components/content/ScreenshotGalleryContent.qml",
    "rel": "references",
    "to": "components/content/gallery/MediaGallery.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/ScreenshotGalleryContent.qml",
+   "rel": "singleton",
+   "to": "lib/Paths.qml",
    "via": "import"
   },
   {
@@ -2013,6 +2019,12 @@
   {
    "from": "components/content/VolumeContent.qml",
    "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/VolumeContent.qml",
+   "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
   },
@@ -2067,6 +2079,12 @@
   {
    "from": "components/content/WallpaperContent.qml",
    "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WallpaperContent.qml",
+   "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
   },
@@ -2098,6 +2116,18 @@
    "from": "components/content/WiFiContent.qml",
    "rel": "references",
    "to": "components/common/GlowText.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WiFiContent.qml",
+   "rel": "instantiates",
+   "to": "components/managers/WiFiManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/WiFiContent.qml",
+   "rel": "references",
+   "to": "components/managers/WiFiManager.qml",
    "via": "import"
   },
   {
@@ -2713,6 +2743,18 @@
    "via": "import"
   },
   {
+   "from": "components/lock/LockBox.qml",
+   "rel": "references",
+   "to": "lib/Colors.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockBox.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
    "from": "components/lock/LockCalendarMonth.qml",
    "rel": "singleton",
    "to": "lib/CalendarGrid.qml",
@@ -2780,30 +2822,6 @@
   },
   {
    "from": "components/lock/LockMoonPhase.qml",
-   "rel": "singleton",
-   "to": "lib/Style.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/lock/LockMote.qml",
-   "rel": "singleton",
-   "to": "lib/Style.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/lock/LockOrb.qml",
-   "rel": "instantiates",
-   "to": "components/lock/LockMote.qml",
-   "via": "same-dir"
-  },
-  {
-   "from": "components/lock/LockOrbBox.qml",
-   "rel": "instantiates",
-   "to": "components/lock/LockBox.qml",
-   "via": "same-dir"
-  },
-  {
-   "from": "components/lock/LockOrbBox.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
@@ -2877,19 +2895,13 @@
   {
    "from": "components/lock/LockSurface.qml",
    "rel": "instantiates",
-   "to": "components/lock/LockOrb.qml",
-   "via": "same-dir"
-  },
-  {
-   "from": "components/lock/LockSurface.qml",
-   "rel": "instantiates",
-   "to": "components/lock/LockOrbBox.qml",
-   "via": "same-dir"
-  },
-  {
-   "from": "components/lock/LockSurface.qml",
-   "rel": "instantiates",
    "to": "components/lock/LockPowerButton.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/lock/LockSurface.qml",
+   "rel": "instantiates",
+   "to": "components/lock/LockTerminal.qml",
    "via": "same-dir"
   },
   {
@@ -2906,6 +2918,12 @@
   },
   {
    "from": "components/lock/LockSurface.qml",
+   "rel": "references",
+   "to": "lib/Colors.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockSurface.qml",
    "rel": "singleton",
    "to": "lib/Metrics.qml",
    "via": "import"
@@ -2918,6 +2936,24 @@
   },
   {
    "from": "components/lock/LockSurface.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockTerminal.qml",
+   "rel": "instantiates",
+   "to": "components/lock/LockBox.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/lock/LockTerminal.qml",
+   "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/lock/LockTerminal.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
@@ -3376,6 +3412,12 @@
    "from": "lib/IpcRouter.qml",
    "rel": "singleton",
    "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "lib/IpcRouter.qml",
+   "rel": "singleton",
+   "to": "lib/Paths.qml",
    "via": "import"
   },
   {
@@ -4017,8 +4059,10 @@
   },
   "components/bar/BarPanels.qml": {
    "commands": [],
-   "functions": [],
-   "lines": 366,
+   "functions": [
+    "release()"
+   ],
+   "lines": 263,
    "modules": [
     "QtQuick"
    ],
@@ -4042,66 +4086,13 @@
     "var launcherItem",
     "var wifiItem",
     "var bookmarksItem",
+    "string mode",
     "bool open",
-    "var modeManagerRef",
-    "var themeRef",
-    "var timerManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var musicManagerRef",
-    "var cavaManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var typoRef",
-    "var settingsManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var typoRef",
-    "var audioManagerRef",
-    "var cavaManagerRef",
-    "var micCavaManagerRef",
-    "var musicPlayerManagerRef",
-    "var settingsManagerRef",
+    "var page",
+    "bool needed",
     "bool open",
     "bool open",
-    "var modeManagerRef",
-    "var themeRef",
-    "var typoRef",
-    "var brightnessManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var notificationManagerRef",
-    "var settingsManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var wallpaperManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var screenshotManagerRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var screenshotManagerRef",
-    "var iconsRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var recorderRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var recorderRef",
-    "var modeManagerRef",
-    "var themeRef",
-    "var iconsRef",
-    "var clipboardManagerRef"
+    "bool open"
    ],
    "scripts": [],
    "shaders": [],
@@ -5145,11 +5136,10 @@
    "commands": [
     "bash",
     "grep",
-    "python3",
-    "sh",
-    "xdg-open"
+    "python3"
    ],
    "functions": [
+    "launchExternal(argv)",
     "launchTerminal(terminal, cmd)",
     "selectGenre(label)",
     "dragStart(app, view, x, y, grabX, grabY)",
@@ -5174,7 +5164,7 @@
     "onCurrentModeChanged()",
     "forwardKeyToSearch(event)"
    ],
-   "lines": 985,
+   "lines": 1005,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -5182,6 +5172,7 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var theme",
     "var typo",
@@ -5245,7 +5236,7 @@
     "clearDeviceErrors()",
     "onCurrentModeChanged()"
    ],
-   "lines": 704,
+   "lines": 708,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -5254,8 +5245,9 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
-    "var bluetoothManager",
+    "Managers.BluetoothManager bluetoothManager",
     "var theme",
     "var icons",
     "var requiredBarSize",
@@ -5324,7 +5316,7 @@
     "onTextPrimaryChanged()",
     "valueAt(x)"
    ],
-   "lines": 278,
+   "lines": 280,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -5332,6 +5324,7 @@
     "Quickshell"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var brightnessManager",
     "var theme",
@@ -5421,7 +5414,7 @@
     "onCurrentModeChanged()",
     "onCurrentIndexChanged()"
    ],
-   "lines": 635,
+   "lines": 641,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -5429,6 +5422,7 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var clipboardManager",
     "var theme",
@@ -5632,7 +5626,7 @@
     "currentTilePoint(target)",
     "isModifierKey(k)"
    ],
-   "lines": 326,
+   "lines": 327,
    "modules": [
     "QtQuick"
    ],
@@ -5651,6 +5645,7 @@
     "int section",
     "int local",
     "var current",
+    "bool atStart",
     "int sectionIndex",
     "int sectionIndex",
     "int sectionIndex"
@@ -5708,13 +5703,14 @@
     "resetAutoCloseTimer()",
     "seekFromX(x)"
    ],
-   "lines": 356,
+   "lines": 358,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
     "QtQuick.Layouts"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var musicManager",
     "var cavaManager",
@@ -5747,7 +5743,7 @@
     "openNotification(notif)",
     "toggleNotificationsAndPreview()"
    ],
-   "lines": 777,
+   "lines": 779,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -5755,6 +5751,7 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var notificationManager",
     "var settingsManager",
@@ -5793,7 +5790,7 @@
     "onNotificationUpdated(entry)",
     "onCurrentModeChanged()"
    ],
-   "lines": 343,
+   "lines": 354,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -5870,7 +5867,7 @@
     "primaryAction()",
     "onCurrentModeChanged()"
    ],
-   "lines": 555,
+   "lines": 557,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -5878,6 +5875,7 @@
     "Quickshell"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var recorder",
     "var theme",
@@ -5912,13 +5910,18 @@
   },
   "components/content/ScreenshotGalleryContent.qml": {
    "commands": [],
-   "functions": [],
-   "lines": 30,
+   "functions": [
+    "onRefreshRequested()"
+   ],
+   "lines": 47,
    "modules": [
+    "Qt.labs.folderlistmodel",
     "QtQuick"
    ],
    "properties": [
-    "var screenshotManager"
+    "var screenshotManager",
+    "url directory",
+    "bool resetting"
    ],
    "scripts": [],
    "shaders": [],
@@ -5933,12 +5936,13 @@
     "enter()",
     "onCurrentModeChanged()"
    ],
-   "lines": 189,
+   "lines": 191,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var screenshotManager",
     "var icons",
@@ -6118,12 +6122,13 @@
     "stepMinutes(delta)",
     "onCurrentModeChanged()"
    ],
-   "lines": 605,
+   "lines": 607,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var theme",
     "var timerManager",
@@ -6144,9 +6149,7 @@
    "type": "Item"
   },
   "components/content/VolumeContent.qml": {
-   "commands": [
-    "pavucontrol"
-   ],
+   "commands": [],
    "functions": [
     "unmuteCurrent()",
     "setCurrentVolume(v)",
@@ -6173,7 +6176,7 @@
     "onIsMutedChanged()",
     "onMicMutedChanged()"
    ],
-   "lines": 743,
+   "lines": 745,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -6181,6 +6184,7 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var audioManager",
     "var cavaManager",
@@ -6223,9 +6227,7 @@
    "type": "Item"
   },
   "components/content/WallpaperContent.qml": {
-   "commands": [
-    "xdg-open"
-   ],
+   "commands": [],
    "functions": [
     "onSearchQueryChanged()",
     "setWallpaper(path)",
@@ -6242,13 +6244,14 @@
     "onWallpapersChanged()",
     "onCurrentWallpaperPathChanged()"
    ],
-   "lines": 713,
+   "lines": 716,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
     "Quickshell"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var wallpaperManager",
     "var theme",
@@ -6316,7 +6319,7 @@
     "onIsConnectingChanged()",
     "onCurrentModeChanged()"
    ],
-   "lines": 717,
+   "lines": 721,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -6325,8 +6328,9 @@
     "Quickshell.Io"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
-    "var wifiManager",
+    "Managers.WiFiManager wifiManager",
     "var theme",
     "var icons",
     "var requiredBarSize",
@@ -6543,7 +6547,7 @@
     "resetAutoCloseTimer()",
     "onCurrentModeChanged()"
    ],
-   "lines": 603,
+   "lines": 606,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -6551,6 +6555,7 @@
     "Quickshell"
    ],
    "properties": [
+    "bool keepAlive",
     "var modeManager",
     "var theme",
     "string modeName",
@@ -6688,7 +6693,7 @@
     "saveState()",
     "load()"
    ],
-   "lines": 148,
+   "lines": 150,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -6699,6 +6704,7 @@
     "var groups",
     "Process loadFavoritesProcess",
     "string output",
+    "bool saving",
     "Process saveFavoritesProcess"
    ],
    "scripts": [],
@@ -7185,16 +7191,18 @@
   "components/lock/LockBox.qml": {
    "commands": [],
    "functions": [],
-   "lines": 21,
+   "lines": 12,
    "modules": [
     "QtQuick"
    ],
-   "properties": [],
+   "properties": [
+    "Theme.Colors theme"
+   ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "Item"
+   "type": "Rectangle"
   },
   "components/lock/LockCalendarMonth.qml": {
    "commands": [],
@@ -7246,7 +7254,7 @@
     "trailPoint(slot)",
     "spawnSparks()"
    ],
-   "lines": 332,
+   "lines": 341,
    "modules": [
     "QtQuick"
    ],
@@ -7382,12 +7390,13 @@
    "functions": [
     "clock(seconds)"
    ],
-   "lines": 232,
+   "lines": 233,
    "modules": [
     "QtQuick"
    ],
    "properties": [
     "string fontFamily",
+    "color face",
     "color tint",
     "color faintTint",
     "string iconsBase",
@@ -7414,7 +7423,7 @@
   "components/lock/LockMediaButton.qml": {
    "commands": [],
    "functions": [],
-   "lines": 41,
+   "lines": 49,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -7484,109 +7493,13 @@
    "singleton": false,
    "type": "Item"
   },
-  "components/lock/LockMote.qml": {
-   "commands": [],
-   "functions": [
-    "launch(moteInner, moteOuter)"
-   ],
-   "lines": 49,
-   "modules": [
-    "QtQuick"
-   ],
-   "properties": [
-    "int index",
-    "real orbSize",
-    "color orbBase",
-    "real orbCX",
-    "real orbCY",
-    "real progress",
-    "real angle",
-    "real travel"
-   ],
-   "scripts": [],
-   "shaders": [],
-   "signals": [],
-   "singleton": false,
-   "type": "Rectangle"
-  },
-  "components/lock/LockOrb.qml": {
-   "commands": [],
-   "functions": [
-    "spawnMote()",
-    "bump()",
-    "shake()",
-    "startBloom()"
-   ],
-   "lines": 177,
-   "modules": [
-    "QtQuick"
-   ],
-   "properties": [
-    "real orbSize",
-    "real orbCX",
-    "real orbCY",
-    "real orbBoxW",
-    "real orbBoxH",
-    "color orbBase",
-    "color errorColor",
-    "int chargeLength",
-    "real contentFade",
-    "bool unlocking",
-    "bool uiVisible",
-    "bool authenticating",
-    "bool reduceMotion",
-    "bool murking",
-    "real moteInner",
-    "real moteOuter",
-    "int moteCursor",
-    "real chargeScale",
-    "real chargeOpacity",
-    "real wobble",
-    "real failOffset",
-    "real murk",
-    "real bloom",
-    "real entryScale"
-   ],
-   "scripts": [],
-   "shaders": [],
-   "signals": [],
-   "singleton": false,
-   "type": "Item"
-  },
-  "components/lock/LockOrbBox.qml": {
-   "commands": [],
-   "functions": [],
-   "lines": 152,
-   "modules": [
-    "Qt5Compat.GraphicalEffects",
-    "QtQuick"
-   ],
-   "properties": [
-    "real cellH",
-    "string faceFontFamily",
-    "color clockColor",
-    "color errorColor",
-    "string iconsBase",
-    "string faultText",
-    "string noticeText",
-    "bool unlocking",
-    "bool noticeShown",
-    "bool passwordHintShown",
-    "real glyphOpacity"
-   ],
-   "scripts": [],
-   "shaders": [],
-   "signals": [],
-   "singleton": false,
-   "type": "LockBox"
-  },
   "components/lock/LockPowerButton.qml": {
    "commands": [],
    "functions": [
     "beginHold()",
     "endHold()"
    ],
-   "lines": 147,
+   "lines": 155,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick"
@@ -7618,17 +7531,17 @@
     "colSpan(c, span)",
     "rowTop(r)",
     "rowSpan(span)",
-    "bumpOrb()",
-    "shakeOrb()",
+    "bump()",
+    "reject()",
     "skipEntry()",
     "startExit()"
    ],
-   "lines": 648,
+   "lines": 610,
    "modules": [
     "QtQuick"
    ],
    "properties": [
-    "var themeRef",
+    "Theme.Colors themeRef",
     "string faceFontFamily",
     "string screenName",
     "bool uiVisible",
@@ -7713,19 +7626,7 @@
     "real levelsBarWidth",
     "color clockColor",
     "color subtleColor",
-    "color errorColor",
-    "color orbBase",
     "color accentColor",
-    "color glowSecondaryColor",
-    "color glowTertiaryColor",
-    "real orbBoxW",
-    "real orbBoxH",
-    "real orbSize",
-    "real orbCX",
-    "real orbCY",
-    "int chargeLength",
-    "bool passwordHintShown",
-    "bool noticeShown",
     "string digitsText",
     "int cellsWide",
     "var modelData"
@@ -7738,6 +7639,32 @@
    ],
    "singleton": false,
    "type": "Item"
+  },
+  "components/lock/LockTerminal.qml": {
+   "commands": [],
+   "functions": [
+    "reject()"
+   ],
+   "lines": 128,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "bool armed",
+    "bool authenticating",
+    "bool unlocking",
+    "int passwordLength",
+    "string fault",
+    "string notice",
+    "color ink",
+    "int pixel",
+    "int index"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "LockBox"
   },
   "components/managers/AirplaneManager.qml": {
    "commands": [
@@ -7826,7 +7753,7 @@
     "setDefaultSink(sinkName)",
     "setDefaultSource(sourceName)"
    ],
-   "lines": 468,
+   "lines": 478,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -7869,6 +7796,7 @@
     "string outputData",
     "Process setDefaultSinkProcess",
     "Process setDefaultSourceProcess",
+    "bool monitorWasOffline",
     "Timer monitorRestartTimer",
     "var refreshingFacilities",
     "Process pulseEventMonitor",
@@ -8072,7 +8000,7 @@
     "start()",
     "stop()"
    ],
-   "lines": 36,
+   "lines": 37,
    "modules": [
     "Mugen.Audio",
     "QtQuick"
@@ -8080,6 +8008,7 @@
    "properties": [
     "string source",
     "bool isActive",
+    "bool available",
     "Timer drainTimer",
     "CavaSource cavaSource",
     "alias barLevels",
@@ -8097,6 +8026,7 @@
     "cliphist"
    ],
    "functions": [
+    "releasePreview()",
     "thumbnailFor(id)",
     "syncThumbnails(ids)",
     "loadHistory()",
@@ -8107,7 +8037,7 @@
     "_drainDeletes()",
     "selectItem(id)"
    ],
-   "lines": 258,
+   "lines": 275,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -8115,6 +8045,7 @@
    ],
    "properties": [
     "var history",
+    "bool panelOpen",
     "bool isLoading",
     "string searchQuery",
     "string thumbDir",
@@ -8443,17 +8374,13 @@
     "wl-copy"
    ],
    "functions": [
-    "refresh()",
-    "filePath(index)",
     "capture(mode)",
     "openScreenshot(filePath)",
     "deleteScreenshot(filePath)",
     "copyScreenshot(filePath)"
    ],
-   "lines": 119,
+   "lines": 85,
    "modules": [
-    "Qt.labs.folderlistmodel",
-    "QtQml",
     "QtQuick",
     "Quickshell",
     "Quickshell.Io"
@@ -8461,8 +8388,7 @@
    "properties": [
     "string picturesDir",
     "string screenshotDir",
-    "var folderModel",
-    "var screenshots",
+    "bool directoryReady",
     "Process resolveDirProcess",
     "Process ensureDirProcess",
     "Process openScreenshotProcess",
@@ -8475,7 +8401,9 @@
     "take-screenshot.sh"
    ],
    "shaders": [],
-   "signals": [],
+   "signals": [
+    "refreshRequested()"
+   ],
    "singleton": false,
    "type": "QtObject"
   },
@@ -8661,7 +8589,7 @@
   "components/notification/NotificationItem.qml": {
    "commands": [],
    "functions": [],
-   "lines": 443,
+   "lines": 444,
    "modules": [
     "Qt5Compat.GraphicalEffects",
     "QtQuick",
@@ -8769,7 +8697,7 @@
     "firstIconPath(app)",
     "loadIcon()"
    ],
-   "lines": 388,
+   "lines": 392,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -10154,9 +10082,10 @@
   "lib/Paths.qml": {
    "commands": [],
    "functions": [
+    "externalArgv(argv)",
     "fileUrl(path)"
    ],
-   "lines": 31,
+   "lines": 39,
    "modules": [
     "QtQuick",
     "Quickshell"
@@ -10455,6 +10384,7 @@
   "lock-shell.qml": {
    "commands": [
     "bash",
+    "busctl",
     "mkdir",
     "notify-send",
     "sid"
@@ -10480,10 +10410,13 @@
     "beginUnlock()",
     "onSettingsChanged()",
     "quitAfterStamp()",
+    "requestSleep()",
+    "suspend(owner: int)",
+    "beforeSleep()",
     "onKeystroke()",
     "onAuthFailed()"
    ],
-   "lines": 632,
+   "lines": 701,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -10540,7 +10473,10 @@
     "real calendarAttemptMinute",
     "var powerCommands",
     "int barFadeInMs",
-    "bool quitRequested"
+    "bool quitRequested",
+    "bool checkWake",
+    "bool wakeError",
+    "bool superseded"
    ],
    "scripts": [
     "qs-ipc.sh"
@@ -10555,20 +10491,15 @@
   "settings-shell.qml": {
    "commands": [],
    "functions": [
-    "openCategory(category: string)",
-    "applyNext()",
-    "onSettingsChanged()"
+    "openCategory(category: string)"
    ],
-   "lines": 80,
+   "lines": 40,
    "modules": [
     "QtQuick",
     "Quickshell",
     "Quickshell.Io"
    ],
-   "properties": [
-    "var pending",
-    "var lastTimers"
-   ],
+   "properties": [],
    "scripts": [],
    "shaders": [],
    "signals": [],
@@ -10607,7 +10538,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 716,
+   "lines": 725,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",

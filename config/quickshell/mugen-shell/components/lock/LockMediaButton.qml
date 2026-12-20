@@ -14,13 +14,21 @@ Item {
     width: size
     height: size
 
+    // The software backend has no ColorOverlay. Give the black SVG a light plate.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -2
+        visible: GraphicsInfo.api === GraphicsInfo.Software
+        color: Qt.tint(root.tint, Qt.rgba(1, 1, 1, 0.65))
+    }
+
     Image {
         id: glyph
         anchors.fill: parent
         sourceSize.width: root.size * 2
         sourceSize.height: root.size * 2
         mipmap: true
-        visible: false
+        visible: GraphicsInfo.api === GraphicsInfo.Software
     }
 
     ColorOverlay {

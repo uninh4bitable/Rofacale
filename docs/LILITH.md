@@ -24,7 +24,7 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 
 ```bash
 scripts/lilith/build.sh all          # deps + lilith + Gallant font, into ~/.local/opt/lilith
-make native && make native-install APPLY=1   # lilithctl, mugen-display with gamma support
+make native && make native-install APPLY=1   # lilithctl, mugen-idle and mugen-display
 ./deploy.sh --apply -c lilith -c foot -c mugen-shell
 ```
 
@@ -54,7 +54,7 @@ greeter). Each start is logged to `~/.local/state/lilith/session.log` (the previ
 
 and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
 polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
-(`mugen-shell`, `mugen-display`, `mugen-ai`) are started for this session and stopped with it.
+(`mugen-shell`, `mugen-display`, `mugen-idle`) are started for this session and stopped with it.
 
 ## NVIDIA power (optional, needs root)
 
@@ -99,16 +99,15 @@ login (the DRM device list is chosen at start).
 
 1. `scripts/lilith/purge-hyprland.sh user --apply` moves Hyprland-only configs, units, caches and
    matugen's `hyprctl reload` hook to `~/.local/state/litmugen-migration/<id>/user`. `hypridle.conf`
-   stays in `~/.config/hypr/` (hypridle's own path).
+   is left alone for users migrating their timers to [Mugen Idle](PULSE.md#lock-first).
 2. Build the filtered packages (as above, `install.sh` step 4, or `build_lilith_packages`), then
-   `sudo scripts/lilith/purge-hyprland.sh system --apply <mugen-shell-0.1.0-1.1-any.pkg.tar.zst>`.
+   `sudo scripts/lilith/purge-hyprland.sh system --apply <mugen-shell-0.1.0-1.2-any.pkg.tar.zst>`.
    It backs up to `/var/backups/litmugen-migration/<id>`, installs the package (PAM file and units
    kept, Hyprland session dropped), marks every package the desktop declares or the user-prefix
    binaries load as explicit, and removes `hyprland xdg-desktop-portal-hyprland awww hyprshade` with
    their orphaned dependencies. It refuses if that would reach a pinned package (Xwayland, seatd…).
 
-The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. hypridle and hyprpolkitagent stay:
-they are compositor-agnostic and the session uses them.
+The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. The session uses hyprpolkitagent for polkit and mugen-idle for idle timers.
 
 ## Keys (Super = mod)
 
@@ -352,8 +351,8 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
   looked frozen. Patch 0008 clamps every resize to the minimum. Super+Escape still saves a
   `lilithctl debug` dump if a window ever stops repainting again.
 - Verified on the real panel (2026-12-12): gamma Night Light on eDP-1 (2000 K hold and release
-  through `mugen-display`). Idle chain in the sandbox: hypridle locks (lock.secure) and turns the
-  output off via `lilithctl dpms`; it stays off while the shell's idle inhibitor is on.
+  through `mugen-display`). The historical sandbox test used hypridle for locking
+  and DPMS. Stage 02 replaces the idle client with [Mugen Idle](PULSE.md#lock-first).
 - Fixed (2026-12-12): binding loop on the bar's `lilithFullscreen` when a window went fullscreen
   (hiding the bar re-notified `screen`); it now reads the output by name.
 - Shell memory (2026-12-12): systemd's "memory peak" of `mugen-shell.service` reached 1.5-1.7 GB

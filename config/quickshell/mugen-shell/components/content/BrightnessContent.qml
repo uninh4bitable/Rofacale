@@ -8,6 +8,8 @@ import "../../lib" as Theme
 Item {
     id: root
 
+    readonly property bool keepAlive: contentLayer.opacity > 0
+
     required property var modeManager
     required property var brightnessManager
     required property var theme

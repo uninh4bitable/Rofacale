@@ -140,6 +140,8 @@ QtObject {
         }
     }
 
+    readonly property bool saving: saveFavoritesProcess.running
+
     property Process saveFavoritesProcess: Process {
         command: ["true"]
         running: false

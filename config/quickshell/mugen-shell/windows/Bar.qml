@@ -173,7 +173,7 @@ PanelWindow {
     readonly property bool autoCloseEligible: !modeManager.isMode("normal")
         && !modeManager.isMode("notification-popup")
         && settingsManager.autoCloseTimerInterval > 0
-        && (!modeManager.isMode("wifi") || wifiQuiet)
+        && (!modeManager.isMode("wifi") || (barPanels.wifiItem && !barPanels.wifiItem.hasDraft))
         && !panelPointer.active
 
     Timer {
@@ -410,11 +410,16 @@ PanelWindow {
     Managers.CavaManager {
         id: cavaManager
 
+        available: audioManager.isAvailable
         isActive: modeManager.isMode("volume")
             || modeManager.isMode("music")
     }
 
-    Managers.CavaManager { id: micCavaManager; source: "mic" }
+    Managers.CavaManager {
+        id: micCavaManager
+        source: "mic"
+        available: audioManager.micAvailable
+    }
 
     Managers.NotificationManager {
         id: notificationManager
@@ -675,35 +680,39 @@ PanelWindow {
 
         }
 
-        }
+            BarComponents.BarPanels {
+                id: barPanels
+                // The loader still works in bar coordinates while exits follow the shrinking face.
+                x: -contentClipContainer.x
+                y: -contentClipContainer.y
+                width: barBody.width
+                height: barBody.height
+                z: 2
+                audioManagerRef: audioManager
+                brightnessManagerRef: brightnessManager
+                cavaManagerRef: cavaManager
+                clipboardManagerRef: clipboardManager
+                iconsRef: icons
+                micCavaManagerRef: micCavaManager
+                modeManagerRef: modeManager
+                musicPlayerManagerRef: musicPlayerManager
+                notificationManagerRef: notificationManager
+                screenshotManagerRef: screenshotManager
+                screenRecorderManagerRef: screenRecorderManager
+                settingsManagerRef: settingsManager
+                themeRef: theme
+                timerManagerRef: timerManager
+                typoRef: typo
+                wallpaperManagerRef: wallpaperManager
+            }
 
-        BarComponents.BarPanels {
-            id: barPanels
-            anchors.fill: parent
-            z: 2
-            audioManagerRef: audioManager
-            brightnessManagerRef: brightnessManager
-            cavaManagerRef: cavaManager
-            clipboardManagerRef: clipboardManager
-            iconsRef: icons
-            micCavaManagerRef: micCavaManager
-            modeManagerRef: modeManager
-            musicPlayerManagerRef: musicPlayerManager
-            notificationManagerRef: notificationManager
-            screenshotManagerRef: screenshotManager
-            screenRecorderManagerRef: screenRecorderManager
-            settingsManagerRef: settingsManager
-            themeRef: theme
-            timerManagerRef: timerManager
-            typoRef: typo
-            wallpaperManagerRef: wallpaperManager
         }
 
         Content.NotificationPopupContent {
             id: notificationPopupContent
             anchors.fill: parent
             z: 3
-            visible: modeManager.isMode("notification-popup")
+            enabled: notificationPopupContent.modeManager.isMode("notification-popup")
             modeManager: modeManager
             notificationManager: notificationManager
             settingsManager: settingsManager

@@ -1,20 +1,11 @@
-pragma ComponentBehavior: Bound
-
 import QtQuick
+import "../../lib" as Theme
 
-Item {
-    default property alias content: contentHost.data
+Rectangle {
+    id: root
+    required property Theme.Colors theme
 
-    Rectangle {
-        id: plate
-        anchors.fill: parent
-        color: Qt.rgba(0.06, 0.06, 0.09, 0.55)
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.06)
-    }
-
-    Item {
-        id: contentHost
-        anchors.fill: parent
-    }
+    color: theme.rasterFace
+    border.width: Theme.Style.rule
+    border.color: theme.rasterDeep
 }

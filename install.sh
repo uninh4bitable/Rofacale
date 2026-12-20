@@ -106,11 +106,11 @@ build_lilith_packages() (
     df_die "upstream PKGBUILD changed, review the Lilith dependency filter"
   recipe=$(mktemp PKGBUILD.lilith.XXXXXX) || return 1
   trap 'rm -f -- "$recipe"' EXIT
-  sed -e "s/'hyprland>=0.56' //; s/ 'awww'//; /'xdg-desktop-portal-hyprland'/d; /'hyprland: hyprctl/d" \
+  sed -e "s/'hyprland>=0.56' //; s/ 'awww'//; s/ 'hypridle'//; /'xdg-desktop-portal-hyprland'/d; /'hyprland: hyprctl/d" \
       -e '/install .*system\/bin\/mugen-shell-session/d' \
       -e '/install .*system\/bin\/mugen-shell-sync/d' \
       -e 's/for d in hypr matugen cava kitty fastfetch/for d in matugen cava kitty fastfetch/' \
-      -e 's/^pkgrel=1$/pkgrel=1.1/' \
+      -e 's/^pkgrel=1$/pkgrel=1.2/' \
       -e '/install .*system\/wayland-sessions\/mugen-shell.desktop/,+1d' \
       PKGBUILD > "$recipe" || return 1
   diff -u PKGBUILD "$recipe" || [[ $? == 1 ]] || return 1
@@ -262,7 +262,7 @@ if ((!DOTONLY)); then
   fi
   if ((release)); then
     # Lilith never invokes the upstream login wrapper. Seed only the colour templates
-    # (the manifest seeds hypridle.conf). Existing user templates are machine-owned.
+    # for the shell. Existing user templates are machine-owned.
     share=/usr/share/mugen-shell
     for file in "$share/matugen/config.toml" "$share"/matugen/templates/*; do
       [[ -f "$file" && "${file##*/}" != hyprland-colors.lua ]] || continue

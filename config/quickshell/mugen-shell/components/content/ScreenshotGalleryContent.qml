@@ -1,4 +1,6 @@
 import QtQuick
+import Qt.labs.folderlistmodel
+import "../../lib" as Theme
 import "./gallery" as Gallery
 
 Gallery.MediaGallery {
@@ -9,9 +11,24 @@ Gallery.MediaGallery {
     modeName: "screenshot-gallery"
     title: "screenshots"
     itemNoun: "screenshots"
-    model: screenshotManager ? screenshotManager.screenshots : null
+    model: FolderListModel {
+        id: files
+        readonly property url directory: root.screenshotManager.directoryReady
+            ? Theme.Paths.fileUrl(root.screenshotManager.screenshotDir) : ""
+        property bool resetting: false
+        folder: resetting ? "" : directory
+        showDirs: false
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+        sortField: FolderListModel.Time
+    }
 
-    onOpened: if (screenshotManager) screenshotManager.refresh()
+    Connections {
+        target: root.screenshotManager
+        function onRefreshRequested() {
+            files.resetting = true
+            Qt.callLater(() => { files.resetting = false })
+        }
+    }
 
     onOpenRequested: (path) => {
         if (!screenshotManager) return

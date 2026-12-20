@@ -8,6 +8,7 @@ QtObject {
     // "speaker" reads the default sink's monitor, "mic" reads the default source.
     property string source: "speaker"
     property bool isActive: false
+    property bool available: true
 
     readonly property alias barLevels: cavaSource.barLevels
     readonly property alias audioLevel: cavaSource.audioLevel
@@ -21,7 +22,7 @@ QtObject {
     property CavaSource cavaSource: CavaSource {
         id: cavaSource
         bars: 16
-        active: !Theme.Motion.gameMode && (cavaManager.isActive || cavaManager.drainTimer.running)
+        active: cavaManager.available && !Theme.Motion.gameMode && (cavaManager.isActive || cavaManager.drainTimer.running)
         source: cavaManager.source === "mic" ? "auto_input" : "auto"
     }
 

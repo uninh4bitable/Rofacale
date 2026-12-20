@@ -28,7 +28,7 @@ while getopts 'd:l:o:r:' opt; do
 done
 
 hz=$(getconf CLK_TCK)
-names='^(lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
+names='^(lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|mugen-idle|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
 
 declare -A inside=()
 if [[ -n "$root" ]]; then

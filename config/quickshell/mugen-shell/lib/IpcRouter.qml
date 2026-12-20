@@ -112,7 +112,7 @@ Item {
             let script = ipcRouter._detachedScripts.hasOwnProperty(name)
                 ? ipcRouter._detachedScripts[name] : ""
             if (script) {
-                Quickshell.execDetached([Quickshell.shellDir + "/scripts/" + script, "--open"])
+                Quickshell.execDetached(Lib.Paths.externalArgv([Quickshell.shellDir + "/scripts/" + script, "--open"]))
                 return name
             }
             // Idempotent open: only called programmatically, so re-opening an active mode must not toggle it shut.
@@ -196,7 +196,7 @@ Item {
             if (trimmed === "") return "error: empty command"
             if (ipcRouter.shellMetacharPattern.test(trimmed))
                 return "error: command contains shell metacharacters"
-            Quickshell.execDetached(trimmed.split(/\s+/))
+            Quickshell.execDetached(Lib.Paths.externalArgv(trimmed.split(/\s+/)))
             return "launched: " + trimmed
         }
     }

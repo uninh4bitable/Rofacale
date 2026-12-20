@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import "../ui" as UI
@@ -192,6 +194,14 @@ Item {
             }
         }
 
+        Loader {
+            anchors.fill: parent
+            active: root.modeManager.isMode("notification-popup") || popupLayer.opacity > 0
+            sourceComponent: PopupBody {}
+        }
+    }
+
+    component PopupBody: Item {
         Theme.IconResolver { id: iconResolver }
 
         Item {
@@ -241,6 +251,7 @@ Item {
                         smooth: true
                         asynchronous: true
                         cache: false
+                        sourceSize: Qt.size(root.modeManager.scale(56), root.modeManager.scale(56))
                         visible: status === Image.Ready
                         // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
                         layer.enabled: Theme.Style.raster && !!root.theme

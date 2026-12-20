@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
+import "../managers" as Managers
 import "../common" as Common
 import "../ui" as UI
 import "./bluetooth" as Bluetooth
@@ -11,8 +12,11 @@ import "../../lib" as Theme
 Item {
     id: root
 
+    readonly property bool keepAlive: bluetoothLayer.opacity > 0 || bluetoothManager.isConnecting
+        || bluetoothManager.isPairing || bluetoothManager.isRemovingDevice || bluetoothManager.isTogglingPower
+
     required property var modeManager
-    required property var bluetoothManager
+    readonly property Managers.BluetoothManager bluetoothManager: Managers.BluetoothManager {}
     property var theme
     property var icons
 

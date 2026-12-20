@@ -12,7 +12,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/native/Cargo.toml"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 # binary  user unit restarted after an update
-BINARIES=("mugen-display:mugen-display.service" "lilithctl:")
+BINARIES=("mugen-display:mugen-display.service" "lilithctl:" "mugen-idle:mugen-idle.service")
 
 need_cargo() {
   command -v cargo > /dev/null || { echo "cargo not found (pacman -S rust)" >&2; exit 1; }

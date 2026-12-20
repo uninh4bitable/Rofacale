@@ -9,6 +9,8 @@ import "../../lib" as Theme
 Item {
     id: root
 
+    readonly property bool keepAlive: contentLayer.opacity > 0
+
     required property var modeManager
     required property var audioManager
     property var cavaManager
@@ -662,7 +664,7 @@ Item {
 
                 onClicked: {
                     // Dispatch exec survives panel unload (a Process child wouldn't)
-                    Quickshell.execDetached(["pavucontrol"])
+                    Quickshell.execDetached(Theme.Paths.externalArgv(["pavucontrol"]))
                     modeManager.closeAllModes()
                 }
             }

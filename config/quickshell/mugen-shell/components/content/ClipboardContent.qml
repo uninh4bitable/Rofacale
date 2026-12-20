@@ -10,6 +10,8 @@ import "../../lib" as Theme
 
 FocusScope {
     id: root
+
+    readonly property bool keepAlive: clipboardLayer.opacity > 0
     
     required property var modeManager
     required property var clipboardManager
@@ -87,6 +89,7 @@ FocusScope {
         running: false
         repeat: false
         onTriggered: {
+            if (!root.modeManager.isMode("clipboard")) return
             if (searchField.searchFieldItem) {
                 searchField.searchFieldItem.forceActiveFocus()
             }
@@ -618,7 +621,10 @@ FocusScope {
         }
     }
     
+    Component.onDestruction: clipboardManager.releasePreview()
+
     Component.onCompleted: {
+        clipboardManager.panelOpen = true
         if (modeManager) {
             modeManager.registerMode("clipboard", root)
             if (modeManager.isMode("clipboard")) {

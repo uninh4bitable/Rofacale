@@ -104,7 +104,7 @@ ShellRoot {
     property bool entryMorph: false
     property string entryScreen: ""
 
-    // Held so the unlock reads on the orb before the geometry moves.
+    // Held so the unlock reads on the terminal before the geometry moves.
     readonly property int unlockGrace: morphDuration === 0 ? 0 : 260
 
     readonly property int morphDuration:
@@ -152,7 +152,12 @@ ShellRoot {
     ]
 
     function runPowerAction(action) {
+        if (!sessionLock.secure || unlocking) return
         if (action < 0 || action >= powerCommands.length) return
+        if (action === 1) {
+            requestSleep()
+            return
+        }
         Quickshell.execDetached(powerCommands[action])
     }
 
@@ -171,7 +176,8 @@ ShellRoot {
     }
 
     function typeCharacter(text) {
-        if (unlocking || authenticating || !armed) return
+        if (unlocking || authenticating || wakeProbe.running || !armed) return
+        wakeError = false
         password += text
         keystroke()
     }
@@ -187,7 +193,14 @@ ShellRoot {
     }
 
     function submit() {
-        if (unlocking || authenticating || !armed || password === "") return
+        if (sleepRequest.running || unlocking || authenticating || !armed || password === "") return
+        if (checkWake) {
+            if (!wakeProbe.running) {
+                wakeProbe.superseded = false
+                wakeProbe.running = true
+            }
+            return
+        }
         authenticating = true
         pam.respond(password)
         password = ""
@@ -415,7 +428,7 @@ ShellRoot {
             root.authenticating = false
             root.password = ""
 
-            if (result === PamResult.Success) {
+            if (result === PamResult.Success && !root.checkWake && !sleepRequest.running) {
                 root.beginUnlock()
                 return
             }
@@ -520,6 +533,61 @@ ShellRoot {
         onRunningChanged: if (!running && root.quitRequested) Qt.quit()
     }
 
+    // systemctl returns when sleep is queued. The first Enter after that
+    // request checks logind, even if a key woke the display in the meantime.
+    property bool checkWake: Quickshell.env("MUGEN_BEFORE_SLEEP") === "1"
+    property bool wakeError: false
+
+    function requestSleep() {
+        if (!sessionLock.secure || unlocking || authenticating || password !== ""
+                || sleepRequest.running || wakeProbe.running) return false
+        checkWake = true
+        sleepRequest.running = true
+        return true
+    }
+
+    Process {
+        id: sleepRequest
+        command: root.powerCommands[1]
+    }
+
+    Process {
+        id: wakeProbe
+        property bool superseded: false
+        command: ["busctl", "--system", "--timeout=2s", "get-property",
+                  "org.freedesktop.login1", "/org/freedesktop/login1",
+                  "org.freedesktop.login1.Manager", "PreparingForSleep"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (wakeProbe.superseded) return
+                if (this.text.trim() !== "b false") {
+                    root.wakeError = true
+                    root.clearPassword()
+                    return
+                }
+                root.checkWake = false
+                root.submit()
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "lock"
+
+        function suspend(owner: int): string {
+            return owner === Quickshell.processId && root.requestSleep() ? "ok" : "busy"
+        }
+
+        function beforeSleep(): string {
+            if (root.unlocking) return "exiting"
+            if (!sessionLock.secure) return "busy"
+            wakeProbe.superseded = true
+            root.password = ""
+            root.checkWake = true
+            return "ok"
+        }
+    }
+
     WlSessionLock {
         id: sessionLock
         locked: root.lockEngaged
@@ -581,7 +649,8 @@ ShellRoot {
                 passwordLength: root.password.length
                 awaitingPassword: root.armed
                 faultText: root.pamFaulted
-                    ? "Authentication is unavailable — retrying" : ""
+                    ? "Authentication is unavailable — retrying"
+                    : root.wakeError ? qsTr("Waiting for logind — retry") : ""
                 noticeText: root.pamNotice
                 authenticating: root.authenticating
                 unlocking: root.unlocking
@@ -613,8 +682,8 @@ ShellRoot {
 
                 Connections {
                     target: root
-                    function onKeystroke() { lockSurface.bumpOrb() }
-                    function onAuthFailed() { lockSurface.shakeOrb() }
+                    function onKeystroke() { lockSurface.bump() }
+                    function onAuthFailed() { lockSurface.reject() }
                 }
             }
 

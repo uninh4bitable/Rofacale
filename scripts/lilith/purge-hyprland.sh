@@ -8,7 +8,7 @@
 #       hook that runs `hyprctl reload`, to $XDG_STATE_HOME/litmugen-migration/<id>/user, and
 #       drops the repo-deployed Hyprland files from the deploy state.
 #   sudo scripts/lilith/purge-hyprland.sh system [--apply] PACKAGE
-#       PACKAGE is the Hyprland-free mugen-shell built with install.sh's filter (pkgrel 1.1).
+#       PACKAGE is the Hyprland-free mugen-shell built with install.sh's filter (pkgrel 1.2).
 #       Saves package files, install reasons, session entries and the lock's PAM file to
 #       /var/backups/litmugen-migration/<id>, installs PACKAGE (it keeps the PAM file and the
 #       shell's units and drops the Hyprland session), pins every package the desktop declares
@@ -17,8 +17,7 @@
 #   scripts/lilith/purge-hyprland.sh rollback-user DIR [--apply]
 #   sudo scripts/lilith/purge-hyprland.sh rollback-system DIR [--apply]
 #
-# hypridle and hyprpolkitagent stay: they are compositor-agnostic (ext-idle-notify, polkit) and
-# the session uses them. Run from LitMugen or a TTY, never from a Hyprland session.
+# The session retains hyprpolkitagent for polkit. Run from LitMugen or a TTY, never from a Hyprland session.
 set -euo pipefail
 
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -47,7 +46,7 @@ user_phase() {
   local dstate="$state/dotfiles/state.tsv"
   local -a moves=()
   local f
-  # Hyprland's own configs. hypridle.conf stays: hypridle reads it from this directory.
+  # Hyprland's own configs. Preserve legacy idle settings for a separate migration.
   if [[ -d "$cfg/hypr" ]]; then
     while IFS= read -r -d '' f; do
       [[ "${f##*/}" == hypridle.conf ]] || moves+=("$f")
@@ -83,7 +82,7 @@ user_phase() {
   fi
   # The deploy state still lists the repo's former Hyprland files; forget them so deploy and
   # sync do not report them as missing.
-  # hypridle.conf is not repo-deployed from here on (it is a seed), so every hypr/ entry goes.
+  # The legacy idle config is no longer deployed, so every hypr/ entry goes.
   local pat=$'\t'"$cfg/(hypr/|systemd/user/hyprshade\\.)"
   if [[ -f "$dstate" ]] && grep -qE -- "$pat" "$dstate"; then
     act "drop Hyprland entries from the deploy state" bash -c '
@@ -118,7 +117,7 @@ rollback_user() {
 TARGETS=(hyprland xdg-desktop-portal-hyprland awww hyprshade)
 # Needed whatever packages.tsv says: Xwayland is exec'd by Lilith (no link to see), the
 # protocols rebuild Lilith, and the rest is the session's login, audio and portal stack.
-PINNED=(xorg-xwayland wayland-protocols seatd xcb-util-errors sddm quickshell hypridle
+PINNED=(xorg-xwayland wayland-protocols seatd xcb-util-errors sddm quickshell
   hyprpolkitagent mugen-ai mugen-audio pipewire wireplumber xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-desktop-portal-wlr flatpak gpu-screen-recorder)
 
@@ -143,7 +142,7 @@ check_package() {
   [[ -f "$pkg" ]] || die "package not found: $pkg"
   info=$(bsdtar -xOf "$pkg" .PKGINFO) || die "unreadable package: $pkg"
   grep -qx 'pkgname = mugen-shell' <<< "$info" || die "not a mugen-shell package: $pkg"
-  ! grep -qE '^depend = (hyprland|awww|xdg-desktop-portal-hyprland)' <<< "$info" ||
+  ! grep -qE '^depend = (hyprland|hypridle|awww|xdg-desktop-portal-hyprland)' <<< "$info" ||
     die "package still depends on Hyprland: build it with install.sh's filter"
   local files; files=$(bsdtar -tf "$pkg")
   grep -qx 'etc/pam.d/mugen-lock' <<< "$files" || die "package lacks the lock's PAM file"
@@ -168,7 +167,7 @@ system_phase() {
   for p in "${TARGETS[@]}"; do pacman -Qq "$p" > /dev/null 2>&1 && present+=("$p"); done
   mapfile -t pins < <(pinned_set "$user")
   local need
-  for need in xorg-xwayland quickshell hypridle hyprpolkitagent pipewire xdg-desktop-portal-wlr; do
+  for need in xorg-xwayland quickshell hyprpolkitagent pipewire xdg-desktop-portal-wlr; do
     grep -qx -- "$need" <<< "$(printf '%s\n' "${pins[@]}")" || die "protected list incomplete (no $need); nothing changed"
   done
   for p in "${pins[@]}"; do
@@ -225,7 +224,7 @@ system_phase() {
       mv -- "$s" "$dir/sessions/unowned-${s##*/}" && say "  moved unowned session $s"
     done
     cmp -s /etc/pam.d/mugen-lock "$dir/mugen-lock.pam" || { say "  WARNING: /etc/pam.d/mugen-lock changed"; ok=0; }
-    for p in xorg-xwayland hypridle hyprpolkitagent xdg-desktop-portal-wlr quickshell; do
+    for p in xorg-xwayland hyprpolkitagent xdg-desktop-portal-wlr quickshell; do
       pacman -Qq "$p" > /dev/null 2>&1 || { say "  WARNING: $p missing"; ok=0; }
     done
     ((ok)) && say "  verified: LitMugen is the only session; PAM, Xwayland, idle, polkit and portals intact"

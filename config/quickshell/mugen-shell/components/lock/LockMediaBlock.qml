@@ -6,6 +6,7 @@ Item {
     id: root
 
     property string fontFamily: Theme.Style.font
+    required property color face
     property color tint: "white"
     property color faintTint: Qt.rgba(1, 1, 1, 0.5)
     property string iconsBase: ""
@@ -45,7 +46,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.05, 0.04, 0.08, 0.55)
+        color: Qt.alpha(root.face, root.localArt ? 0.76 : 1)
     }
 
     // The accent stands in until art arrives; a flat panel reads as unfinished.
@@ -105,7 +106,7 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             textFormat: Text.PlainText
-            text: root.title
+            text: root.title || qsTr("NO TRACK")
             color: root.tint
             elide: Text.ElideRight
             font.family: root.fontFamily

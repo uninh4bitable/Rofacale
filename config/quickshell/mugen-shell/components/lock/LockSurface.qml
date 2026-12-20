@@ -8,7 +8,7 @@ import "../common" as Common
 Item {
     id: root
 
-    property var themeRef
+    required property Theme.Colors themeRef
     readonly property string faceFontFamily: Theme.Style.font
 
     property string screenName: ""
@@ -162,44 +162,18 @@ Item {
     }
 
 
-    readonly property color clockColor:
-        themeRef ? themeRef.textPrimary : "#f2f3ff"
-    readonly property color subtleColor:
-        themeRef ? themeRef.textSecondary : Qt.rgba(235 / 255, 238 / 255, 1, 0.55)
-    readonly property color errorColor: "#ff9db0"
-    // The wallpaper's colour, the same one the volume module blooms with.
-    readonly property color orbBase:
-        themeRef ? themeRef.glowPrimary : "#a68cd9"
-    readonly property color accentColor:
-        themeRef ? themeRef.accent : "#a68cd9"
-    readonly property color glowSecondaryColor:
-        themeRef ? themeRef.glowSecondary : "#a68cd9"
-    readonly property color glowTertiaryColor:
-        themeRef ? themeRef.glowTertiary : "#a68cd9"
+    readonly property color clockColor: themeRef.textPrimary
+    readonly property color subtleColor: themeRef.textSecondary
+    readonly property color accentColor: themeRef.accent
 
-
-    readonly property real orbBoxW: colSpan(1, 1)
-    readonly property real orbBoxH: rowSpan(2)
-    readonly property real orbSize: Math.round(Math.min(orbBoxW, orbBoxH) * 0.55)
-    readonly property real orbCX: contentX + colLeft(1) + orbBoxW / 2
-    readonly property real orbCY: contentY + rowTop(0) + orbBoxH * 0.5
-    readonly property int chargeLength: Math.min(passwordLength, 14)
-    // PAM re-arms before the failure shake settles, so the hint waits for the orb.
-    readonly property bool passwordHintShown: awaitingPassword && passwordLength === 0
-        && !authenticating && !unlocking && faultText === "" && noticeText === ""
-        && !orb.murking
-    readonly property bool noticeShown:
-        noticeText !== "" && faultText === "" && passwordLength === 0 && !unlocking
-
-    function bumpOrb() {
-        if (reduceMotion) return
-        orb.bump()
+    function bump() {
+        if (reduceMotion || !uiVisible) return
         glowOrb.bump()
         hourSand.bump()
     }
 
-    function shakeOrb() {
-        orb.shake()
+    function reject() {
+        terminal.reject()
     }
 
     function skipEntry() {
@@ -226,14 +200,13 @@ Item {
         }
     }
 
-    // Held so the unlock reads on the orb before the geometry moves.
+    // Held so the unlock reads on the terminal before the geometry moves.
     onUnlockingChanged: {
         if (!unlocking) return
         morphEntry.stop()
         scaleEntry.stop()
         // startExit swaps the geometry assuming the entry finished, so settle it first.
         skipEntry()
-        orb.startBloom()
         if (unlockGrace > 0) exitDelay.restart()
         else startExit()
     }
@@ -246,7 +219,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.02, 0.02, 0.06, 1)
+        color: root.themeRef.rasterGround
         opacity: (root.uiVisible ? root.dimStrength : 1) * root.dimProgress
     }
 
@@ -264,7 +237,7 @@ Item {
             width: root.liveW
             height: root.liveH
 
-            baseColor: root.sourceColor.a > 0 ? root.sourceColor : root.themeRef.rasterFace
+            baseColor: root.morphProgress < 1 && root.sourceColor.a > 0 ? root.sourceColor : root.themeRef.rasterGround
             showBorder: root.sourceBorder
             // The face carries none of the bar's modules, so unlocking cross-fades.
             opacity: (root.startOpacity
@@ -291,6 +264,7 @@ Item {
                 height: root.height
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(0)
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(0, 1)
@@ -322,7 +296,7 @@ Item {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: Qt.formatDate(root.today, "yyyy-MM-dd")
+                            text: Qt.formatDate(root.today, "yyyy-MM-dd") + (root.timeText.match(/ [AP]M/i)?.[0] ?? "")
                             color: root.clockColor
                             font.family: Theme.Style.font
                             font.pixelSize: Theme.Style.rasterCell * 0.75
@@ -331,6 +305,7 @@ Item {
                 }
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(0)
                     y: root.contentY + root.rowTop(2)
                     width: root.colSpan(0, 1)
@@ -350,25 +325,24 @@ Item {
                     }
                 }
 
-                LockOrbBox {
+                LockTerminal {
+                    id: terminal
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(1)
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(1, 1)
                     height: root.rowSpan(2)
                     opacity: root.columnReveal(1)
-                    cellH: root.cellH
-                    faceFontFamily: root.faceFontFamily
-                    clockColor: root.clockColor
-                    errorColor: root.errorColor
-                    iconsBase: root.iconsBase
-                    faultText: root.faultText
-                    noticeText: root.noticeText
+                    armed: root.awaitingPassword
+                    fault: root.faultText
+                    notice: root.noticeText
+                    passwordLength: root.passwordLength
+                    authenticating: root.authenticating
                     unlocking: root.unlocking
-                    noticeShown: root.noticeShown
-                    passwordHintShown: root.passwordHintShown
                 }
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(2)
                     y: root.contentY + root.rowTop(0)
                     width: root.colSpan(2, 1)
@@ -384,11 +358,12 @@ Item {
                         faintTint: root.subtleColor
                         accent: root.accentColor
                         today: root.today
-                        running: !root.reduceMotion
+                        running: root.uiVisible && !root.reduceMotion
                     }
                 }
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(2)
                     y: root.contentY + root.rowTop(1)
                     width: root.colSpan(2, 1)
@@ -402,14 +377,15 @@ Item {
                         tint: root.clockColor
                         faintTint: root.subtleColor
                         accent: root.accentColor
-                        glow: root.orbBase
-                        subTone: root.glowSecondaryColor
+                        glow: root.themeRef.glowPrimary
+                        subTone: root.themeRef.glowSecondary
                         today: root.today
-                        running: !root.reduceMotion
+                        running: root.uiVisible && !root.reduceMotion
                     }
                 }
 
                 LockMediaBlock {
+                    face: root.themeRef.rasterFace
                     x: root.contentX + root.colLeft(1)
                     y: root.contentY + root.rowTop(2)
                     width: root.colSpan(1, 2)
@@ -434,6 +410,7 @@ Item {
                 }
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(1)
                     y: root.contentY + root.rowTop(3)
                     width: root.colSpan(1, 1)
@@ -464,6 +441,7 @@ Item {
                 }
 
                 LockBox {
+                    theme: root.themeRef
                     x: root.contentX + root.colLeft(2)
                     y: root.contentY + root.rowTop(3)
                     width: root.colSpan(2, 1)
@@ -477,9 +455,9 @@ Item {
                         tint: root.clockColor
                         faintTint: root.subtleColor
                         accent: root.accentColor
-                        glowSecondary: root.glowSecondaryColor
-                        glowTertiary: root.glowTertiaryColor
-                        running: !root.reduceMotion
+                        glowSecondary: root.themeRef.glowSecondary
+                        glowTertiary: root.themeRef.glowTertiary
+                        running: root.uiVisible && !root.reduceMotion
                     }
                 }
 
@@ -492,6 +470,7 @@ Item {
                     ]
 
                     LockBox {
+                        theme: root.themeRef
                         id: powerBox
                         required property var modelData
 
@@ -514,23 +493,6 @@ Item {
                     }
                 }
 
-                LockOrb {
-                    id: orb
-                    anchors.fill: parent
-                    orbSize: root.orbSize
-                    orbCX: root.orbCX
-                    orbCY: root.orbCY
-                    orbBoxW: root.orbBoxW
-                    orbBoxH: root.orbBoxH
-                    orbBase: root.orbBase
-                    errorColor: root.errorColor
-                    chargeLength: root.chargeLength
-                    contentFade: root.contentFade
-                    unlocking: root.unlocking
-                    uiVisible: root.uiVisible
-                    authenticating: root.authenticating
-                    reduceMotion: root.reduceMotion
-                }
             }
         }
     }

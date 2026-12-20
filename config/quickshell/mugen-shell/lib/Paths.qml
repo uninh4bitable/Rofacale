@@ -24,6 +24,14 @@ QtObject {
 
     readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || ""
 
+    // An opt-in allocator policy for the bar must not follow applications it opens.
+    function externalArgv(argv) {
+        if (Quickshell.env("MUGEN_SCOPED_ALLOCATOR") !== "1") return argv
+        // Pass argv positionally. Even after --, env would treat a filename with '=' as an assignment.
+        return ["/usr/bin/bash", "-c", 'unset MALLOC_CONF MUGEN_SCOPED_ALLOCATOR; exec -- "$@"',
+                "mugen-external"].concat(argv)
+    }
+
     function fileUrl(path) {
         return "file://" + path.split("/").map(encodeURIComponent).join("/")
     }

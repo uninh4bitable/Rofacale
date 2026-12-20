@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Sourced by toggle-*.sh: one lock per window makes the open check and the launch a single step.
 
+source "$(dirname "${BASH_SOURCE[0]}")/qs-runtime.sh"
+
 window_lock() {
     local lock_file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mugen-shell/$1.lock"
     mkdir -p "$(dirname "$lock_file")"
@@ -35,7 +37,7 @@ window_place() {
 window_launch() {
     local shell_path=$1 pid argv deadline=$((SECONDS + 5))
     window_place
-    setsid nohup quickshell -p "$shell_path" -d >/dev/null 2>&1 9>&- &
+    setsid nohup "$runner" -p "$shell_path" -d >/dev/null 2>&1 9>&- &
     pid=$!
     disown 2>/dev/null || true
     while ((SECONDS < deadline)); do

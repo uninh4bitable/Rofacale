@@ -8,7 +8,7 @@
 │ manifest.tsv          repo path → target, policy, reload, flags                      │
 │ packages/packages.tsv dependencies by component                                      │
 │ lib/  *.sh            deploy engine, hardware detection, tools                       │
-│ native/               Rust components (lilithctl, mugen-display), scripts/native.sh  │
+│ native/               Rust tools (lilithctl, mugen-idle, mugen-display, Sentinel)    │
 │ local/ (gitignored)   per-machine overlays and notes                                 │
 └──────────────┬──────────────────────────────────────────────▲───────────────────────┘
       deploy.sh │ (changed files only, backups, 3-way check)    │ sync.sh (privacy-scanned)
@@ -17,12 +17,12 @@
 │ ~/.config/quickshell/mugen-shell   the shell Quickshell runs                         │
 │ ~/.config/lilith/{session,startup}.sh   the LitMugen session (Lilith compositor)     │
 │ ~/.config/{kitty,cava,fastfetch,gtk-*,qt6ct,systemd/user}, ~/.zshrc                  │
-│ ~/.local/bin/{lilithctl,mugen-display}, ~/.local/opt/lilith (compositor + wlroots)   │
+│ ~/.local/bin/{lilithctl,mugen-display,mugen-idle}, ~/.local/opt/lilith               │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ┌────────────── provided by packages (not managed here) ───────────────────────────────┐
 │ mugen-shell (upstream at the pinned commit, Hyprland parts filtered out): lock PAM,  │
 │   user units, CLI, palette templates · mugen-audio (Mugen.Audio QML module),         │
-│   mugen-ai (backend) · Quickshell, hypridle, hyprpolkitagent, xdg-desktop-portal-wlr │
+│   mugen-ai (backend) · Quickshell, hyprpolkitagent, xdg-desktop-portal-wlr           │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -30,12 +30,12 @@
 
 LitMugen is the only graphical session (D34). SDDM's `lilith-mugen.desktop` runs
 `/usr/local/bin/lilith-mugen-session` → `~/.config/lilith/session.sh` (environment, GPU selection,
-`session.local` host values) → `lilith -s startup.sh` (systemd user environment, shell, hypridle,
+`session.local` host values) → `lilith -s startup.sh` (systemd user environment, shell, mugen-idle,
 polkit agent, autostart). The compositor is upstream Lilith plus `compositor/lilith/patches`, built
 into `~/.local/opt/lilith` (`docs/LILITH.md`). The shell and scripts talk to it through
 `lilithctl` and the `LILITH_SOCKET` state stream; nothing reads or writes a Hyprland config.
-`~/.config/hypr/hypridle.conf` remains only because hypridle reads that path (seeded from
-`config/hypridle/`).
+The Rust idle client uses the shell settings, Wayland idle notifications and logind.
+See [lock and sleep ownership](PULSE.md#lock-first).
 
 ## The shell tree
 

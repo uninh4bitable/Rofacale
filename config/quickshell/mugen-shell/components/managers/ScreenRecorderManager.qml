@@ -486,7 +486,7 @@ QtObject {
 
     function open(path) {
         if (!path) return
-        root._opener.command = ["xdg-open", path]
+        root._opener.command = Theme.Paths.externalArgv(["xdg-open", path])
         root._opener.running = true
     }
 

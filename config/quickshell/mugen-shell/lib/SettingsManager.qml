@@ -36,9 +36,9 @@ QtObject {
     property bool wallpaperSound: false
     property int wallpaperVolume: 50
     property string wallpaperFit: "fill"
-    property int lockTimerMinutes: 10  // hypridle screen-lock idle timeout
-    property int idleSuspendMinutes: 30  // hypridle suspend timeout, 0 = disabled
-    property int idleDpmsMinutes: 0  // hypridle screen-off timeout, 0 = disabled
+    property int lockTimerMinutes: 10  // screen-lock idle timeout
+    property int idleSuspendMinutes: 30  // suspend timeout, 0 = disabled
+    property int idleDpmsMinutes: 0  // screen-off timeout, 0 = disabled
     property bool lockShowEvents: true
     property string dateFormat: "ddd M/d"  // Qt date tokens
     property bool clockShow24Hour: true

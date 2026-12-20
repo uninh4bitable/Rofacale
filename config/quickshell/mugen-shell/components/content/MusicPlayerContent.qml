@@ -7,6 +7,8 @@ import "../../lib" as Theme
 
 Item {
     id: root
+
+    readonly property bool keepAlive: musicLayer.opacity > 0
     
     required property var modeManager
     property var musicManager

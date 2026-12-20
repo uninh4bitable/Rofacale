@@ -339,3 +339,34 @@ kernel categories and DRM clients are overlapping diagnostics. Keep raw measurem
 private, isolate active scenarios and compare matched, repeated observations.
 The experimental end target is independent of the regression policy.
 
+### D38 — Lock ownership and shell lifetimes (Stage 02)
+
+Run the themed terminal in the separate Quickshell session-lock process. The
+idle sleep action must reach that process while the compositor reports secure.
+Keep the logind preparation hook independent of the request to sleep. See
+[the upgrade notes](PULSE.md) for existing user-owned idle configurations.
+
+Use synchronous inline components for IPC and first-frame readiness. Keep pages
+until their exit and outstanding writes finish. Leave the bar surface, live event
+sources and capture owners in place. Measure allocator policy separately, opt in
+per user unit and exclude the sample from the deploy manifest. Hardware acceptance
+requires a matched clean desktop and physical presentation checks.
+
+### D39 — Private Quickshell runtime for Mugen
+
+When the packaged release and installed Qt disagree, build the verified
+release with matching Qt and the same runtime features. Use a versioned user
+prefix, an explicit service override and a shared executable lookup for IPC,
+detached windows and session locking. Keep the distribution executable and
+desktop search path intact. Recheck the private build after Qt upgrades.
+The runtime and allocator overrides are independently reversible. See the
+[operator steps](PULSE.md#private-quickshell-build).
+
+### D40 — Wayland idle and logind delay ownership
+
+Replace hypridle in the user session with `mugen-idle`. Its native Rust
+event loop holds a logind delay inhibitor until the Wayland lock is secure,
+re-arms on resume and consumes the existing shell settings via inotify.
+Keep the locker outside the lifetime of the idle unit. D34's compositor
+migration stands. The legacy idle dependency is removed from the next
+filtered package. See [the lock lifecycle](PULSE.md#lock-first).

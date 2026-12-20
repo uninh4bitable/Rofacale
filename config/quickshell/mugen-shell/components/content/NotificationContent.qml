@@ -9,6 +9,8 @@ import "../../lib" as Theme
 
 Item {
     id: root
+
+    readonly property bool keepAlive: notificationLayer.opacity > 0 || launchAppProcess.running
     
     required property var modeManager
     required property var notificationManager
@@ -254,8 +256,8 @@ Item {
         let keep = action !== null && !notificationManager.invokeAction(notif.key, action)
         if (notif.desktopEntry && notif.desktopEntry.length > 0) {
             // Lilith: focus by app id (switches tag and pans it into view), else launch the entry.
-            launchAppProcess.command = ["sh", "-c", "lilithctl focus \"$1\" >/dev/null || { [ \"$2\" = launch ] && exec gtk-launch \"$1\"; }",
-                   "sh", notif.desktopEntry, invoked ? "" : "launch"]
+            launchAppProcess.command = Theme.Paths.externalArgv(["sh", "-c", "lilithctl focus \"$1\" >/dev/null || { [ \"$2\" = launch ] && exec gtk-launch \"$1\"; }",
+                   "sh", notif.desktopEntry, invoked ? "" : "launch"])
             launchAppProcess.running = true
         }
         if (!keep) removeNotification(notif.key)

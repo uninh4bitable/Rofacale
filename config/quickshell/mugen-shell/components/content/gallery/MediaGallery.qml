@@ -11,6 +11,8 @@ import "../../../lib" as Theme
 FocusScope {
     id: root
 
+    readonly property bool keepAlive: galleryLayer.opacity > 0
+
     required property var modeManager
     required property var theme
 
@@ -586,11 +588,12 @@ FocusScope {
         running: false
         repeat: false
         onTriggered: {
+            if (!root.modeManager.isMode(root.modeName)) return
             if (galleryLayer) {
                 galleryLayer.forceActiveFocus()
             }
             Qt.callLater(() => {
-                if (mediaGrid) {
+                if (root.enabled && mediaGrid) {
                     mediaGrid.forceActiveFocus()
                     if (mediaGrid.count > 0 && mediaGrid.currentIndex < 0) {
                         mediaGrid.currentIndex = 0

@@ -399,6 +399,7 @@ QtObject {
     }
 
     // `pactl subscribe` dies with the PipeWire daemon, and nothing else refreshes the audio state.
+    property bool monitorWasOffline: false
     property Timer monitorRestartTimer: Timer {
         interval: 2000
     }
@@ -407,6 +408,9 @@ QtObject {
 
     property Process pulseEventMonitor: Process {
         command: ["pactl", "subscribe"]
+        // A failed connection ends long before this debounce. A silent reconnect
+        // needs one probe even if the device list itself hasn't changed.
+        onStarted: if (audioManager.monitorWasOffline) audioManager.audioDebounceTimer.restart()
         running: !audioManager.monitorRestartTimer.running
         environment: audioManager.cLocaleEnv
 
@@ -421,7 +425,13 @@ QtObject {
 
         // The stream ends when the process does, so this is where a dead monitor shows up.
         stderr: StdioCollector {
-            onStreamFinished: audioManager.monitorRestartTimer.restart()
+            onStreamFinished: {
+                audioManager.isAvailable = false
+                audioManager.micAvailable = false
+                audioManager.monitorWasOffline = true
+                audioManager.audioDebounceTimer.stop()
+                audioManager.monitorRestartTimer.restart()
+            }
         }
     }
 

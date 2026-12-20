@@ -8,6 +8,8 @@ import "../../lib" as Theme
 FocusScope {
     id: root
 
+    readonly property bool keepAlive: wallpaperLayer.opacity > 0
+
     Theme.Typography { id: typography }
 
     required property var modeManager
@@ -95,15 +97,16 @@ FocusScope {
         running: false
         repeat: false
         onTriggered: {
+            if (!root.modeManager.isMode("wallpaper") || root.expanded) return
             if (wallpaperLayer) {
                 wallpaperLayer.forceActiveFocus()
             }
             Qt.callLater(() => {
-                if (listView) {
+                if (root.enabled && !root.expanded && listView) {
                     listView.forceActiveFocus()
                     if (!listView.activeFocus) {
                         Qt.callLater(() => {
-                            if (listView) {
+                            if (root.enabled && !root.expanded && listView) {
                                 listView.forceActiveFocus()
                             }
                         })
@@ -116,7 +119,7 @@ FocusScope {
     readonly property var listModel: ["__add__"].concat(wallpaperManager.visibleWallpapers || [])
 
     function openWallpaperFolder() {
-        Quickshell.execDetached(["xdg-open", wallpaperManager.wallpaperDir])
+        Quickshell.execDetached(Theme.Paths.externalArgv(["xdg-open", wallpaperManager.wallpaperDir]))
     }
 
     // Kept as a path, not an index, so the selection survives a file appearing or disappearing.
@@ -208,7 +211,7 @@ FocusScope {
         anchors.rightMargin: root.requiredBarSize.rightMargin + modeManager.scale(root.layerInset)
         anchors.topMargin: modeManager.scale(20)
         anchors.bottomMargin: modeManager.scale(20)
-        visible: modeManager.isMode("wallpaper")
+        visible: opacity > 0
         z: 10
 
         Behavior on anchors.leftMargin {
@@ -341,7 +344,7 @@ FocusScope {
                     anchors.fill: parent
                     visible: !root.expanded
 
-                    model: root.listModel
+                    model: root.expanded ? null : root.listModel
                     orientation: ListView.Horizontal
                     spacing: modeManager.scale(16)
                     clip: true
@@ -500,7 +503,7 @@ FocusScope {
                     width: Math.max(1, Math.floor(root.expandedContentWidth / cellWidth)) * cellWidth
                     visible: root.expanded
 
-                    model: root.listModel
+                    model: root.expanded ? root.listModel : null
                     cellWidth: modeManager.scale(240)
                     cellHeight: modeManager.scale(142)
                     clip: true

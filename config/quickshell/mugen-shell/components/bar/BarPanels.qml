@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../content" as Content
-import "../managers" as Managers
 import "../../lib" as Theme
 
 Item {
@@ -25,11 +24,36 @@ Item {
     required property var typoRef
     required property var wallpaperManagerRef
 
-    readonly property var launcherItem: appLauncherLoader.item
-    readonly property var wifiItem: wifiLoader.item
+    readonly property var launcherItem: appLauncherLoader.page
+    readonly property var wifiItem: wifiLoader.page
     readonly property var bookmarksItem: bookmarksPanel.item
 
-    // Canvas bookmarks (Lilith only; opened from the bar's coordinate field).
+    // Keep compiled components available for the first frame and for synchronous
+    // launcher-query IPC. Only the current page and unfinished exits own objects.
+    component Panel: Loader {
+        required property string mode
+
+        readonly property bool open: root.modeManagerRef.isMode(mode)
+        readonly property var page: status === Loader.Ready ? item : null
+        readonly property bool needed: open || !!page?.keepAlive
+
+        anchors.fill: parent
+        active: false
+        enabled: open
+        z: open ? 2 : 1
+
+        // Unwind the last opacity or process signal before destroying its sender.
+        // A reopen in the same event loop turn keeps the original instance.
+        function release() {
+            if (!needed) active = false
+        }
+
+        onNeededChanged: {
+            if (needed) active = true
+            else Qt.callLater(release)
+        }
+    }
+
     Loader {
         id: bookmarksPanel
         anchors.fill: parent
@@ -51,89 +75,49 @@ Item {
         }
     }
 
-    Loader {
-        id: timerLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var timerManagerRef: root.timerManagerRef
-        active: modeManagerRef.isMode("timer")
+    Panel {
+        mode: "timer"
         sourceComponent: Content.TimerContent {
-            anchors.fill: parent
-            visible: timerLoader.modeManagerRef.isMode("timer")
-            modeManager: timerLoader.modeManagerRef
-            theme: timerLoader.themeRef
-            timerManager: timerLoader.timerManagerRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            timerManager: root.timerManagerRef
         }
     }
 
-    Loader {
-        id: musicPlayerLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var musicManagerRef: root.musicPlayerManagerRef
-        property var cavaManagerRef: root.cavaManagerRef
-        active: modeManagerRef.isMode("music")
+    Panel {
+        mode: "music"
         sourceComponent: Content.MusicPlayerContent {
-            anchors.fill: parent
-            visible: musicPlayerLoader.modeManagerRef.isMode("music")
-            modeManager: musicPlayerLoader.modeManagerRef
-            musicManager: musicPlayerLoader.musicManagerRef
-            cavaManager: musicPlayerLoader.cavaManagerRef
-            theme: musicPlayerLoader.themeRef
-            icons: musicPlayerLoader.iconsRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            musicManager: root.musicPlayerManagerRef
+            cavaManager: root.cavaManagerRef
+            icons: root.iconsRef
         }
     }
 
-    Loader {
+    Panel {
         id: appLauncherLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var typoRef: root.typoRef
-        property var settingsManagerRef: root.settingsManagerRef
-        active: modeManagerRef.isMode("launcher")
+        mode: "launcher"
         sourceComponent: Content.AppLauncherContent {
-            anchors.fill: parent
-            visible: appLauncherLoader.modeManagerRef.isMode("launcher")
-            modeManager: appLauncherLoader.modeManagerRef
-            theme: appLauncherLoader.themeRef
-            icons: appLauncherLoader.iconsRef
-            typo: appLauncherLoader.typoRef
-            settingsManager: appLauncherLoader.settingsManagerRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            icons: root.iconsRef
+            typo: root.typoRef
+            settingsManager: root.settingsManagerRef
         }
     }
 
-    Loader {
-        id: volumeLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var typoRef: root.typoRef
-        property var audioManagerRef: root.audioManagerRef
-        property var cavaManagerRef: root.cavaManagerRef
-        property var micCavaManagerRef: root.micCavaManagerRef
-        property var musicPlayerManagerRef: root.musicPlayerManagerRef
-        property var settingsManagerRef: root.settingsManagerRef
-        active: modeManagerRef.isMode("volume")
+    Panel {
+        mode: "volume"
         sourceComponent: Content.VolumeContent {
-            anchors.fill: parent
-            visible: volumeLoader.modeManagerRef.isMode("volume")
-            modeManager: volumeLoader.modeManagerRef
-            audioManager: volumeLoader.audioManagerRef
-            cavaManager: volumeLoader.cavaManagerRef
-            micCavaManager: volumeLoader.micCavaManagerRef
-            musicPlayerManager: volumeLoader.musicPlayerManagerRef
-            settingsManager: volumeLoader.settingsManagerRef
-            theme: volumeLoader.themeRef
-            typo: volumeLoader.typoRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            audioManager: root.audioManagerRef
+            cavaManager: root.cavaManagerRef
+            micCavaManager: root.micCavaManagerRef
+            musicPlayerManager: root.musicPlayerManagerRef
+            settingsManager: root.settingsManagerRef
+            typo: root.typoRef
         }
     }
 
@@ -179,187 +163,100 @@ Item {
         }
     }
 
-    Loader {
-        id: brightnessLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var typoRef: root.typoRef
-        property var brightnessManagerRef: root.brightnessManagerRef
-        active: modeManagerRef.isMode("brightness")
+    Panel {
+        mode: "brightness"
         sourceComponent: Content.BrightnessContent {
-            anchors.fill: parent
-            visible: brightnessLoader.modeManagerRef.isMode("brightness")
-            modeManager: brightnessLoader.modeManagerRef
-            brightnessManager: brightnessLoader.brightnessManagerRef
-            theme: brightnessLoader.themeRef
-            typo: brightnessLoader.typoRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            brightnessManager: root.brightnessManagerRef
+            typo: root.typoRef
         }
     }
 
-    Loader {
-        id: notificationLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var notificationManagerRef: root.notificationManagerRef
-        property var settingsManagerRef: root.settingsManagerRef
-        active: modeManagerRef.isMode("notification")
+    Panel {
+        mode: "notification"
         sourceComponent: Content.NotificationContent {
-            anchors.fill: parent
-            visible: notificationLoader.modeManagerRef.isMode("notification")
-            modeManager: notificationLoader.modeManagerRef
-            notificationManager: notificationLoader.notificationManagerRef
-            theme: notificationLoader.themeRef
-            icons: notificationLoader.iconsRef
-            settingsManager: notificationLoader.settingsManagerRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            notificationManager: root.notificationManagerRef
+            icons: root.iconsRef
+            settingsManager: root.settingsManagerRef
         }
     }
 
-    Loader {
+    Panel {
         id: wifiLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        active: modeManagerRef.isMode("wifi")
+        mode: "wifi"
         sourceComponent: Content.WiFiContent {
-            anchors.fill: parent
-            visible: wifiLoader.modeManagerRef.isMode("wifi")
-            modeManager: wifiLoader.modeManagerRef
-            wifiManager: Managers.WiFiManager {}
-            theme: wifiLoader.themeRef
-            icons: wifiLoader.iconsRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            icons: root.iconsRef
         }
     }
 
-    Loader {
-        id: bluetoothLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        active: modeManagerRef.isMode("bluetooth")
+    Panel {
+        mode: "bluetooth"
         sourceComponent: Content.BluetoothContent {
-            anchors.fill: parent
-            visible: bluetoothLoader.modeManagerRef.isMode("bluetooth")
-            modeManager: bluetoothLoader.modeManagerRef
-            bluetoothManager: Managers.BluetoothManager {}
-            theme: bluetoothLoader.themeRef
-            icons: bluetoothLoader.iconsRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            icons: root.iconsRef
         }
     }
 
-    Loader {
-        id: wallpaperLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var wallpaperManagerRef: root.wallpaperManagerRef
-        active: modeManagerRef.isMode("wallpaper")
+    Panel {
+        mode: "wallpaper"
         sourceComponent: Content.WallpaperContent {
-            anchors.fill: parent
-            visible: wallpaperLoader.modeManagerRef.isMode("wallpaper")
-            modeManager: wallpaperLoader.modeManagerRef
-            wallpaperManager: wallpaperLoader.wallpaperManagerRef
-            theme: wallpaperLoader.themeRef
-            icons: wallpaperLoader.iconsRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            wallpaperManager: root.wallpaperManagerRef
+            icons: root.iconsRef
         }
     }
 
-    Loader {
-        id: screenshotGalleryLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var screenshotManagerRef: root.screenshotManagerRef
-        active: modeManagerRef.isMode("screenshot-gallery")
+    Panel {
+        mode: "screenshot-gallery"
         sourceComponent: Content.ScreenshotGalleryContent {
-            anchors.fill: parent
-            visible: screenshotGalleryLoader.modeManagerRef.isMode("screenshot-gallery")
-            modeManager: screenshotGalleryLoader.modeManagerRef
-            screenshotManager: screenshotGalleryLoader.screenshotManagerRef
-            theme: screenshotGalleryLoader.themeRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            screenshotManager: root.screenshotManagerRef
         }
     }
 
-    Loader {
-        id: screenshotMenuLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var screenshotManagerRef: root.screenshotManagerRef
-        property var iconsRef: root.iconsRef
-        active: modeManagerRef.isMode("screenshot-menu")
+    Panel {
+        mode: "screenshot-menu"
         sourceComponent: Content.ScreenshotMenuContent {
-            anchors.fill: parent
-            visible: screenshotMenuLoader.modeManagerRef.isMode("screenshot-menu")
-            modeManager: screenshotMenuLoader.modeManagerRef
-            screenshotManager: screenshotMenuLoader.screenshotManagerRef
-            icons: screenshotMenuLoader.iconsRef
-            theme: screenshotMenuLoader.themeRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            screenshotManager: root.screenshotManagerRef
+            icons: root.iconsRef
         }
     }
 
-    Loader {
-        id: screenRecorderLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var recorderRef: root.screenRecorderManagerRef
-        active: modeManagerRef.isMode("screen-recorder")
+    Panel {
+        mode: "screen-recorder"
         sourceComponent: Content.ScreenRecorderContent {
-            anchors.fill: parent
-            visible: screenRecorderLoader.modeManagerRef.isMode("screen-recorder")
-            modeManager: screenRecorderLoader.modeManagerRef
-            recorder: screenRecorderLoader.recorderRef
-            theme: screenRecorderLoader.themeRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            recorder: root.screenRecorderManagerRef
         }
     }
 
-    Loader {
-        id: recordingGalleryLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var recorderRef: root.screenRecorderManagerRef
-        active: modeManagerRef.isMode("recordings")
+    Panel {
+        mode: "recordings"
         sourceComponent: Content.RecordingGalleryContent {
-            anchors.fill: parent
-            visible: recordingGalleryLoader.modeManagerRef.isMode("recordings")
-            modeManager: recordingGalleryLoader.modeManagerRef
-            recorder: recordingGalleryLoader.recorderRef
-            theme: recordingGalleryLoader.themeRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            recorder: root.screenRecorderManagerRef
         }
     }
 
-    Loader {
-        id: clipboardLoader
-        anchors.fill: parent
-        z: 2
-        property var modeManagerRef: root.modeManagerRef
-        property var themeRef: root.themeRef
-        property var iconsRef: root.iconsRef
-        property var clipboardManagerRef: root.clipboardManagerRef
-        active: modeManagerRef.isMode("clipboard")
+    Panel {
+        mode: "clipboard"
         sourceComponent: Content.ClipboardContent {
-            anchors.fill: parent
-            visible: clipboardLoader.modeManagerRef.isMode("clipboard")
-            modeManager: clipboardLoader.modeManagerRef
-            clipboardManager: clipboardLoader.clipboardManagerRef
-            theme: clipboardLoader.themeRef
-            icons: clipboardLoader.iconsRef
+            modeManager: root.modeManagerRef
+            theme: root.themeRef
+            clipboardManager: root.clipboardManagerRef
+            icons: root.iconsRef
         }
     }
 }

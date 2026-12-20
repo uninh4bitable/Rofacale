@@ -193,6 +193,7 @@ Rectangle {
                     smooth: true
                     asynchronous: true
                     cache: false
+                    sourceSize: Qt.size(56, 56)
                     visible: status === Image.Ready
                     // Raster style: app icons are ink of the palette's hue (components/common/RasterTint.qml).
                     layer.enabled: Theme.Style.raster && !!notificationItem.theme
