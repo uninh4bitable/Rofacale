@@ -25,7 +25,7 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 deployed 2026-12-20; migration/lilith)
+### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 deployed and closed 2026-12-20; migration/lilith)
 
 Stage 02 (D38–D40, [delivery](docs/PULSE.md)) is deployed and has a clean reference
 (2026-12-20, ignored host index `local/sentinel/STAGE02.md`). Stage 03 (D41) changes
@@ -56,9 +56,14 @@ errors. The engine now handles a shell without reload control as follows:
 - it reports a failed upgrade load, instead of "no shell";
 - it keeps Caffeine on, whether the upgrade succeeds or fails.
 
-See [DEPLOYMENT.md](docs/DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set). The live
-shell runs this commit's QML except the Caffeine fallback in `IdleInhibitorManager.qml`. The
-next deploy is held and reloads once. Stage 04 (Cortex) has not
+See [DEPLOYMENT.md](docs/DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set). That last
+change was deployed the same day (backup `20261220T125350-2763880-deploy`):
+- one confirmed reload, generation 2 → 3, with Caffeine kept;
+- IPC, the runtime file and Sentinel all read "on";
+- no QML errors;
+- installation and repository fully in sync.
+
+Stage 03.5 is closed. Stage 04 (Cortex) has not
 started; its inputs are in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
