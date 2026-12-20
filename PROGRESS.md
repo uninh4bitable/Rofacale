@@ -25,7 +25,7 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 committed, not deployed; migration/lilith)
+### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 deployed 2026-12-20; migration/lilith)
 
 Stage 02 (D38–D40, [delivery](docs/PULSE.md)) is deployed and has a clean reference
 (2026-12-20, ignored host index `local/sentinel/STAGE02.md`). Stage 03 (D41) changes
@@ -36,16 +36,29 @@ day ([result](docs/CORTEX.md#result-2026-12-20-accepted); host index `local/sent
 Still open: physical checks with a headset or Bluetooth, real MPRIS players and a
 recording.
 
-Stage 03.5 (Deployment Hardening, D42) is committed and has not been deployed to the live
-session. It fixes four Stage 03 findings:
+Stage 03.5 (Deployment Hardening, D42) was deployed to the live session on 2026-12-20 (backup
+`20261220T113620-1424790-deploy`). It fixes four Stage 03 findings:
 - deploys and rollbacks now end with one explicit reload of the whole set;
 - Caffeine survives hot reloads;
 - Sentinel records Caffeine per sample;
 - the Motion warnings on reload are gone.
 
 It also adds cold and warm GPU-memory protocols. The sandbox tests `test-deploy-reload.sh`,
-`test-caffeine.sh` and `test-drm-warmup.sh` pass. The first live deploy goes from the Stage 03
-shell: it takes the upgrade path, which the `--from` test covers. Stage 04 (Cortex) has not
+`test-caffeine.sh` and `test-drm-warmup.sh` pass.
+
+The upgrade from the Stage 03 shell failed live. That shell cannot be held, and it loaded the new
+`shell.qml` before the new `Bar.qml` existed. It was recovered by hand: one forced load of the
+complete set, Caffeine back on, then `shell hold` / `shell reload` to generation 2, with no
+errors. The engine now handles a shell without reload control as follows:
+- it writes the root `shell.qml` last, after the old shell has finished loading the rest;
+- it makes the old shell notice that final replace with a directory event (Quickshell can miss
+  the last file replaced by rename);
+- it reports a failed upgrade load, instead of "no shell";
+- it keeps Caffeine on, whether the upgrade succeeds or fails.
+
+See [DEPLOYMENT.md](docs/DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set). The live
+shell runs this commit's QML except the Caffeine fallback in `IdleInhibitorManager.qml`. The
+next deploy is held and reloads once. Stage 04 (Cortex) has not
 started; its inputs are in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
