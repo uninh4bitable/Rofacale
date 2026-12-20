@@ -90,6 +90,8 @@ TestCase {
 
     function make(users, extra) {
         proxy.calls = []
+        proxy.canSuspend = true
+        proxy.canReboot = true
         proxy.canPowerOff = true
         keys.capsLock = false
         keys.currentLayout = 0
@@ -231,6 +233,20 @@ TestCase {
         g = make(twoUsers, {})
         proxy.canPowerOff = false
         verify(!findChild(g, "power-off").visible)
+    }
+
+    // SDDM allows no power action (a policy, or --test-mode): no empty column is drawn.
+    function test_power_column_hidden_without_actions() {
+        const g = make()
+        const column = findChild(g, "power")
+        verify(column && column.visible)
+        proxy.canSuspend = false
+        proxy.canReboot = false
+        verify(column.visible, "one action left")
+        proxy.canPowerOff = false
+        verify(!column.visible)
+        proxy.canReboot = true
+        verify(column.visible)
     }
 
     function test_function_keys() {

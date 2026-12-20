@@ -348,6 +348,7 @@ FocusScope {
         PowerColumn {
             id: power
 
+            objectName: "power"
             theme: root.theme
             motion: root.motion
             fontFamily: root.fontFamily

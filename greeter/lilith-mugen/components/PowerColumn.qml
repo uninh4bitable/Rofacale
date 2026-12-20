@@ -45,6 +45,9 @@ RasterBox {
             t.endHold()
     }
 
+    // With no action allowed (a policy, or SDDM's --test-mode) the column would be an empty block.
+    visible: shownCount > 0
+
     component PowerTile: Item {
         id: tile
 
