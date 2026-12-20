@@ -88,6 +88,25 @@ TestCase {
         compare(t.blinking, false)
     }
 
+    // A centred line must not jump when its text changes: the old text keeps its width while it
+    // erases, and the width moves to the new text only once nothing is shown.
+    function test_typed_text_keeps_its_width_while_erasing() {
+        const t = createTemporaryObject(typedComponent, test)
+        t.text = "PASSWORD  [ENTER]"
+        tryCompare(t, "shown", 17)
+        const wide = t.implicitWidth
+        t.text = "VERIFYING"
+        compare(t.visibleText, "PASSWORD  [ENTER]")
+        compare(t.implicitWidth, wide)
+        tryCompare(t, "visibleText", "VERIFYING")
+        verify(t.implicitWidth < wide)
+        const narrow = t.implicitWidth
+        t.text = "ACCESS GRANTED"
+        compare(t.implicitWidth, narrow)
+        tryCompare(t, "visibleText", "ACCESS GRANTED")
+        verify(t.implicitWidth > narrow)
+    }
+
     function test_cursor_blinks_only_at_rest() {
         const t = createTemporaryObject(typedComponent, test, { cursor: true })
         t.text = "PASSWORD"

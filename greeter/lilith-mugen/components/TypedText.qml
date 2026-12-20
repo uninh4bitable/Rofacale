@@ -20,7 +20,8 @@ Item {
     readonly property string visibleText: typing.current.slice(0, shown)
     readonly property bool blinking: blink.running
 
-    // Sized for the whole text, so a layout never shifts while it types.
+    // Sized for the whole text on screen (the old one while it erases), so a layout never shifts
+    // while it types or erases: the width moves to the new text only when nothing is shown.
     implicitWidth: metrics.advanceWidth + (cursor ? cursorBlock.width + 2 : 0)
     implicitHeight: label.implicitHeight
 
@@ -47,7 +48,7 @@ Item {
         id: metrics
 
         font: label.font
-        text: root.text
+        text: typing.current
     }
 
     Text {
