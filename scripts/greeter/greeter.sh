@@ -190,6 +190,7 @@ status() {
   if [[ -f "$THEME_DIR/Main.qml" ]]; then say "theme:      $THEME_DIR"; else say "theme:      not installed"; fi
   if [[ -f "$THEME_DIR/fonts/GallantRasterTerm.ttf" ]]; then say "font:       Gallant"; else say "font:       system monospace"; fi
   if [[ -f "$CONF" ]]; then say "conf:       $(grep -h -E '^(Current|CursorTheme)=' "$CONF" | paste -sd' ')"; else say "conf:       none"; fi
+  if grep -qx 'DisplayServer=wayland' "$CONF" 2> /dev/null; then say "display:    wayland (weston kiosk)"; else say "display:    x11"; fi
   if [[ -d "$DATA_DIR" ]]; then
     f=$(find "$DATA_DIR" -maxdepth 1 -type f \( -name '*.png' -o -name 'theme.conf.user' \) -printf '%f\n' | sort | paste -sd' ')
     say "data:       ${f:-empty (Crimson Red until the next export)}"
@@ -305,9 +306,18 @@ root_install() {
     cursor=1
   fi
 
-  # 5. The conf.
+  # 5. The conf. The login runs on Wayland under weston's kiosk shell, which SDDM starts with the
+  # greeter and which ends with it, so no display server is left running behind the session (an
+  # X11 greeter leaves its Xorg up). Without weston it stays on X11 rather than a blank screen.
+  # Wayland comes first so the cursor lines still land in [Theme].
+  local wayland=0
+  "$PACMAN" -Qq weston > /dev/null 2>&1 || "$PACMAN" -S --needed --noconfirm weston || true
+  if "$PACMAN" -Qq weston > /dev/null 2>&1; then wayland=1; else warn "weston missing: the login stays on X11"; fi
   install -d -m755 -- "$CONF_DIR"
   {
+    if ((wayland)); then
+      printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=weston --shell=kiosk\n\n'
+    fi
     cat -- "$WORK/sddm.conf"
     if ((cursor)); then printf 'CursorTheme=%s\nCursorSize=24\n' "$CURSOR"; fi
   } > "$CONF.new"

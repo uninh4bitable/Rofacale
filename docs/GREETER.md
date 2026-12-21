@@ -59,7 +59,10 @@ Secondary screens show the field only.
 | Backups | `~/.local/state/dotfiles/greeter-backups/<stamp>-<pid>/` | `install` |
 
 The conf sets `[Theme] Current=lilith-mugen`. When the cursor was copied it also sets
-`CursorTheme` and `CursorSize=24`. A cursor directory that something else put there is left alone,
+`CursorTheme` and `CursorSize=24`. It also runs the login on Wayland (`DisplayServer=wayland`) under weston's kiosk shell,
+which `install` adds when it is missing. SDDM starts weston with the greeter and it ends with it, so
+nothing of the login stays running behind your session (an X11 login leaves its Xorg up). Without
+weston the conf leaves the login on X11. A cursor directory that something else put there is left alone,
 and so are the conf files of other themes. The greeter backups live outside
 `dotfiles/backups/`, so `rollback.sh` and `doctor.sh` never mistake them for deploy backups.
 

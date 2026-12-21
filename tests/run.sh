@@ -380,6 +380,11 @@ EOF
   check "Gallant and its LICENSE in fonts/" test -f "$T/fonts/GallantRasterTerm.ttf" -a -f "$T/fonts/LICENSE"
   check "conf selects the theme" grep -qx 'Current=lilith-mugen' "$C/10-lilith-mugen.conf"
   check "conf names the copied cursor" grep -qx 'CursorTheme=Skyrim-by-ru5tyshark-cursors' "$C/10-lilith-mugen.conf"
+  check "conf runs the login on Wayland" grep -qx 'DisplayServer=wayland' "$C/10-lilith-mugen.conf"
+  check "conf starts weston's kiosk shell" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-lilith-mugen.conf"
+  check "weston installed for the login" grep -qx -- '-S --needed --noconfirm weston' "$BASE/t18/pacman.log"
+  check "cursor lines stay in [Theme]" \
+    test "$(awk '/^\[/{s=$0} /^CursorTheme=/{print s}' "$C/10-lilith-mugen.conf")" == "[Theme]"
   check "theme.conf.user links into the data dir" test "$(readlink "$T/theme.conf.user")" == "$D/theme.conf.user"
   check "data dir is 755" test "$(stat -c %a "$D")" == 755
   check "cursor copied with links resolved, marked" test -f "$K/cursors/left_ptr" -a ! -L "$K/cursors/left_ptr" -a -f "$K/.lilith-mugen-greeter"
@@ -434,6 +439,14 @@ EOF
     > "$BASE/t18/noqsb.log" 2>&1 || rc=$?
   check "install without qsb goes on" test "$rc" -eq 0 -a -f "$T/shaders/ascii.frag.qsb"
   check "install without qsb says the shaders were not checked" grep -q 'shaders not checked' "$BASE/t18/noqsb.log"
+  G uninstall > /dev/null 2>&1 || true
+  # Without weston the login stays on X11 rather than a screen nothing can draw.
+  sed -i '/^weston$/d' "$BASE/t18/pacman.state"
+  touch "$BASE/t18/fail-S"
+  rc=0; G install > "$BASE/t18/noweston.log" 2>&1 || rc=$?
+  check "install without weston keeps the login on X11" \
+    bash -c 'test "$1" -eq 0 -a -f "$2" && ! grep -q DisplayServer "$2"' _ "$rc" "$C/10-lilith-mugen.conf"
+  rm -f "$BASE/t18/fail-S"
   G uninstall > /dev/null 2>&1 || true
   ln -s "$BASE/t18/elsewhere" "$D"
   rc=0; G install > /dev/null 2>&1 || rc=$?
