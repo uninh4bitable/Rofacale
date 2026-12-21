@@ -181,6 +181,10 @@ Item {
 
         anchors.fill: parent
         active: field.gridReady && field.GraphicsInfo.api !== GraphicsInfo.Software
+        // At rest the field is drawn once into a texture: a clock tick or the cursor's blink then
+        // costs a copy of it, not the ASCII shader over the whole screen.
+        layer.enabled: effectLoader.active && !field.busy
+        layer.smooth: false
 
         sourceComponent: ShaderEffect {
             readonly property vector2d viewSize: Qt.vector2d(width, height)

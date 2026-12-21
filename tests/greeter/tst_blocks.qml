@@ -132,6 +132,16 @@ TestCase {
         tryCompare(d, "litCount", d.cells.length, 1000)
     }
 
+    // The clock changes a digit every second: its squares stay, only their light changes.
+    function test_digits_keep_their_squares() {
+        const d = createTemporaryObject(digitsComponent, test, { text: "12:34", animated: false })
+        const squares = findChild(d, "squares")
+        const first = squares.itemAt(0)
+        d.text = "12:35"
+        compare(squares.itemAt(0), first)
+        compare(d.litCount, d.cells.length)
+    }
+
     function test_clock_formats() {
         const c = createTemporaryObject(clockComponent, test)
         compare(c.timeText(new Date(2026, 11, 20, 9, 5, 7)), "09:05")
