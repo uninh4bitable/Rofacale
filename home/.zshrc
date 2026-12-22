@@ -109,10 +109,6 @@ PROMPT='%F{red}%n@%m%f %F{white}%~%f
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-# Random Pokémon on terminal startup
-if command -v pokemon-colorscripts >/dev/null 2>&1; then
-    pokemon-colorscripts -r --no-title
-fi
 source /usr/share/mugen-shell/zsh/mugen-shell.zshrc
 
 # >>> Codex installer >>>

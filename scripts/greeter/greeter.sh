@@ -32,8 +32,10 @@ OLD_CONF=$CONF_DIR/10-material-you.conf
 DATA_DIR=$ROOT/var/lib/lilith-mugen-greeter
 SDDM_CACHE=$ROOT/var/lib/sddm/.cache
 PKG_CACHE=$ROOT/var/cache/pacman/pkg
-CURSOR=Skyrim-by-ru5tyshark-cursors
+CURSOR=Mugen-Parasite
 CURSOR_DIR=$ROOT/usr/share/icons/$CURSOR
+# What programs without XCURSOR_THEME follow, root's included. pacman keeps edits to it.
+CURSOR_DEFAULT=$ROOT/usr/share/icons/default/index.theme
 MARKER=.lilith-mugen-greeter
 QT5=(qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects)
 WORK='' OWNED_DIR='' OWNER=''
@@ -45,6 +47,10 @@ cleanup() {
 trap cleanup EXIT
 
 say() { printf 'greeter: %s\n' "$*"; }
+# Point the system's default cursor from one theme to another, if it names the first.
+default_cursor() {
+  if grep -qx "Inherits=$1" -- "$CURSOR_DEFAULT" 2> /dev/null; then sed -i "s/^Inherits=$1\$/Inherits=$2/" -- "$CURSOR_DEFAULT"; fi
+}
 warn() { printf 'greeter: warning: %s\n' "$*" >&2; }
 die() { printf 'greeter: %s\n' "$*" >&2; exit 1; }
 
@@ -302,6 +308,13 @@ root_install() {
       : > "$CURSOR_DIR.new/$MARKER"
       swap_in "$CURSOR_DIR.new" "$CURSOR_DIR"
       step "installed the $CURSOR cursor"
+      default_cursor Adwaita "$CURSOR"
+      # Themes an earlier version of this script put there.
+      for f in "$ROOT"/usr/share/icons/*/"$MARKER"; do
+        [[ -e "$f" && "${f%/*}" != "$CURSOR_DIR" ]] || continue
+        rm -rf -- "${f%/*}"
+        step "removed ${f%/*}"
+      done
     fi
     cursor=1
   fi
@@ -345,7 +358,10 @@ root_install() {
 
 root_uninstall() {
   rm -rf -- "$THEME_DIR" "$CONF" "$DATA_DIR"
-  if [[ -e "$CURSOR_DIR/$MARKER" ]]; then rm -rf -- "$CURSOR_DIR"; fi
+  if [[ -e "$CURSOR_DIR/$MARKER" ]]; then
+    rm -rf -- "$CURSOR_DIR"
+    default_cursor "$CURSOR" Adwaita
+  fi
   say "removed $THEME_DIR, $CONF and $DATA_DIR"
 }
 

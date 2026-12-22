@@ -57,6 +57,13 @@ fi
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 [[ -x "$prefix/bin/lilith" ]] && ok lilith "compositor installed" || bd lilith "missing compositor (scripts/lilith/build.sh all)"
 [[ -x "$HOME/.local/bin/lilithctl" ]] || bd lilith "missing lilithctl (make native-install APPLY=1)"
+bin_dir=${XDG_BIN_HOME:-$HOME/.local/bin}
+if grep -qs '"mugen-audio"' "$qs/components/managers/AudioManager.qml"; then
+  [[ -x "$bin_dir/mugen-audio" ]] || bd audio "missing mugen-audio (make native-install APPLY=1)"
+fi
+if grep -qs '"mugen-caffeine",' "$qs/components/managers/IdleInhibitorManager.qml"; then
+  [[ -x "$bin_dir/mugen-caffeine" ]] || wn caffeine "missing mugen-caffeine, using Qt fallback"
+fi
 [[ -x "$HOME/.local/bin/mugen-idle" ]] || bd idle "mugen-idle missing, check lock and suspend before use"
 if command -v quickshell > /dev/null; then
   qv=$(quickshell --version 2> /dev/null | awk '{print $2; exit}')

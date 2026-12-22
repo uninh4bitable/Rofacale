@@ -33,6 +33,7 @@ test: ## deploy/sync/rollback/installer tests in a throw-away HOME
 	@tests/run.sh
 	@tests/lilith-activation.sh
 	@QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/lock
+	@QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/bar
 
 diff: ## unified diff of pending deploy changes (read-only)
 	@./deploy.sh --dry-run --diff $(COMP)
@@ -123,11 +124,16 @@ ai-skills-remove: ## agents: remove those skill links
 ai-observe: ## agents: start a Claude session with the opt-in task-observer skill
 	@scripts/ai/ai.sh observe
 
-.PHONY: sentinel-baseline sentinel-metabolism sentinel-pulse
+.PHONY: sentinel-night
+sentinel-night: ## inspect, replay or report private night variants (ACTION=status|replay|report)
+	@cargo run --offline --locked --quiet --manifest-path native/Cargo.toml -p sentinel-night -- "$${ACTION:-status}" $(if $(filter 1,$(JSON)),--json)
+
+.PHONY: sentinel-baseline sentinel-metabolism sentinel-pulse sentinel-cortex
 sentinel-baseline: ## detach a Stage 01 reference (60 s clean, 3 x 60 s, 20 min soak)
 sentinel-metabolism: ## repeat the clean reference after deploying Stage 02
+sentinel-cortex: ## Stage 04 reference including pulse, requires HISTORY=cold|warm
 sentinel-pulse: ## repeat it after deploying Stage 03, plus 5 min of shell activity (pulse); HISTORY=cold|warm
-sentinel-baseline sentinel-metabolism sentinel-pulse:
+sentinel-baseline sentinel-metabolism sentinel-pulse sentinel-cortex:
 	@set -euo pipefail; umask 077; \
 	if pgrep -x codex >&2; then \
 	  echo "Codex still running (PIDs above). Capture NOT started. Inspect with ps -C codex -o pid,ppid,etime,comm." >&2; exit 1; \
@@ -137,7 +143,8 @@ sentinel-baseline sentinel-metabolism sentinel-pulse:
 	s="$$PWD/native/target/release/mugen-sentinel"; \
 	"$$s" --help >/dev/null; \
 	mkdir -p local/sentinel; \
-	stage=$(if $(filter sentinel-metabolism,$@),stage02,$(if $(filter sentinel-pulse,$@),stage03,stage01)); \
+	case "$@" in sentinel-cortex) stage=stage04 ;; sentinel-pulse) stage=stage03 ;; sentinel-metabolism) stage=stage02 ;; *) stage=stage01 ;; esac; \
+	if [[ $$stage == stage04 && $$history == unrecorded ]]; then echo "Specify HISTORY=cold or HISTORY=warm" >&2; exit 2; fi; \
 	d=$$(mktemp -d "$$PWD/local/sentinel/$$stage-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
 	echo "Results: $$d"; \
 	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/quickshell/mugen-shell"; \
@@ -153,11 +160,21 @@ sentinel-baseline sentinel-metabolism sentinel-pulse:
 	    [[ $$idle =~ ^[1-9][0-9]*$$ ]] || exit 1; \
 	    readlink "/proc/$$idle/exe"; sha256sum "/proc/$$idle/exe"; \
 	  fi; \
-	  if [[ $$stage == stage03 ]]; then \
+	  if [[ $$stage == stage03 || $$stage == stage04 ]]; then \
 	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{components/managers/{AudioManager,MusicPlayerManager,WallpaperManager}.qml,lib/TimerManager.qml}; \
 	    c=$$(timeout 5 "$$HOME/.config/quickshell/mugen-shell/scripts/qs-ipc.sh" caffeine active 2>/dev/null | tail -n1 || true); \
 	    case $$c in true) c=on ;; false) c=off ;; *) c=unknown ;; esac; \
 	    printf 'caffeine %s (ipc at launch; per sample in the JSON)\n' "$$c"; \
+	    if [[ $$stage == stage04 ]]; then \
+	      sha256sum "$$HOME/.config/quickshell/mugen-shell/components/managers/IdleInhibitorManager.qml"; \
+	      [[ $$c == on || $$c == off ]] || { echo "Unknown Caffeine state" >&2; exit 1; }; \
+	      for helper in mugen-audio mugen-caffeine; do \
+	        if [[ $$helper == mugen-caffeine && $$c == off ]]; then continue; fi; \
+	        child=$$(pgrep -P "$$pid" -x "$$helper") || { echo "Missing $$helper" >&2; exit 1; }; \
+	        [[ $$child =~ ^[1-9][0-9]*$$ ]] || exit 1; \
+	        readlink "/proc/$$child/exe"; sha256sum "/proc/$$child/exe"; \
+	      done; \
+	    fi; \
 	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/mugen-shell/settings.json")"; \
 	  fi; \
 	  pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
@@ -165,4 +182,5 @@ sentinel-baseline sentinel-metabolism sentinel-pulse:
 	  printf 'panel history %s\n' "$$history"; \
 	} > "$$d/install.txt"; \
 	nohup setsid -f "$$s" "$$stage" "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \
-	echo "Close external apps. Allow 25 minutes after closing the last one. See sentinel.log for status."
+	minutes=25; if [[ $$stage == stage03 || $$stage == stage04 ]]; then minutes=30; fi; \
+	echo "Close external apps. Allow $$minutes minutes after closing the last one. See sentinel.log for status."

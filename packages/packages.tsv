@@ -18,7 +18,7 @@ qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
 qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
 qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
 rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display and mugen-idle)
-dbus	repo	required	mugen-idle	libdbus for logind and ScreenSaver inhibitors
+dbus	repo	required	mugen-idle	libdbus for logind and ScreenSaver inhibitors, dbus-send for visible MPRIS position correction
 hyprpolkitagent	repo	required	lilith	polkit agent (Qt; compositor-agnostic, not Hyprland)
 xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
 mpvpaper	aur	required	mugen-shell	video wallpapers
@@ -35,7 +35,7 @@ ffmpeg	repo	required	mugen-shell	thumbnails, recording trims
 gpu-screen-recorder	repo	required	mugen-shell	hardware-accelerated screen recorder (scripts/screen-recorder.py)
 imv	repo	required	mugen-shell	image viewer
 pavucontrol	repo	required	mugen-shell	audio mixer
-libpulse	repo	required	mugen-shell	pactl
+libpulse	repo	required	mugen-shell	mugen-audio client library and pactl
 pipewire	repo	required	mugen-shell	audio server
 pipewire-pulse	repo	required	mugen-shell	pulse compatibility
 wireplumber	repo	required	mugen-shell	session manager
@@ -67,7 +67,6 @@ zsh	repo	required	zsh	login shell
 oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
 starship	repo	optional:shell-extras	zsh	prompt of the upstream zshrc snippet
 fastfetch	repo	optional:shell-extras	fastfetch	system info
-pokemon-colorscripts-git	aur	optional:shell-extras	zsh	greeting in .zshrc (skipped when absent)
 # --- File manager and Qt/GTK tooling
 thunar	repo	required	mugen-shell	default file manager (themed by apply-app-theme.py)
 tumbler	repo	optional:files	mugen-shell	Thunar thumbnails
@@ -90,6 +89,7 @@ xcb-util-errors	repo	required	lilith	wlroots Xwayland support
 glslang	repo	required	lilith	wlroots Vulkan renderer shaders
 hwdata	repo	required	lilith	wlroots output names
 lcms2	repo	required	lilith	wlroots colour management
+libglvnd	repo	required	lilith	GLESv2 for wlroots' renderer and Real Wall
 pixman	repo	required	lilith	Lilith bar, fcft, foot
 freetype2	repo	required	lilith	fcft (Lilith bar, foot)
 fontconfig	repo	required	lilith	fcft font lookup
@@ -113,3 +113,5 @@ cmake	repo	required	build	builds mugen-audio
 ninja	repo	required	build	builds mugen-audio
 pkgconf	repo	required	build	builds mugen-audio
 qt6-base	repo	required	build	builds mugen-audio
+sddm	repo	required	greeter	display manager and its Qt 6 greeter (docs/GREETER.md)
+weston	repo	required	greeter	Wayland compositor the login runs under (docs/GREETER.md)

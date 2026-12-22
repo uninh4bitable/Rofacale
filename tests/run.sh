@@ -273,7 +273,6 @@ if test_case "14 missing optional tools"; then
   out=$(sb "$R/install.sh" --dry-run --dotfiles-only --with apps,gaming < /dev/null 2>&1)
   check "installer dry-run with optional groups succeeds" grep -q summary <<< "$out"
   check "dry-run wrote no state" test ! -e "$H/.local/state/dotfiles/install.log"
-  check ".zshrc tolerates missing pokemon-colorscripts" grep -q 'command -v pokemon-colorscripts' "$R/home/.zshrc"
 fi
 
 # 15 -------------------------------------------------------------------------
@@ -345,18 +344,21 @@ if test_case "18 greeter install/uninstall/rollback in a fake root"; then
   fresh t18
   F="$BASE/t18/root" P="$BASE/t18/pacman"
   T="$F/usr/share/sddm/themes/lilith-mugen" C="$F/etc/sddm.conf.d" D="$F/var/lib/lilith-mugen-greeter"
-  K="$F/usr/share/icons/Skyrim-by-ru5tyshark-cursors" B="$H/.local/state/dotfiles/greeter-backups"
+  K="$F/usr/share/icons/Mugen-Parasite" B="$H/.local/state/dotfiles/greeter-backups"
   mkdir -p "$F/usr/share/sddm/themes/material-you" "$C" "$F/var/lib/sddm/.cache/qml" "$F/var/cache/pacman/pkg"
   echo 'Item {}' > "$F/usr/share/sddm/themes/material-you/Main.qml"
   printf '[Theme]\nCurrent=material-you\n' > "$C/10-material-you.conf"
   touch "$F/var/lib/sddm/.cache/qml/x"
-  mkdir -p "$H/.local/share/fonts/gallant" "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors"
+  mkdir -p "$F/usr/share/icons"/{default,old-cursor,foreign}
+  touch "$F/usr/share/icons/old-cursor/.lilith-mugen-greeter"
+  printf '[Icon Theme]\nInherits=Adwaita\n' > "$F/usr/share/icons/default/index.theme"
+  mkdir -p "$H/.local/share/fonts/gallant" "$H/.local/share/icons/Mugen-Parasite/cursors"
   echo ttf > "$H/.local/share/fonts/gallant/GallantRasterTerm.ttf"
   echo bsd > "$H/.local/share/fonts/gallant/LICENSE"
-  echo cursor > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors/default"
-  ln -s default "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/cursors/left_ptr"
-  printf '[Icon Theme]\nName=Skyrim\n' > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/index.theme"
-  echo 'rm -rf /' > "$H/.local/share/icons/Skyrim-by-ru5tyshark-cursors/install"
+  echo cursor > "$H/.local/share/icons/Mugen-Parasite/cursors/default"
+  ln -s default "$H/.local/share/icons/Mugen-Parasite/cursors/left_ptr"
+  printf '[Icon Theme]\nName=Mugen Parasite\n' > "$H/.local/share/icons/Mugen-Parasite/index.theme"
+  echo 'rm -rf /' > "$H/.local/share/icons/Mugen-Parasite/install"
   printf '%s\n' qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects > "$BASE/t18/pacman.state"
   cat > "$P" <<'EOF'
 #!/usr/bin/env bash
@@ -379,7 +381,7 @@ EOF
   check "theme installed with its shaders" test -f "$T/Main.qml" -a -f "$T/metadata.desktop" -a -f "$T/shaders/ascii.frag.qsb"
   check "Gallant and its LICENSE in fonts/" test -f "$T/fonts/GallantRasterTerm.ttf" -a -f "$T/fonts/LICENSE"
   check "conf selects the theme" grep -qx 'Current=lilith-mugen' "$C/10-lilith-mugen.conf"
-  check "conf names the copied cursor" grep -qx 'CursorTheme=Skyrim-by-ru5tyshark-cursors' "$C/10-lilith-mugen.conf"
+  check "conf names the copied cursor" grep -qx 'CursorTheme=Mugen-Parasite' "$C/10-lilith-mugen.conf"
   check "conf runs the login on Wayland" grep -qx 'DisplayServer=wayland' "$C/10-lilith-mugen.conf"
   check "conf starts weston's kiosk shell" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-lilith-mugen.conf"
   check "weston installed for the login" grep -qx -- '-S --needed --noconfirm weston' "$BASE/t18/pacman.log"
@@ -388,6 +390,8 @@ EOF
   check "theme.conf.user links into the data dir" test "$(readlink "$T/theme.conf.user")" == "$D/theme.conf.user"
   check "data dir is 755" test "$(stat -c %a "$D")" == 755
   check "cursor copied with links resolved, marked" test -f "$K/cursors/left_ptr" -a ! -L "$K/cursors/left_ptr" -a -f "$K/.lilith-mugen-greeter"
+  check "the earlier cursor goes, foreign ones stay" test ! -e "$F/usr/share/icons/old-cursor" -a -d "$F/usr/share/icons/foreign"
+  check "the system default follows the cursor" grep -qx 'Inherits=Mugen-Parasite' "$F/usr/share/icons/default/index.theme"
   check "only the cursor theme's own files are copied" test -f "$K/index.theme" -a ! -e "$K/install"
   check "material-you and its conf removed" test ! -e "$F/usr/share/sddm/themes/material-you" -a ! -e "$C/10-material-you.conf"
   check "SDDM's QML cache removed" test ! -e "$F/var/lib/sddm/.cache"
@@ -401,6 +405,7 @@ EOF
   rc=0; G uninstall > /dev/null 2>&1 || rc=$?
   check "uninstall exits 0" test "$rc" -eq 0
   check "uninstall removes theme, conf, data dir and its cursor" test ! -e "$T" -a ! -e "$C/10-lilith-mugen.conf" -a ! -e "$D" -a ! -e "$K"
+  check "uninstall gives the system default back" grep -qx 'Inherits=Adwaita' "$F/usr/share/icons/default/index.theme"
   check "material-you stays absent" test ! -e "$F/usr/share/sddm/themes/material-you"
   rc=0; G rollback last > "$BASE/t18/rollback.log" 2>&1 || rc=$?
   check "rollback exits 0" test "$rc" -eq 0

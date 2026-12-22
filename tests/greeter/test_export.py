@@ -156,6 +156,35 @@ class GreeterExport(unittest.TestCase):
         r["wallpaper"] = str(wallpaper or still())
         return r
 
+    def test_wallpaper_looks(self):
+        r = self.raster("crimson")
+        self.assertEqual(m.wallpaper_look(r), "ascii")
+        self.assertTrue(m.video_shaders(r)[0][0].endswith("raster-wallpaper.glsl"))
+        self.assertEqual(m.video_shaders({**r, "look": "original"}), ([], ""))
+        out = m.still_wallpaper(r["wallpaper"], {**r, "look": "original"}, (1280, 720))
+        self.assertEqual(dims(out), (1280, 720))
+        tint = {**r, "look": "tint"}
+        self.assertTrue(os.path.exists(m.video_shaders(tint)[0][0]))
+        self.assertTrue(m.still_wallpaper(r["wallpaper"], tint, (1280, 720)))
+
+    def test_tint_ramp_runs_from_the_ground_up(self):
+        for theme in ("crimson", "rofacale", "teal", "yellow", "purple", "white", "paper-coffee", "paper-soft-earth",
+                      "paper-dark-royalty"):
+            r = self.raster(theme)
+            stops = m.tint_stops(r)
+            for v, w in zip(stops[0], m.rgba(r["background"])):
+                self.assertAlmostEqual(v, w, delta=0.01, msg=theme)
+            if r.get("ink"):
+                for v, w in zip(stops[-1], m.rgba(r["ink"])):
+                    self.assertAlmostEqual(v, w, delta=0.01, msg=theme)
+            else:
+                # The theme's brightest tone, and nothing paler.
+                top = max((m.rgba(r[k])[:3] for k in ("accent", "foreground")), key=m.to_oklab)
+                for v, w in zip(stops[-1], top):
+                    self.assertAlmostEqual(v, w, delta=0.01, msg=theme)
+            light = [m.to_oklab(c)[0] for c in stops]
+            self.assertEqual(light, sorted(light, reverse=light[0] > light[-1]), theme)
+
     def test_geometry_1080p(self):
         self.assertEqual(m.ascii_geometry((1920, 1080)), (5, 10, 384, 108))
 
