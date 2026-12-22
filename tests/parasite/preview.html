@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mugen Parasite · 24 px</title>
+<style>
+:root { --skin: #080c0b; --root: #1b2b25; --lit: #b0a8d2; --bone: #fdf4f3; --gap: 24px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--skin); color: var(--bone); font: 13px/1.5 "Gallant Raster Term", "JetBrains Mono", monospace; }
+main { width: min(1240px, 100% - 48px); margin: 40px auto 80px; }
+header { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--root); }
+h1 { font-size: 26px; font-weight: 400; margin: 0; }
+h2 { font-size: 13px; font-weight: 400; margin: 0 0 12px; color: var(--lit); }
+section { padding: var(--gap) 0; border-bottom: 1px solid var(--root); }
+p { margin: 10px 0 0; max-width: 68ch; opacity: .8; }
+canvas { display: block; image-rendering: pixelated; }
+.row { display: flex; gap: var(--gap); flex-wrap: wrap; align-items: start; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+.wide { grid-template-columns: 324px 1fr; }
+#versus > div { width: min-content; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 12px 8px; }
+.grid button { all: unset; cursor: pointer; font-size: 10px; text-align: center; }
+.grid button:focus-visible, .go:focus-visible { outline: 2px solid var(--lit); }
+.grid button.on canvas { outline: 1px solid var(--bone); }
+.grid canvas { margin: 0 auto 4px; }
+.go { font: inherit; color: var(--bone); background: var(--root); border: 1px solid var(--lit); padding: 6px 14px; cursor: pointer; }
+.inks { display: flex; margin-top: 12px; }
+.inks span { width: 70px; padding: 34px 0 0 6px; font-size: 10px; border: 1px solid var(--root); }
+.inks b { font-weight: 400; background: #000; color: #fff; padding: 0 2px; }
+small { display: block; margin-top: 6px; opacity: .75; font-size: 11px; }
+</style>
+<main>
+<header><h1>Mugen Parasite</h1><button class="go" id="step">Pausa</button></header>
+<section><h2>1 · Antes y ahora, a la misma escala (8×)</h2><div class="row" id="versus"></div></section>
+<section><h2>2 · Tamaño real: 24×24 a 1×</h2><canvas id="real"></canvas></section>
+<div class="cols wide">
+<section><h2>3 · Vecino más próximo, 12×: <span id="name">default</span></h2><canvas id="zoom"></canvas><small>Elige otra forma a la derecha.</small></section>
+<section><h2>4 · Las 39 formas</h2><div class="grid" id="all"></div></section>
+</div>
+<div class="cols">
+<section><h2>5 · Metamorfosis consecutivas: <span id="walkname"></span></h2><canvas id="walk"></canvas><small>El cuadro marca el píxel que hace clic. No se mueve.</small></section>
+<section><h2>6 · Arrastrar y soltar una ventana</h2><canvas id="drag"></canvas></section>
+</div>
+<div class="cols">
+<section><h2>7 · Fondos claros, oscuros y ruidosos</h2><canvas id="split"></canvas></section>
+<section><h2>8 · Paleta actual y otras del shell</h2><div class="row" id="palettes"></div><div class="inks" id="inks"></div></section>
+</div>
+<section><h2>9 · Game Mode: <span id="gmstate"></span></h2><div class="row"><canvas id="game"></canvas><div><button class="go" id="gm">Alternar Game Mode</button><small id="gmcount"></small></div></div></section>
+</main>
+<script>
+const D = /*DATA*/null;
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const N = 24, $ = id => document.getElementById(id);
+function open(data) {
+  const raw = bytes(data), dv = new DataView(raw.buffer), shapes = {};
+  const count = dv.getUint32(4, true), order = 16 + 40 * count, base = order + 2 * dv.getUint32(8, true);
+  for (let i = 0; i < count; i++) {
+    const o = 16 + 40 * i, name = new TextDecoder().decode(raw.slice(o, o + 28)).replace(/\0+$/, "");
+    shapes[name] = { hx: raw[o + 28], hy: raw[o + 29], frames: dv.getUint16(o + 30, true), first: dv.getUint32(o + 32, true) };
+  }
+  return { raw, dv, shapes, order, base };
+}
+const pack = open(D.pack), shapes = pack.shapes;
+const nib = (a, o, i) => a[o + (i >> 1)] >> (i & 1) * 4 & 15;
+const still = () => paused;
+let paused = false, tick = 0, game = false, frozen = 0, drawnGame = 0;
+function cells(g, n, at, inks, x, y, z) {
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const v = at(j * n + i);
+    if (v) { g.fillStyle = inks[v]; g.fillRect(x + i * z, y + j * z, z, z); }
+  }
+}
+function sprite(g, name, frame, x, y, z, inks = D.inks, p = pack) {
+  const s = p.shapes[name], k = p.dv.getUint16(p.order + 2 * (s.first + frame % s.frames), true);
+  cells(g, N, i => nib(p.raw, p.base + 288 * k, i), inks, x, y, z);
+}
+function canvas(el, w, h) {
+  const c = typeof el === "string" ? $(el) : el;
+  c.width = w; c.height = h; c.style.width = w + "px"; c.style.height = h + "px";
+  return c.getContext("2d");
+}
+const paint = [];
+const fill = (g, c, x = 0, y = 0, w = g.canvas.width, h = g.canvas.height) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const DARK = "#101413", LIGHT = "#f2efea";
+
+// 1
+const pair = (label, w, draw) => {
+  const f = document.createElement("div"), c = document.createElement("canvas"), t = document.createElement("small");
+  f.append(c, t); t.textContent = label; $("versus").append(f);
+  const g = canvas(c, w, 336); paint.push(() => draw(g));
+};
+if (D.old) {
+  const o = open(D.old.pack);
+  for (const bg of [DARK, LIGHT]) pair("Versión anterior", 216, g => { fill(g, bg); sprite(g, "default", tick, 12, 60, 8, D.old.inks, o); });
+}
+for (const bg of [DARK, LIGHT]) pair("Nueva · 24 px, 120 fotogramas a 24 fps", 216, g => { fill(g, bg); sprite(g, "default", tick, 12, 60, 8); });
+
+// 2
+const names = Object.keys(shapes), gr = canvas("real", 1240, 120);
+paint.push(() => { [DARK, LIGHT, "#6d7370"].forEach((bg, r) => { fill(gr, bg, 0, r * 40, 1240, 40);
+  names.forEach((n, i) => sprite(gr, n, tick, 6 + i * 31, r * 40 + 8, 1)); }); });
+
+// 3 and 4
+let chosen = "default"; const gz = canvas("zoom", 324, 324);
+paint.push(() => { fill(gz, DARK); sprite(gz, chosen, tick, 18, 18, 12); });
+for (const n of names) {
+  const b = document.createElement("button"), c = document.createElement("canvas"); b.append(c, n); $("all").append(b);
+  const g = canvas(c, 84, 84); paint.push(() => { fill(g, DARK); sprite(g, n, tick, 6, 6, 3); });
+  b.onclick = () => { chosen = n; $("name").textContent = n; document.querySelectorAll(".grid .on").forEach(e => e.classList.remove("on")); b.classList.add("on"); };
+}
+
+// 5
+const film = f => ({ raw: bytes(f.raw), hold: f.hold, names: f.names, length: bytes(f.raw).length / 1152 });
+const room = (g, f, k, x, y, z, inks) => cells(g, 48, i => nib(f.raw, k * 1152, i), inks || D.inks, x, y, z);
+const label = (f, k) => { const leg = f.hold + D.steps; if (k < f.hold) return f.names[0]; const i = Math.floor((k - f.hold) / leg), m = (k - f.hold) % leg < D.steps; return (m ? f.names[i] + " → " : "") + f.names[i + 1]; };
+const walk = film(D.walk), gw = canvas("walk", 560, 324);
+paint.push(() => { const k = tick % walk.length; fill(gw, DARK); room(gw, walk, k, 40, -78, 10);
+  gw.strokeStyle = "#fff"; gw.lineWidth = 1; gw.strokeRect(278.5, 160.5, 13, 13); $("walkname").textContent = label(walk, k); });
+
+// 6
+const drag = film(D.drag), gd = canvas("drag", 560, 324);
+paint.push(() => { const k = tick % drag.length, z = 3; fill(gd, "#232927");
+  const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const reach = ease((k - 4) / 26), pull = ease((k - 72) / 24), leave = ease((k - 112) / 18);
+  const wx = 70 + 210 * pull, wy = 56 + 80 * pull;
+  fill(gd, D.inks[3], wx, wy, 200, 126); fill(gd, D.inks[2], wx + 2, wy + 22, 196, 102); fill(gd, D.inks[4], wx + 8, wy + 8, 60, 6);
+  const px = 30 + (wx + 100 - 30) * reach + 120 * leave, py = 220 + (wy + 11 - 220) * reach + 70 * leave;
+  room(gd, drag, k, Math.round(px) - 73, Math.round(py) - 73, z); });
+
+// 7
+const gs = canvas("split", 560, 300);
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const noise = new OffscreenCanvas(187, 300), gn = noise.getContext("2d");
+for (let y = 0; y < 300; y += 3) for (let x = 0; x < 187; x += 3) { gn.fillStyle = `hsl(${rnd() * 360} 60% ${rnd() * 100}%)`; gn.fillRect(x, y, 3, 3); }
+paint.push(() => { fill(gs, "#fff", 0, 0, 187, 300); fill(gs, "#000", 187, 0, 187, 300); gs.drawImage(noise, 374, 0);
+  ["default", "pointer", "text", "grabbing"].forEach((n, r) => { for (let i = 0; i < 3; i++) sprite(gs, n, tick, i * 187 + 14 + (r % 2) * 84, 14 + (r >> 1) * 146, 3); }); });
+
+// 8
+const pal = (label, inks) => { const f = document.createElement("div"), c = document.createElement("canvas"), t = document.createElement("small"); t.textContent = label;
+  f.append(c, t); $("palettes").append(f); const g = canvas(c, 72, 72); paint.push(() => { fill(g, DARK); sprite(g, "default", tick, 0, 0, 3, inks); }); };
+pal("actual", D.inks); for (const k in D.others) pal(k, D.others[k]);
+D.inks.slice(1).forEach(c => { const s = document.createElement("span"); s.style.background = c; s.innerHTML = "<b>" + c + "</b>"; $("inks").append(s); });
+
+// 9
+const gg = canvas("game", 216, 216);
+function setGame(on) { game = on; $("gmstate").textContent = on ? "activo, imagen fija" : "inactivo"; if (on) { fill(gg, DARK); sprite(gg, "default", 0, 12, 12, 8); drawnGame++; } else frozen = tick; }
+paint.push(() => { if (!manual && tick % 96 === 0) setGame(tick % 192 >= 96); if (!game) { fill(gg, DARK); sprite(gg, "default", tick - frozen, 12, 12, 8); drawnGame++; }
+  $("gmcount").textContent = "fotogramas dibujados: " + drawnGame; });
+let manual = false; $("gm").onclick = () => { manual = true; setGame(!game); };
+setGame(false);
+
+$("step").onclick = e => { paused = !paused; e.target.textContent = paused ? "Seguir" : "Pausa"; };
+let last = -1; const t0 = performance.now();
+window.show = t => { paused = true; tick = t; paint.forEach(f => f()); };
+(function loop(now) { const t = Math.floor(((now || t0) - t0) * 24 / 1000); if (t !== last && !paused) { last = t; tick++; paint.forEach(f => f()); } requestAnimationFrame(loop); })();
+</script>
+</html>

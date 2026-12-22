@@ -99,13 +99,13 @@ pub fn run(dir: &str, revision: &str) -> Result<()> {
         }
     }
     eprintln!("Finished both reports");
-    if revision == "installed-C" {
+    if matches!(revision, "installed-C" | "installed-D") {
         pulse_phase(dir)?;
     }
     Ok(())
 }
 
-/// Stage 03: after the reference, what the shell starts and how often its threads wake over
+/// Stages 03 and 04: after the reference, what the shell starts and how often its threads wake over
 /// five minutes, and the thread and descriptor kinds of shell and compositor, so a later
 /// count difference can be attributed. Separate files; the reference above is unchanged.
 fn pulse_phase(dir: &Path) -> Result<()> {

@@ -173,7 +173,7 @@ pub fn run(
         return Ok(ExitCode::SUCCESS);
     }
     let (op, n, name) = match args.as_slice() {
-        [op @ ("save" | "delete" | "go"), n] => (*op, *n, None),
+        [op @ ("save" | "delete" | "go" | "peek"), n] => (*op, *n, None),
         [op @ ("save" | "rename"), n, name] => (*op, *n, Some(*name)),
         _ => return Err(super::USAGE.into()),
     };
@@ -185,12 +185,17 @@ pub fn run(
         eprintln!("lilithctl: bookmark {slot} is empty");
         Ok(ExitCode::from(3))
     };
-    if op == "go" {
+    if op == "go" || op == "peek" {
         let (marks, _) = read(dir).map_err(error)?;
         let Some(mark) = marks.get(&slot) else {
             return empty();
         };
-        let goto = format!("camera-goto {} {} {}", mark["x"], mark["y"], mark["zoom"]);
+        let verb = if op == "peek" {
+            "visit-held"
+        } else {
+            "camera-goto"
+        };
+        let goto = format!("{verb} {} {} {}", mark["x"], mark["y"], mark["zoom"]);
         let output = mark["output"].as_str().ok_or("invalid bookmark output")?;
         let mut reply = ask(&format!("{goto} {output}"))?;
         if reply == "err no output" {
@@ -390,6 +395,17 @@ mod tests {
             }
             assert_eq!(*calls.borrow(), expected);
         }
+    }
+
+    #[test]
+    fn peek_asks_for_a_visit_that_ends_with_the_key() {
+        let d = TestDir::new();
+        assert_eq!(d.call(&["save", "3"]), ExitCode::SUCCESS);
+        let _ = run(&["peek".into(), "3".into()], &d.0, |line| {
+            assert_eq!(line, "visit-held 12.125 -30.875 0.625 DP-1");
+            Ok("ok".into())
+        })
+        .unwrap();
     }
 
     #[test]

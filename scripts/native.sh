@@ -2,9 +2,10 @@
 # Build, check and install the native (Rust) Mugen Shell components under native/.
 #   scripts/native.sh check     fmt --check, clippy -D warnings, unit tests
 #   scripts/native.sh build     release build (Cargo.lock pinned)
-#   scripts/native.sh install   build, then install changed binaries into ~/.local/bin and
-#                               restart their user units if running; the old binary is kept as
-#                               <name>.prev for rollback
+#   scripts/native.sh install [NAME...]
+#                               build, then install changed binaries (all, or only NAME) into
+#                               ~/.local/bin and restart their user units if running; the old
+#                               binary is kept as <name>.prev for rollback
 #   scripts/native.sh rollback  put <name>.prev back and restart
 set -euo pipefail
 
@@ -12,7 +13,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/native/Cargo.toml"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 # binary  user unit restarted after an update
-BINARIES=("mugen-display:mugen-display.service" "lilithctl:" "mugen-idle:mugen-idle.service")
+BINARIES=("mugen-display:mugen-display.service" "lilithctl:" "mugen-idle:mugen-idle.service" "mugen-caffeine:" "mugen-audio:" "mugen-parasite:")
 
 need_cargo() {
   command -v cargo > /dev/null || { echo "cargo not found (pacman -S rust)" >&2; exit 1; }
@@ -43,6 +44,7 @@ case "${1:-}" in
     mkdir -p "$BIN_DIR"
     for entry in "${BINARIES[@]}"; do
       name=${entry%%:*} unit=${entry#*:}
+      [[ $# -eq 1 || " ${*:2} " == *" $name "* ]] || continue
       src="$REPO/native/target/release/$name" dst="$BIN_DIR/$name"
       if cmp -s "$src" "$dst"; then
         echo "  $name unchanged"
@@ -68,7 +70,7 @@ case "${1:-}" in
     done
     ;;
   *)
-    echo "usage: $0 check|build|install|rollback" >&2
+    echo "usage: $0 check|build|install [NAME...]|rollback" >&2
     exit 2
     ;;
 esac

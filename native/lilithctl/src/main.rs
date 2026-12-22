@@ -23,8 +23,17 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           camera [--output NAME] | camera-goto X Y ZOOM [--output NAME]
           mark save N [NAME] | mark go N | mark delete N | mark rename N NAME | mark list (N = 1..9)
           bookmarks-changed save|delete|rename N (sent automatically after a successful write)
+          visit X Y ZOOM [OUTPUT] | visit stay|back | mark peek N (while its key is held)
+          nexus [link|unlink|dissolve|fold|unfold|toggle|focus|name] (docs/NEXUS.md)
+          wormhole [here|cancel|close ID|send ID END WINDOW] (docs/WORMHOLES.md)
+          instinct [on|off|learn on|off|need N PERCENT|rule APP BESIDE SIDE|unrule APP BESIDE|
+                   accept|dismiss|mute|unmute APP BESIDE|forget [APP]] (docs/INSTINCT.md)
+          morphosis [on|off] (docs/MORPHOSIS.md)
+          gravity [on|off|anchor ID|free ID] (docs/GRAVITY.md)
+          chronos [windows|undo|redo|propose|preview|confirm|cancel|point] (docs/CHRONOS.md)
           bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
-          reload-colors | wallpaper PATH|none | debug (window internals, for bug reports) | quit";
+          reload-colors | reload-cursor | wallpaper PATH|none | realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...
+          debug (window internals, for bug reports) | quit";
 
 /// Socket path: $LILITH_SOCKET, else the one for $WAYLAND_DISPLAY, else the only
 /// lilith.*.sock in $XDG_RUNTIME_DIR (scripts started outside the session's environment).

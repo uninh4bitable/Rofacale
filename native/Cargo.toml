@@ -1,7 +1,7 @@
 # Native Mugen Shell components. Rust only (docs/DECISIONS.md, D12).
 [workspace]
 resolver = "3"
-members = ["mugen-display", "lilithctl", "sentinel", "mugen-idle"]
+members = ["mugen-display", "lilithctl", "sentinel", "sentinel-night", "mugen-idle", "mugen-caffeine", "mugen-audio", "mugen-parasite", "real-wall", "spatial", "lilith-parts"]
 
 [workspace.package]
 edition = "2024"
