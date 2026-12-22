@@ -1,0 +1,358 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Tue, 22 Dec 2026 12:00:00 -0400
+Subject: [PATCH] fix what the R17 audit found
+
+- IPC: a subscriber whose socket was full was freed in the middle of its own request (use after free).
+- Chronos/Instinct: outlines drawn for one proposal were moved with another one's places (overflow).
+- Instinct: a new window that pushed another aside never got its offer.
+- Nexus: a member in fullscreen lost its place when the rest of its group moved.
+- Wormholes: "send" is refused under a drag and from behind a client that holds the pointer.
+- Locking the session ends a drag or a resize; it went on behind the lock screen.
+- Locking also ends the grab of a drag and drop or an open menu, whose client kept reading the keyboard.
+- A group moved by Gravity takes along the place of its member in fullscreen.
+- Absolute pointers under a pointer lock sent the distance to the cursor at every event, not their step.
+- The opaque region follows the zoom (needs wlroots patch 0010: install both together).
+---
+diff --git a/src/chronos.h b/src/chronos.h
+index 3ea8ba2..e82587c 100644
+--- a/src/chronos.h
++++ b/src/chronos.h
+@@ -255,7 +255,8 @@ chronos_project(Monitor *m)
+ 	SpPlan plan;
+ 	size_t i;
+ 
+-	if (!chronos.outline || !sp_preview(chronos.spatial, &plan))
++	if (!chronos.outline || !sp_preview(chronos.spatial, &plan)
++			|| chronos.rects.size != plan.places_len * 4 * sizeof(*r))
+ 		return;
+ 	for (i = 0; i < plan.places_len; i++, r += 4) {
+ 		const SpPlace *p = &plan.places[i];
+diff --git a/src/gravity.h b/src/gravity.h
+index 1103119..0066bd1 100644
+--- a/src/gravity.h
++++ b/src/gravity.h
+@@ -112,6 +112,25 @@ gravity_show(void)
+ 		chronos_project(m);
+ }
+ 
++/* A member in fullscreen is no part of the plan, but goes back to its place in the group. */
++static void
++gravity_mates(Client *c, const SpPlan *plan, size_t i, int dx, int dy)
++{
++	Client *o;
++
++	if (!c->group)
++		return;
++	while (i--)
++		if ((o = chronos_client(plan->places[i].window)) && o->group == c->group)
++			return; /* done with the first of them */
++	wl_list_for_each(o, &clients, link) {
++		if (o != c && o->group == c->group && o->isfullscreen && o->mon == c->mon) {
++			o->prev.x += dx;
++			o->prev.y += dy;
++		}
++	}
++}
++
+ static void
+ gravity_place(const SpPlan *plan)
+ {
+@@ -126,6 +145,7 @@ gravity_place(const SpPlan *plan)
+ 		x = c->geom.x;
+ 		y = c->geom.y;
+ 		chronos_place(&plan->places[i]);
++		gravity_mates(c, plan, i, c->geom.x - x, c->geom.y - y);
+ 		if (animateinertia) {
+ 			c->slide_x = x - c->geom.x;
+ 			c->slide_y = y - c->geom.y;
+@@ -159,10 +179,11 @@ gravity_spawn(Client *c)
+ 	SpPlan plan;
+ 
+ 	if (gravity_plan(c, true, &plan) && plan.places_len) {
+-		chronos_open();
++		instinct_room();
+ 		gravity_place(&plan);
+ 	}
+ 	sp_gravity_end(chronos.spatial);
++	chronos_outline(); /* what ending an offer drew was the plan that just ended */
+ 	gravity.dirty = grabc != NULL;
+ }
+ 
+diff --git a/src/instinct.h b/src/instinct.h
+index 5b9a659..5606bef 100644
+--- a/src/instinct.h
++++ b/src/instinct.h
+@@ -61,8 +61,9 @@ instinct_end(void)
+ 	instinct.window = 0;
+ 	wl_event_source_timer_update(instinct.timer, 0);
+ 	instinct_unlabel();
+-	if (sp_consider(chronos.spatial, 0, NULL))
+-		chronos_outline();
++	sp_consider(chronos.spatial, 0, NULL);
++	/* The offer may be gone already (accept, dismiss), and a Chronos preview shows again. */
++	chronos_outline();
+ }
+ 
+ static int
+@@ -107,6 +108,19 @@ instinct_map(Client *c)
+ 	wl_event_source_timer_update(instinct.timer, INSTINCT_SETTLE_MS);
+ }
+ 
++/* The others make room for a new window. That gesture ends an offer, but not the wait to make one. */
++static void
++instinct_room(void)
++{
++	uint64_t waiting = instinct.label ? 0 : instinct.window;
++
++	chronos_open();
++	if (!waiting)
++		return;
++	instinct.window = waiting;
++	wl_event_source_timer_update(instinct.timer, INSTINCT_SETTLE_MS);
++}
++
+ static void
+ instinct_unmap(Client *c)
+ {
+diff --git a/src/ipc.h b/src/ipc.h
+index 888ea53..ec24eb5 100644
+--- a/src/ipc.h
++++ b/src/ipc.h
+@@ -245,6 +245,9 @@ ipc_write(IpcClient *cl, const char *s, size_t n)
+ 	return 0;
+ }
+ 
++static IpcClient *ipc_serving; /* whose request is being answered */
++static bool ipc_serving_lost;  /* and could not take an event meanwhile */
++
+ static int
+ ipc_broadcast(IpcBuf b, IpcClient *sender)
+ {
+@@ -255,9 +258,12 @@ ipc_broadcast(IpcBuf b, IpcClient *sender)
+ 		wl_list_for_each_safe(cl, tmp, &ipc_clients, link) {
+ 			if (!cl->subscribed || ipc_write(cl, b.s, b.len) == 0)
+ 				continue;
+-			/* A subscribed sender is still owned by ipc_readable. */
++			/* The client whose request led here is still in use by ipc_readable, whether or
++			 * not the caller knows it: Nexus and the others tell everybody of a change. */
+ 			if (cl == sender)
+ 				result = -1;
++			else if (cl == ipc_serving)
++				ipc_serving_lost = true;
+ 			else
+ 				ipc_client_free(cl);
+ 		}
+@@ -609,6 +615,10 @@ ipc_handle(IpcClient *cl, char *line)
+ 	} else if (!strcmp(line, "wormhole")) {
+ 		size_t len;
+ 
++		/* Not under a drag, nor from behind a game that holds the pointer. */
++		if (strstr(arg, "send") && ((cursor_mode != CurNormal && cursor_mode != CurPressed) || grabc
++				|| seat->drag || active_constraint || wlr_seat_pointer_has_grab(seat)))
++			return ipc_write(cl, "err busy\n", 9);
+ 		wormhole_request(arg, &reply, &len);
+ 		return ipc_write(cl, reply, len);
+ 	} else if (!strcmp(line, "instinct")) {
+@@ -808,9 +818,17 @@ ipc_readable(int fd, uint32_t mask, void *data)
+ 		*nl = '\0';
+ 		if (nl > cl->buf && nl[-1] == '\r')
+ 			nl[-1] = '\0';
+-		if (cl->buf[0] && ipc_handle(cl, cl->buf) < 0) {
+-			ipc_client_free(cl);
+-			return 0;
++		if (cl->buf[0]) {
++			int done;
++
++			ipc_serving = cl;
++			ipc_serving_lost = false;
++			done = ipc_handle(cl, cl->buf);
++			ipc_serving = NULL;
++			if (done < 0 || ipc_serving_lost) {
++				ipc_client_free(cl);
++				return 0;
++			}
+ 		}
+ 		memmove(cl->buf, cl->buf + used, cl->len - used + 1);
+ 		cl->len -= used;
+diff --git a/src/lilith.c b/src/lilith.c
+index 6e3cc44..f55ba0d 100644
+--- a/src/lilith.c
++++ b/src/lilith.c
+@@ -557,6 +557,7 @@ static void instinct_dropped(Client *c);
+ static void instinct_end(void);
+ static void instinct_key(const Arg *arg);
+ static void instinct_map(Client *c);
++static void instinct_room(void);
+ static void instinct_request(const char *line, const char **reply, size_t *len);
+ static void instinct_rest(SpScene *s, bool step);
+ static void instinct_unmap(Client *c);
+@@ -597,6 +598,7 @@ static void zoomfit(const Arg *arg);
+ static void zoom_apply(Monitor *m);
+ static void zoom_update_scene_client(Client *c);
+ static void project_client(Client *c);
++static void grab_drop(void);
+ static void queue_pointer_refresh(void);
+ static void zoom_frame(Monitor *m);
+ static double bezier_ease(const char *spec, double t);
+@@ -2294,6 +2296,7 @@ project_tree(Client *c, struct wlr_scene_tree *tree, int x, int y,
+ 		struct wlr_scene_surface *ss;
+ 		struct wlr_box src, dst;
+ 		CanvasBuffer *b;
++		bool moved;
+ 
+ 		if (node->type == WLR_SCENE_NODE_TREE) {
+ 			project_tree(c, wlr_scene_tree_from_node(node), x + node->x, y + node->y,
+@@ -2330,7 +2333,8 @@ project_tree(Client *c, struct wlr_scene_tree *tree, int x, int y,
+ 		dst.height = MAX(1, (int)llround((src.y + src.height) * ky) - dst.y);
+ 		src.x -= x;
+ 		src.y -= y;
+-		if (!wlr_box_equal(&src, &b->src) || !wlr_box_equal(&dst, &b->dst))
++		moved = !wlr_box_equal(&src, &b->src) || !wlr_box_equal(&dst, &b->dst);
++		if (moved)
+ 			queue_pointer_refresh();
+ 		b->src = src;
+ 		b->dst = dst;
+@@ -2338,6 +2342,8 @@ project_tree(Client *c, struct wlr_scene_tree *tree, int x, int y,
+ 		b->y = dst.y - y;
+ 		wlr_scene_node_set_position(node, b->x, b->y);
+ 		wlr_scene_buffer_set_dest_size(buf, dst.width, dst.height);
++		if (moved)
++			wlr_scene_surface_update_opaque_region(ss);
+ 		wlr_scene_buffer_set_filter_mode(buf, zoomnearest && !c->isfullscreen
+ 				? WLR_SCALE_FILTER_NEAREST : WLR_SCALE_FILTER_BILINEAR);
+ 	}
+@@ -3033,12 +3039,19 @@ locksession(struct wl_listener *listener, void *data)
+ 	wlr_scene_node_set_enabled(&locked_bg->node, 1);
+ 	region_clear(NULL);
+ 	nexus_visit_end(false);
++	grab_drop();
+ 	if (cur_lock) {
+ 		wlr_session_lock_v1_destroy(session_lock);
+ 		return;
+ 	}
+ 	lock = session_lock->data = ecalloc(1, sizeof(*lock));
++	/* A drag and drop or an open menu keeps the keyboard where it was, whatever gets the focus:
++	 * its client would read what is typed on the lock screen. */
++	wlr_seat_pointer_end_grab(seat);
++	wlr_seat_keyboard_end_grab(seat);
++	wlr_seat_touch_end_grab(seat);
+ 	focusclient(NULL, 0);
++	wlr_seat_keyboard_notify_clear_focus(seat); /* focusclient leaves it with a panel */
+ 
+ 	lock->scene = wlr_scene_tree_create(layers[LyrBlock]);
+ 	cur_lock = lock->lock = session_lock;
+@@ -4008,6 +4021,20 @@ maximizenotify(struct wl_listener *listener, void *data)
+ 		wlr_xdg_surface_schedule_configure(c->surface.xdg);
+ }
+ 
++/* Where the absolute device in use pointed last. */
++static struct {
++	struct wlr_pointer *pointer;
++	double x, y;
++	struct wl_listener destroy;
++} absolute;
++
++static void
++absolute_gone(struct wl_listener *listener, void *data)
++{
++	wl_list_remove(&absolute.destroy.link);
++	absolute.pointer = NULL;
++}
++
+ void
+ motionabsolute(struct wl_listener *listener, void *data)
+ {
+@@ -4017,6 +4044,21 @@ motionabsolute(struct wl_listener *listener, void *data)
+ 	wlr_cursor_absolute_to_layout_coords(cursor, &event->pointer->base, event->x, event->y, &lx, &ly);
+ 	dx = lx - cursor->x;
+ 	dy = ly - cursor->y;
++	if (active_constraint && active_constraint->type == WLR_POINTER_CONSTRAINT_V1_LOCKED) {
++		/* The cursor stays, so the step is from this device's last position. Another device
++		 * only says where it is with its first one. */
++		dx = absolute.pointer == event->pointer ? lx - absolute.x : 0;
++		dy = absolute.pointer == event->pointer ? ly - absolute.y : 0;
++	}
++	if (absolute.pointer != event->pointer) {
++		if (absolute.pointer)
++			wl_list_remove(&absolute.destroy.link);
++		absolute.pointer = event->pointer;
++		absolute.destroy.notify = absolute_gone;
++		wl_signal_add(&event->pointer->base.events.destroy, &absolute.destroy);
++	}
++	absolute.x = lx;
++	absolute.y = ly;
+ 	motionnotify(event->time_msec, &event->pointer->base, dx, dy, dx, dy);
+ }
+ 
+@@ -4229,6 +4271,30 @@ motionrelative(struct wl_listener *listener, void *data)
+ 			event->unaccel_dx, event->unaccel_dy);
+ }
+ 
++/* End a move, a resize or a pan where it is, without the throw or the push of letting go. */
++static void
++grab_drop(void)
++{
++	/* Another button pressed meanwhile leaves CurPressed with the window still held. */
++	if (!grabc && !canvas_panning && (cursor_mode == CurNormal || cursor_mode == CurPressed))
++		return;
++	cursor_grip(NULL);
++	cursor_mode = CurNormal;
++	canvas_panning = 0;
++	if (grabc && grabc->mon && !grabc->special) {
++		int tagidx = getcurrenttag(grabc->mon);
++
++		grabc->home_cx = grabc->mon->canvas[tagidx].cx;
++		grabc->home_cy = grabc->mon->canvas[tagidx].cy;
++		selmon = xytomon(cursor->x, cursor->y);
++		nexus_setmon(grabc, selmon, 0);
++	}
++	if (gravity.held)
++		gravity_end();
++	grabc = NULL;
++	queue_pointer_refresh();
++}
++
+ void
+ moveresize(const Arg *arg)
+ {
+@@ -4846,7 +4912,7 @@ requeststartdrag(struct wl_listener *listener, void *data)
+ {
+ 	struct wlr_seat_request_start_drag_event *event = data;
+ 
+-	if (wlr_seat_validate_pointer_grab_serial(seat, event->origin,
++	if (!locked && wlr_seat_validate_pointer_grab_serial(seat, event->origin,
+ 			event->serial))
+ 		wlr_seat_start_pointer_drag(seat, event->drag, event->serial);
+ 	else
+@@ -7288,7 +7354,7 @@ inertia_spawn(Client *c)
+ 	}
+ 	if (!moved)
+ 		return;
+-	chronos_open();
++	instinct_room();
+ 	if (inertia_publish(m, n))
+ 		inertia_wake(m);
+ }
+diff --git a/src/nexus.h b/src/nexus.h
+index 82feb98..acbb1d3 100644
+--- a/src/nexus.h
++++ b/src/nexus.h
+@@ -53,8 +53,16 @@ nexus_carry(int dx, int dy, bool show)
+ 	if (!grabc->group || (!dx && !dy))
+ 		return;
+ 	wl_list_for_each(c, &clients, link) {
+-		if (c == grabc || !nexus_held(c) || c->isfullscreen)
++		if (c == grabc || !nexus_held(c))
+ 			continue;
++		if (c->isfullscreen) {
++			/* Where it goes back to: it keeps its place in the group. */
++			if (c->mon == grabc->mon) {
++				c->prev.x += dx;
++				c->prev.y += dy;
++			}
++			continue;
++		}
+ 		c->geom.x += dx;
+ 		c->geom.y += dy;
+ 		if (show)

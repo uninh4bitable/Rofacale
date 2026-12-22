@@ -10,7 +10,7 @@
 # that fails to load (then rollback), and a write that fails half way (then rollback and redeploy).
 # --engine runs another checkout's deploy engine and shell (e.g. an export of an older commit) to
 # reproduce what it did. --from installs and starts that checkout's shell first, so round 1 is the
-# upgrade from a shell without reload control; --upgrade-broken first deploys a set that fails to
+# upgrade from that shell (including one without reload control); --upgrade-broken first deploys a set that fails to
 # load onto that shell, then the fix (shell.qml already new, so not rewritten). Prints a private
 # result directory with checks.log, shell.log and every deploy's output.
 set -euo pipefail
@@ -114,6 +114,8 @@ before=$(snapshot)
 log "start threads fds children: $before"
 
 field() { jq -r ".$1" <<< "$(ipc shell status)" 2> /dev/null || echo none; }
+legacy=0
+if [[ $upgrade == 1 && $(field generation) == none ]]; then legacy=1; fi
 ipc caffeine toggle > /dev/null  # on through round 1, the upgrade when there is one
 sleep 0.5
 if [[ $upgrade == 1 && $broken_first == 1 ]]; then
@@ -134,7 +136,7 @@ for r in 1 2 3 4; do
   check "round$r-exit" "$rc" "deploy exit $rc"
   check "round$r-coherent" "$(all_are "r$r"; echo $?)" "probes=[$(probes)]"
   # Upgrading, the old shell reloads on its own at the first write, then the deploy reloads the set.
-  if [[ $r == 1 && $upgrade == 1 ]]; then
+  if [[ $r == 1 && $legacy == 1 ]]; then
     # The old shell's own load(s) of the first writes, then the load of the complete set; after a
     # broken upgrade shell.qml is not rewritten, so the deploy adds one explicit reload.
     check round1-upgrade-reloads "$([[ $((l1 - l0)) -ge 2 && $((l1 - l0)) -le 3 ]]; echo $?)" "loads +$((l1 - l0))"
@@ -148,6 +150,13 @@ for r in 1 2 3 4; do
   fi
   [[ $r == 1 ]] && { check round1-caffeine-kept "$([[ $(ipc caffeine active) == true ]]; echo $?)" "active=$(ipc caffeine active)"
     ipc caffeine toggle > /dev/null; }
+  # An upgrade can change the helper set. Compare the new generation against
+  # itself while still requiring one coherent load from a controllable shell.
+  if [[ $r == 1 && $upgrade == 1 ]]; then
+    sleep 2
+    before=$(snapshot)
+    log "post-upgrade threads fds children: $before"
+  fi
 done
 
 revise r5; deploy; revise r6; rc=0; deploy || rc=$?; settle

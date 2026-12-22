@@ -1,0 +1,413 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Tue, 22 Dec 2026 03:00:00 -0400
+Subject: [PATCH] canvas: windows too small to read become cards (off by default)
+
+Zoomed far out, a window shows as a card with its name and a group as cards joined by lines.
+The client is then not drawn. docs/MORPHOSIS.md.
+---
+diff --git a/Makefile b/Makefile
+index a318725..d576f33 100644
+--- a/Makefile
++++ b/Makefile
+@@ -20,7 +20,7 @@ all: lilith
+ # native/lilith-parts, built and copied here with the headers of its parts by scripts/lilith/build.sh.
+ lilith: lilith.o util.o liblilith_parts.a
+ 	$(CC) lilith.o util.o liblilith_parts.a $(LILITHCFLAGS) -Wl,--gc-sections $(LDFLAGS) $(LDLIBS) -o $@
+-lilith.o: lilith.c window_glitch.h region.h special.h inertia.h client.h wallpaper.h realwall.h real_wall.h chronos.h nexus.h gravity.h spatial.h bar.h ipc.h palette.h stb_image.h config.h config.mk \
++lilith.o: lilith.c window_glitch.h region.h special.h inertia.h client.h wallpaper.h realwall.h real_wall.h chronos.h nexus.h gravity.h morphosis.h spatial.h bar.h ipc.h palette.h stb_image.h config.h config.mk \
+ 	config/config_appearance.h config/config_animation.h config/config_bar.h \
+ 	config/config_input.h config/config_keys.h cursor-shape-v1-protocol.h \
+ 	pointer-constraints-unstable-v1-protocol.h wlr-layer-shell-unstable-v1-protocol.h \
+diff --git a/src/chronos.h b/src/chronos.h
+index 1556bfd..dd14839 100644
+--- a/src/chronos.h
++++ b/src/chronos.h
+@@ -375,6 +375,7 @@ chronos_unmap(Client *c)
+ 	gravity_unmap(c);
+ 	c->group = 0;
+ 	c->folded = false;
++	c->leader = NULL;
+ 	if (chronos.outline)
+ 		chronos_outline();
+ 	nexus_sync();
+diff --git a/src/gravity.h b/src/gravity.h
+index 418a7e0..650c045 100644
+--- a/src/gravity.h
++++ b/src/gravity.h
+@@ -192,6 +192,7 @@ gravity_frame(Monitor *m)
+ 		wlr_output_schedule_frame(m->wlr_output);
+ 	}
+ 	gravity.sliding = sliding;
++	cards_project(m);
+ 	queue_pointer_refresh();
+ }
+ 
+diff --git a/src/ipc.h b/src/ipc.h
+index 8ef6600..8a6e86c 100644
+--- a/src/ipc.h
++++ b/src/ipc.h
+@@ -606,6 +606,8 @@ ipc_handle(IpcClient *cl, char *line)
+ 
+ 		nexus_request(arg, &reply, &len);
+ 		return ipc_write(cl, reply, len);
++	} else if (!strcmp(line, "morphosis")) {
++		reply = morphosis_request(arg);
+ 	} else if (!strcmp(line, "gravity")) {
+ 		size_t len;
+ 
+@@ -962,6 +964,7 @@ palette_reload(void)
+ #endif
+ 	chronos_outline();
+ 	nexus_symbols();
++	cards_reset();
+ 	bar_draw_all();
+ }
+ 
+diff --git a/src/lilith.c b/src/lilith.c
+index be92ff7..c49a2d5 100644
+--- a/src/lilith.c
++++ b/src/lilith.c
+@@ -195,6 +195,8 @@ typedef struct Client {
+ 	uint64_t mapped_serial;
+ 	uint64_t id; /* chronos.h; 0 while not on the canvas */
+ 	uint32_t group; /* nexus.h; 0 for none */
++	struct Client *leader; /* of its group */
++	struct Card *card; /* morphosis.h; NULL while the window is itself */
+ 	uint64_t slide_ms; /* gravity.h; 0 unless drawn on its way to its place */
+ 	double slide_x, slide_y;
+ 	bool folded;
+@@ -537,6 +539,12 @@ static void camera_layout(Monitor *m, struct wlr_box box);
+ static void camera_stop(Monitor *m);
+ static void camera_goto(Monitor *m, Camera cam);
+ static const struct wlr_box *canvas_box(Client *c);
++static bool card_click(Client *c, uint32_t button);
++static void card_drop(Client *c);
++static bool card_update(Client *c, int w, int h, int border);
++static void cards_project(Monitor *m);
++static void cards_reset(void);
++static const char *morphosis_request(const char *arg);
+ static void chronos_key(const Arg *arg);
+ static void chronos_map(Client *c);
+ static void chronos_open(void);
+@@ -1189,6 +1197,14 @@ buttonpress(struct wl_listener *listener, void *data)
+ 			nexus_unfold(symbol_hover);
+ 		return;
+ 	}
++	if (c && c->card && event->state == WL_POINTER_BUTTON_STATE_PRESSED && cursor_mode == CurNormal
++			&& !seat->drag && !wlr_seat_pointer_has_grab(seat)
++			&& (!(keyboard = wlr_seat_get_keyboard(seat)) || !CLEANMASK(wlr_keyboard_get_modifiers(keyboard)))
++			&& card_click(c, event->button)) {
++		if (nshielded < LENGTH(shielded))
++			shielded[nshielded++] = event->button;
++		return;
++	}
+ 	if (cursor_mode == CurNormal && !seat->drag
+ 			&& (!active_constraint || active_constraint->type != WLR_POINTER_CONSTRAINT_V1_LOCKED))
+ 		pointerfocus(c, surface, sx, sy, 0);
+@@ -3122,6 +3138,7 @@ closeanim_push(CloseAnim *a)
+ #include "chronos.h"
+ #include "nexus.h"
+ #include "gravity.h"
++#include "morphosis.h"
+ 
+ static int
+ closeanim_copy(CloseAnim *a, struct wlr_scene_node *src,
+@@ -4953,6 +4970,8 @@ setfullscreen(Client *c, int fullscreen)
+ 	c->ibw = fullscreen ? 0 : innerborderpx;
+ 	c->obw = fullscreen ? 0 : outerborderpx;
+ 
++	if (fullscreen)
++		card_drop(c);
+ 	client_set_fullscreen(c, fullscreen);
+ 	wlr_scene_node_reparent(&c->scene->node, layers[c->isfullscreen
+ 			? LyrFS : c->isfloating ? LyrFloat : LyrTile]);
+@@ -5831,6 +5850,7 @@ unmapnotify(struct wl_listener *listener, void *data)
+ 
+ 	wl_list_remove(&c->output_sample.link);
+ 	wl_list_remove(&c->output_sample_destroy.link);
++	card_drop(c);
+ 	wlr_scene_node_destroy(&c->scene->node);
+ 	printstatus();
+ 	motionnotify(0, NULL, 0, 0, 0, 0);
+@@ -7391,6 +7411,7 @@ zoom_update_scene_client(Client *c)
+ 	Monitor *m = c->mon;
+ 	double s, slide_x = 0, slide_y = 0;
+ 	int gw, gh, w, h, ib_s, ob_s, bw_pos;
++	bool drawn;
+ 
+ 	if (!m || c->isfullscreen || !client_surface(c)->mapped)
+ 		return;
+@@ -7413,6 +7434,7 @@ zoom_update_scene_client(Client *c)
+ 			(int)llround((c->geom.x + slide_x + m->pan_off_x) * s + m->zoom_pan_x + m->tag_off_x),
+ 			(int)llround((c->geom.y + slide_y + m->pan_off_y) * s + m->zoom_pan_y));
+ 	wlr_scene_node_set_position(&c->content->node, bw_pos, bw_pos);
++	drawn = card_update(c, gw, gh, bw_pos);
+ 	c->scale_x = (double)MAX(1, gw - 2 * bw_pos) / MAX(1, w - 2 * (int)c->bw);
+ 	c->scale_y = (double)MAX(1, gh - 2 * bw_pos) / MAX(1, h - 2 * (int)c->bw);
+ 
+@@ -7433,7 +7455,8 @@ zoom_update_scene_client(Client *c)
+ 	wlr_scene_rect_set_size(c->outer_border[3], ob_s, MAX(1, gh - 2*ob_s));
+ 	wlr_scene_node_set_position(&c->outer_border[3]->node, MAX(0, gw - ob_s), ob_s);
+ 
+-	project_client(c);
++	if (drawn)
++		project_client(c);
+ }
+ 
+ void
+diff --git a/src/morphosis.h b/src/morphosis.h
+new file mode 100644
+index 0000000..3b979b7
+--- /dev/null
++++ b/src/morphosis.h
+@@ -0,0 +1,220 @@
++/* Morphosis: a window too small to read turns into a card with its name, a group into cards
++ * joined by lines (docs/MORPHOSIS.md). Off unless asked for: the plain zoom is untouched.
++ *
++ * How far a window has turned depends on its size on the screen alone, so it needs no clock and
++ * cannot flicker while the zoom rests. Nothing is copied from the client. */
++struct Card {
++	struct wlr_scene_tree *tree;
++	struct wlr_scene_rect *face;
++	struct wlr_scene_buffer *label;
++	struct wlr_scene_rect *line[2]; /* to the leader of its group */
++	int width, height; /* of the label */
++	bool hides; /* the client is not drawn */
++	double alpha;
++};
++
++static struct {
++	bool on;
++	struct wlr_scene_tree *sky; /* the lines, under every window */
++} morphosis;
++
++/* A card begins to show below the first zoom and size and is opaque at the second. The size is
++ * the side of a square as large as the window, in pixels of the output. */
++#define CARD_ZOOM_FROM 0.60
++#define CARD_ZOOM_TO 0.45
++#define CARD_SIZE_FROM 460.0
++#define CARD_SIZE_TO 340.0
++/* The client goes a little later than its card is opaque, and is back before it is not. */
++#define CARD_MARGIN 0.15
++#define CARD_LINE 2
++
++static bool
++card_no_input(struct wlr_scene_buffer *buffer, double *sx, double *sy)
++{
++	return false;
++}
++
++/* The last part of names such as org.mozilla.firefox. */
++static void
++card_label(struct Card *k, Client *c)
++{
++	const char *name = client_get_appid(c), *dot = strrchr(name, '.');
++	BarBuffer *bb;
++
++	if (dot && dot[1])
++		name = dot + 1;
++	if (!bar_font || !*name)
++		return;
++	k->width = bar_textw(name, strlen(name));
++	k->height = bar_font->height;
++	if (k->width < 1 || !(bb = bar_newbuf(k->width, k->height, 0)))
++		return;
++	bar_text_center(bb->image, 0, 0, k->width, k->height, name, palette[PalForeground]);
++	k->label = wlr_scene_buffer_create(k->tree, &bb->base);
++	wlr_buffer_drop(&bb->base);
++	k->label->point_accepts_input = card_no_input;
++}
++
++static void
++card_drop(Client *c)
++{
++	struct Card *k = c->card;
++
++	if (!k)
++		return;
++	c->card = NULL;
++	wlr_scene_node_set_enabled(&c->content->node, true);
++	wlr_scene_node_destroy(&k->tree->node);
++	if (k->line[0]) {
++		wlr_scene_node_destroy(&k->line[0]->node);
++		wlr_scene_node_destroy(&k->line[1]->node);
++	}
++	free(k);
++}
++
++/* The window is w by h on the screen. Whether its client is to be drawn. */
++static bool
++card_update(Client *c, int w, int h, int border)
++{
++	Monitor *m = c->mon;
++	uint32_t ground = palette[PalSurface];
++	struct Card *k = c->card;
++	float color[4];
++	double turned;
++	int i;
++
++	turned = !morphosis.on || c->special || client_is_unmanaged(c) ? 0 : MIN(
++			(CARD_ZOOM_FROM - m->zoom_scale) / (CARD_ZOOM_FROM - CARD_ZOOM_TO),
++			(CARD_SIZE_FROM - sqrt((double)w * h) * m->wlr_output->scale)
++				/ (CARD_SIZE_FROM - CARD_SIZE_TO));
++	if (turned <= 0) {
++		card_drop(c);
++		return true;
++	}
++	if (!k) {
++		k = c->card = ecalloc(1, sizeof(*k));
++		k->tree = wlr_scene_tree_create(c->scene);
++		k->face = wlr_scene_rect_create(k->tree, 0, 0, (float[4]){0});
++		card_label(k, c);
++	}
++	k->alpha = MIN(1.0, turned);
++	k->hides = turned >= (k->hides ? 1.0 : 1.0 + CARD_MARGIN);
++	wlr_scene_node_set_enabled(&c->content->node, !k->hides);
++	for (i = 0; i < 4; i++)
++		color[i] = (float)((i < 3 ? ((ground >> (24 - 8 * i)) & 0xff) / 255.0 : 1.0) * k->alpha);
++	wlr_scene_rect_set_color(k->face, color);
++	wlr_scene_node_set_position(&k->tree->node, border, border);
++	wlr_scene_rect_set_size(k->face, MAX(1, w - 2 * border), MAX(1, h - 2 * border));
++	if (k->label) {
++		wlr_scene_node_set_enabled(&k->label->node, k->width + 8 <= w && k->height + 4 <= h);
++		wlr_scene_node_set_position(&k->label->node, (w - k->width) / 2 - border, (h - k->height) / 2 - border);
++		wlr_scene_buffer_set_opacity(k->label, (float)k->alpha);
++	}
++	return !k->hides;
++}
++
++/* A corner between the middles of a card and of its leader's. */
++static void
++card_line(Client *c)
++{
++	Client *l = c->leader;
++	struct Card *k = c->card;
++	double alpha = l && l != c && l->card && l->mon == c->mon && VISIBLEON(c, c->mon) ? MIN(k->alpha, l->card->alpha) : 0;
++	struct wlr_scene_rect **line = k->line;
++	float color[4];
++	Monitor *m = c->mon;
++	int i, x[2], y[2];
++
++	if (alpha <= 0) {
++		if (line[0]) {
++			wlr_scene_node_set_enabled(&line[0]->node, false);
++			wlr_scene_node_set_enabled(&line[1]->node, false);
++		}
++		return;
++	}
++	if (!line[0]) {
++		if (!morphosis.sky) {
++			morphosis.sky = wlr_scene_tree_create(layers[LyrTile]);
++			wlr_scene_node_lower_to_bottom(&morphosis.sky->node);
++		}
++		line[0] = wlr_scene_rect_create(morphosis.sky, 0, 0, spawnregion_inner_border_color);
++		line[1] = wlr_scene_rect_create(morphosis.sky, 0, 0, spawnregion_inner_border_color);
++	}
++	for (i = 0; i < 2; i++) {
++		const struct wlr_box *b = canvas_box(i ? c : l);
++
++		x[i] = (int)llround((b->x + b->width / 2.0 + m->pan_off_x) * m->zoom_scale + m->zoom_pan_x + m->tag_off_x);
++		y[i] = (int)llround((b->y + b->height / 2.0 + m->pan_off_y) * m->zoom_scale + m->zoom_pan_y);
++	}
++	for (i = 0; i < 4; i++)
++		color[i] = (float)(spawnregion_inner_border_color[i] * alpha);
++	for (i = 0; i < 2; i++) {
++		wlr_scene_node_set_enabled(&line[i]->node, true);
++		wlr_scene_rect_set_color(line[i], color);
++	}
++	wlr_scene_rect_set_size(line[0], abs(x[1] - x[0]) + CARD_LINE, CARD_LINE);
++	wlr_scene_node_set_position(&line[0]->node, MIN(x[0], x[1]), y[0]);
++	wlr_scene_rect_set_size(line[1], CARD_LINE, abs(y[1] - y[0]) + CARD_LINE);
++	wlr_scene_node_set_position(&line[1]->node, x[1], MIN(y[0], y[1]));
++}
++
++static void
++cards_project(Monitor *m)
++{
++	Client *c;
++
++	if (!morphosis.on)
++		return;
++	wl_list_for_each(c, &clients, link)
++		if (c->mon == m && c->card && (c->group || c->card->line[0]))
++			card_line(c);
++}
++
++/* A click on a card brings its window up to be used; the click itself goes no further. */
++static bool
++card_click(Client *c, uint32_t button)
++{
++	SpPlace p;
++	CanvasOffset *o;
++
++	if (!c || !c->card || button != BTN_LEFT || !c->id)
++		return false;
++	o = chronos_canvas(c);
++	p = (SpPlace){.window = c->id, .x = c->geom.x - o->cx, .y = c->geom.y - o->cy,
++		.width = c->geom.width, .height = c->geom.height};
++	nexus_look(&(SpPlan){.places = &p, .places_len = 1});
++	return true;
++}
++
++static void
++cards_drop(void)
++{
++	Client *c;
++
++	wl_list_for_each(c, &clients, link)
++		card_drop(c);
++}
++
++static const char *
++morphosis_request(const char *arg)
++{
++	Monitor *m;
++
++	if (!*arg)
++		return morphosis.on ? "{\"version\":1,\"on\":true}\n" : "{\"version\":1,\"on\":false}\n";
++	if (strcmp(arg, "on") && strcmp(arg, "off"))
++		return "err morphosis [on|off]\n";
++	morphosis.on = !strcmp(arg, "on");
++	cards_drop();
++	wl_list_for_each(m, &mons, link)
++		zoom_apply(m);
++	return "ok\n";
++}
++
++/* Other colors: draw every card anew. */
++static void
++cards_reset(void)
++{
++	if (morphosis.on)
++		morphosis_request("on");
++}
+diff --git a/src/nexus.h b/src/nexus.h
+index 743a281..b2156a5 100644
+--- a/src/nexus.h
++++ b/src/nexus.h
+@@ -158,6 +158,7 @@ nexus_project(Monitor *m)
+ 	wl_list_for_each(s, &nexus.symbols, link)
+ 		if (s->leader->mon == m)
+ 			symbol_project(s);
++	cards_project(m);
+ }
+ 
+ /* The name of the group, or its leader's program, and how many more there are. */
+@@ -233,6 +234,7 @@ nexus_sync(void)
+ 		bool in = c->id && sp_group(chronos.spatial, 0, c->id, &g), folded = in && g.folded;
+ 
+ 		c->group = in ? g.id : 0;
++		c->leader = in ? chronos_client(g.leader) : NULL;
+ 		if (in)
+ 			c->inertia = c->evict = 0;
+ 		if (folded == c->folded)
+@@ -243,6 +245,8 @@ nexus_sync(void)
+ 			shown = c;
+ 	}
+ 	nexus_symbols();
++	wl_list_for_each(m, &mons, link)
++		cards_project(m);
+ 	if (changed) {
+ 		wl_list_for_each(m, &mons, link)
+ 			arrange(m);

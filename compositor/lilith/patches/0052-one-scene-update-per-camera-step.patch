@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Tue, 22 Dec 2026 03:00:00 -0400
+Subject: [PATCH] canvas: one scene update per camera step
+
+The steps of a frame, a camera step and the pieces of one window each become one change of the
+scene (wlroots patch 0009). What is drawn is the same.
+---
+diff --git a/src/lilith.c b/src/lilith.c
+index c49a2d5..0b24446 100644
+--- a/src/lilith.c
++++ b/src/lilith.c
+@@ -4687,6 +4687,7 @@ rendermon(struct wl_listener *listener, void *data)
+ 		return;
+ 
+ 	wlr_output_state_init(&pending);
++	wlr_scene_hold(scene);
+ 	pan_anim_step(m);
+ 
+ 	closeanim_step(m);
+@@ -4703,6 +4704,7 @@ rendermon(struct wl_listener *listener, void *data)
+ 
+ 	zoom_frame(m);
+ 	realwall_frame(m);
++	wlr_scene_release(scene);
+ 
+ 	/* A flip completion is also a frame event. Don't submit the same frame
+ 	 * forever. Animation steps above can request another frame themselves. */
+@@ -7416,6 +7418,8 @@ zoom_update_scene_client(Client *c)
+ 	if (!m || c->isfullscreen || !client_surface(c)->mapped)
+ 		return;
+ 
++	/* Each of the nodes below would otherwise walk the whole scene. */
++	wlr_scene_hold(scene);
+ 	s  = c->special ? 1.0 : m->zoom_scale;
+ 	w  = c->geom.width;
+ 	h  = c->geom.height;
+@@ -7457,6 +7461,7 @@ zoom_update_scene_client(Client *c)
+ 
+ 	if (drawn)
+ 		project_client(c);
++	wlr_scene_release(scene);
+ }
+ 
+ void
+@@ -7464,6 +7469,7 @@ zoom_apply(Monitor *m)
+ {
+ 	Client *c;
+ 
++	wlr_scene_hold(scene);
+ 	ipc_camera_changed(m);
+ 	wallpaper_update(m);
+ 	realwall_camera(m);
+@@ -7485,6 +7491,7 @@ zoom_apply(Monitor *m)
+ 	}
+ 	nexus_project(m);
+ 	queue_pointer_refresh();
++	wlr_scene_release(scene);
+ }
+ 
+ void

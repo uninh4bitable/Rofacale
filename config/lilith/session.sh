@@ -27,14 +27,11 @@ export QT_QPA_PLATFORM='wayland;xcb' QT_QPA_PLATFORMTHEME=qt6ct
 export GDK_BACKEND='wayland,x11' SDL_VIDEODRIVER='wayland,x11' CLUTTER_BACKEND=wayland
 # foot's terminfo lives in the prefix, not in the system database.
 export TERMINFO_DIRS="$PREFIX/share/foot/terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}"
-# Cursor: only when the theme is installed, so other machines keep their default. Lilith, Xwayland and every client inherit it; startup.sh passes it
-# to the user manager and D-Bus activation. scripts/cursor-theme.sh installs and completes it.
-for d in "${XDG_DATA_HOME:-$HOME/.local/share}/icons" "$HOME/.icons" /usr/share/icons; do
-  if [[ -f "$d/Skyrim-by-ru5tyshark-cursors/index.theme" ]]; then
-    export XCURSOR_THEME=Skyrim-by-ru5tyshark-cursors XCURSOR_SIZE=24
-    break
-  fi
-done
+# Cursor: Mugen Parasite once it is generated, so other machines keep their default. Lilith,
+# Xwayland and every client inherit it; startup.sh passes it to the user manager and D-Bus.
+if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Mugen-Parasite/index.theme" ]]; then
+  export XCURSOR_THEME=Mugen-Parasite XCURSOR_SIZE=24
+fi
 
 # Render and scan out on the boot GPU (the iGPU). A second GPU joins only while a display is
 # attached to one of its connectors, so on the internal panel the discrete GPU stays unopened
@@ -90,6 +87,21 @@ if [[ -r "$CONF/session.local" ]]; then
   # shellcheck source=/dev/null
   . "$CONF/session.local"
   set +a
+fi
+
+# The marker of scripts/parasite.sh sets motion and size, and wins over
+# session.local. Never source it as shell code.
+if [[ -f "$CONF/parasite" ]] && read -r profile pixels < "$CONF/parasite" &&
+    [[ $profile =~ ^(loop|still)$ && $pixels =~ ^(24|48|72|96)$ ]]; then
+  icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons
+  # A set staged by a session which could not show it. Its target is relative
+  # to the icon root, so this rename is what publishes it.
+  if staged=$(readlink "$icons/.mugen-parasite/next") && [[ -f $icons/$staged/cursors/default ]]; then
+    mv -Tf "$icons/.mugen-parasite/next" "$icons/Mugen-Parasite" || true
+  fi
+  if [[ -f $icons/Mugen-Parasite/cursors/default ]]; then
+    export XCURSOR_THEME=Mugen-Parasite XCURSOR_SIZE="$pixels"
+  fi
 fi
 
 # The compositor's palette (written by the shell's theme export) is read at start-up.

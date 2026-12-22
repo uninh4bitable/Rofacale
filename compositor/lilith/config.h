@@ -23,10 +23,10 @@ static int log_level = WLR_ERROR;
  * which the Mugen Shell theme pipeline writes (matugen template). The defaults are the
  * crimson raster theme, so a missing file still gives the intended look. */
 enum { PalBackground, PalSurface, PalForeground, PalMuted, PalAccent, PalUrgent,
-       PalBorder, PalBorderFocus, PalCount };
+       PalBorder, PalBorderFocus, PalWall, PalCount };
 static const char *const palette_names[PalCount] = {
 	"background", "surface", "foreground", "muted", "accent", "urgent",
-	"border", "border_focus",
+	"border", "border_focus", "wall",
 };
 static const uint32_t palette_defaults[PalCount] = {
 	0x0b0304ff,  /* background: canvas behind the wallpaper */
@@ -37,6 +37,7 @@ static const uint32_t palette_defaults[PalCount] = {
 	0xff6a5eff,  /* urgent */
 	0x1c0809ff,  /* border: unfocused windows (blends into the surface) */
 	0xfb373bff,  /* border_focus */
+	0,           /* wall: Real Wall's inverted ground; none = the brightest role */
 };
 
 /* Split configuration files: */

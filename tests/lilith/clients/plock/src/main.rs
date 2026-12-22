@@ -5,6 +5,9 @@
 //   PLOCK_TEAR=1: ask for async presentation (wp_tearing_control_v1) and redraw every ~7 ms.
 //   PLOCK_LAT=MS: redraw every MS ms without waiting for frame callbacks (a GPU-bound game) and
 //   report commit->presented latency from wp_presentation (zero-copy = direct scan-out).
+//   PLOCK_HALF=1: the right half is clear, and only the left one is declared opaque.
+//   PLOCK_HALF=later: the same, after a second with a buffer that has no alpha.
+//   PLOCK_DRAG=1: a button press starts a drag and drop inside the client. Keys are printed always.
 #![allow(clippy::all)]
 macro_rules! proto {
     ($m:ident, $f:literal) => {
@@ -37,7 +40,8 @@ use std::time::{Duration, Instant};
 use wayland_client::{
     delegate_noop,
     protocol::{
-        wl_buffer::WlBuffer, wl_compositor::WlCompositor, wl_pointer::{self, WlPointer}, wl_registry,
+        wl_buffer::WlBuffer, wl_compositor::WlCompositor, wl_data_device::{self, WlDataDevice}, wl_data_device_manager::WlDataDeviceManager,
+        wl_data_offer::WlDataOffer, wl_keyboard::{self, WlKeyboard}, wl_pointer::{self, WlPointer}, wl_region::WlRegion, wl_registry,
         wl_seat::{self, WlSeat}, wl_shm::{self, WlShm}, wl_shm_pool::WlShmPool, wl_surface::WlSurface,
     },
     Connection, Dispatch, QueueHandle, WEnum,
@@ -56,6 +60,11 @@ struct St {
     tear: Option<tc::wp_tearing_control_manager_v1::WpTearingControlManagerV1>,
     pres: Option<pt::wp_presentation::WpPresentation>,
     clock: i32,
+    half: bool,
+    keyboard: Option<WlKeyboard>,
+    data: Option<WlDataDeviceManager>,
+    device: Option<WlDataDevice>,
+    origin: Option<WlSurface>,
     commits: Vec<f64>,
     trace: Option<Vec<(f64, f64, u32)>>,
     lat: Vec<(f64, bool)>,
@@ -79,6 +88,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for St {
             match interface.as_str() {
                 "wl_compositor" => s.comp = Some(r.bind(name, version.min(4), qh, ())),
                 "wl_shm" => s.shm = Some(r.bind(name, 1, qh, ())),
+                "wl_data_device_manager" => s.data = Some(r.bind(name, 1, qh, ())),
                 "xdg_wm_base" => s.wm = Some(r.bind(name, version.min(3), qh, ())),
                 "wl_seat" => s.seat = Some(r.bind(name, version.min(5), qh, ())),
                 "zwp_pointer_constraints_v1" => s.cons = Some(r.bind(name, 1, qh, ())),
@@ -119,6 +129,9 @@ impl Dispatch<WlSeat, ()> for St {
                 if let Some(m) = &s.relm { m.get_relative_pointer(&p, qh, ()); }
                 s.pointer = Some(p);
             }
+            if c.contains(wl_seat::Capability::Keyboard) && s.keyboard.is_none() {
+                s.keyboard = Some(seat.get_keyboard(qh, ()));
+            }
         }
     }
 }
@@ -132,7 +145,12 @@ impl Dispatch<WlPointer, ()> for St {
             }
             wl_pointer::Event::Leave { .. } => { s.entered = false; println!("{:7.3} LEAVE", s.t()); }
             wl_pointer::Event::Motion { surface_x, surface_y, .. } => println!("{:7.3} motion {:.1},{:.1}", s.t(), surface_x, surface_y),
-            wl_pointer::Event::Button { button, state, .. } => println!("{:7.3} button {button} {state:?}", s.t()),
+            wl_pointer::Event::Button { button, state, serial, .. } => {
+                println!("{:7.3} button {button} {state:?}", s.t());
+                if state == WEnum::Value(wl_pointer::ButtonState::Pressed) {
+                    if let (Some(d), Some(o)) = (&s.device, &s.origin) { d.start_drag(None, o, None, serial); println!("{:7.3} drag", s.t()); }
+                }
+            }
             _ => {}
         }
     }
@@ -163,7 +181,20 @@ impl Dispatch<ZwpConfinedPointerV1, ()> for St {
         }
     }
 }
+impl Dispatch<WlKeyboard, ()> for St {
+    fn event(s: &mut Self, _: &WlKeyboard, e: wl_keyboard::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        if s.trace.is_some() { return; }
+        if let wl_keyboard::Event::Key { key, state, .. } = e { println!("{:7.3} key {key} {state:?}", s.t()); }
+    }
+}
+impl Dispatch<WlDataDevice, ()> for St {
+    fn event(_: &mut Self, _: &WlDataDevice, _: wl_data_device::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    wayland_client::event_created_child!(St, WlDataDevice, [wl_data_device::EVT_DATA_OFFER_OPCODE => (WlDataOffer, ())]);
+}
+delegate_noop!(St: ignore WlDataDeviceManager);
+delegate_noop!(St: ignore WlDataOffer);
 delegate_noop!(St: ignore WlCompositor);
+delegate_noop!(St: ignore WlRegion);
 delegate_noop!(St: ignore WlShm);
 delegate_noop!(St: ignore WlShmPool);
 // A continuous probe must release each SHM backing store during the run.
@@ -180,11 +211,13 @@ fn buffer(st: &St, qh: &QueueHandle<St>, w: i32, h: i32, argb: u32) -> WlBuffer 
     let size = (w * h * 4) as usize;
     let fd = unsafe { OwnedFd::from_raw_fd(libc::memfd_create(b"b\0".as_ptr() as _, 0)) };
     let f = std::fs::File::from(fd);
-    let px: Vec<u8> = std::iter::repeat(argb.to_le_bytes()).take((w * h) as usize).flatten().collect();
+    let half = st.half;
+    let px: Vec<u8> = (0..w * h).flat_map(|i| if half && i % w >= w / 2 { [0; 4] } else { argb.to_le_bytes() }).collect();
     use std::io::Write;
     (&f).write_all(&px).unwrap();
     let pool = st.shm.as_ref().unwrap().create_pool(f.as_fd(), size as i32, qh, ());
-    let b = pool.create_buffer(0, w, h, w * 4, wl_shm::Format::Xrgb8888, qh, ());
+    let format = if half { wl_shm::Format::Argb8888 } else { wl_shm::Format::Xrgb8888 };
+    let b = pool.create_buffer(0, w, h, w * 4, format, qh, ());
     pool.destroy();
     b
 }
@@ -227,6 +260,18 @@ fn main() {
     surf.commit();
     while !st.configured { q.blocking_dispatch(&mut st).unwrap(); }
     let (w, h) = st.size;
+    let half = std::env::var("PLOCK_HALF").ok();
+    st.half = half.as_deref() == Some("1");
+    if std::env::var_os("PLOCK_DRAG").is_some() {
+        if let (Some(d), Some(seat)) = (&st.data, &st.seat) { st.device = Some(d.get_data_device(seat, &qh, ())); }
+        st.origin = Some(surf.clone());
+    }
+    if half.is_some() {
+        let opaque = comp.create_region(&qh, ());
+        opaque.add(0, 0, w / 2, h);
+        surf.set_opaque_region(Some(&opaque));
+        opaque.destroy();
+    }
     let b = buffer(&st, &qh, w, h, 0xff204060);
     surf.attach(Some(&b), 0, 0);
     surf.damage(0, 0, w, h);
@@ -253,6 +298,11 @@ fn main() {
             if unsafe { libc::poll(&mut pfd, 1, if lat_ms.is_some() { 1 } else { 20 }) } > 0 { let _ = g.read(); }
         }
         let _ = q.dispatch_pending(&mut st);
+        if half.as_deref() == Some("later") && !st.half && st.t() > 1.0 {
+            st.half = true;
+            last = (0, 0); // a new buffer of the same size
+            st.need_commit = true;
+        }
         // Every acked configure needs a commit, with a new buffer when the size changed.
         // A game presents continuously; a static surface would never reach a second frame.
         let period = Duration::from_millis(lat_ms.unwrap_or(7));

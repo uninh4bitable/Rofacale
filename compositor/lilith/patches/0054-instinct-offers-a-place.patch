@@ -1,0 +1,344 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Tue, 22 Dec 2026 03:00:00 -0400
+Subject: [PATCH] canvas: a new window may be offered a place
+
+From the user's rules or, while learning is on, from how often a program was dropped beside
+another. The offer is an outline and its reason; it is accepted, dismissed or muted by key. Off
+by default. The logic is native/spatial; docs/INSTINCT.md.
+
+---
+diff --git a/Makefile b/Makefile
+index 0695a0b..5136b36 100644
+--- a/Makefile
++++ b/Makefile
+@@ -20,7 +20,7 @@ all: lilith
+ # native/lilith-parts, built and copied here with the headers of its parts by scripts/lilith/build.sh.
+ lilith: lilith.o util.o liblilith_parts.a
+ 	$(CC) lilith.o util.o liblilith_parts.a $(LILITHCFLAGS) -Wl,--gc-sections $(LDFLAGS) $(LDLIBS) -o $@
+-lilith.o: lilith.c window_glitch.h region.h special.h inertia.h client.h wallpaper.h realwall.h real_wall.h chronos.h nexus.h wormhole.h gravity.h morphosis.h spatial.h bar.h ipc.h palette.h stb_image.h config.h config.mk \
++lilith.o: lilith.c window_glitch.h region.h special.h inertia.h client.h wallpaper.h realwall.h real_wall.h chronos.h nexus.h wormhole.h gravity.h instinct.h morphosis.h spatial.h bar.h ipc.h palette.h stb_image.h config.h config.mk \
+ 	config/config_appearance.h config/config_animation.h config/config_bar.h \
+ 	config/config_input.h config/config_keys.h cursor-shape-v1-protocol.h \
+ 	pointer-constraints-unstable-v1-protocol.h wlr-layer-shell-unstable-v1-protocol.h \
+diff --git a/src/chronos.h b/src/chronos.h
+index dd14839..3ea8ba2 100644
+--- a/src/chronos.h
++++ b/src/chronos.h
+@@ -125,7 +125,7 @@ chronos_close(void)
+ 	SpScene s;
+ 
+ 	if (chronos_scene(&s))
+-		sp_end(chronos.spatial, &s);
++		instinct_rest(&s, sp_end(chronos.spatial, &s));
+ }
+ 
+ /* The gesture ends when nothing is held and nothing glides. */
+@@ -150,6 +150,7 @@ chronos_open(void)
+ 
+ 	if (!chronos.spatial)
+ 		return;
++	instinct_end();
+ 	if (sp_active(chronos.spatial)) {
+ 		if (grabc)
+ 			return;
+@@ -363,6 +364,8 @@ chronos_map(Client *c)
+ 	if (!chronos.spatial)
+ 		chronos.spatial = sp_new();
+ 	c->id = sp_window_new(chronos.spatial);
++	if (strcmp(client_get_appid(c), "broken"))
++		sp_window_app(chronos.spatial, c->id, client_get_appid(c));
+ }
+ 
+ static void
+@@ -370,6 +373,7 @@ chronos_unmap(Client *c)
+ {
+ 	if (!c->id)
+ 		return;
++	instinct_unmap(c);
+ 	sp_window_gone(chronos.spatial, c->id);
+ 	c->id = 0;
+ 	gravity_unmap(c);
+diff --git a/src/gravity.h b/src/gravity.h
+index 650c045..1103119 100644
+--- a/src/gravity.h
++++ b/src/gravity.h
+@@ -38,20 +38,26 @@ gravity_member(Client *c)
+ 	return c && c->mon && VISIBLEON(c, c->mon) && !c->isfullscreen && c->isfloating && !inertia_ghost(c);
+ }
+ 
++static void
++gravity_members(SpScene *s)
++{
++	SpPlace *p = chronos.places.data;
++	size_t i, n;
++
++	for (i = n = 0; i < s->places_len; i++)
++		if (gravity_member(chronos_client(p[i].window)))
++			p[n++] = p[i];
++	s->places_len = n;
++}
++
+ static bool
+ gravity_plan(Client *held, bool fresh, SpPlan *plan)
+ {
+ 	SpScene s;
+-	SpPlace *p;
+-	size_t i, n;
+ 
+ 	if (!gravity_on() || !gravity_member(held) || !chronos_scene(&s))
+ 		return false;
+-	p = chronos.places.data;
+-	for (i = n = 0; i < s.places_len; i++)
+-		if (gravity_member(chronos_client(p[i].window)))
+-			p[n++] = p[i];
+-	s.places_len = n;
++	gravity_members(&s);
+ 	s.views_len = 0;
+ 	s.focus = 0;
+ 	gravity.dirty = false;
+diff --git a/src/instinct.h b/src/instinct.h
+new file mode 100644
+index 0000000..5b9a659
+--- /dev/null
++++ b/src/instinct.h
+@@ -0,0 +1,170 @@
++/* Instinct: a new window may be offered a place, with the reason (native/spatial,
++ * docs/INSTINCT.md). Off unless asked for, and nothing moves until the offer is accepted.
++ *
++ * The one timer runs only from the opening of a window to the end of its offer. */
++#define INSTINCT_SETTLE_MS 400
++#define INSTINCT_SHOWN_MS 12000
++#define INSTINCT_PAD 8
++
++static struct {
++	struct wl_event_source *timer;
++	struct wlr_scene_tree *label;
++	uint64_t window; /* waiting for its offer, or offered */
++	uint64_t placed; /* dropped by the user, until the gesture ends */
++} instinct;
++
++static void
++instinct_unlabel(void)
++{
++	if (instinct.label)
++		wlr_scene_node_destroy(&instinct.label->node);
++	instinct.label = NULL;
++}
++
++/* The reason, at the bottom of the output. Like the outline it takes no input. */
++static void
++instinct_label(Monitor *m, const char *reason)
++{
++	char text[256];
++	BarBuffer *bb;
++	struct wlr_scene_buffer *face;
++	pixman_color_t ground = bar_pcolor(palette[PalSurface]);
++	int w, h;
++
++	instinct_unlabel();
++	if (!bar_font)
++		return;
++	snprintf(text, sizeof(text), "%s   Super+Alt+Y accept  N dismiss  M mute", reason);
++	w = bar_textw(text, strlen(text)) + 2 * INSTINCT_PAD;
++	h = bar_font->height + 2 * INSTINCT_PAD;
++	if (!(instinct.label = wlr_scene_tree_create(&scene->tree)))
++		return;
++	wlr_scene_node_place_below(&instinct.label->node, &layers[LyrFS]->node);
++	if (!(bb = bar_newbuf(w, h, 0))) {
++		instinct_unlabel();
++		return;
++	}
++	pixman_image_fill_boxes(PIXMAN_OP_SRC, bb->image, &ground, 1, &(pixman_box32_t){0, 0, w, h});
++	bar_text_center(bb->image, 0, 0, w, h, text, palette[PalForeground]);
++	if ((face = wlr_scene_buffer_create(instinct.label, &bb->base)))
++		wlr_scene_node_set_position(&face->node, m->w.x + (m->w.width - w) / 2,
++				m->w.y + m->w.height - h - 4 * INSTINCT_PAD);
++	wlr_buffer_drop(&bb->base);
++}
++
++/* Withdraw the offer, or stop waiting to make one. */
++static void
++instinct_end(void)
++{
++	if (!instinct.window)
++		return;
++	instinct.window = 0;
++	wl_event_source_timer_update(instinct.timer, 0);
++	instinct_unlabel();
++	if (sp_consider(chronos.spatial, 0, NULL))
++		chronos_outline();
++}
++
++static int
++instinct_tick(void *data)
++{
++	Client *c = chronos_client(instinct.window);
++	const char *reason;
++	SpScene s;
++
++	if (instinct.label || !gravity_member(c) || locked || special.shown || grabc) {
++		instinct_end();
++		return 0;
++	}
++	/* The others may still be on their way out of its place. */
++	if (c->mon->inertia_ms || gravity.sliding) {
++		wl_event_source_timer_update(instinct.timer, INSTINCT_SETTLE_MS);
++		return 0;
++	}
++	if (!chronos_scene(&s))
++		return 0;
++	gravity_members(&s);
++	if (!sp_consider(chronos.spatial, c->id, &s) || !(reason = sp_reason(chronos.spatial))) {
++		instinct_end();
++		return 0;
++	}
++	instinct_label(c->mon, reason);
++	chronos_outline();
++	wl_event_source_timer_update(instinct.timer, INSTINCT_SHOWN_MS);
++	return 0;
++}
++
++/* A new window that nobody chose a place for. */
++static void
++instinct_map(Client *c)
++{
++	if (!c->id || !sp_instinct_on(chronos.spatial))
++		return;
++	instinct_end();
++	if (!instinct.timer && !(instinct.timer = wl_event_loop_add_timer(event_loop, instinct_tick, NULL)))
++		return;
++	instinct.window = c->id;
++	wl_event_source_timer_update(instinct.timer, INSTINCT_SETTLE_MS);
++}
++
++static void
++instinct_unmap(Client *c)
++{
++	if (c->id == instinct.window)
++		instinct_end();
++}
++
++/* The user dropped a window; where it comes to rest counts. */
++static void
++instinct_dropped(Client *c)
++{
++	instinct.placed = c && !c->special ? c->id : 0;
++}
++
++/* A gesture ended with s; step says whether the history has it. */
++static void
++instinct_rest(SpScene *s, bool step)
++{
++	uint64_t placed = instinct.placed;
++
++	instinct.placed = 0;
++	if (!placed || !step || !gravity_member(chronos_client(placed)))
++		return;
++	gravity_members(s);
++	sp_placed(chronos.spatial, placed, s);
++}
++
++static void
++instinct_request(const char *line, const char **reply, size_t *len)
++{
++	SpScene s = {0};
++	SpPlan plan;
++
++	*reply = "err locked\n";
++	*len = 11;
++	if (locked && *line)
++		return;
++	if (!chronos.spatial)
++		chronos.spatial = sp_new();
++	/* It may have gone fullscreen or elsewhere since. */
++	if (instinct.label && !gravity_member(chronos_client(instinct.window)))
++		instinct_end();
++	if (sp_command(chronos.spatial, SP_INSTINCT, line, &s, &plan, reply, len) == SP_GESTURE) {
++		chronos_open();
++		chronos_apply(&plan);
++		chronos_rest();
++	}
++	if (*line)
++		instinct_end();
++}
++
++/* Super+Alt+Y, N and M answer the offer. */
++static void
++instinct_key(const Arg *arg)
++{
++	const char *reply;
++	size_t len;
++
++	if (instinct.label)
++		instinct_request(arg->v, &reply, &len);
++}
+diff --git a/src/ipc.h b/src/ipc.h
+index 84ac0d3..888ea53 100644
+--- a/src/ipc.h
++++ b/src/ipc.h
+@@ -611,6 +611,11 @@ ipc_handle(IpcClient *cl, char *line)
+ 
+ 		wormhole_request(arg, &reply, &len);
+ 		return ipc_write(cl, reply, len);
++	} else if (!strcmp(line, "instinct")) {
++		size_t len;
++
++		instinct_request(arg, &reply, &len);
++		return ipc_write(cl, reply, len);
+ 	} else if (!strcmp(line, "morphosis")) {
+ 		reply = morphosis_request(arg);
+ 	} else if (!strcmp(line, "gravity")) {
+diff --git a/src/lilith.c b/src/lilith.c
+index 1a28011..eac2013 100644
+--- a/src/lilith.c
++++ b/src/lilith.c
+@@ -553,6 +553,13 @@ static void chronos_project(Monitor *m);
+ static void chronos_request(const char *line, const char **reply, size_t *len);
+ static void chronos_rest(void);
+ static void chronos_unmap(Client *c);
++static void instinct_dropped(Client *c);
++static void instinct_end(void);
++static void instinct_key(const Arg *arg);
++static void instinct_map(Client *c);
++static void instinct_request(const char *line, const char **reply, size_t *len);
++static void instinct_rest(SpScene *s, bool step);
++static void instinct_unmap(Client *c);
+ static void gravity_drop(Client *c);
+ static void gravity_end(void);
+ static void gravity_frame(Monitor *m);
+@@ -1308,10 +1315,13 @@ buttonpress(struct wl_listener *listener, void *data)
+ 			}
+ 			if (inertia_go && grabc && !grabc->special && wormhole_drop(grabc))
+ 				gravity_end();
+-			else if (inertia_go && grabc && !grabc->special && gravity_on())
+-				gravity_drop(grabc);
+-			else if (inertia_go)
+-				inertia_release(grabc);
++			else if (inertia_go) {
++				instinct_dropped(grabc);
++				if (grabc && !grabc->special && gravity_on())
++					gravity_drop(grabc);
++				else
++					inertia_release(grabc);
++			}
+ 			grabc = NULL;
+ 			queue_pointer_refresh();
+ 			return;
+@@ -3159,6 +3169,7 @@ closeanim_push(CloseAnim *a)
+ #include "nexus.h"
+ #include "wormhole.h"
+ #include "gravity.h"
++#include "instinct.h"
+ #include "morphosis.h"
+ 
+ static int
+@@ -3957,6 +3968,8 @@ mapnotify(struct wl_listener *listener, void *data)
+ 			}
+ 		} else if (!spawninteractive) {
+ 			spawncentred(c);
++			if (!p)
++				instinct_map(c);
+ 		} else {
+ 			wlr_scene_node_set_enabled(&c->scene->node, 0);
+ 			waiting_geo_client = c;

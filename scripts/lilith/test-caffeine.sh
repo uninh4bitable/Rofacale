@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage 03.5: Caffeine as the compositor sees it, against what the shell and Sentinel report, in a
+# Stages 03.5 and 04: Caffeine as the compositor sees it, against what the shell and Sentinel report, in a
 # disposable Lilith session. Never touches the desktop.
 #
 #   scripts/lilith/test-caffeine.sh
@@ -17,7 +17,7 @@ probe="$PWD/tests/lilith/clients/idleprobe/target/release/idleprobe"
 shell="$PWD/config/quickshell/mugen-shell"
 binary=${MUGEN_TEST_QS:-$HOME/.local/opt/mugen-quickshell/current/bin/quickshell}
 [[ -x $binary ]] || binary=/usr/bin/quickshell
-[[ -x $sentinel && -x $probe && -x $prefix/bin/lilith ]] || {
+[[ -x native/target/release/mugen-caffeine && -x $sentinel && -x $probe && -x $prefix/bin/lilith ]] || {
   echo "build first: make native; scripts/lilith/test-clients.sh" >&2
   exit 2
 }
@@ -38,7 +38,26 @@ sb="$PWD/scripts/lilith/sandbox.sh"
 res=/tmp/results
 mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR"
 mkdir -p "$SANDBOX/config/mugen-shell"
-cp "$shell/settings.default.json" "$SANDBOX/config/mugen-shell/settings.json"
+jq '.bar.autoHide = true' "$shell/settings.default.json" > "$SANDBOX/config/mugen-shell/settings.json"
+clients=$PWD/tests/lilith/clients
+# Interpose only in the private copy, to exercise a reload whose new
+# generation has not yet created its surface when the user toggles off.
+cp -a "$shell" /tmp/mugen-shell
+shell=/tmp/mugen-shell
+mkdir /tmp/bin
+sed -i 's|"mugen-caffeine",|"/tmp/bin/anchor",|' "$shell/components/managers/IdleInhibitorManager.qml"
+cat > /tmp/bin/anchor <<'WRAPPER'
+#!/bin/bash
+if [[ -f /tmp/delay ]]; then
+  touch /tmp/starting
+  exec sleep 10
+fi
+exec mugen-caffeine "$@"
+WRAPPER
+chmod +x /tmp/bin/anchor
+export PATH="/tmp/bin:$PATH"
+printf '#!/bin/bash\nexec env PLOCK_APP_ID=equibop "%s" none win 90\n' "$clients/plock/target/release/plock" > /tmp/bin/equibop
+chmod +x /tmp/bin/equibop
 trap '"$sb" stop' EXIT
 "$sb" start --shell "$shell" > /dev/null
 ipc() { "$sb" run qs -p "$shell" ipc call "$@" 2> /dev/null | tail -n1; }
@@ -56,7 +75,10 @@ effective() {
   "$sb" run "$probe" 1000 > /tmp/probe.out 2>&1 &
   local p=$!
   sleep 2.2
-  kill "$p" 2> /dev/null || true
+  if ! kill "$p" 2> /dev/null || ! grep -q '^ready ' /tmp/probe.out; then
+    echo failed
+    return
+  fi
   wait "$p" 2> /dev/null || true
   if grep -q '^idled' /tmp/probe.out; then echo off; else echo on; fi
 }
@@ -73,7 +95,7 @@ expect() { # expect NAME on|off
   check "$2-published" "$([[ $file == "$want $pid" ]]; echo $?)" "file='$file' shell pid=$pid"
 }
 
-"$sentinel" bench "$res/run.json" --profile sandbox --sandbox-root 1 --seconds 44 --interval-ms 500 \
+"$sentinel" bench "$res/run.json" --profile sandbox --sandbox-root 1 --seconds 55 --interval-ms 500 \
   --scenario warm-idle --revision caffeine-test --conditions pixman-software-headless-default-v2 \
   > /dev/null 2>&1 &
 capture=$!
@@ -87,15 +109,48 @@ for _ in $(seq 50); do (( $(ipc shell status | jq .generation) >= gen0 + 3 )) &&
 gen1=$(ipc shell status | jq .generation)
 check reloads "$([[ $gen1 -ge $((gen0 + 3)) ]]; echo $?)" "generation $gen0 -> $gen1"
 expect on after-reloads
+native() { pgrep -P "$(qs_pid)" -x mugen-caffeine; }
+[[ $(native | wc -l) == 1 ]]
+"$sb" run "$clients/plock/target/release/plock" none fs 80 > "$res/game.log" 2>&1 &
+game=$!
+sleep .8
+fullscreen() { "$sb" run lilithctl state | jq -e 'any(.clients[]; .fullscreen_presented and .fullscreen and .app_id=="plock")' >/dev/null; }
+fullscreen
+expect on fullscreen
+for shown in true false; do
+  "$sb" run "$clients/vinput/target/release/vinput" 'wait 10' 'key super+d' 'wait 600'
+  "$sb" run lilithctl state | jq -e --argjson v "$shown" '.special_visible==$v and .special.focused==$v' >/dev/null
+  fullscreen
+  expect on "special-$shown"
+done
+kill "$game"
+wait "$game" || true
+sleep .6
+expect on auto-hide
+kill -KILL "$(native)"
+sleep .5
+expect on client-failure
+[[ -z $(native || true) ]]
 phase off; ipc caffeine toggle > /dev/null; sleep 0.5; expect off toggled-off
+phase on; ipc caffeine toggle > /dev/null; sleep 0.5; expect on before-delayed-reload
+touch /tmp/delay
+ipc shell reload > /dev/null
+for _ in {1..80}; do [[ -e /tmp/starting ]] && break; sleep .025; done
+[[ -e /tmp/starting && $(ipc caffeine active) == true ]]
+phase off; ipc caffeine toggle > /dev/null; sleep .3; expect off cancel-pending
+mv /tmp/delay /tmp/done
 phase on; ipc caffeine toggle > /dev/null; sleep 0.5; expect on on-before-restart
 old=$(qs_pid)
-phase restart; kill "$old"; while kill -0 "$old" 2> /dev/null; do sleep 0.1; done
+[[ $(native | wc -l) == 1 ]]
+phase restart; kill -KILL "$old"; while kill -0 "$old" 2> /dev/null; do sleep 0.1; done
+[[ $(effective) == off && -z $(pgrep -x mugen-caffeine || true) ]]
+log "PASS client released after shell crash"
 "$sb" run quickshell -p "$shell" > /tmp/qs2.log 2>&1 &
 for _ in $(seq 100); do [[ $(ipc shell status) == "{"* ]] && break; sleep 0.1; done
 sleep 1
 phase off; expect off after-restart
-wait "$capture" || true
+wait "$capture"
+cp "$SANDBOX/shell.log" "$res/shell.log"
 
 # Sentinel: per-sample states against the phases (one sample of slack at each boundary).
 check sentinel-run "$([[ -s $res/run.json ]]; echo $?)" "run.json"

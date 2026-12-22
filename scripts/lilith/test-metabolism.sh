@@ -161,11 +161,22 @@ SCOPE
 chmod +x /tmp/bin/*
 export PATH="/tmp/bin:$PATH"
 lock() { "$sb" run env PATH="$PATH" MUGEN_LOCK_PAM_SERVICE=metabolism-test "$shell/scripts/mugen-lock.sh" "$@"; }
+# Manual lock and prepare-for-sleep must still secure the session with Caffeine on.
+ipc caffeine toggle
+sleep .3
+[[ $(ipc caffeine active) == true ]]
 echo 'b true' >/tmp/sleeping
 lock --suspend
 lock --instant
 sleep .4
 [[ $(cat /tmp/power) == suspend && -f $lockdir/lock.secure ]]
+"$sb" run "$PWD/tests/lilith/clients/idleprobe/target/release/idleprobe" 500 >/tmp/probe &
+probe=$!
+sleep 1.2
+kill "$probe"
+wait "$probe" || true
+grep -q '^ready ' /tmp/probe
+! grep -q '^idled ' /tmp/probe || exit 1
 keys 'key d' 'wait 200'
 if lock --suspend; then exit 1; fi
 keys 'key return' 'wait 500'
@@ -203,7 +214,8 @@ keys 'key d' 'key return' 'wait 600'
 wait_unlock
 [[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
 echo 'logind delay OK'
-ipc caffeine toggle
+[[ $(ipc caffeine active) == true ]]
+pgrep -x mugen-caffeine >/dev/null
 sleep .3
 jq '.lockTimer.minutes=2 | .idle.suspendMinutes=6 | .idle.dpmsMinutes=1' "$settings" >"$settings.new"
 mv "$settings.new" "$settings"

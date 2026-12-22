@@ -34,7 +34,8 @@
 #define MARKKEYS(N, SKEY) \
 	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/mugen-shell-ipc.sh bookmark-missing " #N) }, \
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, (N) == 1 ? special_transfer : spawn, SHCMD("lilithctl mark save " #N) }, \
-	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }
+	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }, \
+	{ MODKEY|WLR_MODIFIER_ALT, XKB_KEY_##N, nexus_visit_key, SHCMD("exec lilithctl mark peek " #N) }
 
 static const char *termcmd[] = { "foot", NULL };  /* terminal */
 
@@ -57,7 +58,7 @@ static const Key keys[] = {
 	/* --- Mugen Shell panels --- */
 	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
 	{ MODKEY,                    XKB_KEY_space,       spawn,            PANEL("launcher") },
-	{ MODKEY,                    XKB_KEY_w,           spawn,            PANEL("wallpaper") },
+	{ MODKEY,                    XKB_KEY_w,           spawnwallpaper,   PANEL("wallpaper") },
 	{ MODKEY,                    XKB_KEY_m,           spawn,            PANEL("music") },
 	{ MODKEY,                    XKB_KEY_u,           spawn,            PANEL("volume") },
 	{ MODKEY,                    XKB_KEY_v,           spawn,            PANEL("clipboard") },
@@ -97,6 +98,15 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Right,       movecanvas,       {.i = 1} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Up,          movecanvas,       {.i = 2} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Down,        movecanvas,       {.i = 3} },
+	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_z,           chronos_key,      {.v = "undo"} },  /* Super+Ctrl+Z: put the windows back as before the last move */
+	{ MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT, XKB_KEY_Z, chronos_key, {.v = "redo"} },  /* Super+Ctrl+Shift+Z: undo that */
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_g,           nexus_key,        {.v = "link"} },  /* Super+Alt+G: group the window with the one focused before it */
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_u,           nexus_key,        {.v = "unlink"} },  /* Super+Alt+U: take the window out of its group */
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_w,           wormhole_key,     {0} },  /* Super+Alt+W: one end of a wormhole at the pointer, then the other */
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_y,           instinct_key,     {.v = "accept"} },  /* Super+Alt+Y, N, M: answer an offer of Instinct (off by default) */
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_n,           instinct_key,     {.v = "dismiss"} },
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_m,           instinct_key,     {.v = "mute"} },
+	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_f,           nexus_key,        {.v = "toggle"} },  /* Super+Alt+F: fold the group into a symbol, or unfold it */
 	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
 
 	/* --- Camera bookmarks and monitors --- */

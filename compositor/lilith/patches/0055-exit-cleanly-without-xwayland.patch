@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lilith-Mugen <dotfiles@localhost>
+Date: Tue, 22 Dec 2026 09:45:00 -0400
+Subject: [PATCH] exit without a crash when Xwayland did not start
+
+The listeners are only added when Xwayland is there; removing them anyway ended every
+such session with a segmentation fault.
+---
+--- a/src/lilith.c
++++ b/src/lilith.c
+@@ -1521,8 +1521,11 @@
+ 	wl_list_remove(&special.keyboard_end.link);
+ 	wl_list_remove(&new_session_lock.link);
+ #ifdef XWAYLAND
+-	wl_list_remove(&new_xwayland_surface.link);
+-	wl_list_remove(&xwayland_ready.link);
++	/* Without Xwayland setup() never added them. */
++	if (xwayland) {
++		wl_list_remove(&new_xwayland_surface.link);
++		wl_list_remove(&xwayland_ready.link);
++	}
+ #endif
+ }
+ 
