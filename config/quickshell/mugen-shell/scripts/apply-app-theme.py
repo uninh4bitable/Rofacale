@@ -831,6 +831,8 @@ def lilithctl(*args):
 def write_lilith(r):
     lines = ["# Written by Mugen Shell (apply-app-theme.py); `lilithctl reload-colors` applies it."]
     lines += ["%s = %s" % (k, r[k]) for k in LILITH_KEYS]
+    if r.get("wall"):  # Real Wall's inverted ground; without it Lilith takes the brightest role
+        lines.append("wall = %s" % r["wall"])
     # Not a compositor colour (Lilith skips unknown names): the video shader's middle tone.
     lines.append("deep = %s" % r["deep"])
     changed = atomic_write(os.path.join(CONFIG, "lilith", "palette"), "\n".join(lines) + "\n")
@@ -1141,6 +1143,148 @@ def raster_wallpaper(src, r, size, out=None):
     return out
 
 
+# How the wallpaper is shown (Settings > Wallpaper, sent as `look`): "ascii" is the raster rendering
+# (absent means it too), "tint" the picture itself in the theme's colours, "original" untouched.
+def wallpaper_look(r):
+    look = r.get("look")
+    return look if look in ("tint", "original") else "ascii"
+
+
+# Tint: grey levels the colour ramp is computed at, linear in between, here and in the shader.
+TINT_STOPS = 9
+# Grey range stretched to the whole ramp: near-black noise would show as stains on a paper ground.
+TINT_RANGE = (0.03, 0.97)
+
+
+def to_oklab(rgb):
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb)
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def from_oklab(lab):
+    lum, a, b = lab
+    l = (lum + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (lum - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (lum - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    linear = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+              -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+              -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    return tuple(min(1.0, max(0.0, 12.92 * c if c <= 0.0031308
+                              else 1.055 * max(c, 0) ** (1 / 2.4) - 0.055)) for c in linear)
+
+
+def between(tones, x):
+    """The colour at `x` on a ramp of (position, colour) tones, linear between them."""
+    for (x0, c0), (x1, c1) in zip(tones, tones[1:]):
+        if x <= x1:
+            break
+    f = min(1.0, max(0.0, (x - x0) / ((x1 - x0) or 1)))
+    return tuple(a + (b - a) * f for a, b in zip(c0, c1))
+
+
+def paper_tones(r):
+    """A Paper set prints the picture as the ASCII rendering does: black is the bare paper, white
+    its ink. The lightness changes evenly, the hue passes through the set's own tones."""
+    g, end = (to_oklab(rgba(c)[:3]) for c in (r["background"], r["ink"]))
+    lo, hi = sorted((g[0], end[0]))
+    mids = [to_oklab(rgba(r[k])[:3]) for k in ("deep", "accent")]
+    tones = [g, *sorted((t for t in mids if lo < t[0] < hi), reverse=end[0] < g[0]), end]
+    span = (end[0] - g[0]) or 1
+    tones = [((t[0] - g[0]) / span, t) for t in tones]
+    return [(i / 4, from_oklab(between(tones, i / 4))) for i in range(5)]
+
+
+def dark_tones(r):
+    """The other themes use the tones of their own swatches, darkest to brightest: ground, deep, a
+    middle tone and the brightest of accent and text. The shadows stay on the black
+    ground and only the highlights reach the brightest tone, so it does not read as one colour laid
+    over the picture; nothing goes paler than the theme does."""
+    g, deep, accent, muted, text = (to_oklab(rgba(r[k])[:3]) for k in
+                                    ("background", "deep", "accent", "muted", "foreground"))
+    return [(0.0, g), (0.33, deep), (0.62, min(accent, muted)), (1.0, max(accent, text))]
+
+
+def tint_stops(r):
+    """The theme's colour for TINT_STOPS even grey levels. Only theme tones: nothing of the
+    picture's own colours is left."""
+    levels = [i / (TINT_STOPS - 1) for i in range(TINT_STOPS)]
+    if r.get("ink"):
+        tones = paper_tones(r)
+        return [between(tones, x) for x in levels]
+    tones = dark_tones(r)
+    return [from_oklab(between(tones, x)) for x in levels]
+
+
+def tint_level(y):
+    """Where grey `y` falls on the ramp, 0..1: smoothstep over TINT_RANGE, as in the shader."""
+    lo, hi = TINT_RANGE
+    y = min(1.0, max(0.0, (y - lo) / (hi - lo)))
+    return y * y * (3 - 2 * y)
+
+
+def picture_wallpaper(src, r, size):
+    """`src` as a smooth picture covering an output of `size`, in the theme's colours when the look
+    is "tint". 16 bits per channel until the final write, so the recolouring adds no banding."""
+    out = os.path.join(CACHE, "mugen-shell", "wallp", "picture.png")
+    w, h = size
+    stops = tint_stops(r) if wallpaper_look(r) == "tint" else None
+    key = json.dumps([src, os.path.getmtime(src), size, stops, TINT_RANGE])
+    if read_text(out + ".key") == key and os.path.exists(out):
+        return out
+    hint = ["-define", "jpeg:size=%dx%d" % (2 * w, 2 * h)] if big_jpeg(src, 2 * w, 2 * h) else []
+    tmp = out + ".tmp.png"
+    cmd = ["magick", *hint, src + "[0]", "-auto-orient", "-background", "black", "-alpha", "remove",
+           "-alpha", "off", "-colorspace", "sRGB", "-resize", "%dx%d^" % (w, h), "-gravity", "center",
+           "-extent", "%dx%d" % (w, h)]
+    ramp = b""
+    if stops:
+        n = 1024
+        for i in range(n):
+            x = tint_level(i / (n - 1)) * (TINT_STOPS - 1)
+            k = min(TINT_STOPS - 2, int(x))
+            for c0, c1 in zip(stops[k], stops[k + 1]):
+                ramp += round((c0 + (c1 - c0) * (x - k)) * 65535).to_bytes(2, "big")
+        cmd += ["-colorspace", "Gray", "-auto-level", "(", "-size", "1x%d" % n, "-depth", "16",
+                "-endian", "MSB", "rgb:-", ")", "-interpolate", "Bilinear", "-clut"]
+    cmd += ["-strip", "-depth", "8", "-define", "png:color-type=2",
+            "-define", "png:compression-level=1", tmp]
+    try:
+        subprocess.run(cmd, input=ramp, check=True, timeout=60, capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    os.replace(tmp, out)
+    atomic_write(out + ".key", key)
+    return out
+
+
+def still_wallpaper(src, r, size):
+    """The picture to show for `src` in the chosen look."""
+    return (raster_wallpaper if wallpaper_look(r) == "ascii" else picture_wallpaper)(src, r, size)
+
+
+def video_shaders(r):
+    """(shader files, glsl-shader-opts) a video wallpaper plays through in the chosen look."""
+    look = wallpaper_look(r)
+    if look == "original":
+        return [], ""
+    name = "tint-wallpaper.glsl" if look == "tint" else "raster-wallpaper.glsl"
+    shell = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return ([os.path.join(shell, "assets", "shaders", name)],
+            tint_shader_opts(r) if look == "tint" else shader_opts(r))
+
+
+def tint_shader_opts(r):
+    """glsl-shader-opts for assets/shaders/tint-wallpaper.glsl."""
+    out = ["s%d_%s=%.4f" % (i, ch, v) for i, stop in enumerate(tint_stops(r))
+           for ch, v in zip("rgb", stop)]
+    return ",".join(out)
+
+
 def shader_opts(r):
     """glsl-shader-opts for assets/shaders/raster-wallpaper.glsl."""
     out = []
@@ -1158,24 +1302,37 @@ def shader_opts(r):
 
 
 def retint_video(r):
-    """A running video wallpaper takes the new palette through mpv's IPC, without a restart."""
+    """A running video wallpaper takes the new palette and look through mpv's IPC, without a
+    restart."""
     sock = os.path.join(CACHE, "mugen-shell", "wallp", "mpvpaper.sock")
     if not os.path.exists(sock):
         return
     import socket
-    msg = json.dumps({"command": ["set_property", "glsl-shader-opts", shader_opts(r)]}) + "\n"
+    shaders, opts = video_shaders(r)
+    # The colours first, so a shader never shows a frame in its built-in ones.
+    msg = "".join(json.dumps({"command": ["set_property", name, value]}) + "\n"
+                  for name, value in (("glsl-shader-opts", opts), ("glsl-shaders", shaders)))
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
             c.settimeout(1)
             c.connect(sock)
             c.sendall(msg.encode())
+            # mpv drops the commands still queued when the client hangs up: wait for each reply
+            # (events, which carry no "error", may come between them).
+            left = msg.count("\n")
+            for line in c.makefile():
+                left -= '"error"' in line
+                if left <= 0:
+                    break
     except OSError:
         pass
 
 
 def write_wallpaper(r):
-    """Shows the raster rendering of a still on Lilith's canvas. A video plays in mpvpaper over
+    """Shows a still, in the chosen look, on Lilith's canvas. A video plays in mpvpaper over
     the canvas, so the canvas wallpaper is dropped to save the compositor its texture."""
+    if r.get("realWall"):
+        return "wallpaper: Real Wall is on"
     src = r.get("wallpaper") or ""
     if not in_lilith() or not src or not os.path.isfile(src):
         return None
@@ -1183,10 +1340,10 @@ def write_wallpaper(r):
         retint_video(r)
         lilithctl("wallpaper", "none")
         return "wallpaper: video, canvas wallpaper off"
-    out = raster_wallpaper(src, r, output_size())
+    out = still_wallpaper(src, r, output_size())
     if out:
         lilithctl("wallpaper", out)
-    return "wallpaper: %s" % (out or "raster rendering failed")
+    return "wallpaper: %s" % (out or "rendering failed")
 
 
 # The login screen (greeter/lilith-mugen in the dotfiles, docs/GREETER.md) runs as the `sddm`
@@ -1265,6 +1422,11 @@ def greeter_conf(r, prefs, size):
 def greeter_source(r):
     """The picture the login's ASCII field is made from: the still, or a video's first frame."""
     src = r.get("wallpaper") or ""
+    if r.get("realWall"):
+        # The shell has no wallpaper service then; the login keeps the last picture chosen.
+        src = read_text(os.path.join(CACHE, "mugen-shell", "wallp",
+                                     "current_wallpaper_path.txt")) or ""
+        src = src.strip()
     if src.lower().endswith(VIDEO_SUFFIXES):
         src = os.path.join(CACHE, "mugen-shell", "wallp", "video-first.png")
     return src if src and os.path.isfile(src) else None
@@ -1341,9 +1503,11 @@ def main():
         if not isinstance(r, dict):
             return 1
         if sys.argv[1] == "--mpv-shader-opts":
-            print(shader_opts(r))
+            shaders, opts = video_shaders(r)
+            if shaders:
+                print("glsl-shaders=%s glsl-shader-opts=%s" % (":".join(shaders), opts))
             return 0
-        out = raster_wallpaper(sys.argv[2], r, output_size())
+        out = still_wallpaper(sys.argv[2], r, output_size())
         if not out:
             return 1
         lilithctl("wallpaper", out)

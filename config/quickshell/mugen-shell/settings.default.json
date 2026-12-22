@@ -34,7 +34,15 @@
     "speed": 1.0,
     "sound": false,
     "volume": 50,
-    "fit": "fill"
+    "fit": "fill",
+    "ascii": true,
+    "tint": false
+  },
+  "realWall": {
+    "enabled": false,
+    "object": "ring",
+    "spin": false,
+    "inverted": false
   },
   "lockTimer": {
     "minutes": 10

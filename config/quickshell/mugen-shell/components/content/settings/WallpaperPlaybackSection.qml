@@ -21,6 +21,23 @@ ColumnLayout {
             onClicked: Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/mugen-shell-ipc.sh", "open", "wallpaper"])
         }
     }
+    SettingToggle {
+        theme: page.theme
+        label: "ASCII effect"
+        detail: "Draws the wallpaper as characters (pixelated look)"
+        value: page.settingsManager.wallpaperAscii
+        onChanged: next => page.changed("wallpaperAscii", next)
+    }
+    SettingToggle {
+        theme: page.theme
+        label: "Match theme colours"
+        detail: page.settingsManager.wallpaperAscii ? "Needs ASCII effect off"
+            : "Recolours the picture with the theme, in full quality"
+        enabled: !page.settingsManager.wallpaperAscii
+        opacity: enabled ? 1 : 0.55
+        value: page.settingsManager.wallpaperTint
+        onChanged: next => page.changed("wallpaperTint", next)
+    }
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: page.theme.rasterDeep }
     SettingChoices {
         theme: page.theme

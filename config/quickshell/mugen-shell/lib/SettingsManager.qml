@@ -36,6 +36,12 @@ QtObject {
     property bool wallpaperSound: false
     property int wallpaperVolume: 50
     property string wallpaperFit: "fill"
+    property bool wallpaperAscii: true  // draw the wallpaper as characters; false = the picture itself
+    property bool wallpaperTint: false  // picture in the theme's colours; ASCII always is
+    property bool realWallEnabled: false  // reactive ASCII object instead of the wallpaper (Lilith only)
+    property string realWallObject: "ring"  // "ring" | "planet" | "eye"
+    property bool realWallSpin: false  // turns by itself; false = only when the canvas moves
+    property bool realWallInverted: false  // black on the theme's colour; Paper: its ink on white
     property int lockTimerMinutes: 10  // screen-lock idle timeout
     property int idleSuspendMinutes: 30  // suspend timeout, 0 = disabled
     property int idleDpmsMinutes: 0  // screen-off timeout, 0 = disabled
@@ -166,7 +172,14 @@ QtObject {
             { prop: "wallpaperSpeed", key: "speed", read: v => WallpaperRules.speedOf(v) },
             { prop: "wallpaperSound", key: "sound", read: v => WallpaperRules.boolOf(v, false) },
             { prop: "wallpaperVolume", key: "volume", read: v => WallpaperRules.volumeOf(v) },
-            { prop: "wallpaperFit", key: "fit", read: v => WallpaperRules.enumOf(v, WallpaperRules.fitValues, "fill") }] },
+            { prop: "wallpaperFit", key: "fit", read: v => WallpaperRules.enumOf(v, WallpaperRules.fitValues, "fill") },
+            { prop: "wallpaperAscii", key: "ascii", read: v => WallpaperRules.boolOf(v, true) },
+            { prop: "wallpaperTint", key: "tint", read: v => WallpaperRules.boolOf(v, false) }] },
+        { key: "realWall", plainObject: true, rows: [
+            { prop: "realWallEnabled", key: "enabled", read: v => WallpaperRules.boolOf(v, false) },
+            { prop: "realWallObject", key: "object", read: v => WallpaperRules.enumOf(v, ["ring", "planet", "eye"], "ring") },
+            { prop: "realWallSpin", key: "spin", read: v => WallpaperRules.boolOf(v, false) },
+            { prop: "realWallInverted", key: "inverted", read: v => WallpaperRules.boolOf(v, false) }] },
         { key: "lockTimer", rows: [
             { prop: "lockTimerMinutes", key: "minutes" }] },
         { key: "idle", rows: [

@@ -27,7 +27,7 @@ QtObject {
     readonly property int designBarHeight: 60
 
     property real compactContentWidth: 0
-    readonly property int compactHeight: 28
+    readonly property int compactHeight: 36
     readonly property int compactGap: 4
     // Bar text in the raster face: one Gallant cell (22 px) lands every stem on a pixel.
     readonly property int compactText: Style.rasterCell
@@ -76,11 +76,16 @@ QtObject {
         modes = newModes
     }
     
+    // Real Wall takes the wallpaper's place, and its picker with it (Bar.qml).
+    property bool wallpaperPicker: true
+    onWallpaperPickerChanged: if (!wallpaperPicker && isMode("wallpaper")) closeAllModes()
+
     function switchMode(newMode) {
         if (knownModes.indexOf(newMode) < 0) {
             console.warn("mode: refusing unknown mode " + newMode)
             return
         }
+        if (newMode === "wallpaper" && !wallpaperPicker) return
         currentMode = newMode === currentMode ? "normal" : newMode
         interaction()
     }

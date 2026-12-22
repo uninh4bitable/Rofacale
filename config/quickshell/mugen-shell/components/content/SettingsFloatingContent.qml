@@ -32,7 +32,7 @@ Settings.SettingsFrame {
         { id: "appearance", title: "Appearance", page: appearance,
           topics: "Theme, colours, Automatic, Crimson Red, Rofacale, orange, yellow, lime, green, teal, cyan, blue, purple, magenta, pink, gray, white, paper, coffee, royal, soft earth, dark royalty, animation speed, reduce motion, auto-hide bar, close panels, clock, seconds, 24-hour, date format, calendar week" },
         { id: "wallpaper", title: "Wallpaper", page: wallpaper,
-          topics: "Picker, video speed, fit, sound, volume, pause for apps, fullscreen" },
+          topics: "Real Wall, ring, planet, spinning, picker, ASCII effect, pixelated, match theme colours, tint, video speed, fit, sound, volume, pause for apps, fullscreen" },
         { id: "sound", title: "Sound", page: sound,
           topics: "Volume step and limit, notifications, timer sound, do not disturb, fullscreen, popup timeout" },
         { id: "connectivity", title: "Wi-Fi", page: wifi, heavy: true,
@@ -128,10 +128,23 @@ Settings.SettingsFrame {
 
     Component {
         id: wallpaper
-        Settings.WallpaperPlaybackSection {
-            theme: root.theme
-            settingsManager: root.settingsManager
-            onChanged: (key, value) => root.save(key, value)
+        ColumnLayout {
+            spacing: 7
+            Settings.RealWallSection {
+                theme: root.theme
+                settingsManager: root.settingsManager
+                onChanged: (key, value) => root.save(key, value)
+            }
+            Loader {
+                Layout.fillWidth: true
+                active: !(root.settingsManager.realWallEnabled && Theme.Lilith.realWallSupported)
+                visible: active
+                sourceComponent: Settings.WallpaperPlaybackSection {
+                    theme: root.theme
+                    settingsManager: root.settingsManager
+                    onChanged: (key, value) => root.save(key, value)
+                }
+            }
         }
     }
 

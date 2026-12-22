@@ -297,6 +297,18 @@
   {
    "from": "components/bar/BarSection.qml",
    "rel": "instantiates",
+   "to": "components/bar/canvas/BarDivider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/canvas/BarDivider.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
    "to": "components/bar/canvas/CanvasClock.qml",
    "via": "import"
   },
@@ -316,6 +328,18 @@
    "from": "components/bar/BarSection.qml",
    "rel": "references",
    "to": "components/bar/canvas/CanvasCoords.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "instantiates",
+   "to": "components/bar/canvas/SystemUsage.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/BarSection.qml",
+   "rel": "references",
+   "to": "components/bar/canvas/SystemUsage.qml",
    "via": "import"
   },
   {
@@ -445,6 +469,18 @@
    "via": "import"
   },
   {
+   "from": "components/bar/canvas/BarDivider.qml",
+   "rel": "instantiates",
+   "to": "components/common/PixelGlyph.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/canvas/BarDivider.qml",
+   "rel": "references",
+   "to": "components/common/PixelGlyph.qml",
+   "via": "import"
+  },
+  {
    "from": "components/bar/canvas/CanvasClock.qml",
    "rel": "singleton",
    "to": "lib/Format.qml",
@@ -487,39 +523,39 @@
    "via": "import"
   },
   {
-   "from": "components/bar/left/ScreenRecordButton.qml",
+   "from": "components/bar/canvas/SystemUsage.qml",
    "rel": "instantiates",
-   "to": "components/common/IconButton.qml",
-   "via": "import"
+   "to": "components/bar/canvas/UsageCounters.qml",
+   "via": "same-dir"
   },
   {
-   "from": "components/bar/left/ScreenRecordButton.qml",
-   "rel": "references",
-   "to": "components/common/IconButton.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/left/ScreenRecordButton.qml",
+   "from": "components/bar/canvas/SystemUsage.qml",
    "rel": "instantiates",
-   "to": "components/common/RecordRig.qml",
+   "to": "components/common/PixelGlyph.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/left/ScreenRecordButton.qml",
+   "from": "components/bar/canvas/SystemUsage.qml",
    "rel": "references",
-   "to": "components/common/RecordRig.qml",
+   "to": "components/common/PixelGlyph.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/left/ScreenRecordButton.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/left/ScreenRecordButton.qml",
+   "from": "components/bar/canvas/SystemUsage.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/left/ScreenRecordButton.qml",
+   "rel": "instantiates",
+   "to": "components/common/PixelButton.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/left/ScreenRecordButton.qml",
+   "rel": "references",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
@@ -537,37 +573,25 @@
   {
    "from": "components/bar/left/VolumeIndicator.qml",
    "rel": "instantiates",
-   "to": "components/common/ShakeRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
    "from": "components/bar/left/VolumeIndicator.qml",
    "rel": "references",
-   "to": "components/common/ShakeRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/left/VolumeIndicator.qml",
+   "from": "components/bar/right/GameModeButton.qml",
    "rel": "instantiates",
-   "to": "components/common/VolumeRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/left/VolumeIndicator.qml",
+   "from": "components/bar/right/GameModeButton.qml",
    "rel": "references",
-   "to": "components/common/VolumeRig.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/left/VolumeIndicator.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/left/VolumeIndicator.qml",
-   "rel": "singleton",
-   "to": "lib/Style.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
@@ -579,31 +603,25 @@
   {
    "from": "components/bar/right/IdleInhibitorToggle.qml",
    "rel": "instantiates",
-   "to": "components/common/EyeRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
    "from": "components/bar/right/IdleInhibitorToggle.qml",
    "rel": "references",
-   "to": "components/common/EyeRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/right/IdleInhibitorToggle.qml",
+   "from": "components/bar/right/NightLightButton.qml",
    "rel": "instantiates",
-   "to": "components/common/IconButton.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
-   "from": "components/bar/right/IdleInhibitorToggle.qml",
+   "from": "components/bar/right/NightLightButton.qml",
    "rel": "references",
-   "to": "components/common/IconButton.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/IdleInhibitorToggle.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
@@ -613,63 +631,27 @@
    "via": "import"
   },
   {
-   "from": "components/bar/right/NightLightButton.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
-   "via": "import"
-  },
-  {
    "from": "components/bar/right/NotificationIcon.qml",
    "rel": "instantiates",
-   "to": "components/common/BellRig.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
    "from": "components/bar/right/NotificationIcon.qml",
    "rel": "references",
-   "to": "components/common/BellRig.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "instantiates",
-   "to": "components/common/RippleRings.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "references",
-   "to": "components/common/RippleRings.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "instantiates",
-   "to": "components/common/ShakeRig.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "references",
-   "to": "components/common/ShakeRig.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
-   "via": "import"
-  },
-  {
-   "from": "components/bar/right/NotificationIcon.qml",
-   "rel": "singleton",
-   "to": "lib/Style.qml",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
    "from": "components/bar/right/PowerProfileButton.qml",
-   "rel": "singleton",
-   "to": "lib/Motion.qml",
+   "rel": "instantiates",
+   "to": "components/common/PixelButton.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/bar/right/PowerProfileButton.qml",
+   "rel": "references",
+   "to": "components/common/PixelButton.qml",
    "via": "import"
   },
   {
@@ -821,6 +803,12 @@
    "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
+  },
+  {
+   "from": "components/common/PixelButton.qml",
+   "rel": "instantiates",
+   "to": "components/common/PixelGlyph.qml",
+   "via": "same-dir"
   },
   {
    "from": "components/common/RecordRig.qml",
@@ -1749,6 +1737,18 @@
   {
    "from": "components/content/SettingsFloatingContent.qml",
    "rel": "instantiates",
+   "to": "components/content/settings/RealWallSection.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/SettingsFloatingContent.qml",
+   "rel": "references",
+   "to": "components/content/settings/RealWallSection.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/SettingsFloatingContent.qml",
+   "rel": "instantiates",
    "to": "components/content/settings/SettingChoices.qml",
    "via": "import"
   },
@@ -1900,6 +1900,12 @@
    "from": "components/content/SettingsFloatingContent.qml",
    "rel": "references",
    "to": "components/managers/WiFiManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/content/SettingsFloatingContent.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
    "via": "import"
   },
   {
@@ -2509,6 +2515,24 @@
    "via": "import"
   },
   {
+   "from": "components/content/settings/RealWallSection.qml",
+   "rel": "instantiates",
+   "to": "components/content/settings/SettingChoices.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/content/settings/RealWallSection.qml",
+   "rel": "instantiates",
+   "to": "components/content/settings/SettingToggle.qml",
+   "via": "same-dir"
+  },
+  {
+   "from": "components/content/settings/RealWallSection.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
    "from": "components/content/settings/SettingButton.qml",
    "rel": "singleton",
    "to": "lib/Style.qml",
@@ -2961,6 +2985,12 @@
   {
    "from": "components/managers/AppThemeExport.qml",
    "rel": "singleton",
+   "to": "lib/Motion.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/managers/AppThemeExport.qml",
+   "rel": "singleton",
    "to": "lib/Style.qml",
    "via": "import"
   },
@@ -2990,6 +3020,18 @@
   },
   {
    "from": "components/managers/NotificationManager.qml",
+   "rel": "singleton",
+   "to": "lib/Paths.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/managers/RealWallManager.qml",
+   "rel": "singleton",
+   "to": "lib/Lilith.qml",
+   "via": "import"
+  },
+  {
+   "from": "components/managers/RealWallManager.qml",
    "rel": "singleton",
    "to": "lib/Paths.qml",
    "via": "import"
@@ -3255,13 +3297,13 @@
   {
    "from": "components/ui/Tray.qml",
    "rel": "instantiates",
-   "to": "components/common/ChevronRig.qml",
+   "to": "components/common/PixelGlyph.qml",
    "via": "import"
   },
   {
    "from": "components/ui/Tray.qml",
    "rel": "references",
-   "to": "components/common/ChevronRig.qml",
+   "to": "components/common/PixelGlyph.qml",
    "via": "import"
   },
   {
@@ -3704,6 +3746,18 @@
   },
   {
    "from": "windows/Bar.qml",
+   "rel": "instantiates",
+   "to": "components/common/PixelGlyph.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
+   "rel": "references",
+   "to": "components/common/PixelGlyph.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
    "rel": "references",
    "to": "components/content/AppLauncherContent.qml",
    "via": "import"
@@ -3826,6 +3880,18 @@
    "from": "windows/Bar.qml",
    "rel": "references",
    "to": "components/managers/NotificationManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
+   "rel": "instantiates",
+   "to": "components/managers/RealWallManager.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
+   "rel": "references",
+   "to": "components/managers/RealWallManager.qml",
    "via": "import"
   },
   {
@@ -3974,6 +4040,12 @@
   },
   {
    "from": "windows/Bar.qml",
+   "rel": "singleton",
+   "to": "lib/Style.qml",
+   "via": "import"
+  },
+  {
+   "from": "windows/Bar.qml",
    "rel": "instantiates",
    "to": "lib/TimerManager.qml",
    "via": "import"
@@ -4068,7 +4140,7 @@
    "functions": [
     "release()"
    ],
-   "lines": 263,
+   "lines": 265,
    "modules": [
     "QtQuick"
    ],
@@ -4092,6 +4164,7 @@
     "var launcherItem",
     "var wifiItem",
     "var bookmarksItem",
+    "bool wallpaperPickerLoaded",
     "string mode",
     "bool open",
     "var page",
@@ -4109,7 +4182,7 @@
   "components/bar/BarSection.qml": {
    "commands": [],
    "functions": [],
-   "lines": 94,
+   "lines": 104,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts"
@@ -4118,7 +4191,8 @@
     "UI.TrayMenu trayMenu",
     "var theme",
     "var typo",
-    "var icons",
+    "bool sampling",
+    "bool shown",
     "var modeManager",
     "var settingsManager",
     "var audioManager",
@@ -4184,10 +4258,25 @@
    "singleton": false,
    "type": "Item"
   },
+  "components/bar/canvas/BarDivider.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 9,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Layouts"
+   ],
+   "properties": [],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "Common.PixelGlyph"
+  },
   "components/bar/canvas/CanvasClock.qml": {
    "commands": [],
    "functions": [],
-   "lines": 64,
+   "lines": 68,
    "modules": [
     "QtQuick",
     "QtQuick.Controls",
@@ -4198,6 +4287,7 @@
     "var theme",
     "var modeManager",
     "var settingsManager",
+    "bool shown",
     "bool seconds",
     "bool h24"
    ],
@@ -4237,34 +4327,70 @@
    "singleton": false,
    "type": "AbstractButton"
   },
-  "components/bar/left/ScreenRecordButton.qml": {
+  "components/bar/canvas/SystemUsage.qml": {
    "commands": [],
    "functions": [],
-   "lines": 144,
+   "lines": 128,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
-    "QtQuick.Shapes"
+    "Quickshell.Io"
    ],
    "properties": [
     "var theme",
-    "var recorder",
-    "string recState",
-    "bool isRecording",
-    "bool isPaused",
-    "bool isBusy",
-    "bool isLive",
-    "color recordRed",
-    "color pausedTint",
-    "real u",
-    "real breath",
-    "real entry"
+    "bool sampling",
+    "bool active",
+    "string label",
+    "list<string> letters",
+    "int percent",
+    "int index"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "Common.IconButton"
+   "type": "Row"
+  },
+  "components/bar/canvas/UsageCounters.qml": {
+   "commands": [],
+   "functions": [
+    "readCpu(text: string)",
+    "readRam(text: string)"
+   ],
+   "lines": 39,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "int cpuPercent",
+    "int ramPercent",
+    "real previousTotal",
+    "real previousIdle"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "QtObject"
+  },
+  "components/bar/left/ScreenRecordButton.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 64,
+   "modules": [
+    "QtQuick"
+   ],
+   "properties": [
+    "var recorder",
+    "bool recording",
+    "bool paused",
+    "bool busy"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "Common.PixelButton"
   },
   "components/bar/left/TimerPill.qml": {
    "commands": [],
@@ -4294,275 +4420,112 @@
   },
   "components/bar/left/VolumeIndicator.qml": {
    "commands": [],
-   "functions": [
-    "scaled(v)",
-    "iconData()",
-    "applyIcon()",
-    "iconChanged()",
-    "updateIcon(animate)",
-    "ring()",
-    "ringIfIdle()",
-    "onVolumeChanged()",
-    "onIsMutedChanged()",
-    "onIsHeadphoneChanged()",
-    "onHeadphoneReadyChanged()"
-   ],
-   "lines": 177,
+   "functions": [],
+   "lines": 62,
    "modules": [
-    "QtQuick",
-    "QtQuick.Layouts"
+    "QtQuick"
    ],
    "properties": [
-    "var theme",
-    "var typo",
-    "var icons",
-    "var modeManager",
     "var audioManager",
-    "string currentVariant",
-    "string currentIconText",
-    "bool currentIconIsSvg",
-    "bool isInitialized",
-    "color iconColor"
+    "bool silent"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "Item"
+   "type": "Common.PixelButton"
   },
   "components/bar/right/GameModeButton.qml": {
    "commands": [
     "bash"
    ],
-   "functions": [
-    "mixColor(a, b, t)",
-    "bump(t, c, w)"
-   ],
-   "lines": 374,
+   "functions": [],
+   "lines": 41,
    "modules": [
     "QtQuick",
-    "QtQuick.Controls",
-    "QtQuick.Layouts",
-    "QtQuick.Shapes",
     "Quickshell",
     "Quickshell.Io"
    ],
-   "properties": [
-    "var theme",
-    "var modeManager",
-    "bool engaged",
-    "bool userReduced",
-    "bool springy",
-    "color baseColor",
-    "color accentColor",
-    "real hoverTarget",
-    "real spreadT",
-    "real innerT",
-    "real coreT",
-    "real nudge",
-    "real lit",
-    "real litPad",
-    "real litA",
-    "real litB",
-    "real trace",
-    "real traceAlpha",
-    "real head",
-    "real squash",
-    "real lock",
-    "real spread",
-    "real tilt",
-    "color outlineColor",
-    "string leftPath",
-    "string rightPath",
-    "real halfLength",
-    "real pressScale",
-    "real gap",
-    "real r",
-    "real pop",
-    "var modelData",
-    "real litT",
-    "real pop"
-   ],
+   "properties": [],
    "scripts": [
     "game-mode.sh"
    ],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "AbstractButton"
+   "type": "Common.PixelButton"
   },
   "components/bar/right/IdleInhibitorToggle.qml": {
    "commands": [],
    "functions": [],
-   "lines": 33,
+   "lines": 29,
    "modules": [
-    "QtQuick",
-    "QtQuick.Layouts"
+    "QtQuick"
    ],
    "properties": [
-    "var theme",
-    "var idleInhibitorManager",
-    "bool awake"
+    "var idleInhibitorManager"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "Common.IconButton"
+   "type": "Common.PixelButton"
   },
   "components/bar/right/NightLightButton.qml": {
    "commands": [],
-   "functions": [
-    "warmed(c)",
-    "mixColor(a, b, t)",
-    "withAlpha(c, a)",
-    "clamp01(x)",
-    "win(t, a, b)",
-    "ease(t)",
-    "easeOut(t)",
-    "backOut(t)",
-    "bump(t, c, w)",
-    "retarget()",
-    "refreshNow()",
-    "onPhaseChanged()",
-    "arcSeg(cx, cy, R, a0, sw)",
-    "polar(cx, cy, R, a)",
-    "bitten(cx, cy, R, d, Rb, axis)",
-    "fmt(v)",
-    "circlePath(x, y, r)",
-    "starPath(x, y, s, rot)",
-    "arcPath(cx, cy, R, a0, sweep)"
-   ],
-   "lines": 588,
+   "functions": [],
+   "lines": 70,
    "modules": [
-    "QtQuick",
-    "QtQuick.Controls",
-    "QtQuick.Layouts",
-    "QtQuick.Shapes"
+    "QtQuick"
    ],
    "properties": [
-    "var theme",
-    "var modeManager",
     "var engine",
-    "bool springy",
     "bool online",
     "bool night",
-    "real level",
     "bool scheduled",
-    "bool held",
-    "real intensity",
-    "real nightFrom",
-    "real nightTo",
-    "color baseColor",
-    "color accentColor",
-    "color litColor",
-    "color glowColor",
-    "real m",
-    "real charge",
-    "real autoT",
-    "real introT",
-    "real lapT",
-    "real hoverTarget",
-    "real hoverT",
-    "real fx",
-    "int fxKind",
-    "real dayFraction",
-    "real sunX",
-    "real sunY",
-    "real moonX",
-    "real moonY",
-    "var geometry",
-    "bool satelliteInNight",
-    "color satelliteColor",
-    "real pressScale",
-    "real strength",
-    "int index",
-    "var spec",
-    "real w",
-    "real len",
-    "color ink",
     "real _wheel"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "AbstractButton"
+   "type": "Common.PixelButton"
   },
   "components/bar/right/NotificationIcon.qml": {
    "commands": [],
-   "functions": [
-    "scaled(v)"
-   ],
-   "lines": 117,
+   "functions": [],
+   "lines": 51,
    "modules": [
-    "QtQuick",
-    "QtQuick.Layouts"
+    "QtQuick"
    ],
    "properties": [
-    "var theme",
-    "var icons",
-    "var modeManager",
     "var notificationManager",
-    "bool hasUnreadNotifications",
-    "real highlightPulse",
-    "color iconColor",
-    "bool notificationsOff",
-    "color notificationBlueColor"
+    "bool muted"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "Item"
+   "type": "Common.PixelButton"
   },
   "components/bar/right/PowerProfileButton.qml": {
    "commands": [],
-   "functions": [
-    "line(ax, ay, bx, by)",
-    "polygon(pts)",
-    "ease(t)",
-    "bump(t, c, w)",
-    "morphed(m)",
-    "pose(p, h, f)",
-    "mixColor(a, b, t)"
-   ],
-   "lines": 317,
+   "functions": [],
+   "lines": 53,
    "modules": [
     "QtQuick",
-    "QtQuick.Controls",
-    "QtQuick.Layouts",
-    "QtQuick.Shapes",
     "Quickshell.Services.UPower"
    ],
    "properties": [
-    "var modeManager",
-    "var theme",
     "var batteryManager",
-    "bool available",
-    "int profile",
-    "bool springy",
-    "color baseColor",
-    "color accentColor",
-    "var forms",
-    "var fromForm",
-    "var toForm",
-    "int fromProfile",
-    "real morph",
-    "int toProfileShown",
-    "real hoverTarget",
-    "real hoverT",
-    "real fx",
-    "int fxProfile",
-    "var geometry",
-    "real pressScale",
-    "real spark"
+    "bool performance",
+    "bool saver"
    ],
    "scripts": [],
    "shaders": [],
    "signals": [],
    "singleton": false,
-   "type": "AbstractButton"
+   "type": "Common.PixelButton"
   },
   "components/common/BarVisualizer.qml": {
    "commands": [],
@@ -4826,6 +4789,48 @@
    ],
    "singleton": false,
    "type": "Item"
+  },
+  "components/common/PixelButton.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 39,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Controls.Basic",
+    "QtQuick.Layouts"
+   ],
+   "properties": [
+    "var theme",
+    "var modeManager",
+    "list<string> sprite",
+    "bool lit",
+    "color ink",
+    "bool highlighted"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "AbstractButton"
+  },
+  "components/common/PixelGlyph.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 39,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Shapes"
+   ],
+   "properties": [
+    "list<string> rows",
+    "color color",
+    "int dot"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [],
+   "singleton": false,
+   "type": "Shape"
   },
   "components/common/RasterDigits.qml": {
    "commands": [],
@@ -5972,7 +5977,7 @@
     "save(key, value)",
     "selectTheme(next)"
    ],
-   "lines": 313,
+   "lines": 326,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -6871,6 +6876,27 @@
    "singleton": false,
    "type": "Rectangle"
   },
+  "components/content/settings/RealWallSection.qml": {
+   "commands": [],
+   "functions": [],
+   "lines": 56,
+   "modules": [
+    "QtQuick",
+    "QtQuick.Layouts"
+   ],
+   "properties": [
+    "var theme",
+    "var settingsManager",
+    "bool eye"
+   ],
+   "scripts": [],
+   "shaders": [],
+   "signals": [
+    "changed(string key, var value)"
+   ],
+   "singleton": false,
+   "type": "ColumnLayout"
+  },
   "components/content/settings/SettingButton.qml": {
    "commands": [],
    "functions": [],
@@ -7112,7 +7138,7 @@
     "bash"
    ],
    "functions": [],
-   "lines": 89,
+   "lines": 106,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -7710,7 +7736,7 @@
     "hex(c, alpha)",
     "apply()"
    ],
-   "lines": 109,
+   "lines": 154,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -7723,8 +7749,14 @@
     "bool rofacale",
     "bool paper",
     "string wallpaperPath",
+    "bool realWall",
+    "string wallpaperLook",
+    "var greeterSettings",
     "var rasterSet",
     "string payload",
+    "bool parasite",
+    "string cursorMotion",
+    "string cursorRoles",
     "string written",
     "bool pending"
    ],
@@ -7738,10 +7770,10 @@
   },
   "components/managers/AudioManager.qml": {
    "commands": [
-    "bash",
-    "pactl"
+    "mugen-audio"
    ],
    "functions": [
+    "send(request)",
     "refresh()",
     "updateVolume()",
     "updateMuteStatus()",
@@ -7749,21 +7781,21 @@
     "updateMicMuteStatus()",
     "updateHeadphoneStatus()",
     "updateDevices()",
-    "_firstPercent(volume)",
-    "_deviceList(list, defaultName, skipMonitors)",
-    "_applyState(state)",
-    "setVolume(newVolume, limit = 100)",
+    "setVolume(value, limit = 100)",
+    "setMicVolume(value)",
     "toggleMute()",
-    "unmute()",
-    "setMicVolume(newVolume)",
     "toggleMicMute()",
+    "unmute()",
     "unmuteMic()",
-    "setDefaultSink(sinkName)",
-    "setDefaultSource(sourceName)"
+    "setDefaultSink(name)",
+    "setDefaultSource(name)",
+    "_deviceList(list, defaultName, skipMonitors)",
+    "_applyState(state)"
    ],
-   "lines": 310,
+   "lines": 112,
    "modules": [
     "QtQuick",
+    "Quickshell",
     "Quickshell.Io"
    ],
    "properties": [
@@ -7779,23 +7811,8 @@
     "var sources",
     "string defaultSinkName",
     "string defaultSourceName",
-    "var cLocaleEnv",
-    "Process stateProcess",
-    "string outputData",
-    "bool _refreshPending",
-    "Process setVolumeProcess",
-    "Process toggleMuteProcess",
-    "Process unmuteProcess",
-    "Process setMicVolumeProcess",
-    "Process toggleMicMuteProcess",
-    "Process unmuteMicProcess",
-    "Process setDefaultSinkProcess",
-    "Process setDefaultSourceProcess",
-    "bool monitorWasOffline",
-    "Timer monitorRestartTimer",
-    "var refreshingFacilities",
-    "Process pulseEventMonitor",
-    "Timer audioDebounceTimer"
+    "Process backend",
+    "Timer retry"
    ],
    "scripts": [],
    "shaders": [],
@@ -7806,14 +7823,14 @@
   "components/managers/BatteryManager.qml": {
    "commands": [
     "bash",
-    "cat",
     "for"
    ],
    "functions": [
     "_applyWarnings()",
-    "refresh()"
+    "refresh()",
+    "_lost()"
    ],
-   "lines": 119,
+   "lines": 116,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -7830,8 +7847,7 @@
     "Timer pollTimer",
     "Process detectProcess",
     "string output",
-    "Process readProcess",
-    "string output",
+    "FileView readFile",
     "Process warnProcess"
    ],
    "scripts": [],
@@ -8067,14 +8083,16 @@
    "type": "QtObject"
   },
   "components/managers/IdleInhibitorManager.qml": {
-   "commands": [],
+   "commands": [
+    "mugen-caffeine"
+   ],
    "functions": [
     "toggle()",
     "_publish()",
     "toggle()",
     "active()"
    ],
-   "lines": 66,
+   "lines": 101,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -8082,6 +8100,9 @@
     "Quickshell.Wayland"
    ],
    "properties": [
+    "bool requested",
+    "bool fallback",
+    "bool ready",
     "QtObject store",
     "bool _ownEnabled",
     "bool isInhibited",
@@ -8095,44 +8116,51 @@
   },
   "components/managers/MusicPlayerManager.qml": {
    "commands": [
-    "dbus-monitor",
     "playerctl"
    ],
    "functions": [
-    "selectBestPlayer(availablePlayers)",
+    "selectBestPlayer(names)",
+    "switchToPlayer(name)",
     "reportArtFailure(url)",
     "extractYoutubeId(url)",
     "youtubeThumbnail(id)",
     "wantArt(url)",
     "cacheRemoteArt()",
     "refetchFirefoxArt()",
+    "updateMetadata()",
+    "control(action)",
     "playPause()",
     "next()",
     "previous()",
-    "updateMetadata()",
-    "refreshPlayerList()",
-    "resetMetadata()",
-    "switchToPlayer(playerName)",
-    "_extrapolatedPosition()",
-    "resyncPosition()",
-    "updatePosition()",
-    "seek(seconds)"
+    "onMetadataChanged()",
+    "onPositionChanged()",
+    "onRateChanged()",
+    "onTrackChanged()",
+    "onPlaybackStateChanged()",
+    "estimate(now)",
+    "accept(seconds, stable)",
+    "fromPlayer()",
+    "seek(seconds)",
+    "correctPosition()"
    ],
-   "lines": 600,
+   "lines": 406,
    "modules": [
     "QtQuick",
-    "Quickshell.Io"
+    "Quickshell.Io",
+    "Quickshell.Services.Mpris"
    ],
    "properties": [
     "var playerPriority",
     "var ignoredPlayers",
     "string activePlayer",
+    "string prefix",
+    "var players",
     "var availablePlayers",
+    "MprisPlayer player",
     "string title",
     "string artist",
     "string album",
     "string artUrl",
-    "string metadataSeparator",
     "string safeArtUrl",
     "string _artTrackKey",
     "bool _artIsFallback",
@@ -8149,8 +8177,7 @@
     "real duration",
     "bool seekingSuspended",
     "bool positionWanted",
-    "Process listPlayersProcess",
-    "string outputData",
+    "Timer initialBatch",
     "string firefoxArtSource",
     "int artStageGraceSeconds",
     "string artCacheScript",
@@ -8159,24 +8186,15 @@
     "string _artCacheOutput",
     "Process artCacheProcess",
     "Timer artRetryTimer",
-    "Process metadataProcess",
-    "string outputData",
-    "Process controlProcess",
-    "Process altMetadataProcess",
-    "string outputData",
-    "Process dbusMonitor",
-    "Timer monitorRestartTimer",
-    "Timer musicDebounceTimer",
-    "int positionResyncMs",
-    "real positionDrift",
-    "real _positionBase",
-    "real _positionAt",
-    "bool _positionSteady",
-    "real _positionExpected",
-    "real _positionExpectedAfter",
-    "Process positionProcess",
-    "string outputData",
-    "Process seekProcess",
+    "Process legacyControl",
+    "Connections events",
+    "real base",
+    "real sampledAt",
+    "int generation",
+    "int correctionGeneration",
+    "bool steady",
+    "real rate",
+    "Process correction",
     "Timer positionTimer"
    ],
    "scripts": [],
@@ -8243,6 +8261,36 @@
     "notificationUpdated(var notification)",
     "actionInvoked(var notification, string identifier, var hints)"
    ],
+   "singleton": false,
+   "type": "QtObject"
+  },
+  "components/managers/RealWallManager.qml": {
+   "commands": [],
+   "functions": [
+    "onSettingsChanged()",
+    "apply()"
+   ],
+   "lines": 50,
+   "modules": [
+    "QtQuick",
+    "Quickshell"
+   ],
+   "properties": [
+    "var settingsManager",
+    "bool settingsRead",
+    "Connections settingsWatch",
+    "bool known",
+    "bool enabled",
+    "bool pictures",
+    "string object",
+    "string request",
+    "string shown"
+   ],
+   "scripts": [
+    "wallp-restore.sh"
+   ],
+   "shaders": [],
+   "signals": [],
    "singleton": false,
    "type": "QtObject"
   },
@@ -8964,7 +9012,7 @@
     "activatePrimary()",
     "togglePinned()"
    ],
-   "lines": 312,
+   "lines": 310,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -9520,7 +9568,7 @@
     "toggleFace(on, hover)",
     "toggleInk(on, hover)"
    ],
-   "lines": 322,
+   "lines": 323,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -9557,6 +9605,7 @@
     "color rofacaleBorder",
     "color rofacaleHover",
     "color rofacaleUrgent",
+    "color rofacaleWall",
     "color rofacaleText",
     "color rofacaleSecondary",
     "color rofacaleMuted",
@@ -9825,7 +9874,7 @@
     "clear_all()",
     "unread()"
    ],
-   "lines": 287,
+   "lines": 290,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -9837,6 +9886,7 @@
     "var modeManager",
     "var brightnessManager",
     "var wallpaperManager",
+    "string _noPictures",
     "var notificationManager",
     "var timerManager",
     "var settingsManager",
@@ -9932,7 +9982,7 @@
     "_setCamera(x, y, zoom, moving)",
     "_applyCamera(msg)"
    ],
-   "lines": 151,
+   "lines": 164,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -9952,6 +10002,11 @@
     "real cameraY",
     "bool cameraMoving",
     "bool locked",
+    "bool stateKnown",
+    "string realWall",
+    "bool realWallSupported",
+    "bool realWallInvertible",
+    "string realWallObjects",
     "var outputs",
     "var clients",
     "var focusedClient",
@@ -10005,7 +10060,7 @@
     "safeSwitch(modeName)",
     "safeOpen(modeName)"
    ],
-   "lines": 212,
+   "lines": 217,
    "modules": [
     "QtQuick",
     "Quickshell.Io"
@@ -10029,6 +10084,7 @@
     "var normalBarSize",
     "var currentBarSize",
     "var currentModeInstance",
+    "bool wallpaperPicker",
     "bool wantsKeyboard",
     "var knownModes",
     "string ipcFile",
@@ -10156,7 +10212,7 @@
     "applySettingsFromJson(jsonString)",
     "updateAnimationMultiplier()"
    ],
-   "lines": 330,
+   "lines": 343,
    "modules": [
     "QtQuick",
     "Quickshell",
@@ -10186,6 +10242,12 @@
     "bool wallpaperSound",
     "int wallpaperVolume",
     "string wallpaperFit",
+    "bool wallpaperAscii",
+    "bool wallpaperTint",
+    "bool realWallEnabled",
+    "string realWallObject",
+    "bool realWallSpin",
+    "bool realWallInverted",
     "int lockTimerMinutes",
     "int idleSuspendMinutes",
     "int idleDpmsMinutes",
@@ -10377,7 +10439,7 @@
     "mpvProperties(s)",
     "speedLabel(speed)"
    ],
-   "lines": 110,
+   "lines": 112,
    "modules": [
     "QtQuick"
    ],
@@ -10559,7 +10621,7 @@
     "hide(pid: int)",
     "restore()"
    ],
-   "lines": 731,
+   "lines": 769,
    "modules": [
     "QtQuick",
     "QtQuick.Layouts",
@@ -10584,10 +10646,13 @@
     "real farEdge",
     "int targetHeight",
     "var themeRef",
+    "var wallpaperManager",
+    "string current",
     "point lastScene",
     "bool stepGrow",
     "real leftEased",
     "real rightEased",
+    "int index",
     "int sidePadding",
     "bool isFirstShow",
     "alias notificationManager"

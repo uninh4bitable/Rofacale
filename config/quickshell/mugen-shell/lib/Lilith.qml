@@ -29,6 +29,12 @@ QtObject {
     property real cameraY: 0
     property bool cameraMoving: false
     property bool locked: false
+    // A state object has arrived. Real Wall as the request that would set it; "" = a Lilith without it.
+    property bool stateKnown: false
+    property string realWall: ""
+    readonly property bool realWallSupported: realWall !== ""
+    property bool realWallInvertible: false  // a Lilith from before the option refuses its words
+    property string realWallObjects: ""  // the ones this Lilith has, with spaces between
     property var outputs: []
     property var clients: []
     property var focusedClient: null
@@ -84,6 +90,13 @@ QtObject {
             if (o.focused) focused = o
         root.tagCount = state.tagcount || 9
         root.locked = !!state.locked
+        const wall = state.realwall
+        root.realWall = !wall ? "" : !wall.on ? "realwall off"
+            : "realwall on " + wall.object + (wall.spin ? " spin" : " reactive")
+                + (wall.inverted === undefined ? "" : wall.inverted ? " inverted" : " normal")
+        root.realWallInvertible = !!wall && wall.inverted !== undefined
+        root.realWallObjects = wall ? (wall.objects || ["ring", "planet"]).join(" ") : ""
+        root.stateKnown = true
         root.outputs = outs
         root.clients = Array.isArray(state.clients) ? state.clients : []
         let fc = null

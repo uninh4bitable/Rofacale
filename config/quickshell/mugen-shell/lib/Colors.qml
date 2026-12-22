@@ -123,6 +123,7 @@ QtObject {
     readonly property color rofacaleBorder: "#a8001f"     // strong border: focused windows, panel rules
     readonly property color rofacaleHover: "#c80025"      // aggressive highlight: hover, cursor, URLs
     readonly property color rofacaleUrgent: "#ff1a38"
+    readonly property color rofacaleWall: "#520000"       // Real Wall's ground with inverted colours
     // Text is saturated blood red (no white mixed in); lightness only as far as legibility needs.
     readonly property color rofacaleText: "#e80c2c"       // 4.4:1 on the face
     readonly property color rofacaleSecondary: "#c40c2a"  // 3.3:1

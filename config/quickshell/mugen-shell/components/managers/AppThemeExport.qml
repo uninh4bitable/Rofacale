@@ -20,6 +20,10 @@ Item {
     readonly property bool rofacale: theme.rofacale
     readonly property bool paper: theme.paper
     required property string wallpaperPath
+    // Real Wall shows instead: the export leaves the picture alone, and only it.
+    property bool realWall: false
+    // "ascii", "tint" or "original" (apply-app-theme.py wallpaper_look).
+    property string wallpaperLook: "ascii"
     // The login theme's clock and motion settings (apply-app-theme.py write_greeter).
     property var greeterSettings: ({})
     readonly property var rasterSet: ({
@@ -42,11 +46,16 @@ Item {
         light: theme.lightTheme ? true : undefined,
         // Paper only (absent elsewhere, so no other theme's export changes): the ASCII wallpaper
         // prints its glyphs in `ink` on the paper, and terminal selections are the accent fill.
-        ink: paper ? theme.fixedSet.ink : undefined,
+        ink: paper ? theme.fixedSet?.ink : undefined,
         onAccent: paper ? hex(theme.rasterOnAccent) : undefined,
         // The terminal's bright red; absent (the urgent tone lifted) on every theme but Rofacale.
         brightRed: rofacale ? hex(theme.rofacaleTermRed) : undefined,
-        wallpaper: wallpaperPath
+        // Real Wall's inverted ground, for a theme whose text would glare over a whole screen.
+        wall: rofacale ? hex(theme.rofacaleWall) : undefined,
+        // Absent for ASCII, the default look.
+        look: wallpaperLook === "ascii" ? undefined : wallpaperLook,
+        wallpaper: wallpaperPath,
+        realWall: realWall ? true : undefined
     })
 
     readonly property string payload: JSON.stringify({
@@ -71,6 +80,39 @@ Item {
         kitty: theme.kittyColors,
         greeter: Object.assign({ theme: theme.activeTheme }, greeterSettings)
     })
+
+    // Keep cursor changes independent of the expensive wallpaper/app export.
+    // The bar can reload while a colour is animating. Use only final raster roles.
+    readonly property bool parasite: Quickshell.env("XCURSOR_THEME") === "Mugen-Parasite"
+    // Lilith itself stops the clock in Game Mode and while nobody is there.
+    readonly property string cursorMotion: !Theme.Motion.reduced && Theme.Motion.speed > 0 ? "run" : "pause"
+    readonly property string cursorRoles: !parasite ? "" : JSON.stringify({
+        background: rasterSet.background, foreground: rasterSet.foreground,
+        deep: rasterSet.deep, accent: rasterSet.accent, highlight: rasterSet.highlight
+    })
+    onCursorMotionChanged: if (parasite) cursorSettle.restart()
+    onCursorRolesChanged: if (parasite) cursorSettle.restart()
+
+    Timer {
+        id: cursorSettle
+        interval: Theme.Motion.micro
+        onTriggered: {
+            if (!root.parasite || !root.cursorRoles || cursorWriter.running)
+                return
+            cursorWriter.command = ["mugen-parasite", "sync", root.cursorMotion, root.cursorRoles]
+            cursorWriter.running = true
+        }
+    }
+
+    Process {
+        id: cursorWriter
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Mugen Parasite exited", code)
+            if (command[2] !== root.cursorMotion || command[3] !== root.cursorRoles)
+                cursorSettle.restart()
+        }
+    }
 
     property string written: ""
     property bool pending: false

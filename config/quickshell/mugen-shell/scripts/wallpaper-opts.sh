@@ -11,10 +11,27 @@ _wp_line=$(jq -r '
   | [ ($w.speed | if finite then (. * 4 | round / 4) else null end | clampnum(0.25; 2; 1)),
       ($w.sound | if type == "boolean" then . else false end),
       ($w.volume | if finite then round else null end | clampnum(0; 100; 50)),
-      ($w.fit | pick(["fill", "fit", "stretch"]; "fill")) ]
+      ($w.fit | pick(["fill", "fit", "stretch"]; "fill")),
+      ((.realWall | objects) // {} | .enabled == true),
+      ((.realWall | objects) // {} | .object | pick(["ring", "planet", "eye"]; "ring")),
+      ((.realWall | objects) // {} | if .spin == true then "spin" else "reactive" end),
+      ((.realWall | objects) // {} | if .inverted == true then "inverted" else "normal" end) ]
   | @tsv' "$WALLPAPER_SETTINGS" 2>/dev/null) || _wp_line=""
-IFS=$'\t' read -r WP_SPEED WP_SOUND WP_VOLUME WP_FIT <<< "$_wp_line" || true
+IFS=$'\t' read -r WP_SPEED WP_SOUND WP_VOLUME WP_FIT RW_ENABLED RW_OBJECT RW_MOTION RW_COLORS <<< "$_wp_line" || true
 : "${WP_SPEED:=1}" "${WP_SOUND:=false}" "${WP_VOLUME:=50}" "${WP_FIT:=fill}"
+: "${RW_ENABLED:=false}" "${RW_OBJECT:=ring}" "${RW_MOTION:=reactive}" "${RW_COLORS:=normal}"
+
+# Real Wall (docs/REAL_WALL.md) is chosen and this Lilith has it: the request also turns it on.
+# One from before the inverted colours or the eye refuses that word, and the whole request with it.
+real_wall_on() {
+  local object
+  [[ $RW_ENABLED == true ]] || return 1
+  for object in "$RW_OBJECT" ring; do
+    lilithctl realwall on "$object" "$RW_MOTION" "$RW_COLORS" >/dev/null 2>&1 && return 0
+    lilithctl realwall on "$object" "$RW_MOTION" >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
 
 _wp_noaudio="no-audio "
 if [[ $WP_SOUND == true ]]; then _wp_noaudio=""; fi
@@ -41,12 +58,12 @@ lilith_show_still() {
     lilithctl wallpaper "$1" >/dev/null
 }
 
-# Build shader parameters only for a live wallpaper, after palette generation.
+# The shader and its colours, only for a live wallpaper, after palette generation. None: original.
 start_video() {
   local shader
   shader="$(python3 "$_wp_dir/apply-app-theme.py" --mpv-shader-opts - 2>/dev/null || true)"
   if [[ -n "$shader" ]]; then
-    MPV_OPTS+=" glsl-shaders=$_wp_dir/../assets/shaders/raster-wallpaper.glsl glsl-shader-opts=$shader"
+    MPV_OPTS+=" $shader"
   fi
   spawn_daemon mpvpaper "${MPVPAPER_FLAGS[@]}" -o "$MPV_OPTS" '*' "$1"
 }

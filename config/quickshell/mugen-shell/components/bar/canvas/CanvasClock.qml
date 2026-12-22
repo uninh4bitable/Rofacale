@@ -13,12 +13,16 @@ AbstractButton {
     required property var theme
     required property var modeManager
     property var settingsManager
+    // False while a fullscreen app, the lock or auto-hide covers the bar. Turning back on reads
+    // the time at once, before the first frame the bar draws again.
+    property bool shown: true
 
     readonly property bool seconds: settingsManager ? settingsManager.clockShowSeconds : false
     readonly property bool h24: settingsManager ? settingsManager.clockShow24Hour : true
 
     SystemClock {
         id: clock
+        enabled: root.shown
         precision: root.seconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 

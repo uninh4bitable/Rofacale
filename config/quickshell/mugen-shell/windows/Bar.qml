@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Io
 import Quickshell.Services.SystemTray
 import "../components/ui" as UI
+import "../components/common" as Common
 import "../components/content" as Content
 import "../components/managers" as Managers
 import "../components/bar" as BarComponents
@@ -257,6 +258,7 @@ PanelWindow {
         id: modeManager
         screenWidth: barWindow.screen ? barWindow.screen.width : barWindow.width
         settingsManager: settingsManager
+        wallpaperPicker: !realWall.enabled
         compactContentWidth: canvasSection.implicitWidth + 2 * contentRow.sidePadding
     }
 
@@ -272,7 +274,10 @@ PanelWindow {
     Managers.AppThemeExport {
         theme: theme
         fontFamily: typo.fontFamily
-        wallpaperPath: wallpaperManager.currentWallpaperPath
+        wallpaperPath: barWindow.wallpaperManager?.currentWallpaperPath ?? ""
+        realWall: realWall.enabled
+        wallpaperLook: settingsManager.wallpaperAscii ? "ascii"
+            : settingsManager.wallpaperTint ? "tint" : "original"
         greeterSettings: ({
             clock24: settingsManager.clockShow24Hour,
             clockSeconds: settingsManager.clockShowSeconds,
@@ -307,7 +312,7 @@ PanelWindow {
         musicPlayerManager: musicPlayerManager
         modeManager: modeManager
         brightnessManager: brightnessManager
-        wallpaperManager: wallpaperManager
+        wallpaperManager: barWindow.wallpaperManager
         notificationManager: notificationManager
         timerManager: timerManager
         settingsManager: settingsManager
@@ -381,16 +386,28 @@ PanelWindow {
         }
     }
 
-    Managers.WallpaperManager {
-        id: wallpaperManager
+    Managers.RealWallManager {
+        id: realWall
+        settingsManager: settingsManager
     }
 
-    Managers.WallpaperPlayback {
-        id: wallpaperPlayback
-        settingsManager: settingsManager
-        // Lilith has no foreign-toplevel protocol; its socket state carries the same two facts.
-        toplevels: videoPath ? Theme.Lilith.clients.map(c => ({ fullscreen: c.fullscreen === true && c.fullscreen_presented !== false, appId: c.app_id })) : []
-        videoPath: wallpaperManager.isVideoFile(wallpaperManager.currentWallpaperPath) ? wallpaperManager.currentWallpaperPath : ""
+    // The picture wallpaper's services: gone while Real Wall is on. An open picker closes first.
+    LazyLoader {
+        id: wallpaperLoader
+        active: realWall.pictures || barPanels.wallpaperPickerLoaded
+        Managers.WallpaperManager {}
+    }
+    readonly property var wallpaperManager: wallpaperLoader.item
+
+    LazyLoader {
+        active: realWall.pictures
+        Managers.WallpaperPlayback {
+            settingsManager: realWall.settingsManager
+            // Lilith has no foreign-toplevel protocol; its socket state carries the same two facts.
+            toplevels: videoPath ? Theme.Lilith.clients.map(c => ({ fullscreen: c.fullscreen === true && c.fullscreen_presented !== false, appId: c.app_id })) : []
+            readonly property string current: barWindow.wallpaperManager?.currentWallpaperPath ?? ""
+            videoPath: barWindow.wallpaperManager?.isVideoFile(current) ? current : ""
+        }
     }
 
     Managers.IdleInhibitorManager {
@@ -583,6 +600,20 @@ PanelWindow {
             baseColor: theme.configuredFace
             theme: theme
             borderColor: theme.rasterDeep
+            border.width: stepGrow ? 2 : Theme.Style.rule
+
+            // Pixel brackets mark the ends of the closed strip only.
+            Repeater {
+                model: surface.stepGrow ? 4 : 0
+                delegate: Common.PixelGlyph {
+                    required property int index
+                    x: index === 1 || index === 2 ? surface.width - width : 0
+                    y: index >= 2 ? surface.height - height : 0
+                    rotation: index * 90
+                    color: surface.theme.rasterSecondary
+                    rows: ["#####", "#....", "#.#..", "#....", "#...."]
+                }
+            }
 
             Behavior on anchors.bottomMargin {
                 NumberAnimation {
@@ -679,7 +710,8 @@ PanelWindow {
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
                 theme: theme
                 typo: typo
-                icons: icons
+                sampling: contentRow.enabled && !barWindow.barHidden
+                shown: !barWindow.barHidden
                 modeManager: modeManager
                 settingsManager: settingsManager
                 audioManager: audioManager
@@ -715,7 +747,7 @@ PanelWindow {
                 themeRef: theme
                 timerManagerRef: timerManager
                 typoRef: typo
-                wallpaperManagerRef: wallpaperManager
+                wallpaperManagerRef: barWindow.wallpaperManager
             }
 
         }

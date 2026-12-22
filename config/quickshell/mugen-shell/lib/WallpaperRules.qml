@@ -13,6 +13,8 @@ QtObject {
         sound: false,
         volume: 50,
         fit: "fill",
+        ascii: true,
+        tint: false,
     })
 
     // jq's round goes away from zero on halves; Math.round goes toward +Infinity.

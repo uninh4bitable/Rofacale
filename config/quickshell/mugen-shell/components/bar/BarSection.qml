@@ -11,7 +11,8 @@ RowLayout {
     required property UI.TrayMenu trayMenu
     required property var theme
     required property var typo
-    required property var icons
+    required property bool sampling
+    required property bool shown
     required property var modeManager
     required property var settingsManager
     required property var audioManager
@@ -28,10 +29,17 @@ RowLayout {
         modeManager: root.modeManager
     }
 
+    Canvas.BarDivider { color: root.theme.rasterMuted }
+
+    Canvas.SystemUsage {
+        theme: root.theme
+        sampling: root.sampling
+    }
+
+    Canvas.BarDivider { color: root.theme.rasterMuted }
+
     Left.VolumeIndicator {
         theme: root.theme
-        typo: root.typo
-        icons: root.icons
         modeManager: root.modeManager
         audioManager: root.audioManager
     }
@@ -60,7 +68,6 @@ RowLayout {
 
     Right.NotificationIcon {
         theme: root.theme
-        icons: root.icons
         modeManager: root.modeManager
         notificationManager: root.notificationManager
     }
@@ -85,9 +92,12 @@ RowLayout {
         timerManager: root.timerManager
     }
 
+    Canvas.BarDivider { color: root.theme.rasterMuted }
+
     Canvas.CanvasClock {
         theme: root.theme
         modeManager: root.modeManager
         settingsManager: root.settingsManager
+        shown: root.shown
     }
 }

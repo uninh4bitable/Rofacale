@@ -11,7 +11,8 @@ Item {
     required property var musicPlayerManager
     required property var modeManager
     required property var brightnessManager
-    required property var wallpaperManager
+    required property var wallpaperManager  // null while Real Wall is on
+    readonly property string _noPictures: "error: Real Wall is on; turn it off in Settings to use wallpapers"
     required property var notificationManager
     required property var timerManager
     required property var settingsManager
@@ -156,6 +157,7 @@ Item {
         target: "wallpaper"
 
         function set(path: string): string {
+            if (!ipcRouter.wallpaperManager) return ipcRouter._noPictures
             // Membership in the polled list is deliberately not required — a file added seconds ago would be rejected.
             const known = ipcRouter.wallpaperManager.wallpapers || []
             if (known.indexOf(path) === -1) {
@@ -169,10 +171,11 @@ Item {
         }
 
         function current(): string {
-            return ipcRouter.wallpaperManager.currentWallpaperPath
+            return ipcRouter.wallpaperManager ? ipcRouter.wallpaperManager.currentWallpaperPath : ipcRouter._noPictures
         }
 
         function random(): string {
+            if (!ipcRouter.wallpaperManager) return ipcRouter._noPictures
             const known = ipcRouter.wallpaperManager.wallpapers || []
             if (known.length === 0)
                 return "error: no wallpapers found"
@@ -187,7 +190,7 @@ Item {
         }
 
         function list(): string {
-            return JSON.stringify(ipcRouter.wallpaperManager.wallpapers || [])
+            return ipcRouter.wallpaperManager ? JSON.stringify(ipcRouter.wallpaperManager.wallpapers || []) : ipcRouter._noPictures
         }
     }
 

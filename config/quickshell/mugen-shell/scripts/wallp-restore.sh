@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Shows the background the settings ask for: Real Wall, or the current wallpaper. Run at login
+# (startup.sh) and by the shell when Real Wall is switched (RealWallManager.qml).
 set -euo pipefail
 
 WALLP_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/mugen-shell/wallp"
@@ -13,24 +15,38 @@ spawn_daemon() {
   setsid nohup systemd-run --user --scope --quiet -- "$@" >/dev/null 2>&1 &
 }
 
+stop_video() {
+  # Substring pkill: Nix wraps this daemon and truncates comm, so -x misses.
+  pkill mpvpaper >/dev/null 2>&1 || true
+  # Spawning before the old process is gone races its socket unlink and flashes black.
+  for _ in {1..10}; do
+    pgrep mpvpaper >/dev/null 2>&1 || break
+    sleep 0.1
+  done
+}
+
+REAL_WALL=0
+if real_wall_on; then
+  REAL_WALL=1
+  stop_video
+else
+  # Last, so Lilith goes straight from Real Wall to a picture it has been told about.
+  trap 'lilithctl realwall off >/dev/null 2>&1 || true' EXIT
+fi
+
 [[ -f "$CURRENT_WALLPAPER_FILE" ]] || exit 0
 
 TARGET="$(cat "$CURRENT_WALLPAPER_FILE" 2>/dev/null | tr -d '\n')"
 [[ -n "${TARGET:-}" && -e "$TARGET" ]] || exit 0
 
-# Substring pkill: Nix wraps this daemon and truncates comm, so -x misses.
-pkill mpvpaper >/dev/null 2>&1 || true
-
-# Spawning before the old process is gone races its socket unlink and flashes black.
-for _ in {1..10}; do
-  pgrep mpvpaper >/dev/null 2>&1 || break
-  sleep 0.1
-done
-
-if is_video "$TARGET"; then
-  start_video "$TARGET"
-else
-  lilith_show_still "$TARGET"
+if (( ! REAL_WALL )); then
+  stop_video
+  if is_video "$TARGET"; then
+    lilithctl wallpaper none >/dev/null 2>&1 || true
+    start_video "$TARGET"
+  else
+    lilith_show_still "$TARGET"
+  fi
 fi
 
 [[ -f "$WALLP_DIR/shell-palette" ]] && exit 0

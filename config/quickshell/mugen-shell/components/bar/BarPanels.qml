@@ -27,6 +27,7 @@ Item {
     readonly property var launcherItem: appLauncherLoader.page
     readonly property var wifiItem: wifiLoader.page
     readonly property var bookmarksItem: bookmarksPanel.item
+    readonly property bool wallpaperPickerLoaded: wallpaperPanel.active
 
     // Keep compiled components available for the first frame and for synchronous
     // launcher-query IPC. Only the current page and unfinished exits own objects.
@@ -204,6 +205,7 @@ Item {
     }
 
     Panel {
+        id: wallpaperPanel
         mode: "wallpaper"
         sourceComponent: Content.WallpaperContent {
             modeManager: root.modeManagerRef

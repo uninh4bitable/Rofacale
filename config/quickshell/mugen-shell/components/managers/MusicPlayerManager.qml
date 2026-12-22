@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import Quickshell.Services.Mpris
 
 QtObject {
     id: musicManager
@@ -25,14 +26,16 @@ QtObject {
     ]
 
     property string activePlayer: ""
-    property var availablePlayers: []
+    readonly property string prefix: "org.mpris.MediaPlayer2."
+    readonly property var players: Mpris.players.values.filter(p =>
+        p.dbusName.startsWith(prefix) && !ignoredPlayers.some(i => p.dbusName.includes(i)))
+    readonly property var availablePlayers: players.map(p => p.dbusName.slice(prefix.length))
+    readonly property MprisPlayer player: players.find(p => p.dbusName === prefix + activePlayer) ?? null
 
     property string title: ""
     property string artist: ""
     property string album: ""
     property string artUrl: ""
-    // A control character, since MPRIS titles can contain any printable separator.
-    readonly property string metadataSeparator: "\u001e"
     // Any local MPRIS client can publish an artUrl; only web and file art gets loaded.
     readonly property string safeArtUrl: /^(https?:\/\/|file:\/\/|\/)/.test(artUrl) ? artUrl : ""
     property string _artTrackKey: ""
@@ -44,73 +47,42 @@ QtObject {
     property string _artVideoId: ""
     property string _artWanted: ""
     property real _artTrackSince: 0
-    property string status: "Stopped"
+    readonly property string status: player ? MprisPlaybackState.toString(player.playbackState) : "Stopped"
     property bool isPlaying: status === "Playing"
     property bool isAvailable: availablePlayers.length > 0
     property real position: 0
-    property real duration: 0
+    readonly property real duration: player && player.lengthSupported ? player.length : 0
     property bool seekingSuspended: false
     property bool positionWanted: true
 
-    property Process listPlayersProcess: Process {
-        running: false
-        command: ["playerctl", "-l"]
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => listPlayersProcess.outputData += data + "\n"
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                let output = outputData.trim()
-                if (output !== "") {
-                    let players = output.split('\n').filter(p => p !== "")
-                    players = players.filter(p => {
-                        return !musicManager.ignoredPlayers.some(ignored => p.includes(ignored))
-                    })
-                    musicManager.availablePlayers = players
-                    musicManager.selectBestPlayer(players)
-                } else {
-                    musicManager.availablePlayers = []
-                    musicManager.activePlayer = ""
-                    musicManager.resetMetadata()
-                }
-            } else {
-                musicManager.availablePlayers = []
-                musicManager.activePlayer = ""
-                musicManager.resetMetadata()
-            }
-            outputData = ""
+    // Players become ready independently. Pick by priority over the initial batch,
+    // then keep a surviving selection even when a higher-priority service joins.
+    property Timer initialBatch: Timer { interval: 200 }
+    onAvailablePlayersChanged: {
+        if (availablePlayers.length === 0) {
+            initialBatch.stop()
+            activePlayer = ""
+        } else if (!availablePlayers.includes(activePlayer) || initialBatch.running) {
+            if (!activePlayer) initialBatch.start()
+            selectBestPlayer(availablePlayers)
         }
     }
 
-    function selectBestPlayer(availablePlayers) {
-        if (availablePlayers.length === 0) {
-            activePlayer = ""
-            resetMetadata()
-            return
-        }
-
-        if (activePlayer !== "" && availablePlayers.includes(activePlayer)) {
-            return
-        }
-
-        for (let i = 0; i < playerPriority.length; i++) {
-            let preferred = playerPriority[i]
-            for (let j = 0; j < availablePlayers.length; j++) {
-                if (availablePlayers[j].includes(preferred)) {
-                    activePlayer = availablePlayers[j]
-                    updateMetadata()
-                    return
-                }
+    function selectBestPlayer(names) {
+        for (const priority of playerPriority) {
+            const name = names.find(n => n.includes(priority))
+            if (name) {
+                activePlayer = name
+                return
             }
         }
+        activePlayer = names[0] || ""
+    }
 
-        if (availablePlayers.length > 0) {
-            activePlayer = availablePlayers[0]
-            updateMetadata()
+    function switchToPlayer(name) {
+        if (availablePlayers.includes(name)) {
+            initialBatch.stop()
+            activePlayer = name
         }
     }
 
@@ -251,349 +223,183 @@ QtObject {
         }
     }
 
-
-    property Process metadataProcess: Process {
-        running: false
-        command: activePlayer !== ""
-            ? ["playerctl", "-p", activePlayer, "metadata",
-               "--format", ["{{title}}", "{{artist}}", "{{album}}", "{{mpris:artUrl}}", "{{status}}", "{{xesam:url}}", "{{mpris:length}}"].join(musicManager.metadataSeparator)]
-            : []
-
-        property string outputData: ""
-
-        stdout: SplitParser {
-            onRead: data => metadataProcess.outputData += data
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 && outputData.trim() !== "") {
-                let parts = outputData.trim().split(musicManager.metadataSeparator)
-                if (parts.length >= 5) {
-                    let newTitle = parts[0] ? parts[0].trim() : ""
-                    let newArtist = parts[1] ? parts[1].trim() : ""
-                    let newAlbum = parts[2] ? parts[2].trim() : ""
-                    let newArtUrl = parts[3] ? parts[3].trim() : ""
-                    let newStatus = parts[4] ? parts[4].trim() : "Stopped"
-                    let newUrl = (parts.length >= 6 && parts[5]) ? parts[5].trim() : ""
-                    let lengthUs = parseFloat(parts[6])
-
-                    // A YouTube Music playlist reports one url for every track, and reports it bare right after a switch.
-                    let trackKey = newTitle + "|" + newArtist
-                    let trackChanged = trackKey !== musicManager._artTrackKey
-                    if (trackChanged) {
-                        // A file staged before the shell started is still this track's, so only stamp later switches.
-                        musicManager._artTrackSince = musicManager._artTrackKey === ""
-                            ? 0
-                            : Date.now() / 1000 - musicManager.artStageGraceSeconds
-                        musicManager._artBroken = ""
-                        musicManager._artVideoId = ""
-                        musicManager._artTrackKey = trackKey
-                    }
-
-                    let knownId = musicManager._artVideoId
-                    let videoId = musicManager.extractYoutubeId(newUrl) || knownId
-                    let idAppeared = videoId !== knownId
-                    if (idAppeared) musicManager._artVideoId = videoId
-
-                    if (trackChanged || idAppeared || musicManager._artWanted === "") {
-                        // The browser publishes a 60px cover for YouTube Music; the video thumbnail is the same art, larger.
-                        let derived = musicManager.youtubeThumbnail(videoId)
-                        if (derived !== "" && derived !== musicManager._artBroken) {
-                            newArtUrl = derived
-                            musicManager._artIsFallback = true
-                        } else {
-                            musicManager._artIsFallback = newArtUrl === ""
-                            // Re-adopting a url that already failed to render would loop it back to empty.
-                            if (newArtUrl === musicManager._artBroken) newArtUrl = ""
-                            if (newArtUrl === "" && musicManager.activePlayer.includes("firefox")) {
-                                newArtUrl = musicManager.firefoxArtSource
-                            }
-                        }
-                    } else {
-                        newArtUrl = musicManager._artWanted
-                    }
-
-                    // some players only expose xesam:title
-                    if (newTitle === "" || newTitle === "Unknown") {
-                        if (!altMetadataProcess.running) {
-                            Qt.callLater(() => {
-                                altMetadataProcess.running = true
-                            })
-                        }
-                    }
-
-                    musicManager.title = newTitle || ""
-                    musicManager.artist = newArtist || ""
-                    musicManager.album = newAlbum || ""
-                    musicManager.wantArt(newArtUrl || "")
-                    if (trackChanged && newArtUrl === musicManager.firefoxArtSource) musicManager.refetchFirefoxArt()
-                    musicManager.status = newStatus || "Stopped"
-                    musicManager.duration = isNaN(lengthUs) ? 0 : lengthUs / 1e6
-                } else {
-                    if (parts.length > 0) {
-                        musicManager.title = parts[0] ? parts[0].trim() : ""
-                    }
-                    if (parts.length > 1) {
-                        musicManager.artist = parts[1] ? parts[1].trim() : ""
-                    }
-                    if (parts.length > 4) {
-                        musicManager.status = parts[4] ? parts[4].trim() : "Stopped"
-                    }
-                }
-            } else {
-                musicManager.duration = 0
-                if (activePlayer !== "") {
-                    Qt.callLater(() => {
-                        musicManager.refreshPlayerList()
-                    })
-                }
-            }
-            outputData = ""
-        }
-    }
-
-    property Process controlProcess: Process {
-        running: false
-        command: []
-
-        onExited: (exitCode, exitStatus) => {
-            Qt.callLater(() => {
-                musicManager.updateMetadata()
-            })
-        }
-    }
-
-    function playPause() {
-        if (activePlayer !== "") {
-            controlProcess.command = ["playerctl", "-p", activePlayer, "play-pause"]
-            controlProcess.running = true
-        }
-    }
-
-    function next() {
-        if (activePlayer !== "") {
-            controlProcess.command = ["playerctl", "-p", activePlayer, "next"]
-            controlProcess.running = true
-        }
-    }
-
-    function previous() {
-        if (activePlayer !== "") {
-            controlProcess.command = ["playerctl", "-p", activePlayer, "previous"]
-            controlProcess.running = true
-        }
-    }
-
     function updateMetadata() {
-        if (activePlayer !== "" && !metadataProcess.running) {
-            Qt.callLater(() => {
-                if (activePlayer !== "" && !metadataProcess.running) {
-                    metadataProcess.running = true
+        if (!player) {
+            title = artist = album = _artTrackKey = ""
+            wantArt("")
+            return
+        }
+        const newTitle = player.trackTitle.trim()
+        const newArtist = player.trackArtist.trim()
+        const newAlbum = player.trackAlbum.trim()
+        let newArtUrl = player.trackArtUrl.trim()
+        const newUrl = String(player.metadata["xesam:url"] || "").trim()
+
+        // A YouTube Music playlist reports one url for every track, and reports it bare right after a switch.
+        let trackKey = newTitle + "|" + newArtist
+        let trackChanged = trackKey !== musicManager._artTrackKey
+        if (trackChanged) {
+            // A file staged before the shell started is still this track's, so only stamp later switches.
+            musicManager._artTrackSince = musicManager._artTrackKey === ""
+                ? 0
+                : Date.now() / 1000 - musicManager.artStageGraceSeconds
+            musicManager._artBroken = ""
+            musicManager._artVideoId = ""
+            musicManager._artTrackKey = trackKey
+        }
+
+        let knownId = musicManager._artVideoId
+        let videoId = musicManager.extractYoutubeId(newUrl) || knownId
+        let idAppeared = videoId !== knownId
+        if (idAppeared) musicManager._artVideoId = videoId
+
+        if (trackChanged || idAppeared || musicManager._artWanted === "") {
+            // The browser publishes a 60px cover for YouTube Music; the video thumbnail is the same art, larger.
+            let derived = musicManager.youtubeThumbnail(videoId)
+            if (derived !== "" && derived !== musicManager._artBroken) {
+                newArtUrl = derived
+                musicManager._artIsFallback = true
+            } else {
+                musicManager._artIsFallback = newArtUrl === ""
+                // Re-adopting a url that already failed to render would loop it back to empty.
+                if (newArtUrl === musicManager._artBroken) newArtUrl = ""
+                if (newArtUrl === "" && musicManager.activePlayer.includes("firefox")) {
+                    newArtUrl = musicManager.firefoxArtSource
                 }
-            })
-        }
-    }
-    
-    property Process altMetadataProcess: Process {
-        running: false
-        command: activePlayer !== ""
-            ? ["playerctl", "-p", activePlayer, "metadata", "xesam:title"]
-            : []
-        
-        property string outputData: ""
-        
-        stdout: SplitParser {
-            onRead: data => altMetadataProcess.outputData += data
-        }
-        
-        onExited: (exitCode) => {
-            if (exitCode === 0 && outputData.trim() !== "") {
-                let altTitle = outputData.trim()
-                if (altTitle !== "" && musicManager.title === "") {
-                    musicManager.title = altTitle
-                }
             }
-            outputData = ""
-        }
-    }
-
-    function refreshPlayerList() {
-        if (!listPlayersProcess.running) {
-            listPlayersProcess.running = true
-        }
-    }
-
-    function resetMetadata() {
-        title = ""
-        artist = ""
-        album = ""
-        wantArt("")
-        status = "Stopped"
-    }
-
-    function switchToPlayer(playerName) {
-        if (availablePlayers.includes(playerName)) {
-            activePlayer = playerName
-            updateMetadata()
-        }
-    }
-
-    property Process dbusMonitor: Process {
-        command: [
-            "dbus-monitor",
-            "--session",
-            "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',arg0='org.mpris.MediaPlayer2.Player'",
-            // Position is never in PropertiesChanged (MPRIS): a jump the player makes itself arrives here.
-            "type='signal',interface='org.mpris.MediaPlayer2.Player',member='Seeked'",
-            "type='signal',interface='org.freedesktop.DBus.ObjectManager',member='InterfacesAdded'",
-            "type='signal',interface='org.freedesktop.DBus.ObjectManager',member='InterfacesRemoved'",
-            "type='signal',sender='org.freedesktop.DBus',interface='org.freedesktop.DBus',member='NameOwnerChanged',arg0namespace='org.mpris.MediaPlayer2'"
-        ]
-        running: !musicManager.monitorRestartTimer.running
-
-        stdout: SplitParser {
-            onRead: data => {
-                musicDebounceTimer.restart()
-            }
+        } else {
+            newArtUrl = musicManager._artWanted
         }
 
-        // The stream ends when the process does, so this is where a dead monitor shows up.
-        stderr: StdioCollector {
-            onStreamFinished: musicManager.monitorRestartTimer.restart()
+        title = newTitle
+        artist = newArtist
+        album = newAlbum
+        wantArt(newArtUrl)
+        if (trackChanged && newArtUrl === firefoxArtSource) refetchFirefoxArt()
+    }
+
+    // Some players omit capability flags but still accept the commands.
+    property Process legacyControl: Process {}
+    function control(action) {
+        if (player) legacyControl.exec(["playerctl", "-p", activePlayer, action])
+    }
+    function playPause() {
+        if (player && player.canTogglePlaying) player.togglePlaying()
+        else control("play-pause")
+    }
+    function next() {
+        if (player && player.canGoNext) player.next()
+        else control("next")
+    }
+    function previous() {
+        if (player && player.canGoPrevious) player.previous()
+        else control("previous")
+    }
+
+    // Quickshell owns discovery, PropertiesChanged and Seeked on its session bus.
+    // Its position getter extrapolates from the last event, even after a silent
+    // discontinuity. Keep Pulse's visible-only correction window for that case.
+    property Connections events: Connections {
+        target: musicManager.player
+        function onMetadataChanged() { Qt.callLater(musicManager.updateMetadata) }
+        function onPositionChanged() { musicManager.fromPlayer() }
+        function onRateChanged() {
+            musicManager.generation++
+            musicManager.correctPosition()
         }
-    }
-
-    // A bus hiccup would otherwise leave the media state frozen until the shell restarts.
-    property Timer monitorRestartTimer: Timer {
-        interval: 2000
-    }
-    
-    property Timer musicDebounceTimer: Timer {
-        interval: 200
-        repeat: false
-        onTriggered: {
-            if (!listPlayersProcess.running) {
-                refreshPlayerList()
-            }
-            if (activePlayer !== "" && !metadataProcess.running) {
-                updateMetadata()
-            }
-            // Any player event can move the playhead (seek, track change, resume).
-            musicManager.resyncPosition()
+        function onTrackChanged() {
+            musicManager.generation++
+            musicManager.sampledAt = 0
         }
+        function onPlaybackStateChanged() { musicManager.fromPlayer() }
     }
 
-    Component.onCompleted: {
-        refreshPlayerList()
+    onPlayerChanged: {
+        _artTrackKey = ""
+        Qt.callLater(updateMetadata)
+        fromPlayer()
+        if (positionWanted && player) correctPosition()
     }
 
-    Component.onDestruction: {
-        if (dbusMonitor.running) {
-            dbusMonitor.running = false
-        }
+    property real base: 0
+    property real sampledAt: 0
+    property int generation: 0
+    property int correctionGeneration: 0
+    property bool steady: true
+    readonly property real rate: player && isFinite(player.rate) ? player.rate : 1
+
+    function estimate(now) {
+        if (!sampledAt) return 0
+        const value = base + rate * (now - sampledAt) / 1000
+        return Math.max(0, duration > 0 ? Math.min(duration, value) : value)
     }
 
-    // The panel's progress is extrapolated from the last reported position, as MPRIS intends
-    // (Position is not signalled; Seeked is). playerctl is asked again when playback starts, on any
-    // player event and positionResyncMs after the last answer, instead of every second: each query
-    // also woke the player and the bus. A player whose playhead does not follow the extrapolation
-    // (another rate, buffering, a coarse Position) is asked every second again, as before, until it
-    // does. The drift allowed is relative, so a 1.5x player never passes after a short interval;
-    // at 5 s it is 0.25 s, against up to a second for the once-a-second sample it replaces.
-    readonly property int positionResyncMs: 5000
-    readonly property real positionDrift: 0.05
-    property real _positionBase: 0
-    property real _positionAt: 0
-    property bool _positionSteady: false
-    // NaN after an event: the jump is expected, so it does not count against the player.
-    property real _positionExpected: NaN
-    property real _positionExpectedAfter: 0
-
-    // A switch needs no bus event to make the old player's playhead meaningless.
-    onActivePlayerChanged: {
-        _positionAt = 0
-        _positionSteady = false
+    function accept(seconds, stable) {
+        generation++
+        base = position = seconds
+        sampledAt = Date.now()
+        steady = stable
     }
 
-    function _extrapolatedPosition() {
-        const p = _positionBase + (Date.now() - _positionAt) / 1000
-        return duration > 0 ? Math.min(duration, p) : p
-    }
-
-    function resyncPosition() {
-        if (positionTimer.running) {
-            _positionAt = 0
-            updatePosition()
-        }
-    }
-
-    function updatePosition() {
-        if (activePlayer === "" || seekingSuspended) return
-        if (!positionProcess.running) {
-            _positionExpected = _positionAt > 0 ? _extrapolatedPosition() : NaN
-            _positionExpectedAfter = _positionAt > 0 ? (Date.now() - _positionAt) / 1000 : 0
-            positionProcess.command = ["playerctl", "-p", activePlayer, "position"]
-            positionProcess.running = true
-        }
+    function fromPlayer() {
+        if (!seekingSuspended) accept(player ? player.position : 0, true)
     }
 
     function seek(seconds) {
-        if (activePlayer === "") return
+        if (!player) return
         const clamped = Math.max(0, Math.min(duration > 0 ? duration : seconds, seconds))
-        seekProcess.command = ["playerctl", "-p", activePlayer, "position", clamped.toString()]
-        seekProcess.running = true
-        // optimistic local: slider follows cursor instantly
-        position = clamped
-        _positionBase = clamped
-        _positionAt = Date.now()
+        if (player.canSeek && player.positionSupported) player.position = clamped
+        else legacyControl.exec(["playerctl", "-p", activePlayer, "position", String(clamped)])
+        // With no readable Position a rejected request cannot be corrected.
+        // Let an actual Seeked signal confirm the move in that case.
+        if (player.positionSupported) accept(clamped, true)
     }
 
-    property Process positionProcess: Process {
-        command: []
-        running: false
-        property string outputData: ""
+    function correctPosition() {
+        if (!player || !player.positionSupported || !positionWanted || seekingSuspended || correction.running) return
+        correctionGeneration = generation
+        correction.command = ["dbus-send", "--session", "--print-reply=literal", "--reply-timeout=900",
+                              "--dest=" + player.dbusName, "/org/mpris/MediaPlayer2",
+                              "org.freedesktop.DBus.Properties.Get", "string:org.mpris.MediaPlayer2.Player",
+                              "string:Position"]
+        correction.running = true
+    }
 
-        stdout: SplitParser {
-            onRead: data => positionProcess.outputData += data
-        }
-
-        onExited: () => {
-            const pos = parseFloat(positionProcess.outputData)
-            positionProcess.outputData = ""
-            if (musicManager.seekingSuspended) return
-            musicManager.position = isNaN(pos) ? 0 : pos
-            musicManager._positionBase = musicManager.position
-            // A failed read is retried on the next tick rather than extrapolated from 0.
-            musicManager._positionAt = isNaN(pos) ? 0 : Date.now()
-            const expected = musicManager._positionExpected
-            const allowed = Math.max(0.05, musicManager.positionDrift * musicManager._positionExpectedAfter)
-            musicManager._positionSteady = !isNaN(pos) && !isNaN(expected) && Math.abs(pos - expected) <= allowed
+    property Process correction: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // Ignore a reply superseded by a seek, rate, track or player change.
+                if (musicManager.correctionGeneration !== musicManager.generation || !musicManager.positionWanted
+                    || musicManager.seekingSuspended || !musicManager.player) return
+                const m = this.text.match(/int64\s+(\d+)/)
+                if (!m) {
+                    musicManager.steady = false
+                    return
+                }
+                const now = Date.now()
+                const value = Number(m[1]) / 1e6
+                const tolerance = Math.max(0.05, 0.05 * (now - musicManager.sampledAt) / 1000)
+                musicManager.accept(value, Math.abs(value - musicManager.estimate(now)) <= tolerance)
+            }
         }
     }
 
-    property Process seekProcess: Process {
-        command: []
-        running: false
+    onPositionWantedChanged: {
+        generation++
+        if (positionWanted) correctPosition()
     }
 
     property Timer positionTimer: Timer {
         interval: 1000
         repeat: true
-        running: musicManager.isPlaying && musicManager.activePlayer !== "" && musicManager.positionWanted
-        triggeredOnStart: true
-        // Paused, hidden or another player: the stored base is stale by the next start.
-        onRunningChanged: {
-            musicManager._positionAt = 0
-            musicManager._positionSteady = false
-        }
+        running: musicManager.isPlaying && musicManager.positionWanted
+                 && !!musicManager.player && musicManager.player.positionSupported
         onTriggered: {
-            if (musicManager.activePlayer === "" || musicManager.seekingSuspended) return
-            // The margin absorbs tick jitter: the answer lands a few ms after its tick.
-            const due = (musicManager._positionSteady ? musicManager.positionResyncMs : musicManager.positionTimer.interval) - 100
-            if (musicManager._positionAt === 0 || Date.now() - musicManager._positionAt >= due)
-                musicManager.updatePosition()
-            else
-                musicManager.position = musicManager._extrapolatedPosition()
+            if (musicManager.seekingSuspended) return
+            const now = Date.now()
+            musicManager.position = musicManager.estimate(now)
+            if (!musicManager.steady || now - musicManager.sampledAt >= 4900)
+                musicManager.correctPosition()
         }
     }
 }

@@ -234,7 +234,6 @@ RowLayout {
             hoverOpen.stop()
             root.pinned = !root.pinned
             root.expanded = root.pinned
-            if (!Theme.Motion.reduced) chevronIcon.play()
         }
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
@@ -278,21 +277,21 @@ RowLayout {
             }
         }
 
-        Common.ChevronRig {
-            id: chevronIcon
+        Common.PixelGlyph {
             anchors.centerIn: parent
-            width: root.scaled(20)
-            height: root.scaled(20)
-            color: root.theme ? root.theme.textPrimary : Qt.rgba(0.92, 0.92, 0.96, 0.90)
-            opacity: chevronMouse.containsMouse || chevronButton.activeFocus ? 1.0 : 0.6
-            rotation: (root.expanded ? 180 : 0) + (root.opensTowardRight ? 180 : 0)
-
-            Behavior on rotation {
-                NumberAnimation { duration: Theme.Motion.reduced ? 0 : Theme.Motion.standard; easing.type: Theme.Motion.easeMove }
-            }
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.Motion.reduced ? 0 : Theme.Motion.gentle; easing.type: Easing.OutCubic }
-            }
+            dot: Math.max(2, Math.floor(root.scaled(24) / 11))
+            color: root.theme.textPrimary
+            opacity: chevronMouse.containsMouse || chevronButton.activeFocus || root.expanded ? 1 : 0.8
+            rotation: root.expanded !== root.opensTowardRight ? 180 : 0
+            rows: [
+                "...##..##",
+                "..##..##.",
+                ".##..##..",
+                "##..##...",
+                ".##..##..",
+                "..##..##.",
+                "...##..##"
+            ]
         }
 
         MouseArea {
@@ -301,7 +300,6 @@ RowLayout {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onEntered: {
-                if (!Theme.Motion.reduced) chevronIcon.play()
                 if (!root.expanded) hoverOpen.restart()
             }
             onExited: hoverOpen.stop()

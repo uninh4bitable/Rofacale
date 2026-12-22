@@ -92,6 +92,11 @@ else
     notify_failure "File not found: ${WALLPAPER##*/}"
     exit 1
   }
+  if real_wall_on; then
+    echo "Real Wall is on; turn it off in Settings to use wallpapers" >&2
+    notify_failure "Real Wall is on. Turn it off in Settings to use wallpapers."
+    exit 1
+  fi
   WALLPAPER_ABS="$(absolute_path "$WALLPAPER")"
 fi
 if [[ $REFRESH_PALETTE -eq 0 ]] && manual_theme; then

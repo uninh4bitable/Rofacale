@@ -35,9 +35,9 @@ QtObject {
     }
 
     // The battery's sysfs directory. bash finds it at start and again only after a read fails
-    // (battery removed); each 10 s poll is then one `cat`, where it used to be a bash glob plus a
-    // bash-wrapped cat. The files are read by a process, not FileView: an ACPI battery read takes
-    // 6-9 ms (measured), and FileView would keep a reader thread alive for a 10 s poll.
+    // (battery removed). Each 10 s poll reads its uevent file, which holds the charge and the state
+    // together, on a pool thread: an ACPI battery read takes 6-9 ms (measured). The bar's CPU and
+    // RAM meters keep that pool in use every 2 s, so this costs no thread and starts no process.
     property string path: ""
     // Set after a failed read: detection then runs at once (so a removed battery shows as absent at
     // that poll, as before) but the next read waits for the next poll, so a battery without a
@@ -45,9 +45,9 @@ QtObject {
     property bool redetectOnly: false
 
     function refresh() {
-        if (detectProcess.running || readProcess.running) return
+        if (detectProcess.running) return
         if (path === "") detectProcess.running = true
-        else readProcess.running = true
+        else readFile.reload()
     }
 
     property Timer pollTimer: Timer {
@@ -78,37 +78,34 @@ QtObject {
                 return
             }
             batteryManager.present = true
-            batteryManager.path = path
-            if (!skipRead) readProcess.running = true
+            if (!skipRead) batteryManager.path = path
         }
     }
 
-    property Process readProcess: Process {
-        command: ["cat", batteryManager.path + "/capacity", batteryManager.path + "/status"]
-        running: false
-        property string output: ""
-
-        stdout: SplitParser {
-            onRead: data => { readProcess.output += data + "\n" }
-        }
-
-        onExited: (exitCode) => {
-            const lines = readProcess.output.trim().split("\n")
-            readProcess.output = ""
-            if (exitCode !== 0) {
-                // Gone or unreadable: look for the battery again now, as every poll once did.
-                batteryManager.path = ""
-                batteryManager.redetectOnly = true
-                detectProcess.running = true
+    property FileView readFile: FileView {
+        // Setting the path reads the file.
+        path: batteryManager.path === "" ? "" : batteryManager.path + "/uevent"
+        printErrors: false
+        onLoaded: {
+            const data = text()
+            const pct = /^POWER_SUPPLY_CAPACITY=(\d+)$/m.exec(data)
+            const state = /^POWER_SUPPLY_STATUS=(.+)$/m.exec(data)
+            if (!pct || !state) {
+                batteryManager._lost()
                 return
             }
-            if (lines.length >= 2) {
-                const pct = parseInt(lines[0])
-                if (!isNaN(pct)) batteryManager.percentage = pct
-                batteryManager.state = lines[1].trim()
-            }
+            batteryManager.percentage = parseInt(pct[1])
+            batteryManager.state = state[1].trim()
             batteryManager._applyWarnings()
         }
+        onLoadFailed: if (batteryManager.path !== "") batteryManager._lost()
+    }
+
+    // Gone or unreadable: look for the battery again now, as every poll once did.
+    function _lost() {
+        path = ""
+        redetectOnly = true
+        detectProcess.running = true
     }
 
     property Process warnProcess: Process {
