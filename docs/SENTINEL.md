@@ -3,7 +3,8 @@
 Local Linux sampler for Rofacale (Lilith) and Birthday (Mugen Shell). It reads the
 running session. Only the separate test harness drives a private headless session.
 No unit, login hook, network, package installation, deployment or permanent monitor.
-The experimental 700 MiB target includes the OS. It is **never** a regression threshold.
+The experimental target is 800 MB (763 MiB) at rest and includes the OS; it was 700 until 2026-12-22.
+It is **never** a regression threshold.
 
 ## Build and inspect
 
@@ -161,11 +162,18 @@ more beside a reference capture.
 
 `scripts/lilith/test-pulse.sh SHELL_DIR SCENARIO [SECONDS]` measures one shell tree in a
 disposable Lilith with a private PipeWire (null nodes made with `pw-cli`), session bus and
-the test MPRIS player `tests/lilith/clients/mprisd` (`cargo build --release --offline` in
-that directory). Scenarios: `idle`, `timer`, `expiry`, `wallpaper`, `audio`, `music`,
-`cycles`. Each prints a private `local/sentinel/pulse-*` directory with `pulse.json` and
-`checks.log`; functional checks exit 1 on failure. Default settings, panel auto-close off.
-`MUGEN_TEST_INTEL=1` renders on the Intel node as the desktop does. To compare trees, copy
+the test MPRIS player `tests/lilith/clients/mprisd`. Build with `make native` and
+`scripts/lilith/test-clients.sh`. The timed scenarios are `idle`, `timer`, `wallpaper`,
+`audio`, `music` and `music-events`. They save a three-second `inventory.json` before
+`pulse.json`, resident child CPU time and scheduling counts in `resident-{start,end}`
+and per-thread data for the private servers in `server-{start,end}` (nanoseconds,
+times scheduled). Match thread IDs and check for turnover before subtracting.
+`expiry`, `integration`, `resources` and `cycles` use their own probes instead.
+All save `checks.log` under private `local/sentinel/pulse-*` and fail on failed assertions.
+Default settings, panel auto-close off.
+`MUGEN_TEST_INTEL=1` renders on the Intel node as the desktop does.
+`MUGEN_TEST_ALLOCATOR=1` additionally applies the Stage 02 bar-only allocator
+settings and verifies jemalloc at runtime. To compare trees, copy
 the reference tree under `local/` (bwrap hides `/tmp`), alternate A and B, repeat, and
 compare medians. Results and the A/B protocol of Stage 03: [Cortex handoff](CORTEX.md).
 
@@ -235,9 +243,40 @@ After deploying Pulse, run `make sentinel-pulse`. It is the same clean protocol 
 `stage03` and revision `installed-C`, then five minutes of `pulse` on the shell
 (`pulse-shell.json`, 5 ms) and a descriptor and thread record of Lilith
 (`pulse-lilith.json`). `install.txt` adds the Pulse file hashes, the Caffeine state and
-`clock.showSeconds`: Caffeine maps a second shell window (a render thread, two Mesa driver
+`clock.showSeconds`. In Stage 03 Caffeine maps a second shell window (a render thread, two Mesa driver
 thread pairs, about seven compositor descriptors) and seconds redraw the bar every second.
 Compare like with like. See [the acceptance steps](CORTEX.md#deferred-reference).
+
+### Stage 04 deferred reference
+
+Use the Stage 01 clean procedure after installing and verifying Cortex. Start with
+a fresh login, no opened panels, at least 30 seconds settled. Record AC, display,
+wallpaper, allocator, clock seconds, UPower state and Caffeine. Use the IPC toggle
+if needed to keep the panel history cold. Check that the system can remain awake
+and secure for the entire run. Leave the idle and lock policy intact.
+
+```sh
+make sentinel-cortex HISTORY=cold
+# On a separate start, only after the two fixed panel passes below
+make sentinel-cortex HISTORY=warm
+```
+
+Run one command per session. Use the same Caffeine state throughout each run.
+Repeat each history separately with Caffeine off and on when the existing idle
+policy permits it. Label a run interrupted by lock, sleep or display power changes
+diagnostic. Never defeat locking to finish a measurement.
+
+Run `scripts/lilith/test-cortex-launcher.sh` to test the launcher in a disposable
+home with a stub sampler. The launcher requires explicit history, one known Caffeine state and a single
+audio client. When enabled it requires the native inhibitor. It records the
+installed manager hashes and the running helper executable paths and hashes.
+Inspect them before accepting a reference. A run using the Qt fallback is a
+separate diagnostic. Stage 04 uses `installed-D`, the same clean gate, 3 × 60 s,
+1200 s stability and 300 s of Pulse. Allow 30 minutes after closing the last app.
+Results stay under ignored `local/sentinel/stage04-*/`. Check `sentinel.log`, both
+reports, per-sample states, helper lifetimes and the two Pulse files. Compare
+`idle.json` only with a matching history and known state. Older reports without
+per-sample Caffeine remain readable. See [Stage 04](ECLIPSE.md) for limitations.
 
 ### Caffeine state
 
@@ -245,7 +284,10 @@ Each sample records Caffeine as `system.shell.caffeine`: `on`, `off` or `unknown
 records the states it saw (`runs[].caffeine`). The source is the file that the running shell
 publishes whenever its inhibitor changes: `$XDG_RUNTIME_DIR/mugen-caffeine`, as `on PID` or
 `off PID`. It is written from `IdleInhibitorManager.isInhibited`, so it states what the shell
-asked the compositor for.
+asked the compositor for. From Stage 04 the IPC answer is the retained request
+during startup. The file publishes on after the Wayland roundtrip or Qt fallback
+activation. During handover it keeps the last published state. Only an independent
+idle notification probe tests the compositor's effective decision.
 
 Sentinel finds the runtime directory in the shell's own environment and accepts the file only
 when exactly one shell runs and the file names that shell's PID. A missing shell, several
@@ -263,6 +305,8 @@ idle exactly when Caffeine is off. The IPC answer, the published file and every 
 must agree. The run covers these phases:
 - off, then on;
 - three hot reloads while on;
+- fullscreen, auto-hide, focus changes, Super+D and failure of the Wayland client;
+- cancellation while a replacement client is starting and loss of the shell;
 - off again, which checks that no inhibitor is left behind;
 - a process restart, which starts off.
 
@@ -287,3 +331,30 @@ together with the shell's age. `scripts/lilith/test-drm-warmup.sh [SHELL_DIR] [B
 both states on BOOTS fresh starts on the Intel node. The spread inside each column is the
 noise, and the step from cold to warm is the cache. Compare GPU memory only between captures
 that share both the state and the code path that drew them.
+
+## Night variants
+
+From the private candidate copy run `make sentinel-night ACTION=status`, then
+`ACTION=replay` with agents closed, then `ACTION=report`. Set `NIGHT` to the
+directory containing `current`, `idtree`, `bench` and `sweep` or let the tool
+walk up to `current` and `PLAN.md`. Use `JSON=1` (binary flag `--json`) for
+paths, hashes and per-window details. Status and report only read the run.
+Replay takes `replay.lock`, calls the private sweep once per missing window
+and resumes after Ctrl-C. Use `LIMIT=6` for six windows. Keep `SECS` (default
+15) and `ALLOW_AGENTS` consistent across commands. The binary exits 3 for
+active Codex or Claude unless `ALLOW_AGENTS=1` selects separate labelled data.
+
+Each numbered child may declare a `scenarios` array in its stage JSON
+(default idle, motion, window, zoomed, pan). Replay measures adjacent pairs
+and the endpoints in AB, BA, AB order. Optional `stages/interactions.json`
+contains arrays of four stage IDs, e.g. `[["R0","X","Y","XY"]]`. Only a
+regression confined to the combined variant counts as an interaction.
+Each slot under `current/evidence/bench/night-*` needs a unique successful
+result, matching runtime identity and an atomic `identity.json` with matching
+before/after hashes. Older unassigned captures stay separate.
+
+For each cost metric compare three matched windows per side. A signal requires
+three differences with the same sign and an absolute median delta strictly
+above both 3 × (MAD A + MAD B) and 2% of the absolute baseline median for
+`*_mib`, 5% otherwise. Positive means higher cost. Inspect frame/commit rates
+alongside workload fidelity. Virtual results never certify physical acceptance.

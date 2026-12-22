@@ -25,7 +25,109 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Pulse → Cortex (Stage 03 deployed 2026-12-20, clean reference accepted; Stage 03.5 deployed and closed 2026-12-20; migration/lilith)
+### Night variant R17 (installed 2026-12-22, compositor active from the next Lilith login, uncommitted)
+
+Lilith patches 0046–0054, wlroots patches 0003–0009, `native/spatial` and `native/lilith-parts`: exact
+pointer geometry, one scene update per camera step, Chronos, Nexus, Wormholes; Gravity, Morphosis and
+Instinct are off by default (docs/CHRONOS, NEXUS, WORMHOLES, GRAVITY, MORPHOSIS, INSTINCT). Shell: the
+clock stops while covered, the battery is read without `cat`, the new keys are in the shortcut list.
+19 compositor suites, `make validate` and `make test` pass on the installed build. Report:
+`local/sentinel/night/AMANECER.md`.
+
+Way back: `local/sentinel/pre-r17-20261222T091142/restore`, then log in again. `build.sh rollback` restores
+`lilith` and its wlroots as a pair since the audit. Shell: `./rollback.sh` with the deploy backup of 09:19.
+
+Target at rest: 800 MB, set by the user on 2026-12-22. Cold Cortex capture of that morning
+(`local/sentinel/stage04-20261222T123356Z.Fvm2iWHQ`): 1241 MiB. All process memory (anonymous + shared)
+is 309 MiB of it; the rest, about 930 MiB, is kernel, drivers and accounting reserve, above the target by
+itself. How much of that can be lowered is not known yet. R17 does not lower RAM.
+
+Audit of 2026-12-22 (Claude, and Codex on its own: `local/sentinel/audit-20261222/`): lilith patches 0055
+(clean exit without Xwayland) and 0056 (thirteen defects with 0055 and the build script, among them a
+keyboard that a drag or an open menu kept behind the lock screen) with wlroots 0010 (opaque region at zoom), D55.
+**Installed 2026-12-22 at the user's request, active from the next Lilith login**, not certified on the panel.
+The tested pair from `local/sentinel/night/staged56/prefix`; back to R17: `local/sentinel/pre-r18-20261222T143905/restore`, then
+log in again. 21 suites, no crash; `test-audit.sh` fails on R17 in every
+part and also passes under AddressSanitizer.
+
+First cold capture of the corrected build, 2026-12-22 16:59 (`local/sentinel/certify-20261222T165901.Djs5`): RAM 1199 MiB
+(Cortex 1242), shell PSS 104.7 (111.8), Lilith CPU 1.00 % (1.25), GPU 0.72 % (2.65), RC6 98.3 % (96.1). One capture per
+side; the GPU drop is not explained (in the bench the optimizations do not touch the eye, a pointer resting on it costs
+up to 2x). Panel: 144 Hz, 0 rejected commits, 0 skipped frames in fullscreen. Comparison of stages: cancelled by the user (optional, `certify resume`).
+
+Physical certification: `local/sentinel/certify`, one command after a login (cold capture, the real panel,
+every stage against its neighbour in the bench, report). Refuses while claude or codex runs.
+
+Known and open: tablets (inherited: listeners used twice, a device read after it is freed; no tablet here
+to test with); X11 windows further than 32767 px from the origin; a crack of one pixel between touching
+windows at some zooms; about 3 rejected atomic commits per second while the pointer moves, before R17 too;
+Real Wall's eye with movement on keeps the GPU awake at rest (1.25 % CPU, 2.7 % GPU, RC6 96 %). Parts of
+the plan not done: destination preview and cancelling in Wormholes, Mugen actions and visit history in
+Nexus, camera steps in Chronos, several outputs and fractional scale in the replays.
+
+### Real Wall (live since 2026-12-21)
+
+ASCII ring or planet that turns with the canvas, or an eye that follows the pointer, instead of the
+wallpaper, in the theme's colours or inverted. Patch 0045, `native/real-wall`, settings in Super+comma. Uncommitted. Design, tests and
+measurements: [REAL_WALL.md](docs/REAL_WALL.md), D47. Checked on the real panel
+(`local/sentinel/realwall-live-20261221T191230`): pacing at 144 Hz, direct scanout, NVIDIA
+suspended, rest; theme and inverted colours seen live. The user found Rofacale's inverted ground too
+bright and chose `#520000`; live, measured on the panel.
+
+Moving it now costs 1.0 % of the GPU instead of 7 in the sandbox: wlroots patch 0002 (a painter for
+scene nodes) and `gl.rs` replace only what changed. Rebuild with `build.sh wlroots`, then `lilith`.
+
+The eye is installed since 22:05 of the same day, with its five shell files (`RealWallSection`,
+`RealWallManager`, `Lilith`, `SettingsManager`, `wallpaper-opts.sh`). A deploy from a staged copy made
+before that puts the old ones back: make the copy again first.
+
+The eye got its own face on 2026-12-22 (the iris of the video, the stare and the folded cheek of a
+painting the user sent) and then a life: lids that blink, a pupil that is a hole, a surface that feels
+the pointer, small Wingdings that say something (REAL_WALL.md). Rejected on the way: slanted
+lids, cracks, big symbols, a point of light in the pupil. The user likes the surroundings of the eye as
+they are, and wants its look for other things too; the shell's own look is to be redone. Installed,
+seen after the next login. Before it: `local/realwall/before-life/`, and the eye as in the video in
+`local/realwall/before-gaster/`.
+
+Open: a measurement of the painter and the eye on the real panel after the next login. Way back:
+`local/realwall/before-eye/` (without the eye), `local/realwall/before-gpu/`, `local/realwall/before/` and REAL_WALL.md.
+
+### Mugen Parasite 8 (installed 2026-12-21, live; migration/lilith)
+
+A wave of near black in the theme colour through body and characters, Wingdings in light grey,
+tentacles on the crosshair, viscous metamorphoses, sprites that reload in a running session. Patch
+0044 and `native/mugen-parasite`. Uncommitted. Design, limits and measurements:
+[MUGEN_PARASITE.md](docs/MUGEN_PARASITE.md), D45.
+
+Open, on the real 144 Hz panel: CPU at rest with Sentinel, Game Mode with a real game, direct
+scanout and a drag between applications (`lilithctl debug`: `late`, `cursor_commits` rising,
+`commit_failures` steady). Way back: `restore.sh` in `local/parasite/v7-backup` or `v6-backup`
+(live), in `v5-backup` or `v4-backup` (next login), or `scripts/parasite.sh rollback` for the
+cursor from before (Adwaita: the Skyrim theme is gone, D46).
+
+The fix for the X server's cross and the restart on entering X11 windows is in the installed Lilith
+and starts with the next login. Steam reads its cursor theme when it starts.
+
+### Cortex → Eclipse (Stage 04 deployed locally, migration/lilith, 2026-12-20)
+
+Stage 04 was deployed over `1707049` with both Rust clients and a confirmed
+three-manager reload. The same shell kept Caffeine on. A subsequent login
+started off. The deployed manager and binary hashes still match. The clean
+Stage 04 reference and publication remain pending.
+See [the delivery and handoff](docs/ECLIPSE.md) and D43. Private evidence and the
+reproducible Stage 03.5 export are indexed in `local/sentinel/STAGE04.md`.
+The three managers now use a single-pixel inhibitor with Qt fallback, a shell-owned
+libpulse client and Quickshell MPRIS. The two Rust binaries must precede the QML.
+Keep the Stage 03.5 reload transaction and the existing lock and idle services.
+
+On the next fresh graphical login, use `make sentinel-cortex HISTORY=cold`
+with clock seconds and Caffeine on via IPC, no panels opened. Check physical
+devices, personal players, lock and resume separately. For rollback use the
+Cortex backup ID recorded in the private index. A later greeter deployment
+has its own backup. The Stage 05 and Stage 07 notes are
+inputs only. Neither stage has started.
+
+#### Stage 03 and 03.5 reference
 
 Stage 02 (D38–D40, [delivery](docs/PULSE.md)) is deployed and has a clean reference
 (2026-12-20, ignored host index `local/sentinel/STAGE02.md`). Stage 03 (D41) changes
@@ -63,8 +165,7 @@ change was deployed the same day (backup `20261220T125350-2763880-deploy`):
 - no QML errors;
 - installation and repository fully in sync.
 
-Stage 03.5 is closed. Stage 04 (Cortex) has not
-started; its inputs are in [the handoff](docs/CORTEX.md#handoff-for-stage-04-cortex).
+Stage 03.5 is closed. [Original Cortex inputs](docs/CORTEX.md#handoff-for-stage-04-cortex).
 
 ### Lilith migration (branch `migration/lilith`, worktree `../dotfiles-lilith`), 2026-12-11
 Built, configured and tested in the headless sandbox; deployed 2026-12-12 (backup

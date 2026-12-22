@@ -99,6 +99,10 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
   ASCII-art wallpaper, and the SDDM login's palette and ASCII data (`GREETER.md`); `wallpaper-opts.sh` replaces awww on Lilith; `change-wallpaper.sh` takes a
   video's palette from five frames instead of the first.
 
+- **Real Wall (2026-12, D47).** `RealWallManager` and `RealWallSection` are ours. `Bar` loads the
+  wallpaper managers only while the picture is shown, `ModeManager`, `IpcRouter` and
+  `change-wallpaper.sh` refuse meanwhile, `wallp-restore.sh` picks the background.
+
 - **LitMugen only (2026-12, D34).** Lilith is the only compositor, so the Hyprland paths are gone:
   `lib/Hypr.qml`, the Hyprland branches of the window, DPMS, lock, screenshot and Game Mode scripts,
   `scripts/blur.sh`, awww transitions and the Hyprland CTM backend of `mugen-display`. The fixed
@@ -233,7 +237,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `shell.qml`
 - `windows/Bar.qml`
 
-## Files added locally (67)
+## Files added locally (70)
 
 - `assets/fonts/metropolis/Metropolis-Bold.otf`
 - `assets/fonts/metropolis/SIL Open Font License.txt`
@@ -253,6 +257,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `assets/shaders/raster-wallpaper.glsl`
 - `assets/shaders/symbiote.frag`
 - `assets/shaders/symbiote.frag.qsb`
+- `assets/shaders/tint-wallpaper.glsl`
 - `assets/shaders/tray-symbiote-haze.frag`
 - `assets/shaders/tray-symbiote-haze.frag.qsb`
 - `assets/textures/profile-preview.jpg`
@@ -272,6 +277,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `components/content/PowerProfileContent.qml`
 - `components/content/RecordingGalleryContent.qml`
 - `components/content/ScreenRecorderContent.qml`
+- `components/content/settings/RealWallSection.qml`
 - `components/content/settings/SettingButton.qml`
 - `components/content/settings/SettingChoices.qml`
 - `components/content/settings/SettingField.qml`
@@ -281,6 +287,7 @@ upstream merge knows what each hunk is for (paths relative to the shell tree):
 - `components/content/SymbioteSelector.qml`
 - `components/lock/LockInput.qml`
 - `components/managers/AppThemeExport.qml`
+- `components/managers/RealWallManager.qml`
 - `components/managers/ScreenRecorderManager.qml`
 - `components/ui/MatteSurface.qml`
 - `components/ui/TrayMenu.qml`

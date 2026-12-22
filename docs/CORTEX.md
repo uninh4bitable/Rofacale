@@ -3,8 +3,9 @@
 Stage 03, Mugen Pulse, makes the shell's resident sources follow events instead of
 fixed polls where the event is reliable and cheaper in total, helpers included
 (D41). It keeps every feature, animation and refresh rate, and Stage 02's memory
-work (D38–D40, [Pulse](PULSE.md)). It is implemented and checked in private
-Lilith sessions; it is **not deployed**. Stage 04, Cortex, has not started.
+work (D38–D40, [Pulse](PULSE.md)). See the [accepted reference](#result-2026-12-20-accepted)
+and Stage 03.5 notes below. The next set of experiments is in the
+[Stage 04 delivery](ECLIPSE.md).
 
 ## What changed
 

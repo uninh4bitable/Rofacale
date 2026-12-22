@@ -2,6 +2,12 @@
 
 ## Switch an existing Lilith desktop
 
+From Stage 04 onward the shell expects the Rust programs `mugen-audio` and
+`mugen-caffeine` on its PATH. Build and install them before switching the QML.
+The upstream package named `mugen-audio` supplies the spectrum QML module only.
+See [Cortex deployment and rollback](ECLIPSE.md#deployment-and-rollback) for
+an update confined to those two binaries and the shell.
+
 From the repo, preview the change and then activate it. Use a text console outside the graphical
 session if possible. A running shell may watch settings or save its old preferences again.
 
@@ -69,6 +75,9 @@ Run `~/.config/lilith/session.sh` from a TTY, or install the display-manager lau
 `pacman -Syu --needed`. Privileged steps require confirmation. See [HARDWARE.md](HARDWARE.md)
 for driver handling. The compositor and its pinned stack build into `~/.local/opt/lilith`.
 
+The SDDM login theme installs on its own: `scripts/greeter/greeter.sh install` (one admin prompt)
+replaces material-you and follows the shell's theme from then on. See [GREETER.md](GREETER.md).
+
 The installer keeps installed Mugen packages. On a new build it verifies the Git pin and the
 upstream PKGBUILD hash, shows a temporary recipe diff, then uses makepkg and proposes
 `pacman -U`. The recipe omits Hyprland, hypridle, the Hyprland portal, the extra still wallpaper
@@ -81,8 +90,8 @@ A full install deploys other dotfiles separately, activates the shell as describ
 native tools, seeds missing templates and enables the shell, event notification timer and display
 unit for later use. The session starts the Rust `mugen-idle` user unit. It reads Mugen's
 settings directly. Personal wallpapers
-belong in `~/.local/share/mugen-shell/wallpapers/`. The optional cursor setup is in
-`scripts/cursor-theme.sh`. Seed overrides in `local/` follow the repo's relative paths.
+belong in `~/.local/share/mugen-shell/wallpapers/`. The cursor is generated:
+`scripts/parasite.sh enable` ([MUGEN_PARASITE.md](MUGEN_PARASITE.md)). Seed overrides in `local/` follow the repo's relative paths.
 
 | Option | Effect |
 |---|---|

@@ -55,7 +55,7 @@ Secondary screens show the field only.
 | Data | `/var/lib/lilith-mugen-greeter/` (owned by you, 0755) | the shell's export |
 | Link | `…/lilith-mugen/theme.conf.user` → the data's `theme.conf.user` | `install` |
 | SDDM conf | `/etc/sddm.conf.d/10-lilith-mugen.conf` | `greeter/10-lilith-mugen.conf` |
-| Cursor | `/usr/share/icons/Skyrim-by-ru5tyshark-cursors/` | `~/.local/share/icons/`, if installed there |
+| Cursor | `/usr/share/icons/Mugen-Parasite/`, and `Inherits=` in `/usr/share/icons/default/index.theme` | `~/.local/share/icons/`, if installed there |
 | Backups | `~/.local/state/dotfiles/greeter-backups/<stamp>-<pid>/` | `install` |
 
 The conf sets `[Theme] Current=lilith-mugen`. When the cursor was copied it also sets

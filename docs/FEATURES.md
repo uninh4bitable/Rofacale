@@ -27,7 +27,7 @@ to zero. `gamemoded`
 ## Power profiles
 Bar button + panel (`PowerProfileButton.qml`, `content/PowerProfileContent.qml`,
 `content/SymbioteSelector.qml`) over `power-profiles-daemon` (Quickshell UPower service):
-performance / balanced / power saver, with the morphing glyph and the symbiote selector described in
+performance / balanced / power saver, with a pixel glyph and the symbiote selector described in
 `DESIGN_SYSTEM.md` (its liquid takes the active theme's colour; crimson on a red wallpaper).
 
 ## Night Light and colour profiles
@@ -100,6 +100,23 @@ wallpaper changes, and the wallpaper's palette work (matugen, red detection) is 
 back to Automatic regenerates the current wallpaper's palette once. The choice persists in
 `settings.json` (`appearance.theme`) and reaches the shell, Lilith, foot, kitty, GTK, cava and
 Equibop through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
+
+Settings ▸ Wallpaper chooses how it is shown: **ASCII effect** (on by default) draws it as
+characters; off shows the picture or video itself at output resolution. **Match theme colours**
+(with ASCII off) recolours it smoothly in the active theme. Keys: `wallpaper.ascii`,
+`wallpaper.tint`. The login screen keeps its ASCII field either way.
+
+**Real Wall**, on the same page, replaces the wallpaper with an ASCII ring or planet that turns as
+you move the canvas, or an eye that watches the pointer. It costs nothing at rest. It takes the theme's colours on black; **Inverted
+colors** prints it in black on the theme's colour, and the Paper sets in their ink on white. The picker (Super+W) and the wallpaper's services
+are unloaded meanwhile; the palette stays. Details: `REAL_WALL.md`.
+
+## Cursor
+Mugen Parasite: a 24 px symbiote in the colours of the active theme. It moves at 24 fps, melts
+from one shape into the next, spells words in Wingdings inside its body and grips windows and drags
+with a claw. Game Mode and
+reduced motion leave one still image. Opt in with `scripts/parasite.sh enable`; details in
+`MUGEN_PARASITE.md`.
 
 ## Login screen
 The SDDM theme `lilith-mugen` (repo `greeter/`, outside the shell) shows the lock's clock,

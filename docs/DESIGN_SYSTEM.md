@@ -73,8 +73,8 @@ includes last (`apply-app-theme.py` writes it, empty for the other themes, and s
 
 Crimson is a palette, not a lock: settings still win. The glass opacity scales the crimson face
 (`crimsonFaceAlpha`: 0.82 → 0.68, 0 → 0, 1 → 1), light mode gets a neutral-warm light face
-(`surfaceBaseLight`) and the light token set. The bar itself never draws an
-outline, on any palette: the tray menu grows out of the bar's shape and cannot carry one.
+(`surfaceBaseLight`) and the light token set. The closed bar has a two-pixel frame with corner brackets.
+The tray menu draws its own continuous surface when open.
 Only the backdrop base gradient and the accent stay crimson. `MugenSurface.matte` now means
 "no border by default, no glass fade"; it no longer paints a fixed-colour face.
 
@@ -151,19 +151,20 @@ fixed-duration animations, so any interruption continues from the current positi
 - The spring clock stops at rest; shaders get no uniform updates once settled (no idle redraws).
 - One-shot flourishes are additive and start/end at rest, so hover in/out mid-flight never jumps.
 
-The tray, power-profile and Game Mode components follow this approach; `TraySpring` is the reusable implementation for new organic motion.
+The tray and power-profile panel follow this approach. `TraySpring` is the reusable implementation for new organic motion.
 
 ## Signature components (local)
 
 | Component | Technique |
 |---|---|
-| Power profiles (`bar/right/PowerProfileButton.qml`, `content/PowerProfileContent.qml`, `SymbioteSelector.qml`, `assets/shaders/symbiote.frag`) | one glyph morphing point-by-point between bolt / S-circle / leaf (same two closed loops of four cubics); selector is a crimson liquid SDF: a body, swelling masses and four tapered Bézier tendrils merged with smooth-min, lit as a dome with specular highlights, a **wet rim** and outer glow; labels turn to ink where the liquid covers them; `glow` (default 1) softens the halo and rim where a panel holds many other controls |
-| Game Mode (`bar/right/GameModeButton.qml`) | controller glyph of two articulated halves; hover springs them apart around an energy core; on: compress, lock, charge runs around the shell; off: charge drains |
+| Bar (`common/PixelButton.qml`, `common/PixelGlyph.qml`) | sprites use integer pixels and one filled path per glyph. Dotted rules separate the coordinates, fixed-width CPU and RAM meters, controls and clock. |
+| Power profiles (`bar/right/PowerProfileButton.qml`, `content/PowerProfileContent.qml`, `SymbioteSelector.qml`, `assets/shaders/symbiote.frag`) | a pixel bolt, half disc or leaf in the bar. The panel selector is a crimson liquid SDF: a body, swelling masses and four tapered Bézier tendrils merged with smooth-min, lit as a dome with specular highlights, a **wet rim** and outer glow; labels turn to ink where the liquid covers them; `glow` (default 1) softens the halo and rim where a panel holds many other controls |
+| Game Mode (`bar/right/GameModeButton.qml`) | controller outline fills when Game Mode is active |
 | Tray menus (`ui/TrayMenu*.qml`, `TraySplineSpan.qml`) | rail and menu share one filled spline on the bar surface; shoulders open first, lower edge follows, neck narrows on release; text inks in per row (`FEATURES.md`) |
 | Tray symbiote (`ui/TraySymbiote.qml`, `assets/shaders/tray-symbiote-haze.frag`) | the power-profile liquid's motion on any axis, drawn like the dim workspace lights (`Workspaces.hasWindowsColor` in `blob.frag`): `glowPrimary` at alpha 0.18–0.40 by field density over the surface's own glass, edge blurred from 7 px inside to 4 px outside the outline, no rim, lighting or glow: menu rows (vertical; covered glyphs turn black) and the hovered tray icon (horizontal); one scalar field with a single outline (no part draws its own edge): a lens pooled toward the pointer at rest; on a move a drop is pulled out ahead while the body stays attached, joined by a neck and filaments rooted inside the body; the body chases the drop (not the slot), a lagging drain spring moves the volume across and a slower settle spring keeps the landed mass pooled wide before it gathers in; all springs slow and critically damped (thick slime, no bounce); icons swell with a width-first spring |
-| Night Light (`bar/right/NightLightButton.qml`) | drawn like its neighbours: outlines in the 24-unit space on the family's 1.8 stroke (CurveRenderer), text colour at rest, accent when lit; the body is one loop of five cubics that is a sun's disc, a full moon, every exact shadow bite and the crescent, so the morph is continuous: the disc swells and its edge swallows the rays from the inside (nearest the shadow first, turning as they go), then a shadow disc slides in and bites it through its phases; the two rays the shadow reaches first gather to points and travel on a curve into the bite as stars; lit, a charge with a bright head runs round the outline as on the Game Mode controller and stays partial while the schedule fades; the halo is a gradient fill, not a glow pass; Automatic adds a satellite with a comet trail on a 24-hour orbit (midnight at the bottom) that sweeps in on arrival, laps on hover and shows the night window; the lit colour is `theme.accent` turned at most 24° toward amber, the halo alone takes the night white point; hover holds a pose and plays one flourish per form (a lit wave round the rays, a glint along the crescent and a twinkle), nothing loops |
+| Night Light (`bar/right/NightLightButton.qml`) | pixel sun or star and crescent, following the display engine |
 | Display panel (`content/DisplayContent.qml`, `assets/shaders/display-preview.frag`) | text is one ink, the clock's source token `textPrimary`, at four opacities (primary .94, secondary .74, tertiary .62, disabled .40; never the clock's `textPrimaryBright`, which clamps to #FFFFFF on crimson); one grid of label column, controls and a value column snug to the tracks; the power-profile liquid selector at `glow: 0.35`; sliders with a cool→warm gradient over an ink groove, clipped at the handle; profile cards are hairline-framed tiles of one shared landscape photo (`assets/textures/profile-preview.jpg`, decoded once at card size) put through the engine's own maths at twice each profile's strength so thumbnails read apart, then one glass finish (vignette, top sheen) identical on every card; every uniform eased; Custom carries a small on-dark slider mark; the selection (accent wash, fine ring, the selector's underline under the name) springs between cards and the profile note travels under it; engine status and the recovery actions sit apart in a darker footer well; the panel grows through the bar morph when Custom opens its controls |
-| Recorder (`bar/left/ScreenRecordButton.qml`, `common/RecordRig.qml`) | shutter press: dot ducks, springs past rest, ring answers with one ripple |
+| Recorder (`bar/left/ScreenRecordButton.qml`) | outlined record button, solid live disc, pause bars or hourglass while starting and saving |
 | Blobs (`common/BlobEffect.qml`, `assets/shaders/blob.frag`) | layered SDF blobs on a shared, visibility-gated clock |
 | Glow (`common/GlowText.qml`, `GlowSvgIcon.qml`) | text/icons with optional glow (`glowColor`, `glowRadius`, `glowSpread`) |
 

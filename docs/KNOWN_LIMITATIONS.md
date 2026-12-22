@@ -22,8 +22,7 @@
 - **Privacy scanner** is pattern-based (no gitleaks in this environment). It can miss novel token
   formats and can flag harmless strings (`--allow-flagged` after review). Run gitleaks before publishing
   if available.
-- **Assets not shipped.** Wallpapers and the cursor theme (`Skyrim-by-ru5tyshark-cursors`) have no clear redistribution
-  license; users supply their own.
-- **Cursor size.** The theme ships 24, 32, 48 and 64 px and the session uses 24. Its `forbidden`
-  cursor (also `not-allowed`, `no-drop`) holds 64 px bitmaps at every size, so it is drawn large.
+- **Assets not shipped.** Wallpapers have no clear redistribution license; users supply their own.
+- **Login cursor.** The login shows Mugen Parasite as a still image in the colours it had when
+  `scripts/greeter/greeter.sh install` ran: only Lilith animates and recolours it.
 - **Performance.** `deploy.sh` hashes every managed file (~470) on each run: a few seconds.

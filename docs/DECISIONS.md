@@ -225,7 +225,7 @@ next motion. A click in the same input batch as the motion that moves a window i
 with the old origin. Pinned to the screen edge, a window then moves by each motion step until it
 fits. Check: T12–T14 of `scripts/lilith/test-pointer-routing.sh`.
 
-### D27 — The cursor theme is completed, not the compositor patched (2026-12-14)
+### D27 — The cursor theme is completed, not the compositor patched (2026-12-14, replaced by D46)
 `hand-of-evil` lacks CSS and legacy names (`default`, `help`, `move`, `nwse-resize` …).
 libXcursor and Chromium then take the name from the theme called `default`, which inherits
 Adwaita, and wlroots shows no cursor for those cursor-shape names. `scripts/cursor-theme.sh`
@@ -280,7 +280,7 @@ The existing temporary tree owns every node and retains client buffers until tea
 The original input shield, current accent, Game Mode cancellation and frame path still
 apply. This is internal Lilith C code, with no new renderer or runtime component.
 
-### D33 — Cursor theme: Skyrim by ru5tyshark, 24 px (2026-12-14)
+### D33 — Cursor theme: Skyrim by ru5tyshark, 24 px (2026-12-14, replaced by D46)
 Replaces hand-of-evil (D27) everywhere the name was set: Lilith session, Hyprland overrides,
 GTK 3/4, gsettings, the user's `default` theme and `environment.d`. The theme has 24, 32, 48
 and 64 px; 24 is the small size asked for and an exact match, so no scaling. Its archive links
@@ -398,3 +398,120 @@ that file is what brings the control. State that must survive a hot reload
 lives in a ShellRoot-level `PersistentProperties`, as Caffeine does now. It does not survive a
 process restart or a new session. A `reloadableId` on a window nested in another window
 crashed this Quickshell on reload, so do not use one there. See [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set).
+
+### D43 — Cortex keeps ownership and lifetimes in the shell
+
+The bar unmaps in fullscreen. Give the inhibitor a mapped single-pixel bottom layer
+owned by a short-lived Rust client. A confirmed request keeps the Qt anchor hidden.
+Retain that anchor for compositor incompatibility or client failure. The request
+survives a reload via D42 and expires with the shell. Lock and sleep policy stay in
+`mugen-idle`. No new unit runs at login.
+
+Keep one event-driven libpulse connection for device state and commands. This
+Quickshell build omits virtual sources and active port names from its PipeWire API.
+For players use its existing MPRIS model, plus an occasional direct Position read
+while visible because a cached playhead cannot detect an unannounced jump. Do not
+activate UPower in a session where it would otherwise be absent. Measurements,
+fallbacks and limits are in [Stage 04](ECLIPSE.md).
+
+### D44 — The login is an SDDM theme fed by the shell's export
+
+SDDM runs its greeter as the `sddm` user, which cannot read the home, and the shell has no root.
+So the theme (`greeter/lilith-mugen`, Qt 6) reads fixed files from `/var/lib/lilith-mugen-greeter/`,
+a directory the user owns. `apply-app-theme.py` rewrites them on every export: the palette, the
+clock and motion settings, and the ASCII data (brightness per cell, the glyph atlas, the finished
+picture). A shader draws the ASCII live from that data, so the intro can print it and a failed login
+can tear it, and at rest it costs no frames. The still picture is the fallback. A static picture
+under QML masks was simpler but leaves the ASCII a photo. `scripts/greeter/greeter.sh` installs it
+in one pkexec prompt. Root gets what it installs as a stream made by the user. It backs up
+material-you and then removes it, together with the three Qt5 packages only it used. `rollback`
+brings both back. See [GREETER.md](GREETER.md).
+
+### D45 — Lilith draws Mugen Parasite itself
+
+The cursor is a 24 px creature that never stops moving and turns into every other
+shape. An Xcursor theme cannot do that: it holds loops, not transitions, and
+wlroots renders each image on the GPU. So the generator writes indexed sprites
+once, a palette is 44 bytes, and Lilith computes the metamorphosis and writes the
+cursor plane with the CPU. This replaces the settling blade of version 4, whose
+idle cost came from that render pass. A metamorphosis is a density field of drops
+rather than moving pixels: that is what makes it viscous, at 24 fps and 17 µs a frame.
+Client artwork, hidden cursors and pointer constraints keep their owners. Images
+that clients load from this same theme are recognised by their drawing. Game Mode
+stops the clock inside the compositor. Static Xcursors remain for clients and as
+the fallback. Installation is opt-in and reversible. See
+[MUGEN_PARASITE.md](MUGEN_PARASITE.md) for the design, limits and measurements.
+
+### D46 — Mugen Parasite is the only cursor (2026-12-21)
+Steam showed the archived Skyrim theme: under X11, GTK and Chromium take the cursor from
+`settings.ini`, not from `XCURSOR_THEME`. Every place that names a theme now names
+Mugen-Parasite: the session, GTK 3/4, gsettings, `environment.d`, the user's and the system's
+`default` theme and the login. The Skyrim theme and `scripts/cursor-theme.sh`, which completed
+themes like it, are gone. The generated theme has every name they had.
+
+Steam also froze the creature. wlroots writes an image of the same size into the texture it
+already has and keeps naming the first buffer as the source, so Lilith judged an X11 program
+by the cursor before. Lilith now identifies each image as it arrives (patch 0044) and
+remembers the drawings of the last four versions.
+
+### D47 — Real Wall is drawn inside Lilith by a Rust library (2026-12-21)
+The background has to turn with the canvas in the same frame and cost nothing at rest. A
+Wayland client would be one more process, would see the camera one frame late and would hold a
+surface in fullscreen. So `native/real-wall` (Rust) is linked into Lilith and patch 0045 only
+hands it camera movement and the visible region. The scene is traced on the CPU at one ray per
+character, under 0.1 ms. The first version uploaded the object and two star layers as textures and
+blended them over the whole screen: 2 ms of GPU per moving frame. Now wlroots patch 0002 lets a scene
+node paint itself inside the render pass, and the library replaces only the characters and stars that
+changed in that buffer. The price is a second wlroots patch, which only adds to its ABI. Its colours come from the palette Lilith already
+reads, so a theme change needs no message of its own. The shell owns the choice and unloads the
+wallpaper's services meanwhile. The eye is the one object that also follows the pointer, as in its
+reference video: it draws while the pointer moves and nothing once it has arrived. See
+[REAL_WALL.md](REAL_WALL.md).
+
+### D48 — Layout history lives in Lilith, its logic in Rust (2026-12-22)
+Only the compositor sees a gesture whole, with the windows it pushed and the moment they rest, so
+the history cannot live in the shell. `native/spatial` holds it without knowing about surfaces,
+which lets `cargo test` check it against a model; patch 0048 translates. `native/lilith-parts`
+joins it with Real Wall in one static archive, because two would each bring a copy of std. Looking
+around is not a step: undo would otherwise mostly undo pans. See [CHRONOS.md](CHRONOS.md).
+
+### D49 — A group is a membership, not a container (2026-12-22)
+Lilith keeps which windows belong together and moves them by the same step; no offsets are stored,
+so nothing can disagree with where the windows are. One group per window rules out cycles. Folding
+hides the windows but leaves them mapped and in place. A visit blocks the pointer instead of
+replaying anything, because a click that reached the visited window could not be taken back.
+See [NEXUS.md](NEXUS.md).
+
+### D50 — Making room is planned, not simulated (2026-12-22)
+The live push depends on how fast the pointer moved, so it cannot be shown beforehand. Gravity
+works out one settled layout instead: each body moves once, by the least step, in a fixed order.
+That is bounded, repeatable and cheap enough to run every frame, and the drop reuses the very plan
+that was outlined. It stays optional because the push is how dragging has felt so far.
+See [GRAVITY.md](GRAVITY.md).
+
+### D51 — A card depends on the size on screen, not on time (2026-12-22)
+Morphosis blends a window into its card as a function of its projected size. A timed transition
+would need a clock, a state per window and two thresholds to stop it from flickering; only the
+moment the client stops being drawn needs the second threshold. See [MORPHOSIS.md](MORPHOSIS.md).
+
+### D52 — Scene changes of one step are one update (2026-12-22)
+wlroots walks the whole scene for every changed node. A window is some fifteen nodes, so a camera
+step cost grew with the square of the windows. wlroots patch 0009 adds hold and release: positions
+change at once, visibility and damage are worked out once at the end. Lilith holds the scene for
+the animation steps of a frame, a camera step and one window's pieces, never across a commit.
+
+### D53 — A wormhole is a visit and a Chronos step, nothing more (2026-12-22)
+Looking through one reuses the visit of Nexus, sending reuses the placement of Gravity and the
+history of Chronos. No live picture of the far end is shown: it would have to be rendered all the
+time and could show what the user did not mean to show. See [WORMHOLES.md](WORMHOLES.md).
+
+### D54 — Instinct counts, it does not guess (2026-12-22)
+An offer is a rule of the user or a plain count with a threshold, so its reason can be stated in one line
+and checked. Learning is a second switch, off like the first. See [INSTINCT.md](INSTINCT.md).
+
+### D55 — Whoever is being served is freed last (2026-12-22)
+A request can end in an event for everybody, the asker included, and a full socket used to free it in the
+middle of its own request. The broadcast now only marks it and the reader frees it. In the same spirit
+outlines are drawn only from the plan they were made for, and locking the session ends any drag
+and any grab of a menu or a drag and drop, whose client went on reading the keyboard. What a
+client declares opaque is scaled inwards with its window, never outwards. See `scripts/lilith/test-audit.sh`.

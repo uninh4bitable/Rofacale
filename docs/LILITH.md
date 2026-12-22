@@ -13,7 +13,7 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 | Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + the patch series + our `config.h` |
 | Patches | `compositor/lilith/patches/*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash; canvas camera (query, animated goto, events) for bookmarks; virtual input devices advertise seat capabilities; bookmark changes broadcast to subscribers; the pointer is refreshed when a layer moves or resizes under it |
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
-| Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `animations`, `camera`, `mark`… (`lilithctl --help`) |
+| Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `realwall`, `animations`, `camera`, `mark`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
 | Shell | same `config/quickshell/mugen-shell` | `lib/Lilith.qml` (socket), `lib/Style.qml` (raster/glass) |
 | Terminal | `config/foot/foot.ini` + `colors.ini` | Gallant Raster Term 13, colours written by the shell |
@@ -28,7 +28,8 @@ make native && make native-install APPLY=1   # lilithctl, mugen-idle and mugen-d
 ./deploy.sh --apply -c lilith -c foot -c mugen-shell
 ```
 
-`scripts/lilith/build.sh rollback` puts the previous compositor binary back. Build dependencies are
+`scripts/lilith/build.sh rollback` puts the previous compositor back together with the wlroots it was
+built for: patched wlroots changes its ABI, so one without the other crashes. Build dependencies are
 in `packages/packages.tsv` (section "Lilith session"); `xdg-desktop-portal-wlr` is needed for
 screenshots and screen sharing in other apps.
 
@@ -118,7 +119,8 @@ The system phase also runs under `pkexec` (polkit password dialog) instead of `s
 | Super+R, Super+Space | launcher |
 | Super+D | launch, recall or toggle Equibop above the canvas |
 | Super+Shift+1 | send selected special Equibop to the canvas, otherwise save bookmark 1 |
-| Super+W / M / U / V / T / Y / S / I / E / P | wallpaper, music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
+| Super+W | wallpaper picker; nothing while Real Wall is on |
+| Super+M / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
 | Super+C, Super+, | calendar, settings |
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
 | Super+G | Game Mode (also turns Lilith's animations off) |
@@ -131,6 +133,12 @@ The system phase also runs under `pkexec` (polkit password dialog) instead of `s
 | Super+drag a window, Super+Ctrl+drag | move it, pushing what is in its way (D23); move it over the others |
 | Super+1…9 / Super+Shift+1…9 / Super+Ctrl+1…9 | go to / save / delete canvas bookmark N |
 | Print, Shift+Print, Ctrl+Print | screen, region, screenshot menu |
+| Super+Ctrl+Z, Super+Ctrl+Shift+Z | undo and redo the last window move ([CHRONOS.md](CHRONOS.md)) |
+| Super+Alt+G / U / F, hold Super+Alt+1…9 | group, ungroup, fold windows; look at a bookmark while held ([NEXUS.md](NEXUS.md)) |
+| Super+Alt+W | one end of a wormhole at the pointer, then the other ([WORMHOLES.md](WORMHOLES.md)) |
+| Super+Alt+Y / N / M | accept, dismiss or mute an offer of [Instinct](INSTINCT.md) (off by default) |
+| `lilithctl gravity on` | outlines of where windows will go while dragging ([GRAVITY.md](GRAVITY.md)) |
+| `lilithctl morphosis on` | cards instead of unreadable windows when zoomed out ([MORPHOSIS.md](MORPHOSIS.md)) |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
 ### Equibop
@@ -151,6 +159,22 @@ and glide activity. Super+D plays the same Cyberpsychosis open and close effect 
 window (0043), driven by `windowglitch`, `openduration` and `closeduration`; the client is
 only hidden while the snapshot plays and is never unmapped. Game Mode already uses
 `lilithctl animations off`.
+
+### Cursor
+
+Patch 0044 draws Mugen Parasite (D45): `cursor_flesh.h` holds the sprites and the
+metamorphosis, `cursor_theme.h` the 24 fps clock, the client requests and the grabs.
+`cursor_commit()` in `rendermon` submits the frame on screen again when only the cursor
+moved or changed, whatever the theme. `lilithctl reload-cursor` takes a new palette, and new
+sprites when the published pack is another file.
+`lilithctl debug` reports the shape, `cycle` (the clock), `drawn`, `late` and
+`cursor_commits`. See [MUGEN_PARASITE.md](MUGEN_PARASITE.md).
+
+### Real Wall
+
+Patch 0045 links `native/real-wall` and shows it instead of the wallpaper (D47). It draws through
+the painter that `compositor/wlroots/patches/0002` adds, so wlroots is built before Lilith. See
+[REAL_WALL.md](REAL_WALL.md).
 
 ### Window reconstruction and disintegration
 
@@ -213,10 +237,13 @@ and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-f
   fullscreen on the selected output picks the window under the destination centre in focus
   order. A game left behind stays natively fullscreen with its scene hidden. Arrows and
   Super+Tab can bring it back (D24).
-- **Bar.** One strip at the bottom centre, as wide as its content (28 px at 1x, Gallant 22 px):
-  `[x y]` camera, volume, Night Light, Game Mode, power profile, battery, notifications, screen
-  recorder, tray, clock (date on hover). The layer spans the output but only the strip takes
-  input. Clicking `[x y]` opens the bookmark menu: travel, save here (overwrite), rename,
+- **Bar.** A centred strip at the bottom fits its content (36 px at 1x, Gallant 22 px).
+  It shows the camera coordinates, CPU and RAM, volume, keep awake, Night Light, Game Mode,
+  power profile when a battery is present, notifications, recorder, tray, active timer and clock
+  (date on hover). The two meters sample every two seconds while the strip is visible. CPU
+  shows aggregate busy time between samples, with `--%` until the second reading. RAM shows
+  the share of physical memory in use based on Linux's `MemAvailable`.
+  The layer spans the output but only the strip takes input. Clicking `[x y]` opens the bookmark menu: travel, save here (overwrite), rename,
   delete, origin. Panels and the tray menu grow upward from the strip. Wallpaper, screenshots,
   music and brightness have no permanent button (Super+W / S / M, brightness keys).
   Settings hides what has no effect here: blur, workspaces, bar size/radius/margins, the
@@ -259,6 +286,10 @@ kinds of wallpaper get that look in raster, about 104 text rows on any output.
   (`assets/shaders/raster-wallpaper.glsl`) drawing the same ASCII rows with built-in 4x6 glyphs.
   A palette change updates its parameters over mpv's IPC without a restart. Decoding uses VA-API
   on the Intel GPU (`hwdec=vaapi-copy`), so a video wallpaper does not wake the NVIDIA GPU.
+- ASCII off (Settings ▸ Wallpaper): stills are `wallp/picture.png`, resized to the output, and with
+  **Match theme colours** recoloured on a smooth ramp of theme tones (OKLab, 16-bit): Paper from
+  the paper to its ink, as the ASCII, the others from the ground through their deep and middle tones to the
+  brightest of accent and text. Videos play untouched or through `assets/shaders/tint-wallpaper.glsl`, the same ramp.
 - Pause: the shell's WallpaperPlayback pauses mpv while a window is fullscreen (or one of the
   apps chosen in settings is open) and in Game Mode; it reads the
   windows from the compositor's socket. mpv presents at the video's own frame rate and draws

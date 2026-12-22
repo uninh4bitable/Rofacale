@@ -83,9 +83,5 @@ permission notice.
 
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
-- `Skyrim-by-ru5tyshark-cursors` cursor theme (by ru5tyshark; replaced hand-of-evil): license unknown; `user-overrides.lua` and the Lilith session only use
-  it if you installed it (`scripts/cursor-theme.sh` installs it from your own archive).
-  `scripts/greeter/greeter.sh install` copies your installed copy (its `cursors/` and index files)
-  to `/usr/share/icons/` for the login screen.
 - Fonts other than Metropolis (M PLUS 2, JetBrains Mono Nerd, GoogleSansCode Nerd, Noto Emoji)
   are installed from Arch/AUR packages under their own licenses.
