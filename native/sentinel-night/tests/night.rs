@@ -243,7 +243,8 @@ fn status_read_only() {
 fn active_agent() {
     let n = Night::new(1);
     let agent = n.0.join("claude");
-    fs::copy("/usr/bin/sleep", &agent).unwrap();
+    // A link: a fresh copy may still be open for writing in a child of another test.
+    std::os::unix::fs::symlink("/usr/bin/sleep", &agent).unwrap();
     let mut child = Command::new(agent).arg("20").spawn().unwrap();
     let rc = n
         .cmd("replay")
