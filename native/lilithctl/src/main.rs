@@ -26,10 +26,6 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           visit X Y ZOOM [OUTPUT] | visit stay|back | mark peek N (while its key is held)
           nexus [link|unlink|dissolve|fold|unfold|toggle|focus|name] (docs/NEXUS.md)
           wormhole [here|cancel|close ID|send ID END WINDOW] (docs/WORMHOLES.md)
-          instinct [on|off|learn on|off|need N PERCENT|rule APP BESIDE SIDE|unrule APP BESIDE|
-                   accept|dismiss|mute|unmute APP BESIDE|forget [APP]] (docs/INSTINCT.md)
-          morphosis [on|off] (docs/MORPHOSIS.md)
-          gravity [on|off|anchor ID|free ID] (docs/GRAVITY.md)
           chronos [windows|undo|redo|propose|preview|confirm|cancel|point] (docs/CHRONOS.md)
           bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
           reload-colors | reload-cursor | wallpaper PATH|none | realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...

@@ -103,9 +103,6 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_g,           nexus_key,        {.v = "link"} },  /* Super+Alt+G: group the window with the one focused before it */
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_u,           nexus_key,        {.v = "unlink"} },  /* Super+Alt+U: take the window out of its group */
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_w,           wormhole_key,     {0} },  /* Super+Alt+W: one end of a wormhole at the pointer, then the other */
-	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_y,           instinct_key,     {.v = "accept"} },  /* Super+Alt+Y, N, M: answer an offer of Instinct (off by default) */
-	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_n,           instinct_key,     {.v = "dismiss"} },
-	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_m,           instinct_key,     {.v = "mute"} },
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_f,           nexus_key,        {.v = "toggle"} },  /* Super+Alt+F: fold the group into a symbol, or unfold it */
 	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
 

@@ -175,11 +175,6 @@ impl Chronos {
         }
     }
 
-    /// The layout from before the gesture that is going on.
-    pub fn before(&self) -> Option<&Scene> {
-        self.start.as_ref()
-    }
-
     pub fn active(&self) -> bool {
         self.start.is_some()
     }

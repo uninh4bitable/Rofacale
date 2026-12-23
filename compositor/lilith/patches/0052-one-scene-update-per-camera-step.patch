@@ -7,10 +7,10 @@ The steps of a frame, a camera step and the pieces of one window each become one
 scene (wlroots patch 0009). What is drawn is the same.
 ---
 diff --git a/src/lilith.c b/src/lilith.c
-index c49a2d5..0b24446 100644
+index 9ae725d..d7cdbf9 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
-@@ -4687,6 +4687,7 @@ rendermon(struct wl_listener *listener, void *data)
+@@ -4652,6 +4652,7 @@ rendermon(struct wl_listener *listener, void *data)
  		return;
  
  	wlr_output_state_init(&pending);
@@ -18,7 +18,7 @@ index c49a2d5..0b24446 100644
  	pan_anim_step(m);
  
  	closeanim_step(m);
-@@ -4703,6 +4704,7 @@ rendermon(struct wl_listener *listener, void *data)
+@@ -4667,6 +4668,7 @@ rendermon(struct wl_listener *listener, void *data)
  
  	zoom_frame(m);
  	realwall_frame(m);
@@ -26,7 +26,7 @@ index c49a2d5..0b24446 100644
  
  	/* A flip completion is also a frame event. Don't submit the same frame
  	 * forever. Animation steps above can request another frame themselves. */
-@@ -7416,6 +7418,8 @@ zoom_update_scene_client(Client *c)
+@@ -7372,6 +7374,8 @@ zoom_update_scene_client(Client *c)
  	if (!m || c->isfullscreen || !client_surface(c)->mapped)
  		return;
  
@@ -35,15 +35,15 @@ index c49a2d5..0b24446 100644
  	s  = c->special ? 1.0 : m->zoom_scale;
  	w  = c->geom.width;
  	h  = c->geom.height;
-@@ -7457,6 +7461,7 @@ zoom_update_scene_client(Client *c)
+@@ -7409,6 +7413,7 @@ zoom_update_scene_client(Client *c)
+ 	wlr_scene_node_set_position(&c->outer_border[3]->node, MAX(0, gw - ob_s), ob_s);
  
- 	if (drawn)
- 		project_client(c);
+ 	project_client(c);
 +	wlr_scene_release(scene);
  }
  
  void
-@@ -7464,6 +7469,7 @@ zoom_apply(Monitor *m)
+@@ -7416,6 +7421,7 @@ zoom_apply(Monitor *m)
  {
  	Client *c;
  
@@ -51,7 +51,7 @@ index c49a2d5..0b24446 100644
  	ipc_camera_changed(m);
  	wallpaper_update(m);
  	realwall_camera(m);
-@@ -7485,6 +7491,7 @@ zoom_apply(Monitor *m)
+@@ -7437,6 +7443,7 @@ zoom_apply(Monitor *m)
  	}
  	nexus_project(m);
  	queue_pointer_refresh();

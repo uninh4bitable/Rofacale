@@ -1,11 +1,9 @@
-//! The `chronos`, `nexus` and `gravity` requests of Lilith's control socket: one line in, one line out, and what the
+//! The requests of Lilith's control socket: one line in, one line out, and what the
 //! compositor has to do about it.
 
 use std::fmt::Write;
 
 use crate::chronos::{Chronos, Plan, Refusal};
-use crate::gravity::Gravity;
-use crate::instinct::Instinct;
 use crate::nexus::{Nexus, bounds};
 use crate::scene::{Handle, Place, Scene};
 use crate::wormhole::Wormholes;
@@ -25,28 +23,18 @@ pub enum Action {
 pub struct Spatial {
     pub chronos: Chronos,
     pub nexus: Nexus,
-    pub gravity: Gravity,
     pub wormholes: Wormholes,
-    pub instinct: Instinct,
     /// Whether the outlines of the proposal were asked for.
     preview: bool,
 }
 
-const INSTINCT_USAGE: &str = "err instinct [on|off|learn on|off|need N PERCENT|rule APP BESIDE left|right|above|below|unrule APP BESIDE|accept|dismiss|mute|unmute APP BESIDE|forget [APP]]\n";
 const WORMHOLE_USAGE: &str = "err wormhole [here|cancel|close ID|send ID END WINDOW]\n";
-const GRAVITY_USAGE: &str = "err gravity [on|off|anchor ID|free ID]\n";
 const NEXUS_USAGE: &str = "err nexus [link ID ID...|unlink ID|dissolve GROUP|fold|unfold|toggle|focus GROUP|name GROUP NAME]\n";
 const USAGE: &str = "err chronos [windows|undo|redo|propose ID X Y W H ...|preview [off]|confirm|cancel|point save|propose|delete NAME]\n";
 
 impl Spatial {
-    /// The outlines to show, if any: of the windows that would make room, else of the proposal.
+    /// The outlines to show, if they were asked for.
     pub fn preview(&self) -> Option<&Plan> {
-        if let Some(plan) = self.gravity.plan() {
-            return Some(plan);
-        }
-        if let Some(offer) = self.instinct.offer() {
-            return Some(&offer.plan);
-        }
         self.chronos.proposal().filter(|_| self.preview)
     }
 
@@ -56,11 +44,7 @@ impl Spatial {
         let done = match words[..] {
             [] => return (action, self.info()),
             ["windows"] => return (action, windows(scene)),
-            ["undo"] => {
-                let done = self.chronos.undo().map(|p| action = Action::Restore(p));
-                self.instinct.undone(self.chronos.depth().0);
-                done
-            }
+            ["undo"] => self.chronos.undo().map(|p| action = Action::Restore(p)),
             ["redo"] => self.chronos.redo().map(|p| action = Action::Restore(p)),
             ["propose", ref boxes @ ..] if !boxes.is_empty() => match parse(boxes) {
                 Some(boxes) => self.chronos.propose(scene, &boxes),
@@ -98,28 +82,6 @@ impl Spatial {
     pub fn window_gone(&mut self, window: Handle) {
         self.chronos.window_gone(window);
         let _ = self.nexus.unlink(window);
-        self.gravity.window_gone(window);
-        self.instinct.window_gone(window);
-    }
-
-    pub fn gravity(&mut self, line: &str) -> (Action, String) {
-        let words: Vec<&str> = line.split_ascii_whitespace().collect();
-        let done = match words[..] {
-            [] => return (Action::Nothing, self.gravity.json()),
-            [state @ ("on" | "off")] => {
-                self.gravity.on = state == "on";
-                self.gravity.forget();
-                Ok(())
-            }
-            [what @ ("anchor" | "free"), id] => match id.parse() {
-                Ok(id) => self
-                    .gravity
-                    .anchor(&self.chronos.handles, id, what == "anchor"),
-                Err(_) => Err(Refusal::BadWindow),
-            },
-            _ => return (Action::Nothing, GRAVITY_USAGE.into()),
-        };
-        (Action::Nothing, answer(done))
     }
 
     pub fn nexus(&mut self, line: &str, scene: &Scene) -> (Action, String) {
@@ -160,27 +122,6 @@ impl Spatial {
                 }
             }
             _ => return (Action::Nothing, NEXUS_USAGE.into()),
-        };
-        (Action::Nothing, answer(done))
-    }
-
-    pub fn instinct(&mut self, line: &str) -> (Action, String) {
-        let words: Vec<&str> = line.split_ascii_whitespace().collect();
-        let done = match words[..] {
-            [] => return (Action::Nothing, self.instinct.json()),
-            ["accept"] => match self.instinct.offer().map(|o| o.plan.clone()) {
-                Some(plan) => {
-                    self.instinct.dismiss();
-                    return (Action::Gesture(plan), "ok\n".into());
-                }
-                None => Err(Refusal::Nothing),
-            },
-            ["dismiss"] if self.instinct.dismiss() => Ok(()),
-            ["dismiss"] => Err(Refusal::Nothing),
-            _ => match self.instinct.command(&words) {
-                Some(done) => done,
-                None => return (Action::Nothing, INSTINCT_USAGE.into()),
-            },
         };
         (Action::Nothing, answer(done))
     }

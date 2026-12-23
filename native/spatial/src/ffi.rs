@@ -8,7 +8,6 @@ use std::{ptr, slice};
 
 use crate::chronos::Plan;
 use crate::command::{Action, Spatial};
-use crate::instinct;
 use crate::scene::{Handle, Place, Scene, View};
 use crate::wormhole::End;
 
@@ -19,9 +18,7 @@ const GESTURE: u32 = 2;
 const LOOK: u32 = 3;
 /// Receivers of `sp_command`; anything else is Chronos.
 const NEXUS: u32 = 1;
-const GRAVITY: u32 = 2;
-const WORMHOLE: u32 = 3;
-const INSTINCT: u32 = 4;
+const WORMHOLE: u32 = 2;
 
 #[repr(C)]
 pub struct RawScene {
@@ -62,7 +59,6 @@ pub struct State {
     reply: String,
     events: String,
     label: CString,
-    reason: CString,
 }
 
 /// What of a group is needed to show it.
@@ -101,9 +97,7 @@ unsafe fn scene(scene: *const RawScene) -> Scene {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn sp_new() -> *mut State {
-    let mut state = Box::<State>::default();
-    state.spatial.instinct.open(instinct::default_file());
-    Box::into_raw(state)
+    Box::into_raw(Box::default())
 }
 
 /// # Safety
@@ -167,9 +161,7 @@ pub unsafe extern "C" fn sp_command(
         let now = scene(now);
         let (action, text) = match to {
             NEXUS => s.spatial.nexus(&line, &now),
-            GRAVITY => s.spatial.gravity(&line),
             WORMHOLE => s.spatial.wormhole(&line, &now),
-            INSTINCT => s.spatial.instinct(&line),
             _ => s.spatial.command(&line, &now),
         };
         s.reply = text;
@@ -192,63 +184,6 @@ pub unsafe extern "C" fn sp_command(
         ptr::write(plan, RawPlan::of(&s.plan));
         code
     }
-}
-
-/// Whether windows make room by Gravity. If so, `plan` is where they go for `held`, a window of
-/// `now` that is new if `fresh`, or empty with `conflict` set. It is what `sp_preview` shows until `sp_gravity_end`.
-///
-/// # Safety
-/// See `sp_window_new` and `scene`; `plan` and `conflict` may be written.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_gravity(
-    s: *mut State,
-    held: Handle,
-    fresh: bool,
-    now: *const RawScene,
-    plan: *mut RawPlan,
-    conflict: *mut bool,
-) -> bool {
-    // SAFETY: the caller's promise above.
-    unsafe {
-        let Spatial {
-            gravity,
-            chronos,
-            nexus,
-            ..
-        } = &mut (*s).spatial;
-        let now = scene(now);
-        // A new window had no place before, whatever else is going on.
-        let without = fresh.then(|| {
-            let mut scene = now.clone();
-            scene.places.retain(|p| p.window != held);
-            scene
-        });
-        gravity.ask(without.as_ref().or(chronos.before()), now, nexus, held);
-        let Some(shown) = gravity.plan() else {
-            return false;
-        };
-        *conflict = gravity.conflict;
-        ptr::write(plan, RawPlan::of(shown));
-        true
-    }
-}
-
-/// # Safety
-/// See `sp_window_new`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_gravity_on(s: *const State) -> bool {
-    // SAFETY: the caller's promise above.
-    unsafe { &*s }.spatial.gravity.on
-}
-
-/// The window was dropped.
-///
-/// # Safety
-/// See `sp_window_new`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_gravity_end(s: *mut State) {
-    // SAFETY: the caller's promise above.
-    unsafe { &mut *s }.spatial.gravity.forget()
 }
 
 /// Changes with every change of a group.
@@ -294,74 +229,6 @@ pub unsafe extern "C" fn sp_group(
         );
         true
     }
-}
-
-/// The program of a new window.
-///
-/// # Safety
-/// See `sp_window_new`; `app` is a C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_window_app(s: *mut State, window: Handle, app: *const c_char) {
-    // SAFETY: the caller's promise above.
-    unsafe {
-        let app = CStr::from_ptr(app).to_string_lossy();
-        (*s).spatial.instinct.window(window, &app);
-    }
-}
-
-/// The user put `window` where `now` has it, as the last step of the history.
-///
-/// # Safety
-/// See `sp_window_new` and `scene`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_placed(s: *mut State, window: Handle, now: *const RawScene) {
-    // SAFETY: the caller's promise above.
-    unsafe {
-        let spatial = &mut (*s).spatial;
-        let depth = spatial.chronos.depth().0;
-        spatial.instinct.placed(&scene(now), window, depth);
-    }
-}
-
-/// See whether there is a proposal for `window`; 0 only withdraws the one there is. Whether the
-/// outlines changed.
-///
-/// # Safety
-/// See `sp_window_new` and `scene`; `now` may be null for 0.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_consider(s: *mut State, window: Handle, now: *const RawScene) -> bool {
-    // SAFETY: the caller's promise above.
-    unsafe {
-        let instinct = &mut (*s).spatial.instinct;
-        let had = instinct.dismiss();
-        if window != 0 {
-            instinct.consider(&scene(now), window);
-        }
-        had || instinct.offer().is_some()
-    }
-}
-
-/// Why the proposal is made, in words, or null without one. It lives until the next call.
-///
-/// # Safety
-/// See `sp_window_new`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_reason(s: *mut State) -> *const c_char {
-    // SAFETY: the caller's promise above.
-    let s = unsafe { &mut *s };
-    let Some(offer) = s.spatial.instinct.offer() else {
-        return ptr::null();
-    };
-    s.reason = CString::new(offer.reason()).unwrap_or_default();
-    s.reason.as_ptr()
-}
-
-/// # Safety
-/// See `sp_window_new`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sp_instinct_on(s: *const State) -> bool {
-    // SAFETY: the caller's promise above.
-    unsafe { (*s).spatial.instinct.on }
 }
 
 /// One more end of a wormhole. The second joins the first.

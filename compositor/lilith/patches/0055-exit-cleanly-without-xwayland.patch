@@ -6,9 +6,11 @@ Subject: [PATCH] exit without a crash when Xwayland did not start
 The listeners are only added when Xwayland is there; removing them anyway ended every
 such session with a segmentation fault.
 ---
+diff --git a/src/lilith.c b/src/lilith.c
+index 930a958..4dca9e7 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
-@@ -1521,8 +1521,11 @@
+@@ -1480,8 +1480,11 @@ cleanuplisteners(void)
  	wl_list_remove(&special.keyboard_end.link);
  	wl_list_remove(&new_session_lock.link);
  #ifdef XWAYLAND

@@ -482,17 +482,8 @@ hides the windows but leaves them mapped and in place. A visit blocks the pointe
 replaying anything, because a click that reached the visited window could not be taken back.
 See [NEXUS.md](NEXUS.md).
 
-### D50 — Making room is planned, not simulated (2026-12-22)
-The live push depends on how fast the pointer moved, so it cannot be shown beforehand. Gravity
-works out one settled layout instead: each body moves once, by the least step, in a fixed order.
-That is bounded, repeatable and cheap enough to run every frame, and the drop reuses the very plan
-that was outlined. It stays optional because the push is how dragging has felt so far.
-See [GRAVITY.md](GRAVITY.md).
-
-### D51 — A card depends on the size on screen, not on time (2026-12-22)
-Morphosis blends a window into its card as a function of its projected size. A timed transition
-would need a clock, a state per window and two thresholds to stop it from flickering; only the
-moment the client stops being drawn needs the second threshold. See [MORPHOSIS.md](MORPHOSIS.md).
+### D50, D51 — Withdrawn (2026-12-22)
+Gravity (a planned layout instead of the live push) and Morphosis (cards for unreadable windows), see D56.
 
 ### D52 — Scene changes of one step are one update (2026-12-22)
 wlroots walks the whole scene for every changed node. A window is some fifteen nodes, so a camera
@@ -501,13 +492,12 @@ change at once, visibility and damage are worked out once at the end. Lilith hol
 the animation steps of a frame, a camera step and one window's pieces, never across a commit.
 
 ### D53 — A wormhole is a visit and a Chronos step, nothing more (2026-12-22)
-Looking through one reuses the visit of Nexus, sending reuses the placement of Gravity and the
-history of Chronos. No live picture of the far end is shown: it would have to be rendered all the
+Looking through one reuses the visit of Nexus, sending takes the nearest free place and is a
+step of Chronos. No live picture of the far end is shown: it would have to be rendered all the
 time and could show what the user did not mean to show. See [WORMHOLES.md](WORMHOLES.md).
 
-### D54 — Instinct counts, it does not guess (2026-12-22)
-An offer is a rule of the user or a plain count with a threshold, so its reason can be stated in one line
-and checked. Learning is a second switch, off like the first. See [INSTINCT.md](INSTINCT.md).
+### D54 — Withdrawn (2026-12-22)
+Instinct (a place offered to a new window from rules and habits), see D56.
 
 ### D55 — Whoever is being served is freed last (2026-12-22)
 A request can end in an event for everybody, the asker included, and a full socket used to free it in the
@@ -515,3 +505,9 @@ middle of its own request. The broadcast now only marks it and the reader frees 
 outlines are drawn only from the plan they were made for, and locking the session ends any drag
 and any grab of a menu or a drag and drop, whose client went on reading the keyboard. What a
 client declares opaque is scaled inwards with its window, never outwards. See `scripts/lilith/test-audit.sh`.
+
+### D56 — Gravity, Morphosis and Instinct are gone (2026-12-22)
+The user wanted none of them: the live push stays the one way of making room, zooming out only scales, and
+a new window opens where it opens. Lilith patches 0050, 0051 and 0054 were taken out of the series, not
+reverted by a later one, so their numbers stay free. What Wormholes needs of it, the shortest step to a
+free place, is `native/spatial/src/room.rs`.

@@ -136,9 +136,6 @@ The system phase also runs under `pkexec` (polkit password dialog) instead of `s
 | Super+Ctrl+Z, Super+Ctrl+Shift+Z | undo and redo the last window move ([CHRONOS.md](CHRONOS.md)) |
 | Super+Alt+G / U / F, hold Super+Alt+1…9 | group, ungroup, fold windows; look at a bookmark while held ([NEXUS.md](NEXUS.md)) |
 | Super+Alt+W | one end of a wormhole at the pointer, then the other ([WORMHOLES.md](WORMHOLES.md)) |
-| Super+Alt+Y / N / M | accept, dismiss or mute an offer of [Instinct](INSTINCT.md) (off by default) |
-| `lilithctl gravity on` | outlines of where windows will go while dragging ([GRAVITY.md](GRAVITY.md)) |
-| `lilithctl morphosis on` | cards instead of unreadable windows when zoomed out ([MORPHOSIS.md](MORPHOSIS.md)) |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
 ### Equibop

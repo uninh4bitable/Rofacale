@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Defects found by the R17 audit (patches 0056 and wlroots 0010): a slow IPC subscriber, outlines after an
-# offer, an offer after a push, locking under a drag, absolute motion and sending under a pointer lock, a
+# Defects found by the R17 audit (patches 0056 and wlroots 0010): a slow IPC subscriber, outlines of
+# another proposal, locking under a drag, absolute motion and sending under a pointer lock, a
 # group with a member in fullscreen and what shows through a window at zoom. A build with AddressSanitizer also proves the first two.
 # Headless 1920x1080. Clients from tests/lilith/clients (test-clients.sh).
 #   scripts/lilith/test-audit.sh PREFIX [OUT_DIR]
@@ -84,28 +84,15 @@ is "subscribers that do not read are dropped" "$(tail -n 1 "$out/slow.txt")" "al
 [[ $(alive) == no ]] || ctl nexus | jq -r '.groups[].id' | while read -r g; do ctl nexus dissolve "$g"; done
 
 ready
-# Chronos shows two boxes, Instinct one over them, and the first come back.
-put "$b" 1500 700 300 301 "$c" 1000 3000 301 300
-ctl instinct on; ctl instinct rule zen a above
-ctl chronos propose "$a" 100 400 300 300 "$b" 450 500 300 301 > /dev/null; ctl chronos preview > /dev/null
-open zen foot -a zen -e sleep 600
-for _ in {1..60}; do [[ $(ctl instinct | jq .offer) != null ]] && break; sleep 0.05; done
-is "an offer over a preview" "$(ctl instinct | jq -r '.offer.app')" zen
-ctl instinct dismiss || true
-for z in 0.7 0.5 0.9 1; do ctl camera-goto 0 0 $z || break; sleep 0.1; done
-is "the preview comes back at every zoom" "$(alive) $(ctl chronos 2> /dev/null | jq .preview)" "yes true"
+# The outlines follow when a proposal of two windows gives way to one of a single window, and back.
+for boxes in "$a 100 400 300 300 $b 450 500 300 301" "$a 100 400 300 300" "$a 100 400 300 300 $b 450 500 300 301"; do
+  # shellcheck disable=SC2086 # one word each
+  ctl chronos propose $boxes > /dev/null; ctl chronos preview > /dev/null
+  for z in 0.7 0.5 0.9 1; do ctl camera-goto 0 0 $z || break; sleep 0.05; done
+done
+is "a preview changes size at every zoom" "$(alive) $(ctl chronos 2> /dev/null | jq .preview)" "yes true"
 [[ $(alive) == no ]] || "$box" shot "$out/preview.png"
-[[ $(alive) == no ]] || ctl chronos preview off > /dev/null; ctl chronos cancel > /dev/null || true; shut zen; sleep 0.2
-
-ready
-# A new window that has to push another aside gets its offer too, once that is out of the way.
-put "$b" 1500 700 300 301
-ctl instinct on; ctl instinct rule zen a above
-open zen foot -a zen -e sleep 600
-for _ in {1..60}; do [[ $(ctl instinct | jq .offer) != null ]] && break; sleep 0.05; done
-is "it pushed one aside" "$([[ $(at "$c") == 1000,100 ]] && echo no || echo yes)" yes
-is "and is offered its place" "$(ctl instinct | jq -r '.offer.app')" zen
-ctl instinct dismiss || true; ctl instinct off; shut zen; sleep 0.2
+[[ $(alive) == no ]] || ctl chronos preview off > /dev/null; ctl chronos cancel > /dev/null || true
 
 ready
 # The member in fullscreen keeps its place in the group.

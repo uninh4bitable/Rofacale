@@ -29,7 +29,6 @@
   {"id": "canvas.ungroup", "keys": "SUPER + ALT + U", "desc": "Take the window out of its group", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.fold", "keys": "SUPER + ALT + F", "desc": "Fold or unfold the group", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.wormhole", "keys": "SUPER + ALT + W", "desc": "Wormhole: one end at the pointer, then the other", "cat": "canvas", "fixed": true, "overridden": false},
-  {"id": "canvas.instinct", "keys": "SUPER + ALT + Y / N / M", "desc": "Answer a suggested place: accept, dismiss, mute (Instinct, off by default)", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.pan", "keys": "DRAG EMPTY CANVAS / SUPER + SHIFT + ARROWS", "desc": "Pan the canvas", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.zoom", "keys": "SCROLL ON CANVAS / SUPER + = / -", "desc": "Zoom", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.fit", "keys": "SUPER + SHIFT + Z", "desc": "Zoom to fit every window", "cat": "canvas", "fixed": true, "overridden": false},

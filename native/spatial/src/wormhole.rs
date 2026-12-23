@@ -4,8 +4,8 @@
 use std::fmt::Write;
 
 use crate::chronos::{Plan, Refusal};
-use crate::gravity::{Body, escape};
 use crate::nexus::{Nexus, bounds};
+use crate::room::escape;
 use crate::scene::{Handle, Place, Scene};
 
 pub const MOST: usize = 8;
@@ -107,12 +107,7 @@ impl Wormholes {
                 ..*p
             })
             .collect();
-        let obstacles: Vec<_> = others
-            .iter()
-            .map(|p| (*p, (i64::from(p.x), i64::from(p.y))))
-            .collect();
-        let (x, y) =
-            escape(&Body::of(places.clone()), &obstacles, |_, _| false).ok_or(Refusal::Nothing)?;
+        let (x, y) = escape(&places, &others).ok_or(Refusal::Nothing)?;
         Ok(Plan {
             places: places
                 .iter()

@@ -27,9 +27,9 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 
 ### Night variant R17 (installed 2026-12-22, compositor active from the next Lilith login, uncommitted)
 
-Lilith patches 0046–0054, wlroots patches 0003–0009, `native/spatial` and `native/lilith-parts`: exact
-pointer geometry, one scene update per camera step, Chronos, Nexus, Wormholes; Gravity, Morphosis and
-Instinct are off by default (docs/CHRONOS, NEXUS, WORMHOLES, GRAVITY, MORPHOSIS, INSTINCT). Shell: the
+Lilith patches 0046–0054 (0050, 0051 and 0054, Gravity, Morphosis and Instinct, removed again: D56), wlroots patches 0003–0009, `native/spatial` and `native/lilith-parts`: exact
+pointer geometry, one scene update per camera step, Chronos, Nexus, Wormholes
+(docs/CHRONOS, NEXUS, WORMHOLES). Shell: the
 clock stops while covered, the battery is read without `cat`, the new keys are in the shortcut list.
 19 compositor suites, `make validate` and `make test` pass on the installed build. Report:
 `local/sentinel/night/AMANECER.md`.
