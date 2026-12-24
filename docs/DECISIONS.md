@@ -572,4 +572,5 @@ prompt next one met it still busy.
 - **At the source.** wlroots patch 0011 leaves a plane that is off out of the commit. A modeset still says it, for another DRM master may have
   been there. Waiting a little before each frame would have hidden it too, at the price of latency for every frame.
 - Measured with kprobes over 18378 frames with the pointer shown: 395 came before the worker had ended, none was refused.
+- On the panel: none refused in 12112 frames, where the session before had 30 in less time.
 - The retry after 1 ms (D19) stays for what else may refuse a frame.
