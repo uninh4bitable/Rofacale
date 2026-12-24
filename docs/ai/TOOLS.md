@@ -8,7 +8,6 @@ ai-context-check LIVE=1`-style runs) unless noted. Versions and pins: `packages/
 | codex-plugin-cc 1.0.6 | openai/codex-plugin-cc | Claude → Codex tasks, reviews, stop gate | native | — (runs Codex) | small; app-server broker on demand | **keep**; gate per tier-3 session only |
 | Graphify 0.9.129 | Graphify-Labs (uv tool) | architecture index, sh/py/lua/json | hook-guard | hook-check | 0 at start; local AST, no LLM | **keep** (one graph) |
 | RTK 1.3.0 | rtk-ai/rtk | Bash output compression | hook | hook (verified rewrite, exit code kept) | 0 at start; µs–ms | **keep**; not for Read |
-| qmlmap.py | repo | QML API / uses / used-by | — | — | — | **removed with the QML shell (D58)** |
 | qt-qml, qt-qml-review | TheQtCompanyRnD/agent-skills @6b14b70 · BSD-3 | QML practice; review (Python linter, 274 files in 1.2 s) | user skill | user skill | ≈280 tok (both descriptions) | **keep**; linter in diff scope |
 | Qt docs MCP | qt-docs-mcp.qt.io (no auth) | Qt API lookup (6.12 covered) | via script | via script | 2,069 tok/session when registered | **script** `scripts/ai/qt-docs.sh` |
 | claude-code-setup 1.0.1 | anthropics/claude-plugins-official | one-off automation advice (read-only) | plugin | — | 136 tok when enabled | **installed, disabled**; run on demand |
@@ -17,8 +16,8 @@ ai-context-check LIVE=1`-style runs) unless noted. Versions and pins: `packages/
 | claude-mem 17.3.2 | thedotmack · Apache-2 | captured session memory | plugin+worker | partial | Bun worker + Chroma; Haiku call per observation | **rejected**, not installed |
 | Headroom 0.46.0 | headroomlabs-ai · Apache-2 | request compression proxy / library | proxy | proxy | telemetry on by default | **rejected** after offline test |
 | Context Mode 2.0.0-next | mksglu · ELv2 | sandboxed large outputs (FTS) | plugin+hooks | plugin | 9 MCP tools; denies Read >16 KB, cat/tail | **rejected**, not installed |
-| qt-qml-profiler | Qt skills | qmlprofiler workflow | — | — | builds + launches the app | **rejected**: needs a QML-debug CMake build; Quickshell has none |
-| qt-canvas2d | Qt skills | Qt Canvas Painter (6.12+) | — | — | — | **rejected**: Mugen uses QtQuick `Canvas` |
+| qt-qml-profiler | Qt skills | qmlprofiler workflow | — | — | builds + launches the app | **rejected**: needs a QML-debug CMake build |
+| qt-canvas2d | Qt skills | Qt Canvas Painter (6.12+) | — | — | — | **rejected**: nothing here draws with it |
 | Context7 | upstash/context7 | library docs | MCP/CLI | MCP | account/OAuth key | **rejected**: Qt docs script + local qmltypes cover it |
 | Superpowers | obra/superpowers | workflow methodology | plugin | plugin | SessionStart injection; mandatory phases | **rejected**: duplicates `agent-handoff`, taxes simple tasks |
 
@@ -44,4 +43,4 @@ ai-context-check LIVE=1`-style runs) unless noted. Versions and pins: `packages/
 - **claude-code-setup** recommendations adopted: project permission deny/ask list, git pre-commit
   `validate --fast`, `.serena/` ignored. Rejected: per-edit qmllint and Stop-time validate hooks
   (latency on every call/turn), extra QML reviewer subagent and scaffolding skill (covered by Qt
-  skills + `mugen-dev`).
+  skills + `birthday-dev`).

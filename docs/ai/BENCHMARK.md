@@ -1,9 +1,8 @@
 # Agent benchmark (2026-12-09)
 
-> T1 and T2 are about the QML shell and `qmlmap.py`, both gone since D58: `scripts/ai/bench.sh` needs a checkout from before.
+> A record: tasks T1 and T2, the tool `qmlmap` and the script that ran them are gone since D58.
 
-Reproduce: `make ai-benchmark` (deterministic) · `make ai-benchmark LIVE=1` (+ headless Claude T1/T2)
-· `make ai-context-check LIVE=1` (exact start-of-session tokens). n = 1 per configuration.
+Reproduce the session start: `make ai-context-check LIVE=1` (exact start-of-session tokens). n = 1 per configuration.
 
 ## Exactness
 - **Exact**: model-reported usage (Claude `-p --output-format json`, Codex `exec --json`), turns,

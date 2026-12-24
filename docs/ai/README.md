@@ -8,7 +8,7 @@ that develop them. Tool choices and evidence: [TOOLS.md](TOOLS.md). Numbers: [BE
 |---|---|---|
 | L0 | `AGENTS.md` (shared), `CLAUDE.md` (imports it + 3 Claude lines), skill names/descriptions | every session |
 | L1 | `graphify query/def/callers/section`, `PROGRESS.md` active work | per task, on demand |
-| L2 | skills `mugen-dev`, `agent-handoff`, `qt-qml`, `qt-qml-review`; `docs/*.md`; `scripts/ai/qt-docs.sh` | when the task matches |
+| L2 | skills `birthday-dev`, `agent-handoff`, `qt-qml`, `qt-qml-review`; `docs/*.md`; `scripts/ai/qt-docs.sh` | when the task matches |
 | L3 | `docs/DECISIONS.md`, git history, `local/agent-runs/*.json` (delegation results) | when asked "why/when" |
 | L4 | source, full logs, lint output, profiles | last, only the needed lines |
 One canonical graph (`graphify-out/`, local AST) serves both agents; it is refreshed by the
@@ -34,7 +34,7 @@ make ai-status                          # versions, review gate, graph freshness
 make ai-doctor                          # hooks, imports, skill links, stray processes
 ```
 - A complex change: ask either agent; it classifies the task (skill `agent-handoff`: tiers 0–3),
-  implements with `mugen-dev`, validates, and requests an independent review for tier 2–3.
+  implements with `birthday-dev`, validates, and requests an independent review for tier 2–3.
 - Review from Claude: `/codex:review --base <ref>` (or `/codex:adversarial-review`).
   Delegate from Claude: `/codex:rescue <task>`. From Codex: `scripts/ai/ask-claude.sh <task.md>`
   (Codex asks to run it outside the sandbox, or run Codex with workspace-write + network access).
@@ -46,7 +46,7 @@ make ai-doctor                          # hooks, imports, skill links, stray pro
 - Resume after a break or compaction: `PROGRESS.md` → `## Active work`, then `git log`.
 
 ## Maintenance
-`make ai-tools` (pins vs installed) · `make ai-context-check [LIVE=1]` · `make ai-benchmark [LIVE=1]`
+`make ai-tools` (pins vs installed) · `make ai-context-check [LIVE=1]`
 · `make ai-skills-install|ai-skills-remove` · inventory in `packages/ai-tools.tsv`.
 
 ## Known conflicts and limits

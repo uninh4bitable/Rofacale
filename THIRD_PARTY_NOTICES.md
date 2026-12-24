@@ -1,35 +1,5 @@
 # Third-party notices
 
-## Mugen Shell — MIT
-Derived from https://github.com/tmy7533018/mugen-shell at commit `ae5ca0b84ee0be704e93c9ba3ca991a2527ad77f`,
-with modifications (`docs/UPSTREAM.md`): `config/birthday/shell/`,
-`config/matugen/`, `config/zsh/birthday.zsh`, the units
-`config/systemd/user/birthday*` and the database layout of `native/birthdayctl/`.
-
-```
-MIT License
-
-Copyright (c) 2026 tmy7533018
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is furnished
-to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ## CAVA "Orion" shaders — MIT
 `config/cava/shaders/orion_*.frag`, © 2026 rezky_nightky (SPDX header kept in each file).
 
@@ -47,6 +17,10 @@ file, so no file of its own is copied. The configuration headers under `composit
 are Lilith's (GPL, above; `config_animation.h` is unchanged upstream), with values chosen to match
 the rice's look: its colour roles, borders and spawn-region style, and Gallant Raster Term at 13 pt
 in foot. Credit to ceapeapea for the look this session follows.
+
+## PAM rules — Arch Linux pambase
+The rules of `config/birthday/shell/pam/unlock` are those of `auth` and `account` in Arch's `/etc/pam.d/system-auth`,
+without three of them (the file says which and why).
 
 ## wlroots 0.19 — MIT; fcft, foot — MIT
 Built from pinned upstream tags into `~/.local/opt/lilith` by `scripts/lilith/build.sh`;

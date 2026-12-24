@@ -33,8 +33,19 @@ Rofacale is the only graphical session (D34). SDDM's `lilith-mugen.desktop` runs
 polkit agent, autostart). The compositor is upstream Lilith plus `compositor/lilith/patches`, built
 into `~/.local/opt/lilith` (`docs/LILITH.md`). The shell and scripts talk to it through
 `lilithctl` and the `LILITH_SOCKET` state stream; nothing reads or writes a Hyprland config.
-The Rust idle client uses the shell settings, Wayland idle notifications and logind.
-See [lock and sleep ownership](PULSE.md#lock-first).
+
+### Lock and sleep
+
+`birthday-idle` is one process that follows Wayland's idle notifications (and so honours caffeine), ScreenSaver cookies,
+logind's idle blocks and the settings `lockTimer.minutes`, `idle.suspendMinutes` and `idle.dpmsMinutes` (10, 30 and 0; 0
+is never for the last two). It asks for the lock with `scripts/birthday-lock.sh`, which is `birthday-shell secure`:
+
+- `secure` starts a guard in a scope of its own (`birthday-shell guard`), unless there is one, and returns once the compositor has
+  confirmed the lock. The guard starts `birthday-shell lock` and starts it again if it dies without an unlock.
+- `--instant` is for the moment before a sleep that is coming: logind's delay is held until the lock is confirmed, and what had been
+  typed is cleared. `--suspend` locks and then asks for the sleep; the lock refuses while somebody is typing.
+- logind allows a delay, not a veto: a sleep that others ask for happens after its limit
+  ([inhibitor locks](https://systemd.io/INHIBITOR_LOCKS/)), locked or not.
 
 ## The shell
 
@@ -58,10 +69,13 @@ cells; the cells that changed are painted into shared memory and reported to the
 | `theme`, `desk` | the palette; its export to the other programs, the cursor and the wallpaper |
 | `keys` | the keyboard, with repeat, dead keys and compose |
 | `lock`, `pam` | the lock screen, a process of its own; PAM in another, which can be killed |
+| `guard` | starts the lock, and again if it dies (D69) |
+| `wall` | pictures and films as the wallpaper, and the colours they give (D69) |
 
 `config/birthday/shell` holds what it uses: `scripts/` (bash and python), `pam/unlock`,
 `settings.default.json`, the list of keys, the shaders of the wallpaper. The path is the old one on
 purpose: the running compositor has it compiled into its keys, and a release is switched as a whole there.
+Several scripts are only a name that a key knows, for a mode of the program: `birthday-shell secure`, `shot`, `volume`, `wall`.
 Helpers: `birthday-audio` (only with the volume open), `birthday-caffeine`, `birthdayctl` (calendar).
 
 ## Data the shell keeps outside the tree
@@ -96,14 +110,13 @@ backup; conflicts are never resolved silently.
 
 ## Measurement and tests
 
-`native/sentinel` (`mugen-sentinel`) samples the running session from `/proc`, sysfs and
+`native/sentinel` (`birthday-sentinel`) samples the running session from `/proc`, sysfs and
 DRM: memory, CPU, GPU power state, and with `pulse` the helpers a process starts and
 its thread wake-ups. It never installs a unit or monitor. Private captures and reports
 stay under ignored `local/sentinel/`. Headless scenarios run in a disposable Lilith
 under `bwrap` (`scripts/lilith/sandbox.sh`, `test-sentinel.sh`, `test-metabolism.sh`,
 and others) with small Rust clients in `tests/lilith/clients/` (`plock` frame
-pacing, `mprisd` test MPRIS player, input and X11 probes). Stage hand-offs:
-[Metabolism](METABOLISM.md) → [Pulse](PULSE.md) → [Cortex](CORTEX.md).
+pacing, `mprisd` test MPRIS player, input and X11 probes).
 
 ## AI context
 

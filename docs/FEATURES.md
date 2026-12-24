@@ -1,7 +1,6 @@
 # Local features
 
-What the shell does (its origin: `UPSTREAM.md`; its look: `DESIGN_SYSTEM.md`; its modules:
-`ARCHITECTURE.md`). Scripts are in `config/birthday/shell/scripts/`.
+What the shell does (its look: `DESIGN_SYSTEM.md`; its modules: `ARCHITECTURE.md`). Scripts are in `config/birthday/shell/scripts/`.
 
 ## The bar
 
@@ -34,7 +33,7 @@ flesh does not move. `gamemoded` (`~/.config/gamemode.ini`, governor `performanc
 used by games via `gamemoderun`.
 
 ## Lock screen
-`scripts/birthday-lock.sh` starts `birthday-shell lock`, a process of its own, and starts it again if it
+`birthday-shell secure` (`scripts/birthday-lock.sh`) starts the lock, a process of its own, and a guard that starts it again if it
 ends without unlocking; the compositor keeps the session locked meanwhile. The scene is a street of flesh
 with the clock and one line, `key = "…"`, whose letters are random. A password is checked by PAM in a
 third process that can be killed (`pam/unlock`, else `/etc/pam.d/swaylock`). With the setting
@@ -73,16 +72,16 @@ screenshots are lists with a preview in letters; deletion asks twice.
 
 ## App theme export
 `desk.rs` + `scripts/apply-app-theme.py` carry the shell's resolved
-palette to Thunar (scoped GTK 3 theme `MugenShell`), GTK menus/tooltips and folder icons (accent hue).
+palette to Thunar (scoped GTK 3 theme `BirthdayShell`), GTK menus/tooltips and folder icons (accent hue).
 Only takes over GTK/icon themes still set to Adwaita or its own names.
 
-### Equibop · Mugen Terminal
+### Equibop · Birthday Terminal
 
 _Quiet pass_: borders, outlines and card boxes are removed almost everywhere; remaining separators use one low-contrast token (`--mt-line`, derived from the live palette). Presence is told by shape (filled disc online, crescent idle, bar DND, ring offline) and the mic meter uses palette zones (accent, urgent near clipping).
 In the raster style (Lilith session) the same script draws Equibop like the terminal: flat ground,
 thin square borders, Gallant Raster Term, no effects. It uses foot's own colours (`foot_colors`), so
 there is one palette source. `scripts/equibop-terminal.css` holds only rules and is copied to
-`~/.config/equibop/themes/mugen-terminal.theme.css`; the colours are a marked `--mt-*` block in
+`~/.config/equibop/themes/birthday-terminal.theme.css`; the colours are a marked `--mt-*` block in
 `~/.config/equibop/settings/quickCss.css`, rewritten in place when the palette changes. Equicord
 watches both files, so Equibop re-colours live (no restart, no polling, nothing runs in between).
 The theme is enabled once in Equicord's own list (`apply-app-theme.py --adopt-equibop`, run with
@@ -103,6 +102,11 @@ wallpaper changes, and the wallpaper's palette work (matugen, red detection) is 
 back to Automatic regenerates the current wallpaper's palette once. The choice persists in
 `settings.json` (`appearance.theme`) and reaches the shell, Lilith, foot, kitty, GTK, cava and
 Equibop through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
+
+## Wallpaper and screenshots
+The picker (Super+W) lists `~/.local/share/birthday/wallpapers/`; `birthday-shell wall FILE` shows any picture or film, and
+`birthday-shell wall` the last one again. A film plays in `mpvpaper`; its colours come from five moments of it. Screenshots go to
+`birthday-screenshots` in the folder for pictures and to the clipboard: `birthday-shell shot screen|region|window`.
 
 Settings ▸ `wall.c` chooses how it is shown: **ASCII effect** (on by default) draws it as
 characters; off shows the picture or video itself at output resolution. **Match theme colours**

@@ -54,7 +54,7 @@ screen, `birthday-display` and Lilith from `/proc` over a window: CPU % (own and
 context switches/s, threads, RSS/PSS and, for i915 clients, GPU render-engine busy % and GPU memory.
 Read-only; `-c` also lists child processes seen (50 ms sampler: very short children are missed, child
 CPU is exact). The shell itself has no GPU client. `perf` cannot attach here (`perf_event_paranoid` 2,
-Yama ptrace 1). The numbers of the QML shell: `docs/reports/2026-12-10-shell-repair.md`.
+Yama ptrace 1). The desktop as a whole: [SENTINEL.md](SENTINEL.md).
 
 ## Tests
 

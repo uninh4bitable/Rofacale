@@ -35,7 +35,7 @@ preexistente. XWM puede registrar BadWindow al matar xpick. No se garantiza ause
 Desde el worktree, comprobar (cd build/special-0037 && sha256sum -c SHA256SUMS).
 build/special-0037/switch activate prepara +37 para el próximo login. Mismo comando con
 rollback para volver a +35. No encadenar switch de paquetes diferentes. No tocar deps.
-Cambios de ayuda opcionales vía despliegue revisado de mugen-shell. Cursor previo según D27.
+Cambios de ayuda opcionales vía despliegue revisado de birthday. Cursor previo según D27.
 No se ejecutó el cliente real ni juegos. Pendiente probar voz, tray sin superficie, DND real,
 monitores físicos, 144 Hz, scanout y NVIDIA. Un juego con XGrabPointer explícito persistente
 debe soltarlo para poder hacer clic en otra app X. El cruce de foco puede generar movimiento

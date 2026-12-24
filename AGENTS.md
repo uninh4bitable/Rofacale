@@ -2,14 +2,14 @@
 
 Rofacale (Beta): Arch dotfiles with Rofacale, a fork of Lilith (patched dwl compositor) and the
 only graphical session (no Hyprland), and Birthday, a desktop shell written in Rust that is nothing but
-characters (D58). It began as Mugen Shell.
+characters (D58).
 The compositor keeps the name `lilith` in code and paths (D36); the shell is `birthday` everywhere (D57).
 This repo is the **dev copy**;
 installed files change only through `./deploy.sh --apply`. Private host notes: `local/NOTES.md`.
-Where the shell comes from: `docs/UPSTREAM.md`; features: `docs/FEATURES.md`.
+Features: `docs/FEATURES.md`.
 
 ## Map
-`native/birthday-shell/` shell, `config/birthday/shell/` its scripts and defaults (origin: `docs/UPSTREAM.md`) ·
+`native/birthday-shell/` shell, `config/birthday/shell/` its scripts and defaults ·
 `compositor/lilith/` patches + `config_*.h` · `config/lilith/` session · `native/` Rust
 (also `lilithctl`, `birthday-display`) · `manifest.tsv` repo → install map ·
 `packages/packages.tsv` deps · `lib/` deploy engine · `local/` gitignored host overlays ·
@@ -25,7 +25,7 @@ Indexes are not truth: confirm in the source before editing.
 
 ## Change
 - Touch only what the task needs; no drive-by refactors, renames or reformatting.
-- Shell/Lilith work: use skill `mugen-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`);
+- Shell/Lilith work: use skill `birthday-dev`. Keep the visual language (`docs/DESIGN_SYSTEM.md`);
   honour reduced motion / Game Mode (`App::motion`).
 - New file under `config/` or `home/` → `manifest.tsv`. New dependency → `packages/packages.tsv`.
 - New native client, daemon, backend or system utility → Rust in `native/` (D12); never C++, Python,

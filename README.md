@@ -6,7 +6,7 @@ Arch Linux desktop made of two parts:
   infinite-canvas Wayland compositor (patches: `docs/LILITH.md`). It is the only graphical session.
 - **Birthday**, a desktop shell that is nothing but characters: lines of code, and rotten flesh
   growing around them. One Rust program without toolkit or GPU, about 2 MiB, asleep until something
-  changes. It began as [Mugen Shell](https://github.com/tmy7533018/mugen-shell).
+  changes.
 
 > Beta: it changes often. The compositor keeps its upstream name, `lilith`, in code and paths.
 
@@ -23,26 +23,9 @@ Details: [docs/FEATURES.md](docs/FEATURES.md) · look and motion rules: [docs/DE
 
 ## Performance
 
-Measured on the test laptop with the local sampler `mugen-sentinel`
-([docs/SENTINEL.md](docs/SENTINEL.md)): a clean desktop, three 60 s idle windows and
-20 minutes of samples, the same protocol before and after each change.
-
-| Idle desktop | Before (Stage 01) | After Stage 02 |
-|---|---:|---:|
-| Shell memory (PSS) | 200.7 MiB | 116.1 MiB (−42 %) |
-| Shell CPU | 0.15 % | 0.15 % |
-| Whole system RAM in use | 1431 MiB | 1332 MiB |
-| Swap · NVIDIA GPU suspended · Intel RC6 | 0 · 100 % · 99.7 % | 0 · 100 % · 99.8 % |
-
-Those are of the shell that ran in Quickshell. The one of today, alone in a private session, takes
-about 2 MiB (PSS) at rest and 3 MiB with a panel open, where that one took 112–168 (D58). The whole
-desktop has not been measured again yet.
-
-Stage 03 cuts the helper processes the shell starts while a panel is active, without
-changing what it shows: audio changes 763 → 86 a minute, the open wallpaper picker
-510 → 80, music position reads 61 → 10, measured in private test sessions with
-`scripts/lilith/test-pulse.sh`. Method and limits:
-[Stage 02](docs/PULSE.md), [Stage 03](docs/CORTEX.md).
+The shell alone, in a private session: about 2 MiB (PSS) at rest and 3 MiB with a panel open, no GPU client. While the
+bar can be seen it moves at some 15 frames a second, for about 1 % of one core; covered, hidden, locked or in Game Mode it
+costs nothing. The local sampler `birthday-sentinel` ([docs/SENTINEL.md](docs/SENTINEL.md)) measures the whole desktop.
 
 ## Install
 
@@ -89,7 +72,5 @@ Code or Codex): [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [AGENTS.md](AGENTS.m
 
 Rofacale is a fork of **Lilith** by wh1tepearl and umix11
 ([upstream](https://github.com/ohto121/lilith), GPL-3.0-or-later); its patches in `compositor/lilith/`
-keep that license. Birthday, in `native/birthday-shell/` and `config/birthday/shell/`, began as **Mugen Shell by
-tmy7533018** ([upstream](https://github.com/tmy7533018/mugen-shell), MIT); what came from there is
-listed in [docs/UPSTREAM.md](docs/UPSTREAM.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-This repository is released under the MIT License ([LICENSE](LICENSE)).
+keep that license. Birthday and everything else here is our own, released under the MIT License ([LICENSE](LICENSE)),
+except for the parts listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

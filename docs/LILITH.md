@@ -91,24 +91,8 @@ sudo mkinitcpio -P    # nvidia is in the initramfs; then reboot
 Check: `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status` reads `suspended` a few
 seconds after the session starts with nothing on HDMI. Verified 2026-12-12 after installing both files and
 rebooting: "Runtime D3 status: Enabled (fine-grained)", `suspended` in every sample, no process
-holding the dGPU (SDDM's Xorg included), 0 W (`bench-lilith-real-dgpu-off.json`; it was 4.2-4.7 W). Plugging a monitor in needs a new Lilith
+holding the dGPU (SDDM's Xorg included), 0 W (it was 4.2-4.7 W). Plugging a monitor in needs a new Lilith
 login (the DRM device list is chosen at start).
-
-## Removing Hyprland
-
-`scripts/lilith/purge-hyprland.sh` (dry run unless `--apply`; run from Rofacale or a TTY):
-
-1. `scripts/lilith/purge-hyprland.sh user --apply` moves Hyprland-only configs, units, caches and
-   matugen's `hyprctl reload` hook to `~/.local/state/litmugen-migration/<id>/user`. `hypridle.conf`
-   is left alone for users migrating their timers to [Mugen Idle](PULSE.md#lock-first).
-2. Build the filtered packages (as above, `install.sh` step 4, or `build_lilith_packages`), then
-   `sudo scripts/lilith/purge-hyprland.sh system --apply <birthday-0.1.0-1.2-any.pkg.tar.zst>`.
-   It backs up to `/var/backups/litmugen-migration/<id>`, installs the package (PAM file and units
-   kept, Hyprland session dropped), marks every package the desktop declares or the user-prefix
-   binaries load as explicit, and removes `hyprland xdg-desktop-portal-hyprland awww hyprshade` with
-   their orphaned dependencies. It refuses if that would reach a pinned package (Xwayland, seatd…).
-
-The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. The session uses hyprpolkitagent for polkit and birthday-idle for idle timers.
 
 ## Keys (Super = mod)
 
@@ -301,32 +285,8 @@ kinds of wallpaper get that look in raster, about 104 text rows on any output.
 
 ## Measuring
 
-`scripts/lilith/session-bench.sh -d 60 -l NAME -o docs/reports/lilith/bench-NAME.json` inside the
-session, idle, with the same apps open. `docs/reports/lilith/bench-hyprland-baseline.json` is the
-Hyprland reference; run the same command once in Lilith and compare the "session total" rows.
-`-r PID` limits the sample to one process tree (the headless sandbox).
-
-Samples so far (60 s idle each; CPU is % of one core, memory in MiB; files in `docs/reports/lilith/`):
-
-| Sample | Shell CPU / RSS / PSS | Compositor CPU / RSS / PSS | Session total CPU / RSS / PSS |
-|---|---|---|---|
-| Hyprland, live desktop, glass (`bench-hyprland-baseline.json`) | 26.16 / 359 / 251 | 14.14 / 219 / 130 | 40.54 / 1119 / 605 |
-| Lilith, live desktop, raster (`bench-lilith-real.json`) | 8.77 / 352 / 254 | 6.10 / 151 / 73 | 14.92 / 976 / 535 |
-| Lilith, headless sandbox, raster (`bench-lilith-headless-raster.json`) | 5.89 / 289 / 176 | 1.73 / 124 / 55 | 7.62 / 413 / 231 |
-| Lilith, headless sandbox, glass (`bench-lilith-headless-glass.json`) | 10.46 / 296 / 182 | 1.91 / 98 / 29 | 12.37 / 394 / 211 |
-
-- Comparable: the two sandbox rows (same compositor, wallpaper and conditions; only the style
-  differs). The raster style costs the shell 44 % less CPU than glass at idle (5.89 vs 10.46 %),
-  with the same memory within 7 MiB. One run each.
-- Live against live (2026-12-12, both 60 s idle on AC, still wallpaper, same session processes):
-  Lilith takes 63 % less session CPU than Hyprland (14.92 vs 40.54 % of a core): the compositor
-  6.10 vs 14.14 %, the shell 8.77 vs 26.16 % (no blur passes). Whole-system CPU busy 2.4 vs
-  16.5 %; Intel GPU idle residency (RC6) 54.7 vs 3.6 %, so the iGPU sleeps half the time instead
-  of almost never. Session PSS 535 vs 605 MiB. One run each; the open apps were not identical
-  (system memory differs), but the rows only count session processes. The NVIDIA GPU was awake
-  in both (4.2-4.5 W); see "NVIDIA power".
-- Not comparable: the sandbox rows against the live ones (one headless output, no apps, no
-  Xwayland, no real scan-out).
+`scripts/lilith/session-bench.sh -d 60 -l NAME -o local/bench-NAME.json` inside the session, idle, with the same apps open: processor and memory of the
+shell, the compositor and the whole session. `-r PID` limits the sample to one process tree (the headless sandbox). For more than a look: [Sentinel](SENTINEL.md).
 
 ## Development sandbox
 
@@ -350,7 +310,7 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
 
 ## Known limits
 
-- No blur, by design and because Lilith has none; the glass opacity slider does not apply in raster.
+- No blur, by design and because Lilith has none.
 - No foreign-toplevel protocol: the shell's window list comes from Lilith's socket instead.
 - Night Light on Lilith is gamma-based: temperature and brightness work; saturation (a CTM
   feature) does not.
@@ -381,17 +341,7 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
   looked frozen. Patch 0008 clamps every resize to the minimum. Super+Escape still saves a
   `lilithctl debug` dump if a window ever stops repainting again.
 - Verified on the real panel (2026-12-12): gamma Night Light on eDP-1 (2000 K hold and release
-  through `birthday-display`). The historical sandbox test used hypridle for locking
-  and DPMS. Stage 02 replaces the idle client with [Mugen Idle](PULSE.md#lock-first).
-- Fixed (2026-12-12): binding loop on the bar's `lilithFullscreen` when a window went fullscreen
-  (hiding the bar re-notified `screen`); it now reads the output by name.
-- Shell memory (2026-12-12): systemd's "memory peak" of `birthday.service` reached 1.5-1.7 GB
-  in two sessions. It counts the whole cgroup (quickshell, page cache, GPU buffers and every
-  helper it starts), not quickshell alone, which stays near 360 MiB (`VmHWM`) and did not grow
-  over 8 wallpaper changes, zoom and the picker in the sandbox. The largest helper was the raster
-  wallpaper render of a big still (8K JPEG: 526 MiB in ImageMagick); a JPEG over twice the output
-  is now decoded at that size (241 MiB, same cells within 1/255). The exact 1.7 GB spike was not
-  reproduced; Super+Escape now also saves the shell's cgroup memory and the largest processes.
+  through `birthday-display`).
 - Seen on the real panel: occasional `Atomic commit failed: Device or resource busy` from the i915
   driver (a burst of ~90 in one minute, else a few per minute); each is one dropped frame.
   Not tied to Night Light commits; cause not found yet.

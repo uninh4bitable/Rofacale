@@ -109,13 +109,11 @@ off. It resumes from the same orientation, without a jump. Fullscreen keeps dire
 
 ## What it switches off
 
-While it is on, the shell unloads `WallpaperManager`, `WallpaperPlayback` and the picker, stops
-mpvpaper, and Lilith drops the picture. Super+W does nothing. `change-wallpaper.sh` and the
-`wallpaper` IPC refuse with a message. The palette stays as it was, and theme changes still work.
+While it is on, mpvpaper is stopped and Lilith drops the picture. Super+W opens the page of settings instead of the picker.
+`birthday-shell wall FILE` refuses with a message. The palette stays as it was, and theme changes still work.
 The login screen keeps the last picture.
 
-Switching it off runs `scripts/wallp-restore.sh`, the same script as at login: the last picture
-or video returns, then the services. The settings win: a `lilithctl realwall` typed by hand goes
+Switching it off runs `birthday-shell wall`, as at login: the last picture or video returns. The settings win: a `lilithctl realwall` typed by hand goes
 back to them while the shell runs. A Lilith without patch 0045 shows the wallpaper as always.
 
     lilithctl realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...   # several at once: `realwall on planet spin`

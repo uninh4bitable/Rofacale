@@ -28,8 +28,7 @@ En +33, `Super+Left` dejó el teclado y el lock en el juego. `Super+1` sí lleg�
   usa la primera caja que cubre el centro de destino en orden de foco. Si está vacío
   libera el juego y las flechas parten del centro. Una ranura sin guardar conserva
   su aviso. Los saltos entre ventanas normales mantienen la semántica anterior.
-- `config/quickshell/mugen-shell/windows/Bar.qml` distingue `fullscreen_presented`
-  de `fullscreen` para la barra y el fondo. Es compatible con +33.
+- El shell distingue `fullscreen_presented` de `fullscreen` para la barra y el fondo. Es compatible con +33.
   Pruebas en `scripts/lilith/test-fullscreen-navigation.sh` y
   `tests/lilith/clients/{vinput,plock}/src/main.rs`.
 
@@ -75,17 +74,13 @@ el intercambio atómico, el rollback y el rechazo de otro binario en un HOME tem
 cd ~/Projects/dotfiles-lilith
 B=build/fullscreen-navigation-0034
 (cd "$B" && sha256sum -c SHA256SUMS)
-make diff C=mugen-shell
-# Si el único UPDATE es windows/Bar.qml, desplegar sin --prune y guardar el ID.
-./deploy.sh --apply -c mugen-shell
 "$B/switch" activate
 ```
 
-Para revertir desde el mismo directorio, usar el ID del despliegue de la barra.
+Para revertir desde el mismo directorio.
 
 ```bash
 build/fullscreen-navigation-0034/switch rollback
-./rollback.sh --restore "$ID" --only "$HOME/.config/quickshell/mugen-shell/windows/Bar.qml" --apply
 ```
 
 El intercambio conserva `lilith.prev` (+32). Si falta el paquete, reconstruir la serie

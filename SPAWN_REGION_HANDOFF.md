@@ -27,7 +27,7 @@ Ver evidence/spawn-region. También se probó con ASan/UBSan y Pixman.
 En ese directorio verificar sha256sum -c SHA256SUMS. ./switch activate prepara +41,
 ./switch region-only prepara +40, ./switch glitch-only desactiva el selector y deja V3,
 ./switch rollback restaura +39. No depende de editar el prefijo activo durante pruebas.
-La ayuda en assets/keybinds/lilith.json se revisa con make diff C=mugen-shell. No desplegada.
+La ayuda en assets/keybinds/lilith.json se revisa con make diff C=birthday. No desplegada.
 
 ## Super + Z · revisión 0042
 Grabación 09-48-20, 3,7–4,5 s y 9–16 s. SONE se abre centrado durante el gesto y

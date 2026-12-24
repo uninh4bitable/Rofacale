@@ -175,7 +175,7 @@ hotplug, NVIDIA, 144 Hz ni VRAM. Quickshell avisa de Qt 6.12.0 frente a 6.12.1.
 make validate-fast y make validate sin fallos, 45 tests nativos. make graph-update incremental
 (23 archivos cambiados). El extractor no resuelve SHCMD de config_keys.h:74 ni los defines
 de config_animation.h. Compilación correcta. El aviso de fecha QML persiste por write_if_changed,
-que conserva el índice idéntico. make diff C=mugen-shell incluye archivos locales ajenos.
+que conserva el índice idéntico. make diff C=birthday incluye archivos locales ajenos.
 
 ## Activación y rollback
 Desde el repo, (cd build/window-glitch-0038 && sha256sum -c SHA256SUMS).

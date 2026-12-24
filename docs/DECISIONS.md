@@ -2,21 +2,12 @@
 
 Short records; newest last. Add one when a choice would otherwise be re-litigated.
 
-### D1 — Vendor the whole shell tree, pin upstream for packages (2026-12-09)
-Quickshell runs one directory, and ~80 of ~450 files carry local changes. An overlay on top of
-upstream would need a merge step on every install. The tree is vendored under MIT with
-provenance in `docs/UPSTREAM.md`; the upstream commit is pinned in `upstream.env` and used to
-build the `mugen-shell`/`mugen-ai`/`mugen-audio` packages (session wrapper, PAM, units, QML
-plugin) rather than re-implementing them.
-
-### D2 — Own only the Hyprland override layer (2026-12-09)
-`mugen-shell-sync` rewrites the shipped Hyprland files at every login, so managing them would be
-futile. The repo manages `user-overrides.lua`, `keybind-overrides.lua`, `hyprshade.toml` (read once by
-`mugen-display` to migrate the schedule, D12), and generates `local.lua`.
+### D1, D2, D13, D15, D38, D39, D41, D42 — Withdrawn (2026-12-23)
+They were about the shell before D58, which ran in another program and was written by others. None of it is left (D69).
 
 ### D3 — Copies, not symlinks, between repo and installed files (2026-12-09)
 Experiments in the repo must not hit the running desktop. Deploy copies changed files with a
-3-way check, backups and rollback. The one pre-existing symlink (Quickshell config → a checkout)
+3-way check, backups and rollback. A symlink that was there before
 is respected via the `root-link` manifest option.
 
 ### D4 — Host values split into `configs/local.lua` (2026-12-09)
@@ -28,9 +19,8 @@ Hybrid laptops get the NVIDIA lines commented out by default.
 TSV is greppable by agents and parseable without yq/jq. The engine depends only on coreutils,
 findutils, awk and sed (tested with a minimal PATH).
 
-### D6 — Local AST graph only; QML via a side index (2026-12-09)
-Graphify 0.9.129 has no QML extractor and semantic extraction needs paid API calls. The graph
-is built locally (`graphify update`), QML relations come from `scripts/dev/qmlmap.py`, and
+### D6 — Local AST graph only (2026-12-09)
+Semantic extraction needs paid API calls. The graph is built locally (`graphify update`), and
 `graphify-out/` is not committed (absolute paths, cheap to rebuild).
 
 ### D7 — Drivers: propose, never replace (2026-12-09)
@@ -45,7 +35,7 @@ only symlinks `validate.sh` accepts). Codex does not expand `@file` imports, so 
 the RTK note) live in `AGENTS.md` itself.
 
 ### D9 — Measured stack: no semantic LSP, no proxy, no captured memory (2026-12-09)
-Serena, Headroom, claude-mem and Context Mode were evaluated against Graphify + qmlmap + RTK and
+Serena, Headroom, claude-mem and Context Mode were evaluated against Graphify + RTK and
 rejected on evidence (docs/ai/TOOLS.md). A tool joins only with a measured gain on this repo.
 
 ### D10 — Context budget: MCP servers off by default, scripts on demand (2026-12-09)
@@ -62,50 +52,24 @@ possible chain is Claude → Codex → Claude. The Claude → Codex direction (`
 instruction only: the coordinator runs write tasks from a worktree session. At most three review
 cycles run before a task is marked blocked.
 
-### D12 — Native components are Rust; Night Light is a CTM client, not a shader (2026-12-10)
+### D12 — Native components are Rust; Night Light is a protocol client, not a shader (2026-12-10)
 Every new native client, backend, daemon or system utility is written in Rust (workspace
-`native/`, built by `scripts/native.sh`, installed to `~/.local/bin`); QML stays the interface and
-the animation layer. No new C++, Python, Go or shell-script backends. The first such component,
-`mugen-display`, replaces hyprshade: hyprshade set `decoration.screen_shader` at runtime, and every
-`hyprctl reload` (matugen's post-hook on each wallpaper or theme change, Game Mode, blur) cleared
-it. The engine drives `hyprland-ctm-control-v1` instead: the colour matrix lives in the protocol
-client and the display hardware, so a reload cannot drop it, and no fullscreen shader runs for
-Night Light. A screen shader is used only for what a non-negative 3×3 matrix cannot express
-(contrast, gamma, saturation above 100 %), and the engine re-applies it on `configreloaded`.
-Hyprshade stays an optional legacy package so the migration can be reversed.
-
-### D13 — A theme supplies defaults; settings decide (2026-12-10)
-The crimson palette used to pin the bar face, glass opacity, light/dark mode and
-the module-background mesh, so on a red wallpaper those settings silently did nothing. Rule: a
-palette (crimson or matugen) only provides colours and default faces; anything the user can set in
-Settings wins on every palette (`Colors.qml`: `configuredFace`, `crimsonFaceAlpha`, `_crimsonDark`;
-`ModuleBackdrop.paletteMesh`). Component-local colour sets follow the theme too: the symbiote liquid
-derives its eight tones from `theme.glowPrimary` (`SymbioteSelector.tones`), reproducing crimson
-exactly. New UI never hard-codes a palette colour that a theme should supply.
+`native/`, built by `scripts/native.sh`, installed to `~/.local/bin`). No new C++, Python, Go or
+shell-script backends. The first of them, `birthday-display`, holds the colours of the screen in the protocol client and the
+display hardware, so nothing that reloads can drop them, and no fullscreen shader runs for Night Light.
 
 ### D14 — Performance work is measured and must not cost quality (2026-12-10)
 An optimisation ships only with before/after numbers from the same scenario
-(`scripts/dev/shell-bench.sh`, QSG render timing, frame capture) and only if nothing visible changes:
+(`scripts/dev/shell-bench.sh`, `birthday-sentinel`, frame capture) and only if nothing visible changes:
 no lower frame rate, blur, shadow, shader or animation quality, no slower reaction. When a change
 trades one resource for another, the trade is measured and written down; a frame-level visual
-regression rejects it (both bar layer shrink attempts were; report 2026-12-10). Native
+regression rejects it. Native
 helpers stay Rust (D12, mandatory for every new native backend, daemon, client or utility); an
 existing script backend is ported to Rust only where profiling shows a meaningful cost.
 
-### D15 — One shell, two looks: glass on Hyprland, raster on Lilith (2026-12-11)
-The Lilith session runs the same Mugen Shell tree as Hyprland, not a fork: one deploy, one set of
-scripts, `hypridle.conf` and paths shared, and Hyprland stays the recovery session with its own
-look. `lib/Style.qml` picks the visual language at run time: raster under Lilith (or with
-`MUGEN_STYLE=raster`), glass otherwise. Raster is the reference rice's: opaque square faces framed
-by a 1 px accent rule, Gallant Raster Term, block digits, no blur, glow, mesh or liquid. Font
-families and corner radii go through Style tokens; colours through `Colors.qml`, whose raster
-palette is one wallpaper hue on the lightness ramp measured on the reference. Settings still win
-over the palette (D13): an explicit bar surface colour applies; the glass opacity slider does not,
-because Lilith draws no blur and a translucent raster face would show the wallpaper raw.
-
 ### D16 — The shell's palette is the session's palette (2026-12-11)
-In the raster style the shell is the single source of colour. Its theme export
-(`AppThemeExport.qml` → `apply-app-theme.py`) writes the same tones to Lilith (runtime palette
+The shell is the single source of colour. Its theme export
+(`desk.rs` → `apply-app-theme.py`) writes the same tones to Lilith (runtime palette
 file + `lilithctl reload-colors`, patch 0001), to foot (`colors.ini`), to cava, to the wallpaper
 (ASCII art as on the reference, rendered once per wallpaper and palette and shown on Lilith's
 canvas so it keeps zoom/pan parallax; videos get the same rows from a GPU shader in mpv whose
@@ -113,10 +77,10 @@ parameters change over IPC) and, as before, to GTK and Qt. Nothing restarts the 
 Matugen stays the wallpaper analyser; the rice's pywal compiled into the binary is not used.
 
 ### D17 — Lilith is controlled through one socket, extended by small patches (2026-12-11)
-Mugen needs state (tags, focus, fullscreen) and commands (focus, place, dpms, palette,
+The shell needs state (tags, focus, fullscreen) and commands (focus, place, dpms, palette,
 wallpaper, animations). Lilith only prints status to its start-up command's stdin, so patch
 0001 adds a line-based control socket with a coalesced JSON state stream; `lilithctl` (Rust) is
-the CLI, `lib/Lilith.qml` the shell side. Compositor changes are kept to that socket, three bug
+the CLI, `host.rs` the shell side. Compositor changes are kept to that socket, three bug
 fixes (monitor-rule modes, separate natural scrolling, a NULL mode in the zoom animation) and one
 option (new windows open centred instead of waiting hidden for a drawn region, 2026-12-12), as
 patches against a pinned commit.
@@ -287,51 +251,35 @@ and 64 px; 24 is the small size asked for and an exact match, so no scaling. Its
 17 names to the author's home; `scripts/cursor-theme.sh` now makes those relative. The old theme
 stays installed, so going back is a rename in those places.
 
-### D34 — LitMugen is the only session; Hyprland removed (2026-12-14)
-Lilith + Mugen Shell runs everything the Hyprland session did (D15–D17, D27–D32), so keeping
-Hyprland only cost an extra code path in every script, a second Night Light backend and a
-package set that pulls in a compositor nobody starts. Removed from the repo: `config/hypr`, the
-Hyprland reload type, `gen-hypr-local.sh`, the hyprshade units, `lib/Hypr.qml` and every
-Hyprland branch; `mugen-display` keeps only wlr-gamma-control (saturation, contrast and gamma
-stay in the preview: Lilith has no colour-matrix protocol, and adding one would touch the
-presentation path, which is frozen). No compatibility layer. The upstream `mugen-shell`
-package is rebuilt without its Hyprland dependency, config data, `mugen-shell-sync` and
-session (`pkgrel=1.1`), keeping the lock's PAM file and units. hypridle and hyprpolkitagent
-stay: they speak ext-idle-notify and polkit and work under any compositor; hypridle keeps its
-own `~/.config/hypr/hypridle.conf`. The machine-level removal is
-`scripts/lilith/purge-hyprland.sh` (dry run by default, backups outside active paths, refuses
-if the cascade reaches a package the session links or execs: `xorg-xwayland`, `seatd`,
-`xcb-util-errors`, `wayland-protocols`). Attributions and history are kept.
+### D34 — Lilith is the only session (2026-12-14)
+A second compositor cost an extra code path in every script, a second Night Light backend and a package set
+nobody starts. No compatibility layer. `birthday-display` keeps only wlr-gamma-control (saturation, contrast and gamma
+are kept but not drawn: Lilith has no colour-matrix protocol, and adding one would touch the
+presentation path, which is frozen). hyprpolkitagent stays: it speaks polkit and works under any compositor.
 
 ### D35 — One theme engine; manual themes in settings.json (2026-12-15)
 
 The theme choice (Automatic, Crimson Red, Rofacale) is one key, `appearance.theme`, in the
-existing `settings.json`, and `Colors.qml` derives the single effective palette from it and the
-wallpaper facts. Every shell process reads the file through its own `Colors` (inotify watch, no
-polling), so no IPC, daemon or second store is needed. A named theme makes `change-wallpaper.sh`
-skip matugen and the red detection; Automatic regenerates once on return
-(`--refresh-palette`). Crimson Red is the pre-2026-12-15 red theme restored from the first deploy
+existing `settings.json`, and `theme.rs` derives the single effective palette from it and the
+wallpaper. A named theme leaves the palette of the wallpaper alone; Automatic works it out again once on return. Crimson Red is the pre-2026-12-15 red theme restored from the first deploy
 backup of that day; Rofacale is the Black Crimson set made the same day, and Automatic keeps it
 for red wallpapers. kitty stays a static config with the Crimson Red colours plus one
 generated include for themes that bring their own kitty set.
-Fixed hue themes are catalog presets (hue, chroma, lift) fed to the same `rasterTone` ramp the
+Fixed hue themes are catalog presets (hue, chroma, lift) fed to the same ramp the
 wallpaper drives, not a second generator.
 Paper (2026-12-17) are fixed sets like Rofacale plus one role, `ink`, for the wallpaper: the
 same ASCII rendering, glyphs printed in the ink on bare paper. Inverting the luminance and keeping
 the faint cell ground (the first attempt) left flat tinted blocks; a duotone/dither print (the
-second) lost the raster look, so both were dropped. The light polarity rides on
-`Colors.lightTheme`, not on the removed Dark Mode setting.
+second) lost the raster look, so both were dropped.
 
 ### D36 — Names: Rofacale and Birthday (2026-12-18)
 
 The project is published as Rofacale (Beta). The compositor, a fork of Lilith, is called
-Rofacale; the shell, based on Mugen Shell, is called Birthday. "LitMugen" is retired. The rename
-covers the README, the agent notes and the docs only: binaries, paths, packages, units and the
-`lilith`/`mugen-shell` directories keep the upstream names, because the live session, the deploy
-manifest and the rollback history depend on them. Renaming them is separate work. The Rofacale
+Rofacale; the shell is called Birthday. Binaries, paths and units of the compositor keep the upstream name `lilith`, because
+the live session, the deploy manifest and the rollback history depend on them. The Rofacale
 colour theme (D35) keeps its name.
 
-### D37 — Passive session accounting (Stage 01)
+### D37 — Passive session accounting
 
 [Sentinel](SENTINEL.md) is an on-demand Rust workspace tool. Keep it out of the
 installed session. Global RAM uses MemTotal minus MemAvailable. Process PSS,
@@ -339,80 +287,19 @@ kernel categories and DRM clients are overlapping diagnostics. Keep raw measurem
 private, isolate active scenarios and compare matched, repeated observations.
 The experimental end target is independent of the regression policy.
 
-### D38 — Lock ownership and shell lifetimes (Stage 02)
-
-Run the themed terminal in the separate Quickshell session-lock process. The
-idle sleep action must reach that process while the compositor reports secure.
-Keep the logind preparation hook independent of the request to sleep. See
-[the upgrade notes](PULSE.md) for existing user-owned idle configurations.
-
-Use synchronous inline components for IPC and first-frame readiness. Keep pages
-until their exit and outstanding writes finish. Leave the bar surface, live event
-sources and capture owners in place. Measure allocator policy separately, opt in
-per user unit and exclude the sample from the deploy manifest. Hardware acceptance
-requires a matched clean desktop and physical presentation checks.
-
-### D39 — Private Quickshell runtime for Mugen
-
-When the packaged release and installed Qt disagree, build the verified
-release with matching Qt and the same runtime features. Use a versioned user
-prefix, an explicit service override and a shared executable lookup for IPC,
-detached windows and session locking. Keep the distribution executable and
-desktop search path intact. Recheck the private build after Qt upgrades.
-The runtime and allocator overrides are independently reversible. See the
-[operator steps](PULSE.md#private-quickshell-build).
-
 ### D40 — Wayland idle and logind delay ownership
 
-Replace hypridle in the user session with `mugen-idle`. Its native Rust
-event loop holds a logind delay inhibitor until the Wayland lock is secure,
-re-arms on resume and consumes the existing shell settings via inotify.
-Keep the locker outside the lifetime of the idle unit. D34's compositor
-migration stands. The legacy idle dependency is removed from the next
-filtered package. See [the lock lifecycle](PULSE.md#lock-first).
+`birthday-idle`, one Rust event loop, holds a logind delay inhibitor until the Wayland lock is secure,
+re-arms on resume and follows the shell settings via inotify. The locker lives outside of the idle unit, so
+restarting one leaves the other alone. The preparation for sleep and the request to sleep are independent: only a session
+whose lock the compositor has confirmed asks for sleep. See [Lock and sleep](ARCHITECTURE.md#lock-and-sleep).
 
-### D41 — Event-led shell sources, measured polling kept
+### D43 — Caffeine and sound are helpers the shell owns
 
-Replace a poll with an event only when the event is reliable and the result costs
-less in total, helpers included. The countdown re-arms on second boundaries;
-audio reads one JSON snapshot per `pactl subscribe` burst; music extrapolates the
-playhead and re-reads it only when it drifts, on `Seeked` or on a player change;
-wallpaper thumbnails sync only when the listing or a modification time changes.
-Battery keeps its 10 s sysfs read: a cold read is an ACPI EC round trip under any
-mechanism, and UPower would add a resident system daemon. Never trade a cheap
-timer for a resident process, nor lower a refresh rate, precision or animation.
-Measure with `mugen-sentinel pulse` on alternating trees. See
-[the Stage 03 delivery](CORTEX.md).
-
-### D42 — A deploy ends with one explicit reload of the complete set
-
-Quickshell's file watcher is not a transaction: it reloads on the first content change and can
-miss files written during that load. A deploy therefore holds the watcher
-(`Quickshell.watchFiles = false`), writes the whole set, asks for `Quickshell.reload(false)` and
-waits for a completed load. All of it goes through the shell's own IPC (`shell hold|release|
-reload|status`). There is no extra process, no polling in the shell, and no artificial edits to
-sources. A failed load keeps the previous generation running and fails the deploy. A hold is
-released on any exit and expires by itself after 120 s. A shell older than this control cannot
-be held. It gets its root `shell.qml` last, once its own load of the earlier writes has finished;
-that file is what brings the control. State that must survive a hot reload
-lives in a ShellRoot-level `PersistentProperties`, as Caffeine does now. It does not survive a
-process restart or a new session. A `reloadableId` on a window nested in another window
-crashed this Quickshell on reload, so do not use one there. See [DEPLOYMENT.md](DEPLOYMENT.md#quickshell-one-reload-of-the-complete-set).
-
-### D43 — Cortex keeps ownership and lifetimes in the shell
-
-The bar unmaps in fullscreen. Give the inhibitor a mapped single-pixel bottom layer
-owned by a short-lived Rust client. A confirmed request keeps the Qt anchor hidden.
-Retain that anchor for compositor incompatibility or client failure. The request
-survives a reload via D42 and expires with the shell. Lock and sleep policy stay in
-`mugen-idle`. No new unit runs at login.
-
-Keep one event-driven libpulse connection for device state and commands. This
-Quickshell build omits virtual sources and active port names from its PipeWire API.
-For players use its existing MPRIS model, plus an occasional direct Position read
-while visible because a cached playhead cannot detect an unannounced jump. Do not
-activate UPower in a session where it would otherwise be absent. Measurements,
-fallbacks and limits are in [Stage 04](ECLIPSE.md).
+The bar unmaps in fullscreen, and an inhibitor counts only on a mapped surface. So a single-pixel bottom layer of
+`birthday-caffeine`, a short-lived Rust client, holds it, and goes with the shell. Lock and sleep policy stay in
+`birthday-idle`. `birthday-audio` keeps one event-driven libpulse connection, only while the volume is open.
+Do not activate UPower in a session where it would otherwise be absent. No new unit runs at login.
 
 ### D44 — The login is an SDDM theme fed by the shell's export
 
@@ -512,37 +399,17 @@ a new window opens where it opens. Lilith patches 0050, 0051 and 0054 were taken
 reverted by a later one, so their numbers stay free. What Wormholes needs of it, the shortest step to a
 free place, is `native/spatial/src/room.rs`.
 
-### D57 — The shell is Birthday, on its own, and printed like the eye (2026-12-22)
-Supersedes D1 and the part of D36 about names. The user wanted neither to start from nothing nor to
-go on carrying Mugen Shell, so it was cleaned, cut loose, redrawn and renamed, in that order.
-
-- **On its own.** Nothing is merged from upstream and none of its packages is needed: the audio
-  module, the calendar tool, the units, the palette templates, the zsh snippet and the PAM file live
-  here (`docs/UPSTREAM.md`). The MIT notice stays.
+### D57 — The shell is Birthday, on its own (2026-12-22)
+The user did not want to go on carrying somebody else's shell. What came of it is D58 and, for the last pieces, D69.
 - **The PAM file is part of the shell** (`pam/unlock`), so the lock cannot be left without one by a
   package that goes away; `/etc/pam.d/swaylock` is the second choice.
-- **One exception to D12:** `native/qml-audio` stays C++. A QML type is a C++ class, and a Rust
-  bridge would add a framework to save three hundred lines. The shell loads it through a `Loader`,
-  so a missing module costs the spectrum and nothing else.
-- **The look** is the eye of Real Wall: characters, five inks, 15 steps a second and nothing at rest
-  (`docs/DESIGN_SYSTEM.md`). One shader pass per character and one to print, no layers.
-- **The name** is `birthday` in paths, units, programs, variables and windows. What other programs
-  have saved or compiled in still answers to the old one through a link or a two-line script:
-  `~/.config/quickshell/mugen-shell`, `mugen-lock.sh`, `mugen-shell-ipc.sh`, the old config, state,
-  cache and data folders. Left with their name on purpose: the cursor `mugen-parasite`,
-  `mugen-sentinel`, the greeter and session `lilith-mugen`, the GTK theme `MugenShell`, the theme ids
-  and CSS variables of Legcord and Equibop, `~/.config/kitty/mugen-theme.conf`,
-  `~/Pictures/mugen-screenshots`, `~/.local/opt/mugen-quickshell` and `.mugen-versions`, which holds
-  the way back.
-- **The texture atlas of Qt is off** (`QSG_ATLAS_SIZE_LIMIT=1` in every entry): the shaders take
-  their pictures out of it, so it was 6 MiB of graphics memory for nothing.
+- **The name** is `birthday` in paths, units, programs, variables and windows.
 
 ### D58 — The shell is one native program, nothing but characters (2026-12-23)
-Supersedes the look and the C++ exception of D57, and everything about reloading Quickshell. The user
-rejected the shell printed like the eye: nothing in it may have to do with an eye, no icons outside the
-tray, everything code and ASCII, rotten flesh, as cheap as possible, without Quickshell if that helps.
+The user asked for a shell in which nothing has to do with an eye, without icons,
+everything code and ASCII, rotten flesh, as cheap as possible, without a toolkit if that helps.
 
-- **Why not Quickshell.** Qt, a QML engine and a scene graph cost 111 MiB at rest to show one line of text.
+- **Why no toolkit.** Qt, a QML engine and a scene graph cost 111 MiB at rest to show one line of text.
   `native/birthday-shell` shows it with about 2 MiB, no GPU client and no wake-ups but the clock's. Nothing in
   the new look needs a toolkit: a cell is four bytes, and a frame paints the cells that differ.
 - **The crates** are the ones the workspace already had plus libxkbcommon, libdbus and libpam, which
@@ -552,26 +419,14 @@ tray, everything code and ASCII, rotten flesh, as cheap as possible, without Qui
   lock for good.
 - **Keys on the number pad.** `/ * - .` with Super were asked for; `/ - .` of the main row already had an
   action, and on the pad the four stand together and are free.
-- **What went:** the icons, the settings window, the sound spectrum, the Runes font, `native/qml-audio`,
-  `qmlmap.py`, hot reload and the machinery of the deploy around it, the tests of all that.
 
-### D59 — Nothing on the machine is called Quickshell any more (2026-12-23)
-The user asked for the native shell to be installed and every trace of Quickshell to go.
-
-- **Paths.** The shell's scripts live in `config/birthday/shell`, installed as `~/.config/birthday/shell` (a link to
-  the release). `birthday-shell`, `birthday-idle` and the compositor's keys have that path compiled in. Shell
-  windows have the app ID `birthday`, the bar the layer name `birthday-bar`, matugen writes the template
-  `birthday-colors.json`.
-- **One link outlives the change.** A compositor that is running keeps its old keys until it ends, so the activation
-  leaves `~/.config/quickshell/mugen-shell` as a link. `startup.sh` removes it at the next login and it does
-  not come back. A compositor built before this decision has no shell keys after that.
-- **The activation still knows the old places**, to move another machine over. It has no part in this one.
-- **What went from the machine:** the packages `quickshell`, `mugen-shell`, `mugen-ai` and `mugen-audio`, the private
-  Quickshell build, the QML releases, their caches and crash dumps. The QML shell is only in git (`2a39c66`).
+### D59 — One place for the shell (2026-12-23)
+The scripts of the shell live in `config/birthday/shell`, installed as `~/.config/birthday/shell` (a link to the release).
+`birthday-shell`, `birthday-idle` and the compositor's keys have that path compiled in. Shell windows have the app ID
+`birthday`, the bar the layer name `birthday-bar`. A compositor built before this has no shell keys.
 
 ### D60 — The bar and its panels are one body (2026-12-23), redone by D61
-The user liked the native shell but not that a panel was a window that appeared over the bar: under Quickshell
-the bar itself had grown into it. It has to deform again, like a symbiote, near 3D, in characters, and cheap.
+The user liked the native shell but not that a panel was a window that appeared over the bar. The bar has to deform, like a symbiote, near 3D, in characters, and cheap.
 
 - **One surface.** `birthday-bar` is all there is. It takes the size that the body needs in the same commit as
   the first frame of that size, so nothing jumps, and it is as small as the line again when closed. While it is
@@ -589,7 +444,7 @@ behind it. The user saw organs laid over a bar, and one size and one animation f
 
 - **The same guts, always.** `Flesh::grow`, which laid new tissue for each panel, is gone. The body has its guts
   from the start; the bar is the smallest shape of them and a panel a larger one. The line is not kept under a
-  panel: it is swallowed, as the bar of the Quickshell shell lost its content when it deformed. The test
+  panel: it is swallowed. The test
   `body::tests::words` holds that no letter of the bar can be read in between, and every letter at rest.
 - **Geometry each frame, not a mapping.** A stretched picture of tissue cannot bunch up or part. Tubes with a depth
   buffer over at most 170 by 60 characters cost 0.3 ms for the bar and 0.6 ms for the launcher.
@@ -633,10 +488,7 @@ locked or with reduced motion it was and is 0. `0x43` is the whole machine, roun
   refreshes; a clock of its own drifted between 10.8 and 13.5 ms.
 - **The same picture for a third of the work.** `Stamper` keeps only which piece is on top, eight characters at a time, and
   lights each once; `paint` lays whole lines of a letter; damage is a few rectangles. 263 to 82 us for a frame of the bar.
-- **What is left of Mugen Shell is gone**: the checkout, its caches and settings, the links of D57 and the code that moved a
-  desktop from it or from Quickshell (`lib/lilith-activation.sh`, 319 to 209 lines). Releases live in `~/.config/.birthday-versions`.
-  A release from before cannot be restored. Still called Mugen because they are in use: the cursor, the GTK and icon
-  themes, the login session, `~/Pictures/mugen-screenshots`.
+- Releases live in `~/.config/.birthday-versions`; one from before D58 cannot be restored.
 
 ### D64 — It has weight (2026-12-23)
 The user asked for better animations at the same cost. Looked at frame by frame, closing was the worst: threads in a zigzag, then a
@@ -689,3 +541,20 @@ theme, the wall was black and the bar a white sheet. The shell looked only at th
 - **At once.** The wall got its palette 0.7 s later from `apply-app-theme.py`, after GTK, icons and kitty. The shell writes
   `~/.config/lilith/palette` itself now (`desk::colours`); the script no longer does.
 - The test `of_the_wall` goes through every theme, with the wall off, on and inverted: the ground is that of the wall, every ink can be read.
+
+### D69 — Every line of the shell is ours (2026-12-23)
+The user asked for everything of the shell this one took the place of to go, since Birthday is their own work. The program was, but
+some fifteen small files around it were still copies or close to it: the zsh file, the palette templates, scripts for the
+wallpaper, the lock, screenshots and the volume keys, the units, the schema of the calendar, two boxes of the login. To delete the
+credit and keep the code would have been untrue and against its licence, so the code was written anew first.
+- **Scripts became parts of the program** (D12). `birthday-shell wall FILE` shows a picture or a film and works out its colours, `wall`
+  alone does so again at login; `shot` and `volume` are what the keys start; `secure` locks. The scripts that a running compositor
+  has compiled into its keys stay, as three lines each.
+- **A guard for the lock** (`guard.rs`). A process of its own starts the lock again when it dies. Who guards is a record lock on one byte of a file, whether
+  the lock is confirmed is one on the next: the kernel lets go of both when a process ends, so there is no PID that could be stale or belong to another.
+- **matugen is read, not configured.** Its answer comes as JSON on standard output; there are no templates to install.
+- **PAM.** `pam/unlock` is `auth` and `account` of Arch's `system-auth`, rule for rule; the file says what is left out and why.
+- **The calendar** makes a table without the columns of a synchronisation that never was. An older file is used as it is.
+- **The tools that compared versions of the old shell are gone** with its measurements; `birthday-sentinel reference` measures this one.
+- Still called by an older name, because a login or the root password is needed to change it: the login theme and session
+  `lilith-mugen` and the cursor `Mugen-Parasite`. Both are ours.

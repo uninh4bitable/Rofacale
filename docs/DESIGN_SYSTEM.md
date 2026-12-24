@@ -125,10 +125,8 @@ and the export to the other programs all make their colours from it with `theme:
   straight from the paper to the ink, with no faint cell ground: that ground, and the old
   luminance inversion, turned flat areas into tinted blocks on paper. Stills and videos (the mpv
   shader's `paper` parameter) alike.
-A named theme ignores the wallpaper: `change-wallpaper.sh` skips matugen and the red detection
-(the wallpaper itself still changes and is re-rendered in the theme). Choosing Automatic again
-runs `change-wallpaper.sh --refresh-palette` once, which regenerates the current wallpaper's
-palette.
+A named theme ignores the colours of the wallpaper (the wallpaper itself still changes and is re-rendered in the theme).
+Choosing Automatic again runs `birthday-shell wall` once, which works out the current wallpaper's palette.
 
 | Rofacale token | Value | Use |
 |---|---|---|
@@ -144,7 +142,7 @@ palette.
 
 On every other theme the highlight and the focused border equal the accent. On Rofacale
 foot's bright tones are scaled darker (`brightScale` 0.52 in the export) so they do not turn pink, and
-kitty gets its colours through `~/.config/kitty/mugen-theme.conf`, which `kitty.conf`
+kitty gets its colours through `~/.config/kitty/birthday-theme.conf`, which `kitty.conf`
 includes last (`apply-app-theme.py` writes it, empty for the other themes, and sends kitty SIGUSR1).
 
 Outside the shell kitty's static colours are Crimson Red (`#080608` background, `#d8d0d2` text, cursor/URLs `#b31235`, selection `#8f102c`), overridden per theme as above; cava gradient `#3d0000 → #910000 → #6e0f00`,
