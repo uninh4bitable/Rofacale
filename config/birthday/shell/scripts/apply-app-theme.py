@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Carry the shell's resolved theme into apps outside it.
 
-Equibop (Mugen Terminal): in the raster style the terminal's own colours, as foot gets them, are
+Equibop (Birthday Terminal): in the raster style the terminal's own colours, as foot gets them, are
 written to Equibop live. `--remove-equibop` / `--adopt-equibop` switch that off and on again.
 
 The shell (native/birthday-shell/src/desk.rs) passes the colours it actually paints with, as
 one JSON argument: the bar face with its glass alpha, text, accent, chips and popup face. This
 writes the following resources:
 
-  * a GTK 3 theme, MugenShell, that is Adwaita plus overrides scoped to Thunar's window (`.thunar`)
+  * a GTK 3 theme, BirthdayShell, that is Adwaita plus overrides scoped to Thunar's window (`.thunar`)
     and the shell's popup look for menus and tooltips;
-  * an icon theme, MugenShell, that inherits Adwaita and only recolours the folder icons to the
+  * an icon theme, BirthdayShell, that inherits Adwaita and only recolours the folder icons to the
     accent hue;
 
 In the raster style (the Lilith session, docs/LILITH.md) the payload also carries a `raster` set,
@@ -20,7 +20,7 @@ own canvas wallpaper so it keeps following zoom and pan. The login theme gets th
 ASCII field in a shared directory (write_greeter, docs/GREETER.md).
 
 GTK 3 never rereads a theme's files, but it reloads when the theme *name* changes, so every
-update flips between MugenShell and MugenShell-Refresh, a link to the same files. The GTK and
+update flips between BirthdayShell and BirthdayShell-Refresh, a link to the same files. The GTK and
 icon theme settings are only taken over while they hold Adwaita or one of these names, so a
 theme the user picked themselves is left alone.
 """
@@ -40,8 +40,8 @@ CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
 VIDEO_SUFFIXES = (".mp4", ".webm", ".mkv", ".gif")
 
-THEME = "MugenShell"
-THEME_ALT = "MugenShell-Refresh"
+THEME = "BirthdayShell"
+THEME_ALT = "BirthdayShell-Refresh"
 OURS = {THEME, THEME_ALT}
 ADWAITA_GTK = {"", "Adwaita", "Adwaita-dark"}
 ADWAITA_ICONS = {"", "Adwaita"}
@@ -584,12 +584,12 @@ def write_icons(t):
 
 
 
-# ---------------------------------------------------------------- Equibop (Mugen Terminal)
+# ---------------------------------------------------------------- Equibop (Birthday Terminal)
 
 EQUIBOP = os.path.join(CONFIG, "equibop")
-EQUIBOP_THEME = "mugen-terminal.theme.css"
-TERMINAL_START = "/* mugen-terminal:palette start: rewritten on every theme change, edit outside this block */"
-TERMINAL_END = "/* mugen-terminal:palette end */"
+EQUIBOP_THEME = "birthday-terminal.theme.css"
+TERMINAL_START = "/* birthday-terminal:palette start: rewritten on every theme change, edit outside this block */"
+TERMINAL_END = "/* birthday-terminal:palette end */"
 EQUIBOP_OFF = os.path.join(CACHE, "birthday", "equibop-off")
 
 
@@ -673,7 +673,7 @@ def adopt_equibop_theme():
     if not os.path.isfile(path):
         return "equibop settings missing"
     if subprocess.run(["pgrep", "-f", "share/equibop/app.asar"], capture_output=True).returncode == 0:
-        return "equibop is running: close it and run --adopt-equibop, or enable Mugen Terminal in Themes"
+        return "equibop is running: close it and run --adopt-equibop, or enable Birthday Terminal in Themes"
     with open(path) as f:
         data = json.load(f)
     themes = data.setdefault("enabledThemes", [])
@@ -866,7 +866,7 @@ def write_kitty(colors):
     if isinstance(colors, dict):
         lines += ["%s %s" % (k, colors[k]) for k in KITTY_KEYS
                   if isinstance(colors.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", colors[k])]
-    if atomic_write(os.path.join(CONFIG, "kitty", "mugen-theme.conf"), "\n".join(lines) + "\n"):
+    if atomic_write(os.path.join(CONFIG, "kitty", "birthday-theme.conf"), "\n".join(lines) + "\n"):
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
@@ -1386,7 +1386,7 @@ def write_greeter(r, prefs=None):
 def main():
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"),
                          "birthday", "app-theme.json")
-    # wallpaper-opts.sh, under Lilith: show a still (or a video's bridge frame) at once, rendered
+    # Asked by `birthday-shell wall` (wall.rs): show a still (or a video's bridge frame) at once, rendered
     # with the palette last exported; the export re-renders it if the new wallpaper moves the hue.
     if len(sys.argv) == 3 and sys.argv[1] in ("--raster-wallpaper", "--mpv-shader-opts"):
         try:

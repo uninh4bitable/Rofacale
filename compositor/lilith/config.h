@@ -1,5 +1,5 @@
 /*
- * Lilith configuration for the Mugen Shell session (docs/LILITH.md).
+ * Lilith configuration for the Birthday session (docs/LILITH.md).
  * Based on the lilith-dotfiles rice by ceapeapea (lilith/config.h); changes:
  * colours come from a runtime palette (src/palette.h, patch 0002) instead of a
  * compiled pywal header, so a theme change recolours the compositor live.
@@ -20,7 +20,7 @@ static int log_level = WLR_ERROR;
 
 /* --- Runtime palette ---
  * Read at startup and on `lilithctl reload-colors` from $XDG_CONFIG_HOME/lilith/palette,
- * which the Mugen Shell theme pipeline writes (matugen template). The defaults are the
+ * which Birthday writes with every theme. The defaults are the
  * crimson raster theme, so a missing file still gives the intended look. */
 enum { PalBackground, PalSurface, PalForeground, PalMuted, PalAccent, PalUrgent,
        PalBorder, PalBorderFocus, PalWall, PalCount };

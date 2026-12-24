@@ -33,7 +33,7 @@ enum { SchemeOcc = SchemeUrg + 1, SchemeBar, SchemeStatus, SchemeSep, SchemeBord
        SchemeTemp, SchemeTempWarn, SchemeLayout, SchemeCount };
 
 /* --- Position and size --- */
-/* Mugen Shell draws the bar; the built-in one stays hidden and polls nothing (no clock,
+/* Birthday draws the bar; the built-in one stays hidden and polls nothing (no clock,
  * no system modules below), but Super+B can still show its tags as a fallback. */
 static const int showbar         = 0;  /* 1 = bar visible at startup */
 static const int barpos          = BarBottom;  /* screen edge: BarTop, BarBottom, BarLeft or BarRight */

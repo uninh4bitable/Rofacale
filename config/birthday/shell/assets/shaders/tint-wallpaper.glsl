@@ -86,7 +86,7 @@
 
 //!HOOK OUTPUT
 //!BIND HOOKED
-//!DESC mugen theme tint wallpaper
+//!DESC birthday theme tint wallpaper
 
 vec4 hook() {
     // The same range and curve as tint_level() there.

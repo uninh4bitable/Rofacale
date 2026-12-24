@@ -98,7 +98,7 @@ def home():
 
 
 def videos_dir():
-    # Read the way GLib's g_get_user_special_dir does, like scripts/pictures-dir.sh.
+    # Read the way GLib's g_get_user_special_dir does, like capture.rs.
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home(), ".config")
     value = ""
     try:

@@ -78,7 +78,7 @@ bad=0
 for f in deploy.sh sync.sh rollback.sh install.sh uninstall.sh doctor.sh scripts/*.sh scripts/*/*.sh scripts/dev/*.py tests/*.sh; do
   [[ -f "$f" ]] || continue; [[ -x "$f" ]] || { echo "  not executable: $f"; bad=$((bad + 1)); }
 done
-for f in "${FILES[@]}"; do [[ "$f" == config/birthday/shell/* ]] && continue  # vendored: upstream modes kept as-is
+for f in "${FILES[@]}"; do
   [[ -x "$f" && -f "$f" ]] && [[ $(head -c2 "$f") != '#!' ]] && [[ "$f" != *.qsb ]] && { echo "  executable without shebang: $f"; bad=$((bad + 1)); }; done
 ((bad)) && warn perms "$bad issue(s)" || pass perms "entry points executable, no stray +x"
 # One allowed shape: .claude/skills/<n> -> ../../.agents/skills/<n> (one skill source for Claude and Codex).

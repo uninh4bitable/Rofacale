@@ -2,8 +2,8 @@
 #
 #   package  source  group  component  reason
 #
-# source  repo = official Arch repositories (pacman), aur = AUR (helper), upstream = built
-#         from the pinned Birthday checkout (see UPSTREAM.md), git = cloned, not a package
+# source  repo = official Arch repositories (pacman), aur = AUR (helper),
+#         git = cloned, not a package
 # group   required | optional:<name> (opt in: ./install.sh --with <name>)
 #         Hardware drivers are NOT listed here: lib/hw.sh decides them per machine.
 # Verified against the commands the shell and scripts actually run (2026-12-09).
@@ -59,7 +59,7 @@ ttf-googlesanscode-nerd	repo	required	kitty	GoogleSansCode Nerd Font (kitty.conf
 kitty	repo	required	kitty	terminal
 zsh	repo	required	zsh	login shell
 oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
-starship	repo	optional:shell-extras	zsh	prompt of the upstream zshrc snippet
+starship	repo	optional:shell-extras	zsh	prompt
 fastfetch	repo	optional:shell-extras	fastfetch	system info
 # --- File manager and Qt/GTK tooling
 thunar	repo	required	birthday	default file manager (themed by apply-app-theme.py)
@@ -67,7 +67,7 @@ tumbler	repo	optional:files	birthday	Thunar thumbnails
 ffmpegthumbnailer	repo	optional:files	birthday	video thumbnails
 gvfs	repo	optional:files	birthday	trash/mounts in Thunar
 qt6ct	repo	required	qt	Qt platform theme config
-# --- Input method (upstream starts it when installed)
+# --- Input method (started when it is installed)
 fcitx5	repo	optional:input-method	birthday	input method
 fcitx5-qt	repo	optional:input-method	birthday	input method in Qt
 # --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19, fcft and foot are built from
@@ -99,7 +99,7 @@ equibop-git	aur	optional:apps	lilith	Super+D special window
 sone-bin	aur	optional:apps	lilith	SUPER+Z scratchpad
 # --- Optional isolation for active Sentinel scenarios only
 bubblewrap	repo	optional:dev	build	private PID, device and network namespaces for headless tests
-# --- Build tools (upstream packages, AUR)
+# --- Build tools (AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream
 ninja	repo	required	lilith	builds wlroots, fcft, foot

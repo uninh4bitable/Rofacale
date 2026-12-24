@@ -1,5 +1,5 @@
 ---
-name: mugen-dev
+name: birthday-dev
 description: Engineering procedure for Birthday, the desktop shell (Rust, native/birthday-shell), and its scripts in this dotfiles repo — feature work, navigation, animation, and performance diagnosis. Use when a task changes or investigates native/birthday-shell/, config/birthday/shell/scripts/ or asks about a panel, the bar, the lock screen, an animation or what the shell costs. Not for deploy-only or docs-only tasks.
 ---
 

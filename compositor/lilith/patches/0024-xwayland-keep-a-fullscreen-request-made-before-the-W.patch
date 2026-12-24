@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Lilith-Mugen <dotfiles@localhost>
+From: Rofacale <dotfiles@localhost>
 Date: Sat, 12 Dec 2026 20:37:47 -0400
 Subject: [PATCH 24/25] xwayland: keep a fullscreen request made before the WM
  saw the window

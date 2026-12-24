@@ -1,11 +1,11 @@
 /*
- * Key and mouse bindings for the Mugen Shell session on Lilith.
+ * Key and mouse bindings for the Birthday session on Lilith.
  * Binding format: { modifiers, key, function, argument }
  * The first matching entry in keys[] wins.
  *
  * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction, bookmarks) and the
- * Mugen Shell / Hyprland keymap the user already knows (panels, apps, media keys).
- * Where both claimed a key, the Mugen binding stays and the canvas action moves:
+ * keymap the user already knows (panels, apps, media keys).
+ * Where both claimed a key, the binding of the shell stays and the canvas action moves:
  *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
  *   zoom to fit         Super+Z        ->  Super+Shift+Z (Super+Z is the user's SONE toggle)
  *   close window        Super+C        ->  Super+Backspace (Super+C is the calendar)
@@ -54,7 +54,7 @@ static const Key keys[] = {
 	 * bug report. Keys keep working when windows stop repainting, so this still runs then. */
 	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; echo; systemctl --user show birthday.service -p MemoryCurrent -p MemoryPeak; grep -E '^(anon|file|shmem|kernel) ' /sys/fs/cgroup$(cut -d: -f3 /proc/$(systemctl --user show -p MainPID --value birthday.service)/cgroup)/memory.stat; ps -eo rss=,comm= --sort=-rss | head -12; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
 
-	/* --- Mugen Shell panels --- */
+	/* --- Panels of Birthday --- */
 	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
 	{ MODKEY,                    XKB_KEY_space,       spawn,            PANEL("launcher") },
 	{ MODKEY,                    XKB_KEY_w,           spawnwallpaper,   PANEL("wallpaper") },
@@ -126,7 +126,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },  /* Super+.: next monitor */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_greater,     tagmon,           {.i = WLR_DIRECTION_RIGHT} },  /* Super+Shift+.: window to next monitor */
 
-	/* --- Screenshots (Mugen scripts) --- */
+	/* --- Screenshots (scripts of Birthday) --- */
 	{ 0,                         XKB_KEY_Print,       spawn,            SCRIPT("take-screenshot.sh screen") },
 	{ MODKEY,                    XKB_KEY_F12,         spawn,            SCRIPT("take-screenshot.sh screen") },
 	{ WLR_MODIFIER_SHIFT,        XKB_KEY_Print,       spawn,            SCRIPT("take-screenshot.sh region") },

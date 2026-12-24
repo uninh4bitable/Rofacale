@@ -9,7 +9,7 @@ static float rootcolor[4];
 
 /* --- Wallpaper ---
  * Static wallpapers are drawn by the compositor so they follow the canvas (zoom and
- * parallax pan); Mugen Shell sets the image at runtime with `lilithctl wallpaper PATH`.
+ * parallax pan); Birthday sets the image at runtime with `lilithctl wallpaper PATH`.
  * Animated wallpapers are an mpvpaper layer above this one (docs/LILITH.md). */
 static const char *wallpaper_path = "";  /* image at startup; "" = none until the shell sets one */
 static const int wallpaper_mode = 1;  /* 1 = wallpaper follows canvas zoom and pan, 0 = static image fitted to the monitor (see wallpaper_fit) */

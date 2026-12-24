@@ -6,7 +6,7 @@ Subject: [PATCH 09/11] layers: give the keyboard back when a layer stops
 
 A layer surface that becomes keyboard-interactive takes the keyboard (exclusive_focus), but
 only its unmap handed it back. A surface can drop keyboard interactivity while staying mapped:
-Mugen's bar does so every time one of its panels closes. The keyboard then stayed on the
+The bar of the shell does so every time one of its panels closes. The keyboard then stayed on the
 invisible bar: terminals stopped taking input, and clicking a window could not refocus it
 because focusclient leaves a focused top-layer surface alone. arrangelayers now clears that
 focus and focuses the top window when no layer on the monitor wants the keyboard any more.

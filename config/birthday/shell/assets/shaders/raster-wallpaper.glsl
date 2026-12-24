@@ -43,7 +43,7 @@
 
 //!HOOK OUTPUT
 //!BIND HOOKED
-//!DESC mugen raster ASCII wallpaper
+//!DESC birthday raster ASCII wallpaper
 
 // " .,:;!ilI$#@" as 4x6 bitmaps: six rows of four bits, top row in the high nibble.
 const int GLYPHS[12] = int[12](0x000000, 0x000004, 0x000048, 0x040040, 0x040048, 0x444404,

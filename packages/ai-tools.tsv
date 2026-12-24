@@ -12,11 +12,11 @@ qt-qml	skill	user (both)	TheQtCompanyRnD/agent-skills	6b14b70	active	git -C ~/.a
 qt-qml-review	skill	user (both)	TheQtCompanyRnD/agent-skills	6b14b70	active	git -C ~/.agents/skills/qt-qml-review rev-parse --short HEAD	make ai-skills-install · make ai-skills-remove
 markitdown	cli+skill	user (both)	microsoft/markitdown (PyPI markitdown[pdf,docx,pptx,xlsx,xls,outlook])	0.1.10	active	markitdown --version	uv tool install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]==0.1.10' + ~/.agents/skills/markitdown (linked into ~/.claude/skills) · uv tool uninstall markitdown; rm -r ~/.agents/skills/markitdown ~/.claude/skills/markitdown; MCP (markitdown-mcp) not used: per-session token cost (D10)
 qt-docs	script	repo (both)	https://qt-docs-mcp.qt.io/mcp via scripts/ai/qt-docs.sh	remote	active	-	on demand; registered as MCP it cost ~2k tokens/session (claude mcp add --scope local --transport http qt-docs <url> if ever wanted)
-mugen-dev	skill	repo (both)	.agents/skills/mugen-dev	repo	active	-	tracked; Claude sees it via .claude/skills symlink
+birthday-dev	skill	repo (both)	.agents/skills/birthday-dev	repo	active	-	tracked; Claude sees it via .claude/skills symlink
 agent-handoff	skill	repo (both)	.agents/skills/agent-handoff	repo	active	-	tracked; Claude sees it via .claude/skills symlink
 task-observer	skill	session (claude)	rebelytics/one-skill-to-rule-them-all	407f624	optin	-	make ai-observe (checkout in ~/.local/share/agent-tools/src)
 serena	mcp-stdio	-	oraios/serena (uv tool serena-agent)	2.1.0	rejected	-	uv tool install -p 3.13 serena-agent · uv tool uninstall serena-agent; rm -rf ~/.serena
-qt-qml-profiler	skill	-	TheQtCompanyRnD/agent-skills	6b14b70	rejected	-	needs a QML-debug CMake build; Quickshell has none
+qt-qml-profiler	skill	-	TheQtCompanyRnD/agent-skills	6b14b70	rejected	-	needs a QML-debug CMake build
 qt-canvas2d	skill	-	TheQtCompanyRnD/agent-skills	6b14b70	rejected	-	targets Qt Canvas Painter, not QtQuick Canvas
 claude-mem	plugin+worker	-	thedotmack/claude-mem	17.3.2	rejected	-	not installed
 headroom	proxy/library	-	headroomlabs-ai/headroom (headroom-ai)	0.46.0	rejected	-	tested in a throw-away uv env only

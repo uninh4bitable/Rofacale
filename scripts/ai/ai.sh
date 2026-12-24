@@ -4,7 +4,6 @@
 #   doctor          integration checks (hooks, imports, skills, stray processes/dirs)
 #   tools           inventory (packages/ai-tools.tsv) vs installed versions
 #   context [--live]  start-of-session instruction size; --live measures exact tokens (4 tiny model calls)
-#   bench [--live]  deterministic navigation/output benchmarks; --live adds headless Claude tasks (costs)
 #   skills-install | skills-remove   pinned external skills (Qt) -> ~/.agents/skills + ~/.claude/skills (writes)
 #   observe         start Claude with the opt-in task-observer plugin for this repo
 set -euo pipefail
@@ -132,7 +131,6 @@ cmd_context() {
   a=$(_codex_tokens "$REPO" || true); b=$(_codex_tokens "$tmp" || true); _diff codex "$a" "$b"
 }
 
-cmd_bench() { exec "$REPO/scripts/ai/bench.sh" "$@"; }
 
 # External skills: name, repo, commit, path inside repo. Codex reads ~/.agents/skills, Claude ~/.claude/skills.
 EXT_SKILLS=(
@@ -198,7 +196,6 @@ case "${1:-status}" in
   doctor) cmd_doctor ;;
   tools) cmd_tools ;;
   context) shift; cmd_context "$@" ;;
-  bench) shift; cmd_bench "$@" ;;
   skills-install) cmd_skills_install ;;
   skills-remove) cmd_skills_remove ;;
   observe) shift; cmd_observe "$@" ;;

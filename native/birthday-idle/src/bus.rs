@@ -47,7 +47,12 @@ fn inhibit(bus: &Connection) -> Result<OwnedFd> {
     let (fd,): (OwnedFd,) = bus.with_proxy(LOGIN, ROOT, TIMEOUT).method_call(
         MANAGER,
         "Inhibit",
-        ("sleep", "Mugen", "Wait for Wayland session lock", "delay"),
+        (
+            "sleep",
+            "Birthday",
+            "Wait for Wayland session lock",
+            "delay",
+        ),
     )?;
     Ok(rustix::io::fcntl_dupfd_cloexec(fd, 3)?)
 }

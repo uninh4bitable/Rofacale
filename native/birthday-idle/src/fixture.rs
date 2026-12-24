@@ -21,13 +21,13 @@ fn check_screensaver() {
     let (active,): (bool,) = proxy.method_call(SAVER, "GetActive", ()).unwrap();
     assert!(active);
     let (cookie,): (u32,) = proxy
-        .method_call(SAVER, "Inhibit", ("Mugen test", "private desktop"))
+        .method_call(SAVER, "Inhibit", ("Birthday test", "private desktop"))
         .unwrap();
     let (): () = proxy.method_call(SAVER, "UnInhibit", (cookie,)).unwrap();
     // Leave a second cookie behind. The later idle test would stall if the
     // service failed to notice this client's disconnect.
     let _: (u32,) = proxy
-        .method_call(SAVER, "Inhibit", ("Mugen test", "disconnect"))
+        .method_call(SAVER, "Inhibit", ("Birthday test", "disconnect"))
         .unwrap();
 }
 
