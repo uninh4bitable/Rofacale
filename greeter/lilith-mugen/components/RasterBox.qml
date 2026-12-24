@@ -1,6 +1,6 @@
 import QtQuick
 
-// A raster face as the lock draws it (LockBox): the theme's face with a 1 px rule in the deep
+// A box: the theme's face with a 1 px rule in the deep
 // tone. It can draw itself in (draw): the rule traces clockwise from the top-left corner (top,
 // right, bottom, left: a quarter of the way each), then the face fills from the top in four
 // steps, and the content shows once the face is down.

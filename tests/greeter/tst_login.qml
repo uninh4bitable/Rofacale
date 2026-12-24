@@ -60,7 +60,7 @@ TestCase {
 
         property int lastIndex: 0
 
-        ListElement { name: "Lilith Mugen" }
+        ListElement { name: "Lilith Birthday" }
         ListElement { name: "Shell" }
     }
 
@@ -220,8 +220,9 @@ TestCase {
         let g = make()
         const off = findChild(g, "power-off")
         verify(off && off.visible)
+        tryVerify(() => off.y > 0, 1000, "the tiles are in their places")
         mousePress(off, off.width / 2, off.height / 2)
-        wait(300)
+        tryVerify(() => off.fill > 0.1, 300)
         mouseRelease(off, off.width / 2, off.height / 2)
         wait(100)
         compare(proxy.count("powerOff"), 0)
@@ -273,25 +274,37 @@ TestCase {
     }
 
     Component {
-        id: gridComponent
+        id: boardComponent
 
-        LockGrid {}
+        Board {}
     }
 
-    // The lock's maths (LockSurface.qml) at 1920x1080: the unit is sized for four rows; the
-    // greeter's three columns (2, 2, 1 units) and two rows sit centred on the face.
-    function test_grid_is_the_lock_grid() {
-        const grid = createTemporaryObject(gridComponent, test, { width: 1920, height: 1080 })
-        fuzzyCompare(grid.cellH, 1068 * (1 - 0.172 * 2 - 0.012 * 3) / 4, 0.001)
-        fuzzyCompare(grid.colLeft(0) + grid.gridW / 2, 960, 0.001)
-        fuzzyCompare(grid.rowTop(0) + grid.gridH / 2, 540, 0.001)
-        fuzzyCompare(grid.colSpan(1, 1), 2 * grid.cellH, 0.001)
-        fuzzyCompare(grid.colLeft(2) + grid.colSpan(2, 1) - grid.colLeft(0), grid.gridW, 0.001)
-        fuzzyCompare(grid.rowSpan(2), grid.gridH, 0.001)
-        // A portrait face shrinks the whole grid to fit its width.
-        grid.width = 1080
-        grid.height = 1920
-        verify(grid.gridW <= (1080 - 2 * grid.margin) * 0.92 + 0.001)
+    function test_board() {
+        const board = createTemporaryObject(boardComponent, test, { screenWidth: 1920, screenHeight: 1080 })
+        verify(Math.abs(board.x * 2 + board.width - 1920) <= 1)
+        verify(Math.abs(board.y * 2 + board.height - 1080) <= 1)
+        verify(board.height < 1080 / 3)
+        const [clock, terminal, power] = board.columns
+        compare(clock.width, terminal.width)
+        verify(Math.abs(power.width * 2 - clock.width) <= 1)
+        verify(terminal.x > clock.width && power.x > terminal.x + terminal.width)
+        // Turned upright, all of it still fits.
+        board.screenWidth = 1080
+        board.screenHeight = 1920
+        verify(board.width <= 1080 * 0.92)
+    }
+
+    // Held on after it was done, it is not done twice.
+    function test_power_is_done_once() {
+        const g = make()
+        const off = findChild(g, "power-off")
+        tryVerify(() => off.y > 0, 1000, "the tiles are in their places")
+        mousePress(off, off.width / 2, off.height / 2)
+        tryVerify(() => proxy.count("powerOff") === 1, 1500)
+        wait(1300)
+        compare(proxy.count("powerOff"), 1)
+        mouseRelease(off, off.width / 2, off.height / 2)
+        tryCompare(off, "fill", 0)
     }
 
     function test_caps() {

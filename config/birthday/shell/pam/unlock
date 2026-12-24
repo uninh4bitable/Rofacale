@@ -1,7 +1,9 @@
 #%PAM-1.0
-# The lock screen reads this file from here (lock-shell.qml). From Mugen Shell, MIT.
-# Not `include system-auth`: its pam_unix carries nullok, so an empty password would unlock.
-# pam_env and pam_time are out: a time restriction that blocked unlock would strand the session.
+# The password of the lock screen: `auth` and `account` of Arch's system-auth (pambase), without
+#   nullok     an empty password would open the session
+#   pam_time   an hour at which nobody may log in would leave it shut
+#   pam_env    there is no new session to give an environment to
+# The shell reads this file from here (native/birthday-shell/src/lock.rs), not from /etc/pam.d.
 
 auth       required                    pam_faillock.so      preauth
 -auth      [success=2 default=ignore]  pam_systemd_home.so

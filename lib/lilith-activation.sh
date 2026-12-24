@@ -109,26 +109,14 @@ if [[ "$LILITH_MODE" == restore ]]; then
   exit 0
 fi
 
-# Only remove retired preferences. Keep arbitrary unknown extensions and video fit.
 declare -A initial=()
 for key in "${entries[@]}"; do initial[$key]=$(identity "${live[$key]}"); done
 settings="${live[settings]}"
 [[ -f "$settings" ]] || settings="$DF_LOCAL/config/birthday/settings.json"
 [[ -f "$settings" ]] || settings="$DF_REPO/config/birthday/settings.json"
-jq -se '
-  if length != 1 or (.[0] | type) != "object" then error("expected one settings object") end
-  | .[0] | del(.weather, .ai, .yura, .glass, .blur, .barBackground, .barLayout, .workspaces,
-    .battery.showPercent, .batteryIndicator.enabled, .lockScreen.showLocation,
-    .bar.surface, .bar.height, .bar.radius, .bar.marginH, .bar.marginV,
-    .wallpaper.brightness, .wallpaper.saturation, .wallpaper.transition, .wallpaper.transitionSeconds,
-    .wallpaper.slideshow, .wallpaper.slideshowOrder, .wallpaper.slideshowMinutes)
-  | if .battery == {} then del(.battery) end
-  | if .batteryIndicator == {} then del(.batteryIndicator) end
-' "$settings" > "$scratch/settings" || df_die "cannot migrate settings, nothing changed"
-# Preserve formatting if there was nothing to migrate.
-if jq -e --slurpfile new "$scratch/settings" '. == $new[0]' "$settings" >/dev/null; then
-  cp -- "$settings" "$scratch/settings"
-fi
+jq -se 'length == 1 and (.[0] | type) == "object"' "$settings" > /dev/null \
+  || df_die "settings.json is no JSON object, nothing changed"
+cp -- "$settings" "$scratch/settings"
 chmod 600 "$scratch/settings"
 install -m755 "$DF_REPO/config/lilith/startup.sh" "$scratch/startup"
 for unit in "${unit_files[@]}"; do
@@ -163,7 +151,7 @@ if ((settled)) && diff -qr --no-dereference "$scratch/release" "$previous" >/dev
   exit 0
 fi
 df_info "switch $(df_pretty "${live[shell]}") to a clean shell and update Lilith startup"
-df_info "drop retired settings and install the user units"
+df_info "keep the settings and install the user units"
 df_info "live services stay untouched"
 # Without these the next session would not lock when idle or before sleep.
 bin_dir=${XDG_BIN_HOME:-$HOME/.local/bin}

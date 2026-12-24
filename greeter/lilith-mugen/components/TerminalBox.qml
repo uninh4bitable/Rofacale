@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// The login terminal, after the lock's LockTerminal: the inverted LILITH / MUGEN bar, the pixel
+// The login terminal: the inverted LILITH / BIRTHDAY bar, the pixel
 // padlock (its shackle opens on success), a login line with the user, fourteen squares for the
 // password and a typed status line. While SDDM verifies, one lit square runs along the row.
 RasterBox {
@@ -52,7 +52,7 @@ RasterBox {
 
         Text {
             anchors.centerIn: parent
-            text: qsTr("LILITH  /  MUGEN")
+            text: qsTr("LILITH  /  BIRTHDAY")
             color: box.theme.face
             textFormat: Text.PlainText
             font.family: box.fontFamily

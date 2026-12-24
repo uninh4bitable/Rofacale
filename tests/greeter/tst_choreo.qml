@@ -43,7 +43,7 @@ TestCase {
 
         property int lastIndex: 0
 
-        ListElement { name: "Lilith Mugen" }
+        ListElement { name: "Lilith Birthday" }
     }
 
     QtObject {

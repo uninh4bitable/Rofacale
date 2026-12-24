@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Sleep, reboot and power off, stacked in one box. A tile fires after a 0.7 s hold (not scaled,
-// like the lock's power tiles): the fill rises while it is held and drains on release. Only what
-// SDDM allows is shown. F1, F2 and F3 hold the same tiles from the keyboard (Greeter.routeKey).
+// Sleep, reboot and power off, one under the other. Each has to be held for 0.7 s, by the mouse or
+// by F1, F2 and F3 (Greeter.routeKey): it fills up meanwhile, and empties if it is let go. The time
+// is not scaled by the speed of the animations, or without them a click would be enough.
 RasterBox {
     id: box
 
@@ -20,122 +20,115 @@ RasterBox {
             ".....#.....", ".....#.....", "..#..#..#..", ".#...#...#.", "#....#....#", "#....#....#",
             "#.........#", "#.........#", ".#.......#.", "..#.....#..", "...#####..."] }
     ]
-    readonly property int shownCount: actions.filter(a => !!proxy && !!proxy[a.can]).length
+    // Only what SDDM allows is there.
+    readonly property var allowed: actions.filter(a => !!proxy && !!proxy[a.can]).map(a => a.id)
+    // The action whose key is down.
+    property string keyed
 
     signal activated(string action)
 
-    function tile(id: string): PowerTile {
-        for (let i = 0; i < tiles.count; ++i) {
-            const t = tiles.itemAt(i) as PowerTile
-            if (t && t.modelData.id === id)
-                return t
-        }
-        return null
-    }
-
-    function beginHold(id: string) {
-        const t = tile(id)
-        if (t && t.allowed)
-            t.beginHold()
-    }
-
-    function endHold(id: string) {
-        const t = tile(id)
-        if (t)
-            t.endHold()
-    }
-
     // With no action allowed (a policy, or SDDM's --test-mode) the column would be an empty block.
-    visible: shownCount > 0
+    visible: allowed.length > 0
 
-    component PowerTile: Item {
+    component Tile: Rectangle {
         id: tile
 
         required property var modelData
         required property GreeterPalette theme
         property GreeterMotion motion: null
         property string fontFamily
-        property var proxy: null
-        property real holdProgress: 0
-        property real flash: 0
-        readonly property bool allowed: !!proxy && !!proxy[modelData.can]
-        readonly property bool hot: area.containsMouse || holdProgress > 0
-        readonly property int unit: Math.max(1, Math.floor(Math.min(width * 0.4, height * 0.42) / 11))
-        // The lock's label size (unit * 0.5 with unit = cellH * 0.18).
-        readonly property int labelSize: Math.max(9, Math.round(Math.min(width * 0.09, height * 0.13)))
+        property bool keyed
+        readonly property bool held: keyed || area.pressed
+        readonly property bool hot: held || area.containsMouse
+        readonly property color ink: hot ? theme.highlight : theme.text
+        readonly property int dot: Math.max(1, Math.floor(Math.min(width * 0.4, height * 0.42) / 11))
+        property real fill: 0
+        // Once for each time it is held, however long.
+        property bool done: false
 
-        signal activated(string action)
-
-        function beginHold() {
-            if (confirmAnim.running)
-                return
-            drainAnim.stop()
-            fillAnim.duration = Math.max(1, (1 - holdProgress) * 700)
-            fillAnim.start()
-        }
-
-        function endHold() {
-            if (!fillAnim.running)
-                return
-            fillAnim.stop()
-            drainAnim.start()
-        }
+        signal fired
 
         function dur(ms: int): int {
             return motion ? motion.dur(ms) : ms
         }
 
         objectName: "power-" + modelData.id
-        visible: allowed
+        color: theme.face
         Accessible.role: Accessible.Button
         Accessible.name: modelData.label
-
-        Rectangle {
-            anchors.fill: parent
-            color: tile.theme.face
+        onHeldChanged: if (!held) done = false
+        onFillChanged: {
+            if (fill < 1 || done)
+                return
+            done = true
+            blink.restart()
+            fired()
         }
 
+        states: State {
+            name: "filling"
+            when: tile.held && !tile.done
+
+            PropertyChanges { tile.fill: 1 }
+        }
+        transitions: [
+            Transition {
+                to: "filling"
+
+                NumberAnimation { property: "fill"; duration: 700 }
+            },
+            Transition {
+                from: "filling"
+
+                NumberAnimation { property: "fill"; duration: tile.dur(350); easing.type: Easing.OutCubic }
+            }
+        ]
+
         Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: Math.round(parent.height * tile.holdProgress)
+            id: level
+
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: Math.round(parent.height * tile.fill)
             color: tile.theme.accent
-            opacity: 0.32 + tile.flash * 0.4
+            opacity: 0.32
         }
 
-        PixelGlyph {
-            id: glyph
+        Rectangle {
+            id: light
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round((tile.height - height - label.height - tile.unit * 2) / 2)
-            rows: tile.modelData.glyph
-            pixel: tile.unit
-            color: tile.hot ? tile.theme.highlight : tile.theme.text
-            Accessible.ignored: true
+            anchors.fill: parent
+            color: tile.theme.accent
+            opacity: 0
+
+            NumberAnimation on opacity {
+                id: blink
+
+                running: false
+                from: 0.7
+                to: 0
+                duration: tile.dur(500)
+                easing.type: Easing.OutCubic
+            }
         }
 
-        Row {
-            id: label
+        Column {
+            anchors.centerIn: parent
+            spacing: tile.dot * 2
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: glyph.bottom
-            anchors.topMargin: tile.unit * 2
-            spacing: Math.round(tile.unit * 1.5)
-
-            Text {
-                text: tile.modelData.key
-                color: tile.theme.muted
-                textFormat: Text.PlainText
-                font.family: tile.fontFamily
-                font.pixelSize: tile.labelSize
+            PixelGlyph {
+                anchors.horizontalCenter: parent.horizontalCenter
+                rows: tile.modelData.glyph
+                pixel: tile.dot
+                color: tile.ink
+                Accessible.ignored: true
             }
 
             Text {
-                text: tile.modelData.label
-                color: tile.hot ? tile.theme.highlight : tile.theme.text
-                textFormat: Text.PlainText
-                font.family: tile.fontFamily
-                font.pixelSize: tile.labelSize
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: `<font color="${tile.theme.muted}">${tile.modelData.key}</font> ${tile.modelData.label}`
+                textFormat: Text.StyledText
+                color: tile.ink
+                font { family: tile.fontFamily; pixelSize: Math.max(9, Math.round(Math.min(tile.width * 0.09, tile.height * 0.13))) }
             }
         }
 
@@ -145,97 +138,35 @@ RasterBox {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onPressed: tile.beginHold()
-            onReleased: tile.endHold()
-            onCanceled: tile.endHold()
-        }
-
-        NumberAnimation {
-            id: fillAnim
-
-            target: tile
-            property: "holdProgress"
-            to: 1
-            onFinished: {
-                if (tile.holdProgress >= 1)
-                    confirmAnim.start()
-            }
-        }
-
-        NumberAnimation {
-            id: drainAnim
-
-            target: tile
-            property: "holdProgress"
-            to: 0
-            duration: tile.dur(280)
-            easing.type: Easing.OutCubic
-        }
-
-        SequentialAnimation {
-            id: confirmAnim
-
-            NumberAnimation {
-                target: tile
-                property: "flash"
-                to: 1
-                duration: tile.dur(90)
-                easing.type: Easing.OutCubic
-            }
-            ScriptAction {
-                script: {
-                    tile.proxy[tile.modelData.call]()
-                    tile.activated(tile.modelData.id)
-                }
-            }
-            // Emptied here too: after sleep the tile would otherwise wake up full.
-            ParallelAnimation {
-                NumberAnimation {
-                    target: tile
-                    property: "flash"
-                    to: 0
-                    duration: tile.dur(420)
-                    easing.type: Easing.OutCubic
-                }
-                NumberAnimation {
-                    target: tile
-                    property: "holdProgress"
-                    to: 0
-                    duration: tile.dur(520)
-                    easing.type: Easing.OutCubic
-                }
-            }
         }
     }
 
-    // The 1 px gaps between the tiles show the rule.
+    // What shows between the tiles.
     Rectangle {
-        x: 1
-        y: 1
-        width: box.width - 2
-        height: box.height - 2
+        id: ground
+
+        anchors { fill: parent; margins: 1 }
         color: box.theme.deep
-    }
 
-    Column {
-        x: 1
-        y: 1
-        width: box.width - 2
-        spacing: 1
+        Column {
+            spacing: 1
 
-        Repeater {
-            id: tiles
+            Repeater {
+                model: box.actions
 
-            model: box.actions
-
-            PowerTile {
-                theme: box.theme
-                motion: box.motion
-                fontFamily: box.fontFamily
-                proxy: box.proxy
-                width: box.width - 2
-                height: Math.floor((box.height - 2 - Math.max(0, box.shownCount - 1)) / Math.max(1, box.shownCount))
-                onActivated: action => box.activated(action)
+                Tile {
+                    theme: box.theme
+                    motion: box.motion
+                    fontFamily: box.fontFamily
+                    keyed: box.keyed === modelData.id
+                    visible: box.allowed.includes(modelData.id)
+                    width: ground.width
+                    height: Math.floor((ground.height + 1) / Math.max(1, box.allowed.length)) - 1
+                    onFired: {
+                        box.proxy[modelData.call]()
+                        box.activated(modelData.id)
+                    }
+                }
             }
         }
     }

@@ -1,9 +1,10 @@
 [Unit]
 Description=Birthday, the desktop shell
-After=graphical-session.target
 PartOf=graphical-session.target
+After=graphical-session.target
 
 [Service]
+Type=exec
 ExecStart=%h/.local/bin/birthday-shell
 Restart=on-failure
 RestartSec=1

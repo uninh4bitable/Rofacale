@@ -1,71 +1,19 @@
 {
-  "autoCloseTimer": {
-    "interval": 5000
-  },
-  "animations": {
-    "speed": "normal",
-    "reduceMotion": false
-  },
-  "notification": {
-    "sound": "None",
-    "enabled": true,
-    "suppressOnFullscreen": false,
-    "popupTimeout": 5000
-  },
-  "launcher": {
-    "terminal": "kitty"
-  },
-  "screenRecorder": {
-    "systemAudio": true,
-    "microphone": false
-  },
-  "timer": {
-    "sound": "None"
-  },
-  "volume": {
-    "step": 2,
-    "max": 100
-  },
-  "wallpaper": {
-    "pauseWhen": "fullscreen",
-    "pauseApps": [],
-    "speed": 1.0,
-    "sound": false,
-    "volume": 50,
-    "fit": "fill",
-    "ascii": true,
-    "tint": false
-  },
-  "realWall": {
-    "enabled": false,
-    "object": "ring",
-    "spin": false,
-    "inverted": false
-  },
-  "lockTimer": {
-    "minutes": 10
-  },
-  "idle": {
-    "suspendMinutes": 30,
-    "dpmsMinutes": 0
-  },
-  "lockScreen": {
-    "showEvents": true
-  },
-  "clock": {
-    "show24Hour": true,
-    "showSeconds": false
-  },
-  "calendar": {
-    "weekStart": 0
-  },
-  "bar": {
-    "autoHide": false
-  },
-  "display": {
-    "monitor": ""
-  },
-  "appearance": {
-    "theme": "auto"
-  }
+  "appearance": {"theme": "auto"},
+  "realWall": {"enabled": false, "object": "ring", "spin": false, "inverted": false},
+  "wallpaper": {"pauseWhen": "fullscreen", "pauseApps": [], "speed": 1.0, "sound": false, "volume": 50, "fit": "fill", "ascii": true, "tint": false},
+  "bar": {"autoHide": false},
+  "clock": {"show24Hour": true, "showSeconds": false},
+  "calendar": {"weekStart": 0},
+  "animations": {"speed": "normal", "reduceMotion": false},
+  "display": {"monitor": ""},
+  "launcher": {"terminal": "kitty"},
+  "volume": {"step": 2, "max": 100},
+  "notification": {"sound": "None", "enabled": true, "suppressOnFullscreen": false, "popupTimeout": 5000},
+  "timer": {"sound": "None"},
+  "autoCloseTimer": {"interval": 5000},
+  "screenRecorder": {"systemAudio": true, "microphone": false},
+  "lockScreen": {"showEvents": true},
+  "lockTimer": {"minutes": 10},
+  "idle": {"suspendMinutes": 30, "dpmsMinutes": 0}
 }

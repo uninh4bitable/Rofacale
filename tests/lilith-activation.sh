@@ -38,10 +38,8 @@ echo local > "$old/shell"
 echo startup > "$cfg/lilith/startup.sh"
 cat > "$tmp/original" <<'JSON'
 {
-  "weather":{"location":"private-canary"}, "ai":{}, "glass":{}, "blur":{}, "yura":{},
-  "bar":{"height":57,"autoHide":true,"surface":{}}, "barLayout":{"items":[]},
-  "lockScreen":{"showLocation":true,"showEvents":true}, "clock":{"showSeconds":false},
-  "wallpaper":{"fit":"fit","transition":"wipe","speed":2}, "custom":{"extra":1}
+  "bar":{"autoHide":true}, "clock":{"showSeconds":false},
+  "wallpaper":{"fit":"fit","speed":2}, "custom":{"extra":"private-canary"}
 }
 JSON
 cp "$tmp/original" "$settings"
@@ -66,9 +64,8 @@ cmp "$cfg/lilith/startup.sh" "$stage/config/lilith/startup.sh"
 id=$(basename "$(dirname "$(readlink "$root")")")
 cmp "$versions/$id/previous-tree/shell" "$old/shell"
 cmp "$versions/$id/swap/settings" "$tmp/original"
-[[ $(stat -c %a "$versions/$id") == 700 && $(stat -c %a "$settings") == 600 ]]
-jq -e '. == {bar:{autoHide:true},lockScreen:{showEvents:true},clock:{showSeconds:false},
-  wallpaper:{fit:"fit",speed:2},custom:{extra:1}}' "$settings" >/dev/null
+[[ $(stat -c %a "$versions/$id") == 700 && $(stat -c %a "$versions/$id/swap/settings") == 600 ]]
+cmp "$settings" "$tmp/original"
 grep -q IN_SYNC <<< "$(deploy -c birthday)"
 activate --apply >> "$tmp/log"
 [[ $(readlink "$root") == "$versions/$id/shell" ]]
@@ -78,8 +75,8 @@ echo '{"after":true}' > "$settings"
 deploy --restore-lilith "$id" --apply >> "$tmp/log"
 [[ $(readlink "$root") == ../../checkout/shell && ! -e "$user/birthday.service" ]]
 grep -qx old-idle "$user/birthday-idle.service"
-cmp "$tmp/original" "$settings"
-grep -q after "$versions/$id/swap/settings"
+# What was set since then is not lost with the release.
+grep -q after "$settings"
 grep -qx startup "$cfg/lilith/startup.sh"
 if grep -q private-canary "$tmp/log"; then exit 1; fi
 [[ ! -e "$HOME/attempted-ipc" ]]

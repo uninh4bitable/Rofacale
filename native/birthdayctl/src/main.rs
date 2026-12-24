@@ -1,5 +1,5 @@
-//! `birthdayctl calendar …` and `birthdayctl art trim`: the parts of upstream's mugen-ai the shell
-//! uses, with the same arguments, JSON answers and database, and none of the AI server.
+//! `birthdayctl calendar …` and `birthdayctl art trim`: the events of the calendar and the edges of
+//! an album cover, for the shell. It answers in JSON.
 mod art;
 mod calendar;
 

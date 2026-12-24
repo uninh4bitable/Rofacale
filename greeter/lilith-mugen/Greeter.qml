@@ -189,11 +189,7 @@ FocusScope {
             event.accepted = true
             if (event.isAutoRepeat)
                 return
-            const action = ["sleep", "reboot", "off"][hold]
-            if (pressed)
-                power.beginHold(action)
-            else
-                power.endHold(action)
+            power.keyed = pressed ? ["sleep", "reboot", "off"][hold] : ""
             return
         }
         if (!pressed)
@@ -280,11 +276,11 @@ FocusScope {
         delegate: NameEntry {}
     }
 
-    LockGrid {
-        id: grid
+    Board {
+        id: places
 
-        width: root.width
-        height: root.height
+        screenWidth: root.width
+        screenHeight: root.height
     }
 
     AsciiField {
@@ -310,10 +306,10 @@ FocusScope {
         id: board
 
         visible: root.primary
-        x: Math.round(grid.left)
-        y: Math.round(grid.top)
-        width: Math.round(grid.gridW)
-        height: Math.round(grid.gridH)
+        x: places.x
+        y: places.y
+        width: places.width
+        height: places.height
 
         ClockBox {
             id: clock
@@ -321,9 +317,9 @@ FocusScope {
             theme: root.theme
             motion: root.motion
             fontFamily: root.fontFamily
-            x: Math.round(grid.colLeft(0) - grid.left)
-            width: Math.round(grid.colSpan(0, 1))
-            height: Math.round(grid.rowSpan(2))
+            x: places.columns[0].x
+            width: places.columns[0].width
+            height: places.height
         }
 
         TerminalBox {
@@ -339,9 +335,9 @@ FocusScope {
             capsLock: root.capsLock
             editingUser: root.editingUser
             keyRouter: router
-            x: Math.round(grid.colLeft(1) - grid.left)
-            width: Math.round(grid.colSpan(1, 1))
-            height: Math.round(grid.rowSpan(2))
+            x: places.columns[1].x
+            width: places.columns[1].width
+            height: places.height
             onUserLineClicked: root.userNames.length > 1 ? root.cycleUser(1) : root.editUser()
         }
 
@@ -353,9 +349,9 @@ FocusScope {
             motion: root.motion
             fontFamily: root.fontFamily
             proxy: root.proxy
-            x: Math.round(grid.colLeft(2) - grid.left)
-            width: Math.round(grid.colSpan(2, 1))
-            height: Math.round(grid.rowSpan(2))
+            x: places.columns[2].x
+            width: places.columns[2].width
+            height: places.height
         }
 
         Cyberpsychosis {
@@ -388,7 +384,7 @@ FocusScope {
         revealed: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: grid.margin
+        anchors.bottomMargin: places.margin
         width: implicitWidth
         height: implicitHeight
         theme: root.theme

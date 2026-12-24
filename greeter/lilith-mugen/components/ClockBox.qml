@@ -1,6 +1,6 @@
 import QtQuick
 
-// The clock as the lock shows it: block digits in the accent over the ISO date (with AM/PM in
+// The clock: block digits in the accent over the ISO date (with AM/PM in
 // 12-hour mode), in a raster box. It ticks at the next minute, or second when seconds show, and
 // only while it is shown.
 RasterBox {

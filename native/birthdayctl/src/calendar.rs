@@ -1,5 +1,5 @@
-//! The event store of the calendar window and the lock screen, and its reminders. The schema and
-//! the file are the ones mugen-ai made, so an existing calendar carries over as it is.
+//! The event store of the calendar window and the lock screen, and its reminders. A file
+//! from before may have more columns than this one makes; they all have a default.
 use crate::Result;
 use rusqlite::{Connection, Row, params};
 use serde_json::{Value, json};
@@ -14,22 +14,14 @@ use std::{
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS events (
-    id           TEXT PRIMARY KEY,
-    date         TEXT NOT NULL,
-    time         TEXT NOT NULL DEFAULT '',
-    title        TEXT NOT NULL,
-    description  TEXT NOT NULL DEFAULT '',
-    source       TEXT NOT NULL DEFAULT 'local',
-    remote_id    TEXT,
-    remote_etag  TEXT,
-    synced_at    INTEGER,
-    modified_at  INTEGER NOT NULL DEFAULT (unixepoch()),
-    rrule        TEXT,
-    created_at   INTEGER NOT NULL DEFAULT (unixepoch())
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    date TEXT NOT NULL,             -- YYYY-MM-DD
+    time TEXT NOT NULL DEFAULT '',  -- HH:MM, or nothing for the whole day
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    modified_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 CREATE INDEX IF NOT EXISTS events_by_date ON events(date);
-CREATE INDEX IF NOT EXISTS events_by_remote ON events(remote_id) WHERE remote_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS events_modified ON events(modified_at);
 ";
 
 // '' sorts first: all-day events lead their day.
