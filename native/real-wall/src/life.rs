@@ -5,6 +5,8 @@
 //! does not depend on the refresh rate, and everything comes to rest: without `breathing` an eye
 //! that is left alone needs no frame and no clock.
 
+use std::f64::consts::{FRAC_PI_2, PI};
+
 use crate::eye::{BALL, CENTRE, depth};
 
 /// Radians the eye turns for a pointer at the edge of the output, sideways and up or down.
@@ -44,6 +46,9 @@ pub struct Life {
     pub at: [f64; 2],
     /// Size of the pupil: 1 is the drawn one.
     pub hole: f64,
+    /// 0 to 1: how far it has narrowed to a slit, and which way that points: at what it commands.
+    pub slit: f64,
+    pub toward: f64,
     /// How far each lid is on its way to the other; the upper one opens wider below 0.
     pub lids: [f64; 2],
     /// Turns of the whirl around the pupil.
@@ -60,6 +65,8 @@ pub struct Life {
     pub strokes: Vec<[[f64; 2]; 2]>,
     pub healed: f64,
 
+    /// The black hole it has made, while there is one.
+    lure: Option<Lure>,
     aim: [f64; 2],
     /// Whether it has ever seen the pointer.
     awake: bool,
@@ -86,11 +93,27 @@ pub struct Life {
     chance: u32,
 }
 
+/// The black hole that it brings forth, throws and commands (docs/ABYSS.md): where that has to go, how far
+/// it is born and thrown, 0 to 1, how hard it swallows, or below 0 gives back, and how far it is crushed.
+#[derive(Clone, Copy, Debug)]
+struct Lure {
+    aim: [f64; 2],
+    toward: f64,
+    away: f64,
+    pull: f64,
+    crush: f64,
+}
+
+/// The share of `away` for which it strains, before it lets go: as LABOUR of native/black-hole.
+const LABOUR: f64 = 0.30;
+
 impl Default for Life {
     fn default() -> Life {
         Life {
             at: [0.0; 2],
             hole: 1.0,
+            slit: 0.0,
+            toward: 0.0,
             lids: [0.0; 2],
             flow: 0.0,
             pulse: 0.0,
@@ -100,6 +123,7 @@ impl Default for Life {
             greed: 0.0,
             strokes: Vec::new(),
             healed: 0.0,
+            lure: None,
             aim: [0.0; 2],
             awake: false,
             speed: [0.0; 2],
@@ -156,9 +180,66 @@ impl Life {
         first
     }
 
+    /// It has a black hole out there, until `away` is 0: `toward` is where that lies from the pupil, an angle. The
+    /// eye points and the hole follows; when it is over the light of its end makes the eye blink.
+    pub fn feel(&mut self, out: [f64; 2], toward: f64, away: f64, pull: f64, crush: f64) {
+        if !out
+            .iter()
+            .chain([&toward, &away, &pull, &crush])
+            .all(|v| v.is_finite())
+        {
+            return;
+        }
+        if away > 0.0 {
+            if self.lure.is_none() {
+                self.toward = toward;
+            }
+            self.lure = Some(Lure {
+                aim: [0, 1].map(|k| out[k].clamp(-1.0, 1.0) * REACH[k]),
+                toward,
+                away: away.min(1.0),
+                pull: pull.clamp(-1.0, 1.0),
+                crush: crush.clamp(0.0, 1.0),
+            });
+        } else if self.lure.take().is_some() {
+            self.blink = None;
+            self.start_blink(1.0, 1.25);
+        }
+    }
+
+    /// Something calls, or is too much: the lids twitch.
+    pub fn wink(&mut self, deep: f64) {
+        self.start_blink(deep.clamp(0.0, 1.0), 0.7);
+        self.squint = self.squint.max(0.6 * deep);
+    }
+
+    /// How much of its mind is with the hole out there, and how hard that works. It looks there first.
+    fn lured(&self) -> (f64, f64) {
+        self.lure
+            .map_or((0.0, 0.0), |lure| (smooth(0.0, 0.12, lure.away), lure.pull))
+    }
+
+    /// The three things it does with its body: it strains to bring the hole out, flies open as that tears
+    /// off, and at the end closes on it. 0 to 1 each.
+    fn labour(&self) -> [f64; 3] {
+        self.lure.map_or([0.0; 3], |lure| {
+            let off = smooth(LABOUR, LABOUR + 0.10, lure.away);
+            [
+                smooth(0.0, 0.14, lure.away) * (1.0 - off),
+                off * (1.0 - smooth(0.55, 1.0, lure.away)),
+                smooth(0.0, 0.5, lure.crush),
+            ]
+        })
+    }
+
     fn target(&self) -> [f64; 2] {
+        let lured = self.lured().0;
         let [x, y] = [0, 1].map(|k| {
-            let to = self.aim[k] * self.mind + self.glance[k] + self.carried[k];
+            let own = self.aim[k] * self.mind + self.glance[k];
+            let to = self
+                .lure
+                .map_or(own, |lure| own + (lure.aim[k] - own) * lured)
+                + self.carried[k];
             to.clamp(-REACH[k], REACH[k])
         });
         [x, y * (1.0 - TIGHT * x.abs() / REACH[0])]
@@ -170,14 +251,17 @@ impl Life {
         let [a, b] = self.at;
         let pupil = [a.sin() * b.cos(), b.sin()];
         let far = [0, 1].map(|k| self.touch[k] - f64::from(CENTRE[k]) - f64::from(BALL) * pupil[k]);
-        [on, on * smooth(92.0, 26.0, far[0].hypot(far[1]))]
+        let here = 1.0 - self.lured().0;
+        [on, here * on * smooth(92.0, 26.0, far[0].hypot(far[1]))]
     }
 
     /// Whether something goes on that every refresh should show.
     pub fn moving(&self) -> bool {
         let to = self.target();
         let [on, near] = self.felt();
-        (to[0] - self.at[0]).hypot(to[1] - self.at[1]) > REST.0
+        self.lure.is_some()
+            || self.slit > 0.0
+            || (to[0] - self.at[0]).hypot(to[1] - self.at[1]) > REST.0
             || self.speed[0].hypot(self.speed[1]) > REST.1
             || self.carried.iter().any(|v| v.abs() > REST.0)
             || self.blink.is_some()
@@ -206,7 +290,11 @@ impl Life {
         } else {
             0.0
         };
-        (0.18 * self.press + 0.85 * self.rage + breath).min(1.0)
+        // It opens wide to swallow, and strains to give back.
+        let (lured, pull) = self.lured();
+        let [bears, throws, crushes] = self.labour();
+        let strain = -0.45 * lured * pull + 0.80 * bears - 0.60 * throws + 0.75 * crushes;
+        (0.18 * self.press + 0.85 * self.rage + breath + strain).min(1.0)
     }
 
     /// Steps that the light has fallen towards the pupil; between two of them nothing of it moves.
@@ -330,12 +418,16 @@ impl Life {
 
         // The heart, and what falls into the pupil.
         let alive = f64::from(u8::from(breathing));
-        self.beat = (self.beat + dt * (0.8 * alive + 1.4 * self.rage)) % ROUND;
-        self.flow =
-            (self.flow + dt * (alive * (0.13 + 0.45 * self.greed) + 0.5 * self.rage)) % ROUND;
+        let (lured, pull) = self.lured();
+        let [bears, throws, crushes] = self.labour();
+        let work = lured * pull.abs().max(bears).max(crushes);
+        self.beat = (self.beat + dt * (0.8 * alive + 1.4 * self.rage + 1.8 * work)) % ROUND;
+        // What the hole takes and gives back the blood of the iris does too.
+        let fall = alive * (0.13 + 0.45 * self.greed) + 0.5 * self.rage + 1.3 * lured * pull;
+        self.flow = (self.flow + dt * fall).rem_euclid(ROUND);
         let beat = self.beat.fract();
         let thump = |at: f64| (-((beat - at) / 0.07).powi(2)).exp();
-        self.pulse = (thump(0.14) + 0.55 * thump(0.40)) * (0.6 * alive + self.rage).min(1.0);
+        self.pulse = (thump(0.14) + 0.55 * thump(0.40)) * (0.6 * alive + self.rage + work).min(1.0);
 
         if !self.moving() {
             // What is left of a push first: it would stay in the gaze.
@@ -343,7 +435,24 @@ impl Life {
             self.at = self.target();
         }
         self.settle_lids();
-        self.hole += (self.wide(breathing) - self.hole) * (1.0 - (-dt / 0.09).exp());
+        // To command is to narrow the pupil: to a slit, which points at what has to obey.
+        let hold = 0.92 + 0.22 * pull.max(0.0) + 0.16 * work * self.pulse;
+        let will = hold * (1.0 - 0.50 * bears) * (1.0 + 0.55 * throws) * (1.0 - 0.45 * crushes);
+        let soon = 1.0 - (-dt / 0.055).exp();
+        let slit = lured * (1.0 - bears) * (1.0 - throws) * (0.62 + 0.30 * pull.abs());
+        self.slit += (slit - self.slit) * soon;
+        if let Some(lure) = &self.lure {
+            // A slit has no front: never more than a quarter turn.
+            let turn = (lure.toward - self.toward + FRAC_PI_2).rem_euclid(PI) - FRAC_PI_2;
+            self.toward += turn * soon;
+        }
+        let over = if lured > 0.0 { 0.045 } else { 0.09 };
+        let wide = self.wide(breathing);
+        let wide = wide + (will - wide) * lured;
+        self.hole += (wide - self.hole) * (1.0 - (-dt / over).exp());
+        if self.lure.is_none() && self.slit < 0.01 {
+            self.slit = 0.0;
+        }
         if !self.moving() && self.pace(breathing) == 0 {
             (self.hole, self.pulse) = (self.wide(false), 0.0);
         }
@@ -479,6 +588,67 @@ mod tests {
         );
         // The finger is still there: the pupil stays open for it.
         assert!(life.greed == 1.0 && life.hole > 1.5, "{}", life.hole);
+    }
+
+    #[test]
+    fn it_bears_a_hole_and_commands_it_and_keeps_its_pupil() {
+        let mut life = Life::default();
+        life.look([0.7, 0.4], AWAY);
+        life.arrive();
+        let (home, whole) = (life.at, life.hole);
+        let to = |life: &mut Life, steps: i32, away: [f64; 2], pull: f64, crush: f64| {
+            for i in 1..=steps {
+                let part = f64::from(i) / f64::from(steps);
+                let away = away[0] + (away[1] - away[0]) * part;
+                life.feel([-0.8, -0.2], 0.4, away, pull, crush * part);
+                life.step(0.007, [0.0; 2], false);
+                assert!(life.moving() && life.hole > 0.3, "{}", life.hole);
+            }
+        };
+        // It strains, with a small pupil, and looks where the hole has to go before that is out.
+        to(&mut life, 25, [0.0, LABOUR], 0.0, 0.0);
+        let (strained, small) = (life.lids[0], life.hole);
+        assert!(strained > 0.12 && small < 0.8 * whole, "{strained} {small}");
+        assert!(life.at[0] < home[0]);
+        // It flies open as it throws.
+        to(&mut life, 16, [LABOUR, 0.6], 0.0, 0.0);
+        assert!(life.lids[0] < strained && life.hole > 1.4 * small);
+        // Then the pupil is a slit that points at the hole, and the blood goes the way of the windows.
+        let flow = life.flow;
+        to(&mut life, 80, [0.6, 1.0], 1.0, 0.0);
+        assert!(life.slit > 0.8 && (life.toward - 0.4).abs() < 1e-6 && life.flow > flow);
+        assert!((life.at[0] + 0.8 * REACH[0]).abs() < 0.03 && life.lids[0] < 0.0);
+        let flow = life.flow;
+        to(&mut life, 80, [1.0, 1.0], -1.0, 0.0);
+        assert!(life.flow < flow && life.lids[0] > 0.0);
+        // It closes on it, blinks at the light, and is as it was.
+        to(&mut life, 60, [1.0, 1.0], 0.0, 1.0);
+        life.feel([-0.8, -0.2], 0.4, 0.0, 0.0, 0.0);
+        let mut shut = 0.0f64;
+        for _ in 0..20 {
+            life.step(0.007, [0.0; 2], false);
+            shut = shut.max(life.lids[0]);
+        }
+        assert!(shut > 0.9, "{shut}");
+        settle(&mut life, 0.007);
+        assert_eq!((life.at, life.hole, life.slit), (home, whole, 0.0));
+    }
+
+    #[test]
+    fn the_slit_never_turns_the_long_way() {
+        let mut life = Life::default();
+        life.arrive();
+        life.feel([0.0; 2], 3.0, 1.0, 0.0, 0.0);
+        for toward in [-3.0f64, 0.1, 1.5, -1.5] {
+            let was = life.toward;
+            for _ in 0..200 {
+                life.feel([0.0; 2], toward, 1.0, 0.0, 0.0);
+                life.step(0.007, [0.0; 2], false);
+            }
+            assert!((life.toward - was).abs() <= FRAC_PI_2 + 1e-9);
+            // The same line.
+            assert!((life.toward - toward).sin().abs() < 1e-3, "{toward}");
+        }
     }
 
     #[test]

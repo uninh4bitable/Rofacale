@@ -52,7 +52,7 @@ ipc caffeine toggle
 sleep .2
 [[ $(ipc caffeine active) == true ]]
 for mode in timer launcher clipboard screenshot-gallery recordings notification wifi bluetooth \
-            music volume brightness wallpaper screenshot-menu screen-recorder bookmarks power-profile display; do
+            music volume brightness wallpaper screenshot-menu screen-recorder power-profile display; do
   echo "panel $mode"
   [[ $(ipc panel open "$mode") == "$mode" ]]
   sleep .4

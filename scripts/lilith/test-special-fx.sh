@@ -5,23 +5,23 @@ dir=$(cd "$(dirname "$0")" && pwd)
 tc=$("$dir/test-clients.sh")
 out=$(mktemp -d "${TMPDIR:-/tmp}/lilith-specialfx.XXXXXXXX")
 echo "Special logs in $out"
-export SANDBOX="$out/sbx" LILITH_PREFIX="$out" SPECIAL_LOG="$out" TC="$tc" MOCK="${2:-wayland}"
+export SANDBOX="$out/sbx" LILITH_PREFIX="$out" LILITH_SPECIAL=overlay SPECIAL_LOG="$out" TC="$tc" MOCK="${2:-wayland}"
 mkdir "$out/bin"
 ln -s "$(realpath -e "${1:?candidate prefix}/bin/lilith")" "$out/bin/lilith"
-cat >"$out/bin/equibop" <<'MOCK'
+cat >"$out/bin/overlay" <<'MOCK'
 #!/bin/bash
 set -eu
 echo "$$" >>"$SPECIAL_LOG/launch"
 sleep 0.24
 if [[ $MOCK == x11 ]]; then
-  exec "$TC/xpick/target/release/xpick" win equibop 800 600 90 30c060 0 100,100,120,80 >>"$SPECIAL_LOG/app" 2>&1
+  exec "$TC/xpick/target/release/xpick" win overlay 800 600 90 30c060 0 100,100,120,80 >>"$SPECIAL_LOG/app" 2>&1
 fi
-export PLOCK_APP_ID=equibop
+export PLOCK_APP_ID=overlay
 exec "$TC/plock/target/release/plock" none win 90 >>"$SPECIAL_LOG/app" 2>&1
 MOCK
 # shellcheck disable=SC2016 # The child records an unexpected launch.
-printf '#!/bin/bash\necho unexpected >>"$SPECIAL_LOG/legcord"\n' >"$out/bin/legcord"
-chmod +x "$out/bin/"{equibop,legcord}
+printf '#!/bin/bash\necho unexpected >>"$SPECIAL_LOG/duplicate"\n' >"$out/bin/duplicate"
+chmod +x "$out/bin/"{overlay,duplicate}
 sb="$dir/sandbox.sh"
 pids=()
 cleanup() {
@@ -32,7 +32,7 @@ trap cleanup EXIT
 "$sb" start
 run() { "$sb" run "$@"; }
 [[ $(run printenv LILITH_SOCKET) == "$SANDBOX"/* ]]
-[[ $(run which equibop) == "$out/bin/equibop" ]]
+[[ $(run which overlay) == "$out/bin/overlay" ]]
 ctl() { run lilithctl "$@"; }
 keys() { run "$tc/vinput/target/release/vinput" "wait 10" "$@"; }
 fail() { echo "FAIL $*" >&2; ctl state >&2; ctl debug >&2; exit 1; }

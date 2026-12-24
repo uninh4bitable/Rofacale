@@ -1,12 +1,10 @@
 //! lilithctl: talk to the Lilith control socket.
 //!
 //!   lilithctl <request> [args...]   send one request, print the reply
-//!   lilithctl subscribe             stream state, camera and bookmark events
+//!   lilithctl subscribe             stream state and camera events
 //!
 //! Requests are documented in compositor/lilith/patches (src/ipc.h) and docs/LILITH.md.
-//! Exit status: 0 ok or JSON reply, 1 "err" reply, 2 usage, 3 unavailable or empty slot.
-
-mod bookmarks;
+//! Exit status: 0 ok or JSON reply, 1 "err" reply, 2 usage, 3 unavailable.
 
 use std::env;
 use std::ffi::OsString;
@@ -21,11 +19,11 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           focus APP_ID | focus-title TITLE | place X Y W H (geometry of the next new window)
           close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
           camera [--output NAME] | camera-goto X Y ZOOM [--output NAME]
-          mark save N [NAME] | mark go N | mark delete N | mark rename N NAME | mark list (N = 1..9)
-          bookmarks-changed save|delete|rename N (sent automatically after a successful write)
-          visit X Y ZOOM [OUTPUT] | visit stay|back | mark peek N (while its key is held)
+          visit X Y ZOOM [OUTPUT] | visit stay|back
           nexus [link|unlink|dissolve|fold|unfold|toggle|focus|name] (docs/NEXUS.md)
           wormhole [here|cancel|close ID|send ID END WINDOW] (docs/WORMHOLES.md)
+          abyss [send N [ID]|call N|bring ID|APP_ID|orbit] (docs/ABYSS.md)
+          tether [reach|link ID ID|cut ID|haul [ID]|follow [ID]] (docs/TETHERS.md)
           chronos [windows|undo|redo|propose|preview|confirm|cancel|point] (docs/CHRONOS.md)
           bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle|SCALE | spawn CMD
           reload-colors | reload-cursor | wallpaper PATH|none | realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...
@@ -72,21 +70,12 @@ fn run(args: Vec<String>) -> Result<ExitCode, String> {
         println!("{USAGE}");
         return Ok(ExitCode::from(if request.is_empty() { 2 } else { 0 }));
     }
-    let connect = |line: &str| {
-        let path = socket
-            .clone()
-            .or_else(socket_path)
-            .ok_or("lilith is not running (no control socket found)")?;
-        let stream = UnixStream::connect(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        send(stream, line)
-    };
-    if request[0] == "mark" {
-        return bookmarks::run(&request[1..], &bookmarks::directory()?, |line| {
-            read_reply(&mut connect(line)?)
-        });
-    }
     let line = request_line(&request)?;
-    let mut reader = connect(&line)?;
+    let path = socket
+        .or_else(socket_path)
+        .ok_or("lilith is not running (no control socket found)")?;
+    let stream = UnixStream::connect(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut reader = send(stream, &line)?;
     let stdout = io::stdout();
     let mut out = stdout.lock();
     let mut reply = String::new();

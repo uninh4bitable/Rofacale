@@ -104,7 +104,6 @@ pub enum Mode {
     Clipboard,
     Wifi,
     Bluetooth,
-    Bookmarks,
     Shots,
     Recordings,
     Wallpaper,
@@ -120,7 +119,7 @@ pub enum Mode {
 }
 
 /// What the keys and the scripts call them.
-const MODES: [(&str, Mode); 22] = [
+const MODES: [(&str, Mode); 21] = [
     ("launcher", Mode::Launcher),
     ("volume", Mode::Volume),
     ("tray-menu", Mode::Menu),
@@ -130,7 +129,6 @@ const MODES: [(&str, Mode); 22] = [
     ("clipboard", Mode::Clipboard),
     ("wifi", Mode::Wifi),
     ("bluetooth", Mode::Bluetooth),
-    ("bookmarks", Mode::Bookmarks),
     ("screenshot-gallery", Mode::Shots),
     ("recordings", Mode::Recordings),
     ("wallpaper", Mode::Wallpaper),
@@ -173,9 +171,7 @@ impl Mode {
             | Mode::Shots
             | Mode::Recordings
             | Mode::Wallpaper => Manner::Unfold,
-            Mode::Clipboard | Mode::Wifi | Mode::Bluetooth | Mode::Bookmarks | Mode::Notes => {
-                Manner::Climb
-            }
+            Mode::Clipboard | Mode::Wifi | Mode::Bluetooth | Mode::Notes => Manner::Climb,
             Mode::Popup | Mode::Menu => Manner::Boil,
             _ => Manner::Clench,
         }
@@ -351,6 +347,47 @@ impl App {
         self.tucked = under;
         self.tuck = (hides && !under).then(|| Instant::now() + LINGER);
         self.redraw_bar();
+    }
+
+    /// Has the bar up for something that goes on in its flesh, for so many seconds, even if it was
+    /// hidden. None if nobody would see it there.
+    fn summon(&mut self, output: &str, long: f32) -> Option<&mut Body> {
+        let here = |o: &(u32, String, WlOutput)| Some(&o.2) == self.home.as_ref() && o.1 == output;
+        if !self.motion()
+            || self.panel.is_some()
+            || self.host.canvas.covers()
+            || !self.outputs.iter().any(here)
+        {
+            return None;
+        }
+        if self.tucked {
+            self.hide(false);
+        }
+        if self.hides() {
+            let end = Instant::now() + Duration::from_secs_f32(long);
+            self.tuck = Some(self.tuck.map_or(end, |t| t.max(end)));
+        }
+        self.redraw_bar();
+        self.body.as_mut()
+    }
+
+    /// A window comes out of the bar, or goes into it. The bar is there for no longer than that takes.
+    pub fn labour(&mut self, output: &str, opens: bool, long: f32, size: f32, side: f32) {
+        if opens && self.body.as_ref().is_some_and(Body::carries) {
+            // What it was up for is there.
+            self.tuck = None;
+        }
+        if let Some(b) = self.summon(output, long) {
+            b.labour(opens, long, size, side);
+        }
+    }
+
+    /// A program was started. Until its window is there, the bar carries it: so one sees that it was
+    /// heard, however long that takes.
+    pub fn expect(&mut self, output: &str) {
+        if let Some(b) = self.summon(output, body::TERM) {
+            b.expect();
+        }
     }
 
     pub fn is(&self, mode: Mode) -> bool {
@@ -636,6 +673,8 @@ impl App {
                 now.elapsed().as_nanos() as u32 ^ std::process::id(),
             )),
         };
+        let (cpu, ram) = self.host.usage;
+        body.senses(cpu as f32 / 100.0, ram as f32 / 100.0);
         if self.tempo > 0.0 {
             body.step(dt, time);
         } else {
@@ -923,6 +962,8 @@ impl App {
             Act::Launch(i) => {
                 self.apps.launch(i, &mut self.host, &self.settings);
                 self.close();
+                let output = self.host.canvas.output.clone();
+                self.expect(&output);
             }
             Act::Genre(i) => {
                 self.apps.genre = i;

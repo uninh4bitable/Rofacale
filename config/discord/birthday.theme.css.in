@@ -1,0 +1,469 @@
+/**
+ * @name Birthday
+ * @description Words on black, in an opening torn in the guts of the shell. Written by Birthday.
+ * @author birthday
+ * @version 1.0.0
+ * @mode dark
+ */
+
+@font-face { font-family: "gg sans"; src: local("Birthday Words"); }
+@font-face { font-family: "gg sans mono"; src: local("Birthday Words"); }
+@font-face { font-family: "ABC Ginto Nord"; src: local("Birthday Words"); }
+@font-face { font-family: "ABC Ginto Normal"; src: local("Birthday Words"); }
+@font-face { font-family: "ABC Ginto Rounded"; src: local("Birthday Words"); }
+@font-face { font-family: "gg sans"; src: local("Gallant Raster Term"); }
+@font-face { font-family: "gg sans mono"; src: local("Gallant Raster Term"); }
+@font-face { font-family: "ABC Ginto Nord"; src: local("Gallant Raster Term"); }
+@font-face { font-family: "ABC Ginto Normal"; src: local("Gallant Raster Term"); }
+@font-face { font-family: "ABC Ginto Rounded"; src: local("Gallant Raster Term"); }
+:root {
+  --radius-scale: 0;
+  --bg-tertiary: $none;
+  --bg-secondary: $none;
+  --bg-primary: $none;
+  --bg-elevated: $raised;
+  --accent-color: $blood;
+  --text-normal: $rose;
+  --ui-border-color: $dusk;
+  --activity-timebar-progress-background: $none;
+  --app-frame-background: $none;
+  --app-frame-border: $none;
+  --background-accent: $none;
+  --background-base-low: $none;
+  --background-base-lower: $none;
+  --background-base-lowest: $none;
+  --background-brand: $blood;
+  --background-code: $raised;
+  --background-feedback-critical: $urgent;
+  --background-feedback-info: $none;
+  --background-feedback-mod-critical: $none;
+  --background-feedback-mod-info: $none;
+  --background-feedback-mod-positive: $none;
+  --background-feedback-mod-warning: $none;
+  --background-feedback-notification: $deeper;
+  --background-feedback-positive: $pale;
+  --background-feedback-warning: $fat;
+  --background-floating: $raised;
+  --background-modifier-active: $chosen;
+  --background-modifier-hover: $hover;
+  --background-modifier-selected: $chosen;
+  --background-mod-muted: $hover;
+  --background-mod-normal: $hover;
+  --background-mod-strong: $chosen;
+  --background-mod-subtle: $hover;
+  --background-primary: $none;
+  --background-scrim: $scrim;
+  --background-scrim-lightbox: $scrim;
+  --background-secondary: $none;
+  --background-secondary-alt: $raised;
+  --background-surface-high: $raised;
+  --background-surface-higher: $raised;
+  --background-surface-highest: $raised;
+  --background-tertiary: $none;
+  --background-voice-muted: $none;
+  --badge-background-default: $deeper;
+  --badge-critical-background: $deeper;
+  --badge-critical-text: $urgent;
+  --badge-notification-background: $deeper;
+  --badge-notification-text: $pale;
+  --badge-primary-background: $deeper;
+  --badge-primary-border: $none;
+  --badge-primary-text: $pale;
+  --badge-secondary-background: $none;
+  --badge-secondary-border: $none;
+  --badge-secondary-text: $pale;
+  --badge-success-background: $none;
+  --badge-success-text: $pale;
+  --badge-text-default: $pale;
+  --badge-warning-background: $fat;
+  --badge-warning-text: $fat;
+  --bg-surface-overlay: $raised;
+  --bg-surface-raised: $raised;
+  --blur-fallback: $raised;
+  --blur-fallback-pressed: $raised;
+  --border-feedback-critical: $urgent;
+  --border-feedback-info: $dusk;
+  --border-feedback-positive: $pale;
+  --border-feedback-warning: $fat;
+  --border-focus: $blood;
+  --border-muted: $dusk;
+  --border-normal: $dusk;
+  --border-strong: $dusk;
+  --border-subtle: $dusk;
+  --border-voice-muted: $dusk;
+  --brand-500: $blood;
+  --button-danger-background-disabled: $deep;
+  --button-filled-brand-background: $deep;
+  --button-filled-brand-text: $pale;
+  --button-outline-brand-background-hover: $hover;
+  --button-outline-brand-border-active: $blood;
+  --button-outline-primary-text: $hush;
+  --card-background-default: $raised;
+  --card-border-default: $dusk;
+  --card-muted-bg: $raised;
+  --card-muted-pressed-bg: $chosen;
+  --card-primary-bg: $raised;
+  --card-primary-pressed-bg: $chosen;
+  --card-secondary-background-active: $chosen;
+  --card-secondary-background-default: $raised;
+  --card-secondary-bg: $raised;
+  --card-secondary-pressed-bg: $chosen;
+  --channel-background-default: $none;
+  --channel-icon: $hush;
+  --channels-default: $hush;
+  --channeltextarea-background: $none;
+  --channel-text-area-placeholder: $faint;
+  --chat-background: $none;
+  --chat-background-default: $none;
+  --chat-banner-bg: $none;
+  --chat-border: $none;
+  --chat-input-action-icon-active-tint: $pale;
+  --chat-input-container-background: $none;
+  --chat-input-icon-default-tint: $hush;
+  --chat-input-send-button-active-background: $none;
+  --chat-input-send-button-icon-active-tint: $pale;
+  --chat-text-muted: $faint;
+  --checkbox-background-active: $raised;
+  --checkbox-background-default: $raised;
+  --checkbox-background-hover: $raised;
+  --checkbox-background-selected-default: $blood;
+  --checkbox-background-selected-hover: $blood;
+  --checkbox-border-active: $blood;
+  --checkbox-border-default: $dusk;
+  --checkbox-border-hover: $dusk;
+  --checkbox-border-selected-default: $blood;
+  --checkbox-border-selected-hover: $blood;
+  --checkbox-icon-active: $pale;
+  --control-brand-foreground: $blood;
+  --control-brand-foreground-new: $blood;
+  --control-connected-background-active: $deeper;
+  --control-connected-background-default: $deep;
+  --control-connected-background-hover: $deeper;
+  --control-connected-icon-active: $pale;
+  --control-connected-icon-default: $pale;
+  --control-connected-icon-hover: $pale;
+  --control-connected-text-active: $pale;
+  --control-connected-text-default: $pale;
+  --control-connected-text-hover: $pale;
+  --control-critical-primary-background-active: $deeper;
+  --control-critical-primary-background-default: $deep;
+  --control-critical-primary-background-hover: $deeper;
+  --control-critical-primary-icon-active: $urgent;
+  --control-critical-primary-icon-default: $urgent;
+  --control-critical-primary-icon-hover: $urgent;
+  --control-critical-primary-text-active: $urgent;
+  --control-critical-primary-text-default: $urgent;
+  --control-critical-primary-text-hover: $urgent;
+  --control-critical-secondary-background-active: $hover;
+  --control-critical-secondary-background-default: $none;
+  --control-critical-secondary-background-hover: $hover;
+  --control-critical-secondary-border-active: $blood;
+  --control-critical-secondary-border-default: $none;
+  --control-critical-secondary-border-hover: $none;
+  --control-critical-secondary-icon-active: $urgent;
+  --control-critical-secondary-icon-default: $urgent;
+  --control-critical-secondary-icon-hover: $urgent;
+  --control-critical-secondary-text-active: $urgent;
+  --control-critical-secondary-text-default: $urgent;
+  --control-critical-secondary-text-hover: $urgent;
+  --control-icon-only-background-active: $hover;
+  --control-icon-only-background-hover: $hover;
+  --control-icon-only-border-active: $blood;
+  --control-icon-only-border-hover: $none;
+  --control-icon-only-icon-active: $pale;
+  --control-icon-only-icon-default: $hush;
+  --control-icon-only-icon-hover: $pale;
+  --control-primary-background-default: $deep;
+  --control-primary-border-active: $blood;
+  --control-primary-border-default: $none;
+  --control-primary-border-hover: $none;
+  --control-primary-icon-active: $pale;
+  --control-primary-icon-default: $pale;
+  --control-primary-icon-hover: $pale;
+  --control-primary-text-active: $pale;
+  --control-primary-text-default: $pale;
+  --control-primary-text-hover: $pale;
+  --control-secondary-background-active: $hover;
+  --control-secondary-background-default: $none;
+  --control-secondary-background-hover: $hover;
+  --control-secondary-border-active: $blood;
+  --control-secondary-border-default: $none;
+  --control-secondary-border-hover: $none;
+  --control-secondary-icon-active: $pale;
+  --control-secondary-icon-default: $hush;
+  --control-secondary-icon-hover: $pale;
+  --control-secondary-text-active: $pale;
+  --control-secondary-text-default: $rose;
+  --control-secondary-text-hover: $pale;
+  --custom-status-bubble-bg: $raised;
+  --datepicker-range-background-default: $none;
+  --datepicker-range-background-hover: $hover;
+  --embed-background: $raised;
+  --embed-background-alternate: $raised;
+  --focus-primary: $hush;
+  --guild-folder-background: $none;
+  --guild-profile-banner-background-default: $raised;
+  --header-primary: $pale;
+  --header-secondary: $hush;
+  --home-background: $none;
+  --icon-brand: $blood;
+  --icon-default: $hush;
+  --icon-feedback-critical: $urgent;
+  --icon-feedback-info: $hush;
+  --icon-feedback-notification: $hush;
+  --icon-feedback-positive: $pale;
+  --icon-feedback-warning: $fat;
+  --icon-link: $blood;
+  --icon-muted: $faint;
+  --icon-status-dnd: $urgent;
+  --icon-status-idle: $fat;
+  --icon-status-offline: $faint;
+  --icon-status-online: $pale;
+  --icon-strong: $pale;
+  --icon-subtle: $hush;
+  --icon-voice-connected: $pale;
+  --icon-voice-disconnected: $urgent;
+  --icon-voice-muted: $hush;
+  --icon-voice-speaking: $pale;
+  --inlinenotice-border-critical: $dusk;
+  --inlinenotice-border-info: $dusk;
+  --inlinenotice-border-positive: $dusk;
+  --inlinenotice-border-warning: $dusk;
+  --input-background-default: $none;
+  --input-background-error-default: $urgent;
+  --input-border-active: $blood;
+  --input-border-default: $dusk;
+  --input-border-error-default: $urgent;
+  --input-border-hover: $blood;
+  --input-border-readonly: $dusk;
+  --input-icon-default: $hush;
+  --input-placeholder-text-default: $faint;
+  --input-text-default: $pale;
+  --input-text-error-default: $urgent;
+  --interactive-accent-background-active: $chosen;
+  --interactive-accent-background-default: $hover;
+  --interactive-accent-background-hover: $hover;
+  --interactive-accent-background-selected: $chosen;
+  --interactive-background-active: $chosen;
+  --interactive-background-default: $hover;
+  --interactive-background-hover: $hover;
+  --interactive-background-selected: $chosen;
+  --interactive-icon-active: $pale;
+  --interactive-icon-default: $hush;
+  --interactive-icon-hover: $pale;
+  --interactive-muted: $faint;
+  --interactive-text-active: $pale;
+  --interactive-text-default: $rose;
+  --interactive-text-hover: $pale;
+  --keyword-highlight-background: $chosen;
+  --mention-background: $chosen;
+  --mention-foreground: $blood;
+  --message-background-hover: $hover;
+  --message-highlight-background-default: $chosen;
+  --message-highlight-background-hover: $chosen;
+  --message-mentioned-background-default: $chosen;
+  --message-mentioned-background-hover: $chosen;
+  --modal-background: $raised;
+  --modal-footer-background: $raised;
+  --notice-background-critical: $raised;
+  --notice-background-info: $raised;
+  --notice-background-positive: $raised;
+  --notice-background-warning: $raised;
+  --notice-text-critical: $urgent;
+  --notice-text-info: $hush;
+  --notice-text-positive: $hush;
+  --notice-text-warning: $fat;
+  --polls-normal-image-background: $raised;
+  --polls-victor-fill: $none;
+  --polls-voted-fill: $none;
+  --progressbar-indicator-background: $blood;
+  --progressbar-track-background: $raised;
+  --radio-background-active: $raised;
+  --radio-background-selected-default: $blood;
+  --radio-background-selected-hover: $blood;
+  --radio-border-active: $blood;
+  --radio-border-default: $dusk;
+  --radio-border-hover: $dusk;
+  --radio-border-selected-default: $blood;
+  --radio-border-selected-hover: $blood;
+  --radio-foreground-active: $blood;
+  --radio-thumb-background-active: $pale;
+  --reaction-background-active: $chosen;
+  --reaction-background-default: $none;
+  --reaction-background-hover: $hover;
+  --reaction-background-reacted-default: $none;
+  --reaction-background-reacted-hover: $hover;
+  --reaction-border-active: $blood;
+  --reaction-border-default: $dusk;
+  --reaction-border-hover: $dusk;
+  --reaction-border-reacted-default: $blood;
+  --reaction-text-active: $pale;
+  --reaction-text-default: $rose;
+  --reaction-text-hover: $pale;
+  --reaction-text-reacted-default: $hush;
+  --redesign-input-control-selected: $hush;
+  --scrollbar-auto-thumb: $dusk;
+  --scrollbar-auto-track: $none;
+  --scrollbar-thin-thumb: $dusk;
+  --scrollbar-thin-track: $none;
+  --slider-indicator-background: $blood;
+  --slider-track-background: $raised;
+  --spine-default: $dusk;
+  --spoiler-hidden-background: $raised;
+  --spoiler-hidden-background-hover: $hover;
+  --spoiler-revealed-background: $raised;
+  --stage-card-pill-bg: $raised;
+  --standalone-channel-content-background: $none;
+  --standalone-channel-header-border: $dusk;
+  --status-danger: $urgent;
+  --status-online: $pale;
+  --status-positive: $pale;
+  --status-speaking: $pale;
+  --status-warning: $fat;
+  --switch-background-active: $raised;
+  --switch-background-default: $raised;
+  --switch-background-hover: $raised;
+  --switch-background-selected-default: $blood;
+  --switch-background-selected-hover: $blood;
+  --switch-border-default: $dusk;
+  --switch-border-hover: $dusk;
+  --switch-border-selected-default: $blood;
+  --switch-border-selected-hover: $blood;
+  --switch-thumb-background-default: $raised;
+  --switch-thumb-background-selected-default: $pale;
+  --switch-thumb-icon-active: $hush;
+  --tab-bar-background: $none;
+  --tab-label-text-default: $rose;
+  --tab-label-text-focused: $hush;
+  --tablerow-background-default: $none;
+  --tablerow-background-pressed: $chosen;
+  --tabs-indicator-default: $hush;
+  --tabs-indicator-overlay: $raised;
+  --textbox-markdown-syntax: $faint;
+  --text-brand: $blood;
+  --text-code: $pale;
+  --text-default: $rose;
+  --text-feedback-critical: $urgent;
+  --text-feedback-info: $hush;
+  --text-feedback-positive: $pale;
+  --text-feedback-warning: $fat;
+  --text-link: $blood;
+  --text-muted: $faint;
+  --text-status-dnd: $urgent;
+  --text-status-idle: $fat;
+  --text-status-offline: $faint;
+  --text-status-online: $pale;
+  --text-strong: $pale;
+  --text-subtle: $hush;
+  --text-voice-connected: $pale;
+  --text-voice-disconnected: $urgent;
+  --text-voice-speaking: $pale;
+  --theme-locked-blur-fallback: $raised;
+  --thread-channel-spine: $dusk;
+  --toast-critical-background: $raised;
+  --toast-critical-border: $urgent;
+  --toast-success-background: $raised;
+  --toast-success-border: $pale;
+  --togglebutton-background-selected: $hover;
+  --togglebutton-background-selected-active: $hover;
+  --togglebutton-background-selected-hover: $hover;
+  --togglebutton-border-active: $blood;
+  --togglebutton-border-selected: $blood;
+  --togglebutton-critical-background-selected: $hover;
+  --togglebutton-critical-background-selected-hover: $hover;
+  --togglebutton-critical-border-active: $blood;
+  --togglebutton-critical-icon-active: $urgent;
+  --togglebutton-critical-icon-selected: $urgent;
+  --togglebutton-critical-icon-selected-hover: $urgent;
+  --togglebutton-icon-active: $pale;
+  --togglebutton-icon-default: $hush;
+  --togglebutton-icon-hover: $pale;
+  --togglebutton-icon-selected: $pale;
+  --togglebutton-icon-selected-hover: $pale;
+  --user-profile-about-me-heading-text: $hush;
+  --user-profile-activity-toolbar-background: $raised;
+  --user-profile-background-hover: $hover;
+  --user-profile-border: $dusk;
+  --user-profile-container-background: $raised;
+  --user-profile-gradient-background: $raised;
+  --user-profile-note-background-focus: $chosen;
+  --user-profile-overlay-background: $raised;
+  --user-profile-overlay-background-hover: $hover;
+  --user-profile-toolbar-background: $raised;
+  --user-profile-toolbar-border: $dusk;
+  --voice-channel-user-limit-accent-background: $none;
+  --voice-channel-user-limit-background: $none;
+  --voice-channel-user-limit-icon: $hush;
+  --voice-channel-user-limit-text: $hush;
+  --voice-video-video-tile-background: $raised;
+  --voice-video-video-tile-blur-fallback: $raised;
+}
+/* ---- The body. Everything lies on one ground, in an opening torn in the guts of the shell. ---- */
+#page-language { background: $ground; }
+#workspace, #app-title, #title-bar, #app-body, #rail-nav, #rail, #sidebar-nav, #user-panels-host, #user-panels,
+#friends-main, #friends-tab-panel, #friends-active-now, #chat-pane, #thread-pane, #forum-page, #channel-header,
+#thread-header, #member-list, #dm-header, #dm-list-box, #guild-header-row, #composer-backing, #dm-profile-aside,
+#search-results-panel, #discover-nav, #discover-header {
+  background-tint: $none;
+  border-color: $none;
+}
+#app-body > div, #app-body > div > div, #rail > div, #rail-nav > div, #sidebar-nav > div, #sidebar-nav > div > div,
+#user-panels > div, #friends-main > div, #friends-main > #el, #member-list > div, #chat-pane > div {
+  background-tint: $none;
+  border-color: $none;
+}
+/* The margin is where the flesh lies, as in the terminal. There is no title: Lilith closes, moves and names it. */
+#workspace > #app-title { height: 0; min-height: 0; }
+#title-bar { display: none; }
+#app-body { padding: 56px 58px 56px 60px; overflow: visible; }
+/* The list of servers ends above the panel of the user, not under it. */
+#rail { max-height: 89%; overflow: hidden; }
+#user-panels-host { overflow: visible; }
+
+/* Four tissues, two halves each. Each one hangs on something as large as the window, or in its lower left corner;
+   what Discord clips (the title bar) cut the right side off. */
+#page-language::before { content: "􀀀􀀁􀀂􀀃􀀄􀀅􀀆􀀇􀀈􀀉􀀊􀀋􀀌􀀍􀀎"; color: $meat; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; left: 0px; bottom: 0px; width: 2700px; height: 100px; }
+#root::before { content: "􀀺􀀻􀀼􀀽􀀾􀀿􀁀􀁁􀁂􀁃􀁄􀁅􀁆􀁇􀁈"; color: $meat; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; right: 0px; top: 0px; width: 2700px; height: 100px; }
+#workspace::before { content: "􀀏􀀐􀀑􀀒􀀓􀀔􀀕􀀖􀀗􀀘􀀙􀀚􀀛"; color: $rot; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; left: 0px; bottom: 0px; width: 2700px; height: 100px; }
+#workspace::after { content: "􀁉􀁊􀁋􀁌􀁍􀁎􀁏􀁐􀁑􀁒􀁓􀁔􀁕􀁖"; color: $rot; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; right: 0px; top: 0px; width: 2700px; height: 100px; }
+#app-body::before { content: "􀁗􀁘􀁙􀁚􀁛􀁜􀁝􀁞􀁟􀁠􀁡􀁢􀁣􀁤􀁥"; color: $vein; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; right: 0px; top: 0px; width: 2700px; height: 100px; }
+#app-body::after { content: "􀁦􀁧􀁨􀁩􀁪􀁫􀁬􀁭􀁮􀁯􀁰􀁱􀁲􀁳􀁴"; color: $wet; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; right: 0px; top: 0px; width: 2700px; height: 100px; }
+#user-panels-host::before { content: "􀀜􀀝􀀞􀀟􀀠􀀡􀀢􀀣􀀤􀀥􀀦􀀧􀀨􀀩􀀪"; color: $vein; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; left: -72px; bottom: -62px; width: 2700px; height: 100px; }
+#user-panels-host::after { content: "􀀫􀀬􀀭􀀮􀀯􀀰􀀱􀀲􀀳􀀴􀀵􀀶􀀷􀀸􀀹"; color: $wet; font-family: "Birthday Guts"; font-size: 100px; font-weight: 400; line-height: 100px; position: absolute; left: -72px; bottom: -62px; width: 2700px; height: 100px; }
+
+/* ---- The one place that asks for something: a prompt between two lines. ---- */
+#composer-scroller { background: $none; border: 2px solid $hush; border-left-width: 0; border-right-width: 0; }
+#composer-scroller:hover { border-color: $rose; }
+#composer-field::before { content: ">"; color: $rose; position: absolute; left: -14px; top: 16px; }
+#composer-area div:not(#composer-scroller) { border-width: 0; }
+#user-panels { background: $ground; border-width: 0; }
+#user-panels div { border-width: 0; }
+#member-list-heading::text { color: $faint; }
+#channel-header-title::text { color: $pale; }
+#channel-header-topic::text { color: $faint; }
+/* A page over the page covers it. */
+#layer-trap-* > div > div > div > div { background: $ground; border: 1px solid $dusk; }
+
+/* ---- Pictures are the one thing that is no character: square, and sunk into the flesh. ---- */
+#*::image, #*-box::box { border-radius: 0; }
+#media-image-*, #*-img, #picture, #chat-image-drag { border-radius: 0; }
+/* Who is in a call is a branch of its channel, and you are your name: words, no faces. */
+#vu-row #mana-avatar, #account-trigger #user-panel-avatar { display: none; }
+#vu-row::before { content: "└ "; color: $faint; }
+/* The shape of a server is cut by Discord; a frame of the ground makes it square. */
+#guild::after, #home::after, #rail-add::after, #rail-discover::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 12px; right: 12px;
+  background: $chosen; border: 5px solid $ground;
+}
+
+/* ---- Who speaks is pale, in the inks of the theme and not in those of a server. ---- */
+#chat-rows #*reveal #el::text, #reply-styled-name::text, #member #name::text, #member::text, #member #mh*::text,
+#account-name::text { color: $pale; }
+#member #*in-place { display: none; }
+
+/* ---- Login: its card, its words and the art behind it are not made of tokens. ---- */
+#login-card { background: $ground; border-width: 0; }
+#login-card::before { content: ""; position: absolute; inset: -1500px; background: $ground; }
+#login-card::text { color: $rose; }
+#login { background: $deep; border-width: 0; }
+

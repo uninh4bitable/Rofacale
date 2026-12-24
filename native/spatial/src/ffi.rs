@@ -9,6 +9,7 @@ use std::{ptr, slice};
 use crate::chronos::Plan;
 use crate::command::{Action, Spatial};
 use crate::scene::{Handle, Place, Scene, View};
+use crate::tether;
 use crate::wormhole::End;
 
 /// Results of `sp_command`.
@@ -19,6 +20,7 @@ const LOOK: u32 = 3;
 /// Receivers of `sp_command`; anything else is Chronos.
 const NEXUS: u32 = 1;
 const WORMHOLE: u32 = 2;
+const TETHER: u32 = 3;
 
 #[repr(C)]
 pub struct RawScene {
@@ -162,6 +164,7 @@ pub unsafe extern "C" fn sp_command(
         let (action, text) = match to {
             NEXUS => s.spatial.nexus(&line, &now),
             WORMHOLE => s.spatial.wormhole(&line, &now),
+            TETHER => s.spatial.tether(&line, &now),
             _ => s.spatial.command(&line, &now),
         };
         s.reply = text;
@@ -255,6 +258,63 @@ pub unsafe extern "C" fn sp_wormhole(s: *const State, index: usize, ends: *mut E
         ptr::copy_nonoverlapping(w.ends.as_ptr(), ends, 2);
         w.id
     }
+}
+
+/// The ID of the tether at `index`, or 0, and its two windows.
+///
+/// # Safety
+/// See `sp_window_new`; `ends` takes two.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sp_tether(s: *const State, index: usize, ends: *mut Handle) -> u32 {
+    // SAFETY: the caller's promise above.
+    unsafe {
+        let Some(t) = (*s).spatial.tethers.list().get(index) else {
+            return 0;
+        };
+        ptr::copy_nonoverlapping(t.ends.as_ptr(), ends, 2);
+        t.id
+    }
+}
+
+/// The ID of the tether between two windows, or 0.
+///
+/// # Safety
+/// See `sp_window_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sp_tethered(s: *const State, a: Handle, b: Handle) -> u32 {
+    // SAFETY: the caller's promise above.
+    unsafe { &*s }
+        .spatial
+        .tethers
+        .between(a, b)
+        .map_or(0, |t| t.id)
+}
+
+/// Whether a chain of tethers leads from one window to the other.
+///
+/// # Safety
+/// See `sp_window_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sp_tied(s: *const State, a: Handle, b: Handle) -> bool {
+    // SAFETY: the caller's promise above.
+    unsafe { &*s }.spatial.tethers.tied(a, b)
+}
+
+/// Where `guest` lands beside `host`. Boxes are x, y, width, height.
+///
+/// # Safety
+/// The boxes hold four numbers, `taken` holds `len` boxes, `to` takes two numbers.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sp_land(
+    host: *const [f64; 4],
+    guest: *const [f64; 4],
+    view: *const [f64; 4],
+    taken: *const [f64; 4],
+    len: usize,
+    to: *mut [f64; 2],
+) {
+    // SAFETY: the caller's promise above.
+    unsafe { ptr::write(to, tether::land(&*host, &*guest, &*view, &list(taken, len))) }
 }
 
 /// The changes of groups since the last call, a line of JSON each. Null when there are none.

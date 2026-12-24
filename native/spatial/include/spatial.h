@@ -62,7 +62,7 @@ void sp_begin(Spatial *s, const SpScene *now);
 bool sp_end(Spatial *s, const SpScene *now);
 bool sp_active(const Spatial *s);
 /* One request of the control socket. Plan and reply are valid until the next request. */
-enum { SP_CHRONOS, SP_NEXUS, SP_WORMHOLE };
+enum { SP_CHRONOS, SP_NEXUS, SP_WORMHOLE, SP_TETHER };
 uint32_t sp_command(Spatial *s, uint32_t to, const char *line, const SpScene *now, SpPlan *plan,
 		const char **reply, size_t *reply_len);
 /* Differs after any change of a group. */
@@ -73,6 +73,15 @@ bool sp_group(Spatial *s, size_t index, uint64_t window, SpGroup *group);
 bool sp_wormhole_mark(Spatial *s, SpEnd end);
 /* The ID of the wormhole at an index and its two ends, or 0. */
 uint32_t sp_wormhole(const Spatial *s, size_t index, SpEnd *ends);
+/* The ID of the tether at an index and its two windows, or 0; that between two windows, or 0; and
+ * whether a chain of them leads from one window to the other. */
+uint32_t sp_tether(const Spatial *s, size_t index, uint64_t ends[2]);
+uint32_t sp_tethered(const Spatial *s, uint64_t a, uint64_t b);
+bool sp_tied(const Spatial *s, uint64_t a, uint64_t b);
+/* Where a window lands that another one hauls in: beside it, in the view, clear of what is taken.
+ * Boxes are x, y, width, height. */
+void sp_land(const double host[4], const double guest[4], const double view[4],
+		const double (*taken)[4], size_t len, double to[2]);
 /* What changed since the last call: lines of JSON for subscribers, or NULL. */
 const char *sp_events(Spatial *s, size_t *len);
 /* What to outline: the proposal if that was asked for. */

@@ -333,8 +333,8 @@ instead of the old edge cuts. Visibility transitions only: the client is never u
  			return;
  	}
  	special_display(special.wanted);
-@@ -511,7 +467,7 @@
- 	if (special_busy() || !(m = top->mon))
+@@ -508,7 +464,7 @@
+ 			|| special_busy() || !(m = top->mon))
  		return;
  	tag = getcurrenttag(m);
 -	glitch_stop();
@@ -344,7 +344,7 @@ instead of the old edge cuts. Visibility transitions only: the client is never u
  	wlr_scene_node_set_enabled(&layers[LyrSpecial]->node, false);
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -423,7 +423,7 @@
+@@ -414,7 +414,7 @@
  			selection.outline != NULL, wl_list_length(&region_launches));
  	if (special.root)
  		ipc_buf_printf(b, "special shown=%d pending=%d effect=%d glide=%d\n",
@@ -353,7 +353,7 @@ instead of the old edge cuts. Visibility transitions only: the client is never u
  	ipc_buf_printf(b, "cursor_mode=%u locked=%d waiting_geo=%s pending_geo=%d spawnregion=%d "
  			"resize_skips=%lu\n", cursor_mode, locked,
  			waiting_geo_client ? client_get_appid(waiting_geo_client) : "-",
-@@ -682,8 +682,6 @@
+@@ -659,8 +659,6 @@
  			reply = "err on|off|toggle\n";
  		if (!animations)
  			closeanim_flush(NULL);

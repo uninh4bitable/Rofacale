@@ -71,7 +71,8 @@ start() {
   export VINPUT_EXTENT="$((1920 * outputs))x1080"
   SANDBOX_OUTPUTS=$outputs "$sandbox" start > /dev/null
   ctl animations "${1:-off}" > /dev/null
-  "$sandbox" run "$tc/vinput/target/release/vinput" "move 30 30"
+  # Windows without a place open around the pointer: in the middle.
+  "$sandbox" run "$tc/vinput/target/release/vinput" "move 960 540"
 }
 
 run() {
@@ -210,7 +211,7 @@ run() {
       rest
       check "overlap after a click instead of a region" apart ;;
     monitors) # two outputs side by side, each with its own canvas and inertia clock
-      "$sandbox" run "$tc/vinput/target/release/vinput" "move 2800 500"
+      "$sandbox" run "$tc/vinput/target/release/vinput" "move 2880 540"
       for _ in {1..7}; do
         "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
         pids+=($!)

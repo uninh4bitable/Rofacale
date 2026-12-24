@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -304,6 +305,53 @@ class GreeterExport(unittest.TestCase):
         after = {p.name: p.stat().st_mtime_ns for p in self.dir.iterdir()}
         self.assertEqual(before, after)
         self.assertLess(elapsed, 0.05)
+
+
+class TerminalFlesh(unittest.TestCase):
+    """write_ghostty: the inks go into a copy of the shader, and the words can be read on them."""
+
+    def test_wears_the_inks(self):
+        base = Path(m.CONFIG) / "ghostty"
+        base.mkdir(parents=True, exist_ok=True)
+        flesh = (REPO / "config" / "ghostty" / "flesh.glsl").read_text()
+        (base / "flesh.glsl").write_text(flesh)
+        inks = [0, 0, 0xEFD6DA, 0xED93A0, 0xEA4F66, 0xE80C2C, 0x610512, 0xFF1A38] + [0x202020 + i * 0x010101 for i in range(104)]
+        with unittest.mock.patch.object(m, "session_pids", lambda name: set()):
+            self.assertTrue(m.write_ghostty(inks))
+            self.assertFalse(m.write_ghostty(inks))
+        worn = (base / "worn.glsl").read_text()
+        differ = [(a, b) for a, b in zip(flesh.splitlines(), worn.splitlines()) if a != b]
+        self.assertEqual(len(differ), 1)
+        self.assertEqual(differ[0][1].count("0x"), 112)
+        colors = (base / "colors.ghostty").read_text()
+        self.assertIn("background = 000000", colors)
+        self.assertEqual(colors.count("palette = "), 16)
+        self.assertIn("custom-shader = worn.glsl", colors)
+
+
+class DiscordTheme(unittest.TestCase):
+    """write_discord: every name in the theme gets an ink, and it never stops the rest of the export."""
+
+    INKS = [0, 0, 0xEFD6DA, 0xED93A0, 0xEA4F66, 0xE80C2C, 0x610512, 0xFF1A38] + [0x202020 + i * 0x010101 for i in range(104)]
+
+    def test_wears_the_inks(self):
+        themes = Path(m.DATA) / "discord-phoenix" / "sunbird" / "themes"
+        self.assertFalse(m.write_discord(self.INKS))  # no Discord here
+        themes.mkdir(parents=True)
+        rules = (REPO / "config" / "discord" / "birthday.theme.css.in").read_text()
+        (themes / "birthday.theme.css.in").write_text(rules)
+        self.assertFalse(m.write_discord([0]))
+        self.assertTrue(m.write_discord(self.INKS))
+        self.assertFalse(m.write_discord(self.INKS))
+        worn = (themes / "birthday.theme.css").read_text()
+        self.assertNotIn("$", worn)
+        self.assertIn("--text-strong: #efd6da;", worn)
+        self.assertEqual(len(worn.splitlines()), len(rules.splitlines()))
+
+    def test_paper_takes_the_dark_shades(self):
+        night, paper = m.discord_inks(self.INKS), m.discord_inks([0, 0xF0E8D8] + self.INKS[2:])
+        self.assertLess(paper["meat"], night["meat"])
+        self.assertLess(paper["wet"], paper["meat"])
 
 
 if __name__ == "__main__":

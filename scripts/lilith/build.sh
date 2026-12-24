@@ -122,7 +122,8 @@ build_lilith() {
   local rust="${CARGO_TARGET_DIR:-$REPO/native/target}/release"
   cargo build --release --locked --quiet --manifest-path "$REPO/native/Cargo.toml" -p lilith-parts
   cp "$rust/liblilith_parts.a" "$REPO/native/real-wall/include/real_wall.h" \
-    "$REPO/native/spatial/include/spatial.h" "$work/"
+    "$REPO/native/black-hole/include/black_hole.h" \
+    "$REPO/native/spatial/include/spatial.h" "$REPO/native/limb/include/limb.h" "$work/"
   make -C "$work" -j "$JOBS" PREFIX="$PREFIX" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" > "$SRC/lilith.build.log" 2>&1 \
     || { tail -40 "$SRC/lilith.build.log" >&2; exit 1; }
   mkdir -p "$PREFIX/bin"

@@ -265,6 +265,15 @@ pub fn place(at: [f64; 2]) -> [f64; 2] {
     [0, 1].map(|k| f64::from(MIDDLE[k]) + at[k])
 }
 
+/// The middle of the iris in units from the middle of the picture, and its radius, for an eye that
+/// looks `at` there.
+pub fn iris(at: [f64; 2]) -> [f64; 3] {
+    let ball = f64::from(BALL);
+    let on = [at[0].sin() * at[1].cos(), at[1].sin()];
+    let [x, y] = [0, 1].map(|k| f64::from(CENTRE[k] - MIDDLE[k]) + ball * on[k]);
+    [x, y, f64::from(IRIS * SMALL)]
+}
+
 /// How far a place in the picture is from the nearer lid at rest, positive between them.
 pub fn depth(at: [f64; 2]) -> f64 {
     let [x, y] = at.map(|v| v as f32);
@@ -774,7 +783,11 @@ impl Eye {
             self.fallen = Some(life.fallen());
             self.fall(life.fallen());
         }
-        self.turn(page, life, slack, levels);
+        if life.slit > 0.0 {
+            self.turn::<true>(page, life, slack, levels);
+        } else {
+            self.turn::<false>(page, life, slack, levels);
+        }
         self.say(page, life, levels);
     }
 
@@ -949,7 +962,13 @@ impl Eye {
 
     /// The ball between the lids.
     #[inline(always)]
-    fn turn(&mut self, page: &Page, life: &Life, slack: Tone, levels: &mut [Level]) {
+    fn turn<const SLIT: bool>(
+        &mut self,
+        page: &Page,
+        life: &Life,
+        slack: Tone,
+        levels: &mut [Level],
+    ) {
         let ([sa, ca], [sb, cb]) = (sin_cos(life.at[0]), sin_cos(life.at[1]));
         // Images in the picture of the ball's own right and down, and where it looks.
         let right = [ca, 0.0, -sa];
@@ -975,6 +994,11 @@ impl Eye {
             [u / far, v / far].map(|part| part * (far / hole).min(1.0))
         };
         let greed = 0.42 * hole * life.greed as f32;
+        // As a slit it is an ellipse, long that way and narrow across.
+        let slit = life.slit as f32;
+        let (across, along) = (1.0 - 0.80 * slit, 1.0 + 1.5 * slit);
+        let thin = 1.0 - (across / along).powi(2);
+        let (point, lead) = (life.toward as f32).sin_cos();
 
         let glow = 1.0 + 0.16 * life.pulse as f32;
         // The wet: a window that does not turn with the ball, but slides over it.
@@ -1009,7 +1033,12 @@ impl Eye {
                 let rho = (u * u + v * v).sqrt().max(1e-3);
                 // The hole bulges towards the finger, and the iris gives way.
                 let toward = ((u * reach[0] + v * reach[1]) / rho).max(0.0);
-                let bulge = greed * toward * toward * (1.0 - rho / rim).max(0.0);
+                let mut bulge = greed * toward * toward;
+                if SLIT {
+                    let long = (u * lead + v * point) / rho;
+                    bulge += hole * (across / (1.0 - thin * long * long).sqrt() - 1.0);
+                }
+                let bulge = bulge * (1.0 - rho / rim).max(0.0);
                 let iris = rim + (rho - bulge - rim) * stretch;
                 let iris = if iris < drawn { 0.0 } else { iris };
                 let part = if rho < rim { iris / rho } else { 1.0 };

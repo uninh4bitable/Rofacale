@@ -32,6 +32,10 @@ static float focused_outer_border_color[4];
 static float urgent_outer_border_color[4];
 static float unfocused_outer_border_color[4];
 
+/* App ids of windows that draw their own edge, and have no border: the flesh of the terminal
+ * (config/ghostty) ends ragged, and it is the flesh that dims when the window is not focused. */
+static const char *const borderless[] = { "com.mitchellh.ghostty" };
+
 /* Gap in pixels between windows when they snap to each other while being
  * moved or resized; negative values make neighbouring borders overlap. */
 #define WINDOW_GAP 6
@@ -40,9 +44,13 @@ static float unfocused_outer_border_color[4];
  *     empty canvas to choose where a new window opens --- */
 
 /* 1 = every new window waits, hidden, until a region is drawn for it (or a click shows it as is);
- * 0 = new windows open centred in view at their own size (patch 0005). Off here: the hidden
+ * 0 = new windows open at once, at their own size (patch 0005). Off here: the hidden
  * window and crosshair read as a freeze, and the shell's windows are placed over IPC anyway. */
 static const int spawninteractive = 0;
+
+/* Where they open then: 1 = around the pointer, all of them in view; 0 = in the middle of the view
+ * (patch 0062). A dialog always opens in the middle. */
+static const int spawnatcursor = 1;
 
 /* Appearance: 0 = invisible, 1 = filled with SPAWNREGION_COLOR,
  * 2 = outlined using the spawnregion_* border settings below. */

@@ -39,8 +39,9 @@ jq '.bar.autoHide = true' "$shell/settings.default.json" > "$SANDBOX/config/birt
 clients=$PWD/tests/lilith/clients
 mkdir /tmp/bin
 export PATH="/tmp/bin:$PATH"
-printf '#!/bin/bash\nexec env PLOCK_APP_ID=equibop "%s" none win 90\n' "$clients/plock/target/release/plock" > /tmp/bin/equibop
-chmod +x /tmp/bin/equibop
+printf '#!/bin/bash\nexec env PLOCK_APP_ID=overlay "%s" none win 90\n' "$clients/plock/target/release/plock" > /tmp/bin/overlay
+chmod +x /tmp/bin/overlay
+export LILITH_SPECIAL=overlay
 trap '"$sb" stop' EXIT
 "$sb" start --shell "$shell" > /dev/null
 ipc() { "$sb" run "$shell/scripts/shell.sh" call "$@" 2> /dev/null | tail -n1; }

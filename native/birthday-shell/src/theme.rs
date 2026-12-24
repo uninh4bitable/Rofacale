@@ -421,47 +421,46 @@ pub fn palette(settings: &Value) -> Palette {
     ] {
         inks[ink as usize] = pack(colour);
     }
+    // Muscle, gut, what has gone off, and veins.
+    let meat = ["#c22a1b", "#d06a55", "#857329", "#7d3059"].map(|c| hex(c).unwrap());
+    let raw = hex("#c4211a").unwrap();
+    if day {
+        // On an inverted wall the colour of the theme is the ground, and its ink is not that of flesh.
+        let own = match settings["realWall"]["enabled"] == true {
+            true => {
+                let of = |c: Rgb| pack(c) & 0x00FF_FFFF;
+                Ink::of(
+                    of(r.text),
+                    of(r.accent),
+                    of(r.muted),
+                    of(r.ground),
+                    None,
+                    false,
+                )
+                .blood
+            }
+            false => ink.blood,
+        };
+        lay_by_day(&mut inks, ground, of(own));
+        return inks;
+    }
     let mut lay = |night: Rgb, raw: Rgb, kinds: [(Rgb, Rgb); KINDS as usize]| {
         for (kind, (body, wet)) in kinds.into_iter().enumerate() {
             for shade in 0..SHADES as usize {
                 let v = shade as f32 / (SHADES - 1) as f32;
                 let body = blend(raw, body, ((v - 0.12) / 0.34).clamp(0.0, 1.0));
-                let c = if day && v < 0.25 {
-                    // What is wet has the light of the eye.
-                    blood
-                } else if v < 0.72 {
+                let c = if v < 0.72 {
                     blend(night, body, 0.16 + v / 0.72 * 0.84)
                 } else {
                     blend(body, wet, (v - 0.72) / 0.28)
                 };
                 let at = kind * SHADES as usize + shade;
                 inks[FLESH as usize + at] = pack(c);
-                // In daylight the letters cannot shine, so what is under them has to carry the relief.
-                let under = if day {
-                    0.05 + 0.80 * v.powf(1.35)
-                } else {
-                    0.09 + 0.62 * v.powf(1.3)
-                };
+                let under = 0.09 + 0.62 * v.powf(1.3);
                 inks[UNDER as usize + at] = pack(blend(night, body, under));
             }
         }
     };
-    // Muscle, gut, what has gone off, and veins.
-    let meat = ["#c22a1b", "#d06a55", "#857329", "#7d3059"].map(|c| hex(c).unwrap());
-    let raw = hex("#c4211a").unwrap();
-    if day {
-        // It is ink there, as the wall is: thick in the folds, and the ground of the wall is its light.
-        // `wet` is how deep the folds are, since what is wet stays bare.
-        let print = of(ink.light);
-        let kinds = [(0.10, 0.16), (0.34, 0.22), (0.22, 0.30), (0.0, 0.62)];
-        let kinds = std::array::from_fn(|i| {
-            let (light, own) = kinds[i];
-            let body = blend(blend(print, ground, light), meat[i], own);
-            (body, blend(body, print, 0.7))
-        });
-        lay(ground, kinds[0].0, kinds);
-        return inks;
-    }
     let night = ground.map(|v| v * 0.2);
     // Every theme is another state of the same meat: raw in a red one, starved of air in a blue one,
     // rotten in a green one, bled dry in one without a colour. What the folds hide is raw in all of
@@ -493,6 +492,39 @@ pub fn palette(settings: &Value) -> Palette {
     });
     lay(night, raw, kinds);
     inks
+}
+
+/// The flesh on a light ground. It is no print there, as the wall is, but lit from above as anywhere: raw meat,
+/// nearly black in the folds and wet where the light falls. asc_day() of the compositor
+/// (`src/window_ascii.h`) mixes the same for the guts that come out of the bar.
+fn lay_by_day(inks: &mut Palette, ground: Rgb, blood: Rgb) {
+    let kinds = [
+        ([0.84, 0.11, 0.10], [1.0, 0.80, 0.74], 0.34, 0.44),
+        ([0.92, 0.44, 0.35], [1.0, 0.93, 0.86], 0.18, 0.58),
+        ([0.66, 0.50, 0.20], [0.98, 0.96, 0.66], 0.12, 0.44),
+        ([0.44, 0.10, 0.28], [0.93, 0.68, 0.78], 0.20, 0.44),
+    ];
+    // A theme without a colour leaves the meat as red as it is.
+    let most = blood.iter().fold(0.01f32, |a, b| a.max(*b));
+    let hue = 1.0 - blood.iter().fold(1.0f32, |a, b| a.min(*b)) / most;
+    for (kind, (meat, wet, theme, much)) in kinds.into_iter().enumerate() {
+        let own = blend(meat, blood, theme * hue);
+        // Always darker than what it lies on.
+        let even = (much * shine(ground) / shine(own).max(0.001))
+            .min(1.0)
+            .powf(1.0 / 2.2);
+        let body = own.map(|v| v * even);
+        let dark = body.map(|v| v * 0.10);
+        for shade in 0..SHADES as usize {
+            let v = shade as f32 / (SHADES - 1) as f32;
+            let (lit, high) = ((v / 0.62).min(1.0).powf(1.25), ((v - 0.62) / 0.38).max(0.0));
+            let ink = blend(dark.map(|v| v * 2.4), body.map(|v| v * 1.12), lit);
+            let under = blend(dark, body.map(|v| v * 0.60), lit);
+            let at = kind * SHADES as usize + shade;
+            inks[FLESH as usize + at] = pack(blend(ink, wet, (high * 0.92 + 0.08 * lit).min(1.0)));
+            inks[UNDER as usize + at] = pack(blend(under, body, high * 0.75));
+        }
+    }
 }
 
 fn contrast(a: Rgb, b: Rgb) -> f32 {
@@ -539,6 +571,41 @@ mod tests {
                     let seen = contrast(of(inks[ink as usize]), ground);
                     assert!(seen >= least, "{theme} {on} {inverted}: ink {ink} {seen}");
                 }
+                if !bright(&inks) {
+                    continue;
+                }
+                // By day the words that lie on flesh are written in what is wet (body.rs, on_meat).
+                let ink = |i: u8| of(inks[i as usize]);
+                for kind in 0..KINDS {
+                    for shade in 0..=4 {
+                        let under = ink(UNDER + kind * SHADES + shade);
+                        for wet in [
+                            FLESH + 2 * SHADES - 1,
+                            FLESH + 2 * SHADES - 3,
+                            FLESH + 3 * SHADES - 1,
+                        ] {
+                            let seen = contrast(ink(wet), under);
+                            assert!(
+                                seen >= 4.5,
+                                "{theme} {inverted}: {wet} on {kind} {shade}: {seen}"
+                            );
+                        }
+                    }
+                    // The terminal takes its colours from the shades that can be read on the ground.
+                    let least =
+                        (0..SHADES).map(|s| contrast(ink(FLESH + kind * SHADES + s), ground));
+                    let most = least.fold(0.0f32, f32::max);
+                    // On a deep ground not even black is far from it.
+                    let far = (0.8 * contrast([0.0; 3], ground)).min(7.0);
+                    assert!(
+                        most >= far,
+                        "{theme} {inverted}: tissue {kind} {most} of {far}"
+                    );
+                }
+                // What drips is only seen, not read.
+                let seen = contrast(ink(FLESH + 4), ground);
+                let least = (0.3 * contrast([0.0; 3], ground)).min(3.0);
+                assert!(seen >= least, "{theme} {inverted}: drip {seen} of {least}");
             }
         }
     }

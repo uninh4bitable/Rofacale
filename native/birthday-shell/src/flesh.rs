@@ -108,10 +108,8 @@ pub fn relief(x: f32, y: f32, z: f32) -> f32 {
     0.10 + 0.62 * lit + 0.50 * wet
 }
 
-/// The character that is as bright as that, or on `paper` as dark: there it is ink that is laid on,
-/// thick in the folds, and what is wet stays white. Which one of them is up to the place on the flesh.
-pub fn letter(kind: u8, light: f32, place: u32, paper: bool) -> Cell {
-    let light = if paper { 1.01 - 0.75 * light } else { light };
+/// The character that is as bright as that. Which one of them is up to the place on the flesh.
+pub fn letter(kind: u8, light: f32, place: u32) -> Cell {
     let grain = ((place >> 16 & 255) as f32 / 255.0 - 0.5) * 0.05;
     let shade = ((light + grain) * f32::from(SHADES)).clamp(0.0, f32::from(SHADES) - 1.0) as u8;
     Cell {
@@ -668,7 +666,9 @@ mod tests {
         let Ok(path) = std::env::var("WORLD") else {
             return;
         };
-        let inks = crate::theme::palette(&serde_json::json!({"appearance": {"theme": "rofacale"}}));
+        let inks = crate::theme::palette(
+            &serde_json::json!({"appearance": {"theme": std::env::var("THEME").unwrap_or("rofacale".into())}}),
+        );
         let (w, h) = (320usize, 120usize);
         let mut flesh = Flesh::world(w, h, [80, 26, 240, 86], 77);
         let mut grid = Grid::new(w, h);

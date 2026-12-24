@@ -53,14 +53,10 @@ terminal() {
 ctl animations off
 keys "move 960 540"
 terminal west -1600 0
-ctl camera-goto -1600 0 0.75
-ctl mark save 1
 terminal north 0 -1600
 terminal south 0 1600
 terminal east 1600 0
-ctl mark save 3
 ctl camera-goto 0 0 1
-ctl mark save 2
 # A window underneath the game must not inherit a pressed-button grab mid-switch.
 "$sandbox" run "$tc/plock/target/release/plock" none win 120 >"$out/under" 2>&1 &
 under=$!
@@ -100,20 +96,20 @@ for pair in 'up north down' 'down south up' 'right east left'; do
   game true || fail "lost game on $back"
 done
 echo "PASS arrows, absent target, lock and relative motion"
-keys "key super+1"
+ctl camera-goto -1600 0 0.75
 await focus west
 await camera -1600 0 0.75
-keys "key super+2"
+ctl camera-goto 0 0 1
 await focus plock
-keys "key super+3"
+ctl camera-goto 1600 0 1
 await focus east
 ctl fullscreen
 keys "key super+left"
 await focus plock
 ctl state | jq -e '[.clients[] | select(.fullscreen)] | length == 2' >/dev/null || fail "two games"
-keys "key super+3"
+ctl camera-goto 1600 0 1
 await focus east
-keys "key super+2"
+ctl camera-goto 0 0 1
 await focus plock
 terminal extra 3200 0
 game false || fail "opening a window cancelled fullscreen"
@@ -124,14 +120,14 @@ keys "key super+left" "key super+left" "key super+right" "key super+right" "key 
 await focus plock
 await camera 0 0
 game true || fail "rapid navigation"
-echo "PASS marks 1/2/3, multiple fullscreen clients, map and rapid reversal"
+echo "PASS camera jumps, multiple fullscreen clients, map and rapid reversal"
 keys "key super+left"
 await focus west
 kill "${pids[0]}"
 wait "${pids[0]}" || true
 unset 'pids[0]'
 await focus plock
-keys "key super+1" # The bookmark survives the terminal.
+ctl camera-goto -1600 0 0.75 # The place is there without its terminal.
 await camera -1600 0 0.75
 game false || fail "closed target caught focus"
 keys "key super+right"

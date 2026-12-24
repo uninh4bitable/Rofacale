@@ -90,6 +90,8 @@ fn payload(app: &App) -> Value {
         "chipBg": text(if r.paper { r.raised } else { r.tone(0.60, 0.10) }), "chipBorder": text(r.deep),
         "chipActiveBg": alpha(r.accent, 0.25), "chipActiveBorder": alpha(r.accent, 0.40),
         "popupFace": popup, "popupText": words, "kitty": kitty,
+        // The inks of the flesh, as grid.rs numbers them: the terminal wears the same.
+        "inks": theme::palette(s).map(|c| c & 0xFF_FFFF).to_vec(),
         "greeter": {"theme": r.id, "clock24": s["clock"]["show24Hour"], "clockSeconds": s["clock"]["showSeconds"],
             "reduceMotion": s["animations"]["reduceMotion"], "motionScale": theme::scale(&json!({"animations": {"speed": s["animations"]["speed"]}}))},
     })

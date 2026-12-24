@@ -71,6 +71,9 @@ start() {
       "$REPO/config/foot/foot.ini" > "$SANDBOX/config/foot/foot.ini"
     [[ -f "$SANDBOX/config/foot/colors.ini" ]] || cp "$REPO/config/foot/colors.ini" "$SANDBOX/config/foot/"
   fi
+  if [[ ! -d "$SANDBOX/config/ghostty" ]]; then
+    cp -r "$REPO/config/ghostty" "$SANDBOX/config/ghostty"
+  fi
   local startup="$SANDBOX/startup.sh"
   cat > "$startup" << EOF
 #!/usr/bin/env bash

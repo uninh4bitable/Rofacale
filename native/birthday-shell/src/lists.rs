@@ -1,5 +1,5 @@
-//! The panels that are a list of what some command knows: the clipboard, the networks, Bluetooth,
-//! the marks of the canvas, and the files that the shell makes.
+//! The panels that are a list of what some command knows: the clipboard, the networks, Bluetooth
+//! and the files that the shell makes.
 use crate::grid::*;
 use crate::host::Job;
 use crate::keys::{Key, Mods};
@@ -90,47 +90,10 @@ fn fetch(app: &mut App, scan: &str) {
                 .to_string_lossy(),
             "2",
         ),
-        Some(Mode::Bookmarks) => return marks(app),
         _ => return,
     };
     app.lists.busy = true;
     app.host.fetch(Job::List, scan.into(), &mut command);
-}
-
-fn marks(app: &mut App) {
-    let v = theme::read_json(
-        &theme::xdg("XDG_STATE_HOME", ".local/state").join("lilith/bookmarks.json"),
-    );
-    let of = |slot: u64| {
-        v["marks"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(move |m| m["slot"] == slot)
-    };
-    app.lists.rows = (1..=9)
-        .map(|slot| {
-            let mark = of(slot);
-            let n = |k: &str| mark.and_then(|m| m[k].as_f64()).unwrap_or(0.0).round() as i64;
-            Row {
-                key: slot.to_string(),
-                text: format!(
-                    "[{slot}] = {}",
-                    mark.map_or("NULL".into(), |m| m["name"]
-                        .as_str()
-                        .filter(|n| !n.is_empty())
-                        .map_or("here".into(), |n| format!("\"{n}\"")))
-                ),
-                note: if mark.is_some() {
-                    format!("{} {}", n("x"), n("y"))
-                } else {
-                    String::new()
-                },
-                on: mark.is_some(),
-                ..Default::default()
-            }
-        })
-        .collect();
 }
 
 fn size(bytes: u64) -> String {
@@ -319,7 +282,6 @@ pub fn shown(app: &App, mode: Mode) -> usize {
     let (least, most) = match mode {
         Mode::Clipboard => (3, 13),
         Mode::Wifi | Mode::Bluetooth => (3, 10),
-        Mode::Bookmarks => (9, 9),
         // The picture beside them.
         _ => (12, 12),
     };
@@ -362,7 +324,6 @@ pub fn draw(app: &App, mode: Mode, ui: &mut Ui) -> Option<String> {
     let (extras, wide): (&[_], i32) = match mode {
         Mode::Clipboard => (&[("rm", "rm")], WIDE),
         Mode::Wifi | Mode::Bluetooth => (&[("rm", "rm")], LIST),
-        Mode::Bookmarks => (&[("= here", "save"), ("rm", "rm")], LIST),
         Mode::Shots | Mode::Recordings => (&[("cp", "cp"), ("rm", "rm")], 78),
         _ => (&[], 78),
     };
@@ -415,28 +376,15 @@ pub fn draw(app: &App, mode: Mode, ui: &mut Ui) -> Option<String> {
                 );
             }
         }
-        Mode::Bookmarks => {
-            ui.text(at, y, "marks[] = {", FAINT);
-        }
         Mode::Shots => at = ui.text(at, y, "ls -t screenshots/", FAINT),
         _ => at = ui.text(at, y, "ls -t recordings/", FAINT),
     }
     let _ = at;
     let count = format!("/* {} */", rows.len());
-    if !matches!(mode, Mode::Bookmarks) {
-        ui.text(x + wide - 2 * count.len() as i32, y, &count, FAINT);
-    }
+    ui.text(x + wide - 2 * count.len() as i32, y, &count, FAINT);
     let body = y + 3;
-    let act = if mode == Mode::Bookmarks {
-        "go"
-    } else {
-        "take"
-    };
-    let lit = ui.rows(x, body, wide, shown, &rows, act, extras);
+    let lit = ui.rows(x, body, wide, shown, &rows, "take", extras);
     let end = body + 2 * shown as i32 + 1;
-    if mode == Mode::Bookmarks {
-        ui.text(x, end, "};", FAINT);
-    }
     if rows.is_empty() {
         let said = if l.busy {
             "..."
@@ -657,24 +605,6 @@ pub fn act(app: &mut App, what: &str, key: &str) {
         (Mode::Bluetooth, "rm") => {
             change(app, "rm", sh("bluetoothctl remove \"$1\" 2>&1").arg(key))
         }
-        (Mode::Bookmarks, "go") => {
-            if row.on {
-                app.host.fetch(
-                    Job::Export,
-                    String::new(),
-                    Command::new("lilithctl").args(["mark", "go", key]),
-                );
-                app.close();
-            } else {
-                act(app, "save", key);
-            }
-        }
-        (Mode::Bookmarks, "save") => {
-            change(app, "save", sh("lilithctl mark save \"$1\" 2>&1").arg(key))
-        }
-        (Mode::Bookmarks, "rm") => {
-            change(app, "rm", sh("lilithctl mark delete \"$1\" 2>&1").arg(key))
-        }
         (Mode::Shots, "take") => {
             app.host.spawn(&format!("exec imv {quoted}"));
             app.close();
@@ -765,9 +695,6 @@ pub fn key(app: &mut App, key: Key, mods: Mods) -> bool {
         (Key::Delete, Some(row)) => act(app, "rm", &row),
         (Key::Char('c'), Some(row)) if mods.ctrl || !typed => act(app, "cp", &row),
         (Key::Char('u'), _) if mods.ctrl && typed => p.query.clear(),
-        (Key::Char(c @ '1'..='9'), _) if mode == Mode::Bookmarks => {
-            act(app, if mods.ctrl { "save" } else { "go" }, &c.to_string())
-        }
         (Key::Char(c), _) if typed && !mods.ctrl => {
             p.query.push(c);
             (p.at, p.scroll) = (None, Default::default());

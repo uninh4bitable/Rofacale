@@ -23,11 +23,10 @@ En +33, `Super+Left` dejó el teclado y el lock en el juego. `Super+1` sí lleg�
   se revisan los inhibidores. `focusclient` suelta la captura implícita al cruzar
   fullscreen. Los listeners existentes restauran las restricciones. La cámara anima
   el regreso al canvas y centra sin animación bajo el juego al volver con flechas.
-- `Super+1…9` sigue usando `lilithctl mark go` y `camera-goto`. Son coordenadas,
-  zoom y salida. Al cruzar fullscreen en la salida seleccionada, `camera_focus`
+- `camera-goto` recibe coordenadas, zoom y salida. Al cruzar fullscreen en la salida seleccionada, `camera_focus`
   usa la primera caja que cubre el centro de destino en orden de foco. Si está vacío
-  libera el juego y las flechas parten del centro. Una ranura sin guardar conserva
-  su aviso. Los saltos entre ventanas normales mantienen la semántica anterior.
+  libera el juego y las flechas parten del centro.
+  Los saltos entre ventanas normales mantienen la semántica anterior.
 - El shell distingue `fullscreen_presented` de `fullscreen` para la barra y el fondo. Es compatible con +33.
   Pruebas en `scripts/lilith/test-fullscreen-navigation.sh` y
   `tests/lilith/clients/{vinput,plock}/src/main.rs`.

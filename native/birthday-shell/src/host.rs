@@ -486,6 +486,20 @@ impl Host {
                     number(&v["zoom"], canvas.zoom),
                 );
             }
+            Some("window") => {
+                let (long, size) = (number(&v["seconds"], 0.0), number(&v["size"], 0.0));
+                let side = number(&v["x"], 0.0);
+                let output = v["output"].as_str().unwrap_or_default();
+                // Nobody waits for one that takes longer.
+                return app.labour(
+                    output,
+                    v["opens"] == true,
+                    long.clamp(0.0, 5.0) as f32,
+                    size as f32,
+                    side as f32,
+                );
+            }
+            Some("launch") => return app.expect(v["output"].as_str().unwrap_or_default()),
             Some("state") => {
                 canvas.locked = v["locked"] == true;
                 let none = vec![];
@@ -512,14 +526,6 @@ impl Host {
                             && c["tags"].as_u64().unwrap_or(0) & active != 0
                     });
                 }
-            }
-            Some("bookmarks") => {
-                let slot = v["slot"].as_u64().unwrap_or(0);
-                if v["action"] == "save" {
-                    app.flash(&format!("mark[{slot}] = here"));
-                }
-                app.touch_quietly();
-                return;
             }
             _ => return,
         }

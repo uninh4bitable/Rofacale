@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Carry the shell's resolved theme into apps outside it.
 
-Equibop (Birthday Terminal): in the raster style the terminal's own colours, as foot gets them, are
-written to Equibop live. `--remove-equibop` / `--adopt-equibop` switch that off and on again.
-
 The shell (native/birthday-shell/src/desk.rs) passes the colours it actually paints with, as
 one JSON argument: the bar face with its glass alpha, text, accent, chips and popup face. This
 writes the following resources:
@@ -14,7 +11,8 @@ writes the following resources:
     accent hue;
 
 In the raster style (the Lilith session, docs/LILITH.md) the payload also carries a `raster` set,
-and the same tones go to foot (~/.config/foot/colors.ini for new terminals, OSC sequences for open ones) and to a
+and the same tones go to foot (~/.config/foot/colors.ini for new terminals, OSC sequences for open ones), to
+Ghostty (~/.config/ghostty/colors.ghostty, SIGUSR2 for open ones) and to a
 raster rendering of a still wallpaper (duotone in the palette plus scanlines), shown by Lilith's
 own canvas wallpaper so it keeps following zoom and pan. The login theme gets the same palette and
 ASCII field in a shared directory (write_greeter, docs/GREETER.md).
@@ -30,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -583,145 +582,6 @@ def write_icons(t):
     return changed
 
 
-
-# ---------------------------------------------------------------- Equibop (Birthday Terminal)
-
-EQUIBOP = os.path.join(CONFIG, "equibop")
-EQUIBOP_THEME = "birthday-terminal.theme.css"
-TERMINAL_START = "/* birthday-terminal:palette start: rewritten on every theme change, edit outside this block */"
-TERMINAL_END = "/* birthday-terminal:palette end */"
-EQUIBOP_OFF = os.path.join(CACHE, "birthday", "equibop-off")
-
-
-def hsl_parts(c):
-    """'#rrggbb[aa]' -> (hue degrees, saturation %, lightness %)."""
-    r, g, b, _ = rgba(c)
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    return h * 360, s * 100, l * 100
-
-
-def terminal_palette(r):
-    """The terminal's own colours for Equibop: foot's set (foot_colors) plus the shell's raised and
-    background tones, so the page is painted from the same source as the terminal. Colours also
-    travel as hue/saturation/lightness because Discord's colour ramps are built from HSL triples."""
-    f = foot_colors(r)
-    hexc = lambda v: "#" + v.lstrip("#")[:6]
-    tones = {
-        "bg": hexc(r["background"]), "ground": hexc(f["background"]), "raised": hexc(r["raised"]),
-        "deep": hexc(f["selection-background"]), "muted": hexc(r["muted"]),
-        "secondary": hexc(r["secondary"]), "fg": hexc(f["foreground"]), "accent": hexc(r["accent"]),
-        "urgent": hexc(r["urgent"]), "bright": hexc(f["palette"][15]),
-    }
-    lines = []
-    for name, c in tones.items():
-        lines.append("  --mt-%s: %s;" % (name, c))
-        h, sat, lum = hsl_parts(c)
-        lines.append("  --mt-%s-hsl: %.2f %.2f%% %.2f%%;" % (name, h, sat, lum))
-    # One hue and saturation for the ramps; lightness from the darkest to the brightest tone.
-    h, sat, _ = hsl_parts(tones["accent"])
-    lines.append("  --mt-ramp-h: %.2f;" % h)
-    lines.append("  --mt-ramp-s: %.2f%%;" % (sat * 0.8))
-    light, dark = hsl_parts(tones["bright"])[2], hsl_parts(tones["ground"])[2]
-    lines.append("  --mt-ramp-a: %.2f%%;" % light)
-    lines.append("  --mt-ramp-d: %.2f%%;" % (dark - light))
-    return "\n".join([TERMINAL_START, ":root {", *lines, "}", TERMINAL_END])
-
-
-def write_equibop(r):
-    """Equicord watches both its themes folder and quickCss.css and applies a change live. The
-    theme file carries the rules (a copy of equibop-terminal.css, rewritten only when it changes);
-    the palette lives in a marked block of Quick CSS, rewritten in place (a rename would detach
-    Equicord's file watcher). Anything the user keeps outside the block is left alone."""
-    settings = os.path.join(EQUIBOP, "settings")
-    if not os.path.isdir(settings):
-        return "equibop not installed"
-    if os.path.exists(EQUIBOP_OFF):
-        return "equibop terminal theme removed (--adopt-equibop brings it back)"
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "equibop-terminal.css")) as f:
-        atomic_write(os.path.join(EQUIBOP, "themes", EQUIBOP_THEME), f.read())
-    block = terminal_palette(r)
-    quick = os.path.join(settings, "quickCss.css")
-    try:
-        with open(quick) as f:
-            current = f.read()
-    except OSError:
-        current = ""
-    if TERMINAL_START in current and TERMINAL_END in current:
-        head, rest = current.split(TERMINAL_START, 1)
-        new = head + block + rest.split(TERMINAL_END, 1)[1]
-    else:
-        new = block + "\n" + (("\n" + current) if current.strip() else "")
-    if new != current:
-        with open(quick, "w") as f:
-            f.write(new)
-    return "equibop terminal palette updated"
-
-
-def adopt_equibop_theme():
-    """Turn the theme on once, the way a user would in Equicord's theme list. settings.json is only
-    touched while Equibop is closed (it rewrites the file from memory), and a theme the user later
-    switches off stays off. `--adopt-equibop` runs this from the installer."""
-    marker = os.path.join(CACHE, "birthday", "equibop-adopted")
-    path = os.path.join(EQUIBOP, "settings", "settings.json")
-    if os.path.exists(EQUIBOP_OFF):
-        os.remove(EQUIBOP_OFF)
-        if os.path.exists(marker):
-            os.remove(marker)
-    if os.path.exists(marker):
-        return "equibop theme already adopted"
-    if not os.path.isfile(path):
-        return "equibop settings missing"
-    if subprocess.run(["pgrep", "-f", "share/equibop/app.asar"], capture_output=True).returncode == 0:
-        return "equibop is running: close it and run --adopt-equibop, or enable Birthday Terminal in Themes"
-    with open(path) as f:
-        data = json.load(f)
-    themes = data.setdefault("enabledThemes", [])
-    if EQUIBOP_THEME not in themes:
-        themes.append(EQUIBOP_THEME)
-    atomic_write(path, json.dumps(data, indent=4) + "\n")
-    atomic_write(marker, "1\n")
-    return "equibop theme enabled"
-
-
-def remove_equibop_theme():
-    """Undo write_equibop: the theme file, the palette block and the entry in Equicord's theme list
-    (only while Equibop is closed). Equibop goes back to its own look; nothing else is touched, and
-    the sync stops writing until `--adopt-equibop`."""
-    atomic_write(EQUIBOP_OFF, "1\n")
-    notes = []
-    theme = os.path.join(EQUIBOP, "themes", EQUIBOP_THEME)
-    if os.path.exists(theme):
-        os.remove(theme)
-        notes.append("theme file removed")
-    quick = os.path.join(EQUIBOP, "settings", "quickCss.css")
-    try:
-        with open(quick) as f:
-            current = f.read()
-        if TERMINAL_START in current and TERMINAL_END in current:
-            head, rest = current.split(TERMINAL_START, 1)
-            with open(quick, "w") as f:
-                f.write((head + rest.split(TERMINAL_END, 1)[1]).lstrip("\n"))
-            notes.append("palette block removed")
-    except OSError:
-        pass
-    path = os.path.join(EQUIBOP, "settings", "settings.json")
-    running = subprocess.run(["pgrep", "-f", "share/equibop/app.asar"], capture_output=True).returncode == 0
-    try:
-        with open(path) as f:
-            data = json.load(f)
-        if EQUIBOP_THEME in data.get("enabledThemes", []):
-            if running:
-                notes.append("close Equibop and repeat to drop the theme from its list (or switch it off in Themes)")
-            else:
-                data["enabledThemes"].remove(EQUIBOP_THEME)
-                atomic_write(path, json.dumps(data, indent=4) + "\n")
-                notes.append("theme list cleaned")
-    except (OSError, ValueError):
-        pass
-    return "equibop terminal theme: " + (", ".join(notes) or "nothing to remove")
-
-
 def in_lilith():
     return ("Lilith" in os.environ.get("XDG_CURRENT_DESKTOP", "")
             and bool(os.environ.get("LILITH_SOCKET")))
@@ -785,22 +645,132 @@ def write_foot(r):
     return changed
 
 
-def foot_ttys():
-    """The terminals of foot windows in this Wayland session (same runtime dir and display):
-    the tty of each such foot process's direct children."""
+def ghostty_colors(inks):
+    """The words of the terminal in the inks of the flesh (grid.rs), as in the panels of the shell."""
+    ground, pale, pink, rose, blood, dusk, strong = inks[1:8]
+
+    def light(c):
+        r, g, b = ((v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)
+                   for v in ((c >> k & 255) / 255 for k in (16, 8, 0)))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def contrast(c):
+        a, b = sorted((light(c), light(ground)))
+        return (b + 0.05) / (a + 0.05)
+
+    def tissue(kind, least):
+        """The shade of muscle, gut, rot or vein that can just be read."""
+        shades = sorted(inks[16 + kind * 12:28 + kind * 12], key=contrast)
+        return next((c for c in shades if contrast(c) >= least), shades[-1])
+
+    muscle, gut, rot, vein = range(4)
+    black = pale if light(ground) > 0.3 else inks[64 + 3]  # on paper it is the ink, or it vanishes
+    palette = [black, blood, tissue(rot, 5.5), tissue(gut, 6.5), tissue(vein, 6), rose, tissue(muscle, 7), pink,
+               tissue(vein, 4), strong, tissue(rot, 8), tissue(gut, 9), tissue(vein, 9), tissue(gut, 11),
+               tissue(muscle, 10), pale]
+    keys = [("background", ground), ("foreground", pink), ("cursor-color", pale), ("cursor-text", ground),
+            ("selection-background", dusk), ("selection-foreground", pale)]
+    return (["%s = %06x" % (k, c) for k, c in keys]
+            + ["palette = %d=#%06x" % (i, c) for i, c in enumerate(palette)])
+
+
+def write_ghostty(inks):
+    """Ghostty's colours, and its flesh (flesh.glsl) in the inks of the theme as worn.glsl.
+    Ghostty rereads both on SIGUSR2, so open windows follow at once."""
+    base = os.path.join(CONFIG, "ghostty")
+    try:
+        with open(os.path.join(base, "flesh.glsl")) as f:
+            flesh = f.read()
+    except OSError:
+        return False
+    line = "const uint INK[%d] = uint[%d](%s);" % (len(inks), len(inks), ", ".join("0x%06xu" % c for c in inks))
+    worn, found = re.subn(r"^const uint INK\[%d\] = .*$" % len(inks), line, flesh, flags=re.M)
+    if not found:
+        return False
+    lines = ["# Written by Birthday (apply-app-theme.py); included by config.ghostty."] + ghostty_colors(inks)
+    changed = atomic_write(os.path.join(base, "worn.glsl"), worn)
+    changed |= atomic_write(os.path.join(base, "colors.ghostty"), "\n".join(lines + ["custom-shader = worn.glsl"]) + "\n")
+    if not changed:
+        return False
+    for pid in session_pids("ghostty"):
+        try:
+            with open("/proc/%s/status" % pid) as fh:
+                caught = int(re.search(r"^SigCgt:\s*(\w+)", fh.read(), re.M)[1], 16)
+            # One that is still starting has no handler yet, and the signal would end it.
+            if caught >> (signal.SIGUSR2 - 1) & 1:
+                os.kill(int(pid), signal.SIGUSR2)
+        except OSError:
+            pass
+    return True
+
+
+def discord_inks(inks):
+    """The inks of the flesh (grid.rs) by the names that birthday.theme.css.in has for them."""
+    ground, pale, rose, pink, blood, dusk, urgent = inks[1:8]
+
+    def light(c):
+        r, g, b = ((v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)
+                   for v in ((c >> k & 255) / 255 for k in (16, 8, 0)))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def contrast(c):
+        a, b = sorted((light(c), light(ground)))
+        return (b + 0.05) / (a + 0.05)
+
+    def blend(a, b, t):
+        return sum(round((a >> k & 255) + ((b >> k & 255) - (a >> k & 255)) * t) << k for k in (16, 8, 0))
+
+    def read(shades, least):
+        return next((c for c in shades if contrast(c) >= least), shades[-1])
+
+    # From what hardly shows to what shines; on paper it is ink, and the dark shades are the ones that show.
+    muscle, rot, vein = (sorted(inks[at:at + 12], key=contrast) for at in (16, 40, 52))
+    names = dict(ground=ground, pale=pale, rose=rose, pink=pink, blood=blood, dusk=dusk, urgent=urgent,
+                 meat=muscle[8], rot=rot[8], vein=vein[8], wet=muscle[10], fat=rot[9],
+                 faint=read(vein, 4),                                                      # what is dim in the terminal
+                 hush=read([blend(ground, pink, t / 20) for t in range(12, 21)], 4.8),     # what only informs
+                 raised=blend(ground, blood, 0.07), deep=blend(ground, blood, 0.38), deeper=blend(ground, blood, 0.52))
+    names = {k: "#%06x" % c for k, c in names.items()}
+    return dict(names, none="#00000000", scrim=names["ground"] + "cc", hover=names["blood"] + "1c",
+                chosen=names["blood"] + "30")
+
+
+def write_discord(inks):
+    """The theme of Discord (Sunbird, config/discord): its rules never change, only the inks in them.
+    A running Discord sees the new file by itself."""
+    base = os.path.join(DATA, "discord-phoenix", "sunbird", "themes", "birthday.theme.css")
+    try:
+        with open(base + ".in") as f:
+            rules = f.read()
+    except OSError:
+        return False
+    if len(inks) < 64:
+        return False
+    names = discord_inks(inks)
+    return atomic_write(base, re.sub(r"\$(\w+)", lambda m: names.get(m[1], m[0]), rules))
+
+
+def session_pids(name):
+    """The processes of that name in this Wayland session (same runtime dir and display)."""
     want = {k: os.environ.get(k, "") for k in ("XDG_RUNTIME_DIR", "WAYLAND_DISPLAY")}
-    foots, ttys = set(), set()
+    pids = set()
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
             with open("/proc/%s/comm" % pid) as fh:
-                if fh.read().strip() != "foot":
+                if fh.read().strip() != name:
                     continue
             with open("/proc/%s/environ" % pid, "rb") as fh:
                 env = dict(kv.split(b"=", 1) for kv in fh.read().split(b"\0") if b"=" in kv)
             if all(env.get(k.encode(), b"").decode(errors="replace") == v for k, v in want.items()):
-                foots.add(pid)
+                pids.add(pid)
         except OSError:
             pass
+    return pids
+
+
+def foot_ttys():
+    """The terminals of foot windows in this session: the tty of each foot's direct children."""
+    foots, ttys = session_pids("foot"), set()
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
             with open("/proc/%s/stat" % pid) as fh:
@@ -1423,12 +1393,6 @@ def main():
         msg = write_greeter(r, t.get("greeter"))
         print(msg or "greeter: %s is missing or not writable" % GREETER_DIR)
         return 0 if msg else 1
-    if len(sys.argv) == 2 and sys.argv[1] == "--remove-equibop":
-        print(remove_equibop_theme())
-        return 0
-    if len(sys.argv) == 2 and sys.argv[1] == "--adopt-equibop":
-        print(adopt_equibop_theme())
-        return 0
     if len(sys.argv) == 2 and sys.argv[1] == "--reapply":
         with open(cache) as f:
             raw = f.read()
@@ -1449,9 +1413,11 @@ def main():
     gtk_changed = write_gtk(t)
     icons_changed = write_icons(t)
     write_kitty(t.get("kitty"))
+    if isinstance(t.get("inks"), list):
+        write_ghostty(t["inks"])
+        write_discord(t["inks"])
     if isinstance(t.get("raster"), dict):
         write_foot(t["raster"])
-        print(write_equibop(t["raster"]))
         write_cava(t["raster"])
         msg = write_wallpaper(t["raster"])
         if msg:

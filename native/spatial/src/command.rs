@@ -6,6 +6,7 @@ use std::fmt::Write;
 use crate::chronos::{Chronos, Plan, Refusal};
 use crate::nexus::{Nexus, bounds};
 use crate::scene::{Handle, Place, Scene};
+use crate::tether::Tethers;
 use crate::wormhole::Wormholes;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -24,11 +25,13 @@ pub struct Spatial {
     pub chronos: Chronos,
     pub nexus: Nexus,
     pub wormholes: Wormholes,
+    pub tethers: Tethers,
     /// Whether the outlines of the proposal were asked for.
     preview: bool,
 }
 
 const WORMHOLE_USAGE: &str = "err wormhole [here|cancel|close ID|send ID END WINDOW]\n";
+const TETHER_USAGE: &str = "err tether [reach|link ID ID|cut ID|haul [WINDOW]|follow [WINDOW]]\n";
 const NEXUS_USAGE: &str = "err nexus [link ID ID...|unlink ID|dissolve GROUP|fold|unfold|toggle|focus GROUP|name GROUP NAME]\n";
 const USAGE: &str = "err chronos [windows|undo|redo|propose ID X Y W H ...|preview [off]|confirm|cancel|point save|propose|delete NAME]\n";
 
@@ -82,6 +85,28 @@ impl Spatial {
     pub fn window_gone(&mut self, window: Handle) {
         self.chronos.window_gone(window);
         let _ = self.nexus.unlink(window);
+        self.tethers.window_gone(window);
+    }
+
+    /// `reach`, `haul` and `follow` are the compositor's: they move windows or the view.
+    pub fn tether(&mut self, line: &str, scene: &Scene) -> (Action, String) {
+        let words: Vec<&str> = line.split_ascii_whitespace().collect();
+        let done = match words[..] {
+            [] => return (Action::Nothing, self.tethers.json()),
+            ["link", a, b] => match (a.parse(), b.parse()) {
+                (Ok(a), Ok(b)) => self
+                    .tethers
+                    .bind(&self.chronos.handles, scene, a, b)
+                    .map(|_| ()),
+                _ => Err(Refusal::BadWindow),
+            },
+            ["cut", id] => match id.parse() {
+                Ok(id) => self.tethers.cut(id),
+                Err(_) => Err(Refusal::Nothing),
+            },
+            _ => return (Action::Nothing, TETHER_USAGE.into()),
+        };
+        (Action::Nothing, answer(done))
     }
 
     pub fn nexus(&mut self, line: &str, scene: &Scene) -> (Action, String) {

@@ -20,7 +20,8 @@ else that had a button has a key:
 | Super+M U V S I E C, Super+Shift+T | music, volume, clipboard, screenshots, networks, Bluetooth, calendar, timer |
 | Super+, and Super+/ | settings, and their page of keys |
 
-With `bar.autoHide` the bar tears itself apart and crawls away under the edge; touch the edge and it knots itself
+A window opens where the pointer is, and is born out of the bar; the bar swells from the moment its program is started. Its pulse is the load
+of the machine, its bloat the memory in use. With `bar.autoHide` the bar tears itself apart and crawls away under the edge; touch the edge and it knots itself
 together again. The panel of settings shows only the lines that do something as things are.
 
 Asked for something, the whole bar turns into it and back; each panel has its own size. Every panel is worked with the pointer or with arrows, Enter and Escape. Whatever a key or a script
@@ -75,22 +76,6 @@ screenshots are lists with a preview in letters; deletion asks twice.
 palette to Thunar (scoped GTK 3 theme `BirthdayShell`), GTK menus/tooltips and folder icons (accent hue).
 Only takes over GTK/icon themes still set to Adwaita or its own names.
 
-### Equibop · Birthday Terminal
-
-_Quiet pass_: borders, outlines and card boxes are removed almost everywhere; remaining separators use one low-contrast token (`--mt-line`, derived from the live palette). Presence is told by shape (filled disc online, crescent idle, bar DND, ring offline) and the mic meter uses palette zones (accent, urgent near clipping).
-In the raster style (Lilith session) the same script draws Equibop like the terminal: flat ground,
-thin square borders, Gallant Raster Term, no effects. It uses foot's own colours (`foot_colors`), so
-there is one palette source. `scripts/equibop-terminal.css` holds only rules and is copied to
-`~/.config/equibop/themes/birthday-terminal.theme.css`; the colours are a marked `--mt-*` block in
-`~/.config/equibop/settings/quickCss.css`, rewritten in place when the palette changes. Equicord
-watches both files, so Equibop re-colours live (no restart, no polling, nothing runs in between).
-The theme is enabled once in Equicord's own list (`apply-app-theme.py --adopt-equibop`, run with
-Equibop closed; later switching it off in Settings ▸ Themes sticks). To go back to Discord's look:
-`apply-app-theme.py --remove-equibop` (drops the file, the block and the list entry), or just
-untick it in Themes. Discord colours its UI from HSL ramps and semantic tokens (`--text-*`,
-`--background-*`, `--control-*`): the theme re-points those, and the generated sections of the CSS
-(ramps, buttons, badges) come from a small table, not from a second palette.
-
 ## Themes
 Settings ▸ `look.c` (Super+Comma) picks **Automatic** (colours from the wallpaper; a
 red wallpaper gives Rofacale), **Crimson Red** (the original red theme) or **Rofacale** (Black
@@ -100,8 +85,8 @@ Pink, Gray, White: presets of the same generator Automatic uses), or the **Paper
 prints its glyphs in the set's ink on bare paper). A named theme stays when the
 wallpaper changes, and the wallpaper's palette work (matugen, red detection) is skipped; going
 back to Automatic regenerates the current wallpaper's palette once. The choice persists in
-`settings.json` (`appearance.theme`) and reaches the shell, Lilith, foot, kitty, GTK, cava and
-Equibop through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
+`settings.json` (`appearance.theme`) and reaches the shell, Lilith, Ghostty, foot, kitty, GTK and cava
+through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
 
 ## Wallpaper and screenshots
 The picker (Super+W) lists `~/.local/share/birthday/wallpapers/`; `birthday-shell wall FILE` shows any picture or film, and

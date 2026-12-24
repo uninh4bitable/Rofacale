@@ -936,6 +936,97 @@ random_bursts(void)
 	assert(fast == 0 && slow <= 2);
 }
 
+/* Two windows on a tether, for a while. Returns how far apart their near edges end. */
+static double
+drawn(Glide *a, Glide *b, bool held, double limit, double seconds, double *fastest)
+{
+	Glide g[4];
+	double dt = 1.0 / 60;
+
+	*fastest = 0;
+	for (double t = 0; t < seconds; t += dt) {
+		double far = b->axis[0].p - a->axis[0].p - a->axis[0].size;
+		glide_tug(held ? NULL : a, b, 1, 0, far - limit, dt);
+		g[0] = *a;
+		g[1] = *b;
+		glide_step(g, 2, dt, 0.4, 20);
+		*a = g[0];
+		*b = g[1];
+		*fastest = fmax(*fastest, fabs(b->axis[0].v));
+	}
+	return b->axis[0].p - a->axis[0].p - a->axis[0].size;
+}
+
+static void
+tug(void)
+{
+	Glide a = box(0, 0, 400, 300, 0, 0), b = box(1400, 0, 400, 300, 0, 0), big = box(1400, 0, 1200, 900, 0, 0);
+	Glide was[2] = {a, b};
+	double fast, slow, far, p;
+
+	/* Loose, or within the slack: nothing. */
+	assert(!glide_tug(&a, &b, 1, 0, GLIDE_TUG_SLACK, 0.016));
+	assert(!glide_tug(NULL, NULL, 1, 0, 500, 0.016));
+	compare(was, (Glide[]){a, b}, 2);
+	/* Nothing is made of it: what one gets the other gives. */
+	assert(glide_tug(&a, &b, 0.6, 0.8, 500, 0.016));
+	CLOSE(a.axis[0].v + b.axis[0].v, 0);
+	CLOSE(a.axis[1].v + b.axis[1].v, 0);
+	assert(a.axis[0].v > 0 && b.axis[0].v < 0);
+	/* Nor across it. */
+	CLOSE(a.axis[0].v * 0.8 - a.axis[1].v * 0.6, 0);
+	/* The heavy one gives less. */
+	a = was[0];
+	assert(glide_tug(&a, &big, 1, 0, 500, 0.016));
+	assert(-big.axis[0].v * 8 < a.axis[0].v);
+	CLOSE(a.axis[0].v * a.mass + big.axis[0].v * big.mass, 0);
+	/* It comes within the limit, is not flung against the other one, and stands. */
+	a = was[0];
+	b = was[1];
+	far = drawn(&a, &b, true, 300, 3, &fast);
+	assert(far > 200 && far <= 300 + GLIDE_TUG_SLACK);
+	CLOSE(b.axis[0].v, 0);
+	/* So does a heavy one, more slowly. */
+	a = was[0];
+	big = box(1400, 0, 1200, 900, 0, 0);
+	p = big.axis[0].p;
+	far = drawn(&a, &big, true, 300, 3, &slow);
+	assert(big.axis[0].p < p && far > 150 && far <= 300 + GLIDE_TUG_SLACK && slow < fast);
+	/* Both of them, if nobody holds one. */
+	a = was[0];
+	b = was[1];
+	drawn(&a, &b, false, 300, 3, &fast);
+	assert(a.axis[0].p > 100 && b.axis[0].p < 1300);
+	/* What comes too fast is slowed down. */
+	b = box(1400, 0, 400, 300, -3000, 0);
+	assert(glide_tug(NULL, &b, 1, 0, 40, 0.016));
+	assert(b.axis[0].v > -3000);
+}
+
+static void
+haul(void)
+{
+	double to[2] = {100, 50}, dt = 1.0 / 60, from[] = {130, 900, 9000};
+
+	for (size_t i = 0; i < N(from); i++) {
+		Glide g = box(from[i], 400, 400, 300, 0, 0);
+		double t = 0, was = INFINITY;
+
+		while (!glide_haul(&g, to, t, dt)) {
+			double far = hypot(g.axis[0].p - to[0], g.axis[1].p - to[1]);
+			/* Straight there, never past it, and soon. */
+			assert(far < was && t < 1.1);
+			was = far;
+			g.driven = true;
+			glide_step(&g, 1, dt, 0.4, 20);
+			t += dt;
+		}
+		CLOSE(g.axis[0].p, to[0]);
+		CLOSE(g.axis[1].p, to[1]);
+		CLOSE(g.axis[0].v, 0);
+	}
+}
+
 int
 main(int argc, char **argv)
 {
@@ -976,5 +1067,8 @@ main(int argc, char **argv)
 	burst();
 	random_bursts();
 	puts("PASS spawn evictions");
+	tug();
+	haul();
+	puts("PASS tethers");
 	return 0;
 }

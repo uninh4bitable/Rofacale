@@ -9,7 +9,7 @@ windows; everything remembered is in `native/spatial` (Rust, linked into the com
   confirmed proposal. A step lasts until the last window it moved is at rest, so undoing a push
   brings the whole chain back.
 - It holds the geometry that changed and, if the same gesture changed them, camera, zoom and focus.
-- Looking around (pan, zoom, bookmarks, focus) is not a step.
+- Looking around (pan, zoom, focus) is not a step.
 - Undo leaves the camera alone if it shows any window that came back. Otherwise the camera returns
   to where the gesture was made.
 - During a glide, undo stops the windows first. During a drag it answers `busy`.

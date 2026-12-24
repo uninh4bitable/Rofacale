@@ -65,7 +65,6 @@ pub fn size(app: &App, mode: Mode) -> (i32, i32) {
         Mode::Music => (PLAYER, music::ART.1 as i32),
         Mode::Clipboard => (LIST + 8, 6 + 2 * lists::shown(app, mode) as i32),
         Mode::Wifi | Mode::Bluetooth => (LIST, 6 + 2 * lists::shown(app, mode) as i32),
-        Mode::Bookmarks => (LIST, 6 + 2 * lists::shown(app, mode) as i32),
         Mode::Shots | Mode::Recordings | Mode::Wallpaper => {
             (142, 4 + 2 * lists::shown(app, mode) as i32)
         }
@@ -210,7 +209,6 @@ pub fn key(app: &mut App, key: Key, mods: Mods) -> bool {
         Mode::Clipboard
         | Mode::Wifi
         | Mode::Bluetooth
-        | Mode::Bookmarks
         | Mode::Shots
         | Mode::Recordings
         | Mode::Wallpaper => lists::key(app, key, mods),

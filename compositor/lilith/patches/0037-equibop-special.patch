@@ -42,7 +42,7 @@
  static void setup(void);
 +static uint64_t lilith_monotonic_ms(void);
 +static void special_toggle(const Arg *arg);
-+static void special_transfer(const Arg *fallback);
++static void special_transfer(const Arg *arg);
 +static void ipc_notify(void);
 +static void ipc_client_box(Client *c, struct wlr_box *box);
  static void spawn(const Arg *arg);
@@ -674,7 +674,7 @@
  	wlr_scene_node_set_position(&c->content->node, bw_pos, bw_pos);
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -128,7 +128,7 @@
+@@ -127,7 +127,7 @@
  ipc_client_box(Client *c, struct wlr_box *box)
  {
  	int x = c->geom.x, y = c->geom.y;
@@ -683,7 +683,7 @@
  
  	if (c->scene)
  		wlr_scene_node_coords(&c->scene->node, &x, &y);
-@@ -163,7 +163,7 @@
+@@ -162,7 +162,7 @@
  ipc_state_json(IpcBuf *b)
  {
  	Monitor *m;
@@ -692,7 +692,7 @@
  	int first = 1;
  
  	ipc_buf_printf(b, "{\"event\":\"state\",\"tagcount\":%d,\"locked\":%s,\"outputs\":[",
-@@ -201,7 +201,12 @@
+@@ -200,7 +200,12 @@
  		first = 0;
  		ipc_client_json(b, c, focused);
  	}
@@ -706,7 +706,7 @@
  }
  
  static void
-@@ -407,6 +412,9 @@
+@@ -398,6 +403,9 @@
  	Client *c;
  	Monitor *m;
  
@@ -716,7 +716,7 @@
  	ipc_buf_printf(b, "cursor_mode=%u locked=%d waiting_geo=%s pending_geo=%d spawnregion=%d "
  			"resize_skips=%lu\n", cursor_mode, locked,
  			waiting_geo_client ? client_get_appid(waiting_geo_client) : "-",
-@@ -540,7 +548,7 @@
+@@ -517,7 +525,7 @@
  		if (!strcmp(line, "state")) {
  			ipc_state_json(&b);
  		} else {
@@ -725,7 +725,7 @@
  			if (!c)
  				return ipc_write(cl, "err none\n", 9);
  			ipc_client_json(&b, c, c);
-@@ -663,6 +671,8 @@
+@@ -640,6 +648,8 @@
  			animations = !animations;
  		else
  			reply = "err on|off|toggle\n";
@@ -734,7 +734,7 @@
  #else
  		reply = "err unsupported\n";
  #endif
-@@ -857,7 +867,7 @@
+@@ -834,7 +844,7 @@
  		if (m->wp_bg)
  			wlr_scene_rect_set_color(m->wp_bg, wallpaper_bgcolor);
  	}
@@ -757,7 +757,7 @@
  #endif
 --- /dev/null
 +++ b/src/special.h
-@@ -0,0 +1,570 @@
+@@ -0,0 +1,567 @@
 +/* The special group borrows the real client trees. Only canvas clients have
 + * a place in clients/fstack, including the fullscreen still being presented. */
 +static struct {
@@ -1258,17 +1258,14 @@
 +}
 +
 +static void
-+special_transfer(const Arg *fallback)
++special_transfer(const Arg *arg)
 +{
 +	Client *c, *tmp, *top = special_top();
 +	Monitor *m;
 +	int tag;
 +
-+	if (!special.shown || !top || client_surface(top) != seat->keyboard_state.focused_surface) {
-+		spawn(fallback);
-+		return;
-+	}
-+	if (special_busy() || !(m = top->mon))
++	if (!special.shown || !top || client_surface(top) != seat->keyboard_state.focused_surface
++			|| special_busy() || !(m = top->mon))
 +		return;
 +	tag = getcurrenttag(m);
 +	glitch_stop();

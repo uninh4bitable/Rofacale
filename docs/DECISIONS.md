@@ -87,17 +87,13 @@ patches against a pinned commit.
 The GPU policy is the session script's: render on the iGPU, add the dGPU only while a display
 is wired to it, so on the internal panel the NVIDIA GPU can runtime-suspend.
 
-### D18 — One canvas: camera bookmarks replace tags; the bar is a strip (2026-12-12)
+### D18 — One canvas instead of tags; the bar is a strip (2026-12-12)
 Under Lilith the desktop is one infinite canvas. Tags stay an internal detail (`TAGCOUNT 1`); the
-shell shows no workspaces and Super+1…9 recall camera bookmarks instead of tags (Shift saves,
-Ctrl deletes). Patch 0012 gives the compositor a camera (canvas point under the output centre,
-in canvas pixels, plus zoom): `camera`, `camera-goto` (pan and zoom animated together with
+shell shows no workspaces. Patch 0012 gives the compositor a camera (canvas point under the output
+centre, in canvas pixels, plus zoom): `camera`, `camera-goto` (pan and zoom animated together with
 Lilith's own curves, interruptible) and a coalesced `camera` event (≤ 30/s while moving, one
-exact trailing event at rest). Bookmarks are a file owned by `lilithctl` alone (atomic writes,
-schema version, corrupt files set aside), announced through the socket so the shell never polls;
-the shell travels over the socket directly. A bookmark is a camera, never a window layout:
-nothing moves, hides or restores windows. The bar follows VXWM's: one strip at the bottom centre,
-as wide as its content, raster text, the camera as `[x y]` (a click opens the bookmark menu);
+exact trailing event at rest). The nine saved cameras of Super+1…9 are gone (D74). The bar follows
+VXWM's: one strip at the bottom centre, as wide as its content, raster text, the camera as `[x y]`;
 panels and the tray grow upward from it. Hyprland keeps the glass top bar and its workspaces.
 
 ### D19 — Lilith fullscreen for games: present on damage, Plasma-like stacking (2026-12-12)
@@ -163,7 +159,7 @@ could move the new window, so they stay.
 Patch 0034 changes the stacking part of D19. A background fullscreen scene is disabled
 so it cannot take input through gaps between windows. The client stays mapped and fullscreen.
 Directional searches use its saved canvas box, already translated by `canvas_translate`.
-Bookmarks still store camera coordinates. When crossing fullscreen on the selected output,
+When `camera-goto` crosses fullscreen on the selected output,
 the first window in focus order containing the destination centre gets focus. Empty space
 releases the game. The shell uses `fullscreen_presented` for the bar and wallpaper.
 
@@ -574,3 +570,177 @@ prompt next one met it still busy.
 - Measured with kprobes over 18378 frames with the pointer shown: 395 came before the worker had ended, none was refused.
 - On the panel: none refused in 12112 frames, where the session before had 30 in less time.
 - The retry after 1 ms (D19) stays for what else may refuse a frame.
+
+### D72 — The bar bears the windows and eats them (2026-12-24)
+The user asked for windows that gather from code out of every side and are lost in space when closed, in the horror of the rest,
+with nothing left behind. The first version covered the window with small letters of our own and drew tendons with them. It was refused:
+pictures that pretend to be ASCII, and no program to be seen breaking. The second broke the program into real letters and was liked, but
+for its eyes, which looked stamped, and its pieces, which only slid. The third had a black hole draw them out as soft bodies. That was
+loved, but it still stood a little still, and black holes are what the way to other places is going to be: one thing must not mean two.
+So what brings windows and takes them had to be another horror, and one of this house. The user's own idea: the bar does it, with its
+guts. This is the fourth.
+- **One body.** The guts come out of the bar, are printed as the bar is, and the bar cramps with them. Nothing new was put on the screen:
+  what was always there turns out to be able to do this. Compositor and shell share no code for it, only the recipe and one event.
+- **It pulls by the mouth, not to a point.** Each gut has a share of the pieces and drags them along when it is hauled in. The mouths
+  are torn and work; round ones looked like eyes.
+- **Nothing waits.** The beat of a heart goes through the window from the first frame. The pieces hold on to each other by sinews that
+  snap, and muscles run through them, so nothing hovers until it is its turn.
+- **Soft bodies, not curves.** Pieces and guts are masses and springs. Stretching, whipping and wobbling come out of the same sum, and
+  the strain in it decides where a piece comes apart. Computed once and kept as textures: a transition can run backwards from anywhere.
+- **Worms, not dust.** Characters that fly alone are noise. A line of text that crawls is alive, and can still be read.
+- **No eyes.** What is not simulated looks like a stamp next to what is.
+- **The program breaks, the text is under it.** A few large pieces keep the pixels of the program until late in their flight. Characters
+  show where they part, not over them.
+- **Real letters.** They are rasterised by fcft from the terminal's font at its size, upright, on whole pixels and on the grid of the
+  terminal. The GPU compares each cell of the window's picture with the 94 letters once, so a terminal comes apart into its own text.
+- **One node instead of 256.** Cutting buffers into bands could not leave the window. The painter (wlroots 0002) runs our GL
+  inside the frame, and every motion is a function of how far the window is gone. Closing early goes on from that same number.
+- **Nothing is kept but the letters** (15 KB, as if compiled in). The second version claimed that too and was wrong: Mesa held on to
+  the freed textures, some 15 MB after a few windows and over 50 after many at once. `windowfx_sweep` makes it let go, twice and then
+  never again until the next window. Measured in the sandbox: 40 MB at rest after six windows, against 37 with no animations at all. Keeping the programs would save 12 ms per window and hold memory all day
+  for it. They are made for each transition, before its clock starts. At rest no frame and no tick.
+- **The picture is ours.** wlroots composes the window once into a buffer, which is copied into a texture. The buffers of a closed client go at once.
+- **The ends are exact.** The first and the last frame are the window to the pixel, so nothing jumps when the real one takes over.
+- Longer than the bands (1.00 and 1.30 s against 0.32 and 0.37): a break and a fall cannot be read in less. Keyboard focus
+  does not wait for it.
+- Measured on the Intel GPU: 1.8 ms a frame for a terminal, 3.9 ms for a window of the whole screen (at worst 2.5 and 6.6).
+
+### D73 — Equibop is gone (2026-12-24)
+The user had it removed whole: a web client in Electron costs too much for a chat. What follows it is a native client, not chosen yet.
+- **Everything of it went**: the package, its data and session, its terminal theme with the export of colours, the key in the help.
+- **The window above the canvas stays, without a program.** The layer of D28 is ours and any client can live in it. Its name was compiled in;
+  patch 0060 reads `LILITH_SPECIAL="APPID [COMMAND]"` instead, so the next one is a line in `session.sh` and no build. Until then Super+D does nothing.
+- Patches 0037, 0040 and 0043 and the older entries here still say the old name: they are the history that 0060 stands on.
+
+### D74 — No saved cameras (2026-12-24)
+The user had the bookmarks of D18 removed whole: Super+1…9 with Shift, Ctrl and Alt, `lilithctl mark`, the panel, the event and the file.
+- **They leave the series, not a patch on top.** 0014 was theirs alone and is deleted; 0012, 0034, 0037, 0043, 0045, 0049, 0053 and 0056 were
+  written anew without them, so nothing of it is compiled and then undone.
+- **What others stand on stays.** The camera feeds the bar and Real Wall, `camera-goto` moves the view for tools and tests, and a visit is how a
+  wormhole is looked through (D53). Holding a key for a visit went, for only the bookmarks did it.
+- Super+Shift+1 still sends the window of `LILITH_SPECIAL` to the canvas (D28). It had only shared the key. The other numbers are free.
+
+### D75 — The terminal is Ghostty, and flesh grows in it (2026-12-24)
+The user wanted another look than foot and kitty. Alacritty with our font and palette is foot to the eye; Rio's filters are
+not documented to get the palette or the cursor. Ghostty gives a shader both, so the flesh of the shell goes on in the terminal.
+- **Super+Return and the launcher open it.** foot stays for the visualizer, the system info, and as the light one.
+- **Measured in the sandbox**, five windows: 128 MiB PSS and 247 MiB of graphics memory, against 22 and 0 for foot. That is the price.
+- **It is the flesh of Birthday, not something like it.** The first shader was a thin frame of noise with characters strewn on it, and the user
+  threw it out as cheap. Now `guts.glsl` is `body.rs` around a window: guts that lie over each other, fold, bulge and throw shadows, with the
+  letters, the shades and the inks of the shell. The words lie on the ground of a panel, in its inks, and nothing ever covers them.
+- **Two passes, for the price.** A cell of 6x9 pixels was worked out 54 times. The first pass does it once, in a corner of the picture with a
+  pixel for every cell, and leaves the answer in the alpha, which nobody uses. With 30 lines a second that is 9 % of the Intel GPU instead of 25,
+  and 5 without any flesh; at rest 0.5 against 0.3.
+- **It lives on frames, not on seconds** (`iFrame`, `custom-shader-animation = false`): it creeps while the terminal draws. Animated all the
+  time it was 23 %. On a clock it would jump to another shape after a pause.
+- **The inks are written into a copy of the shader** (`worn.glsl`). Ghostty hands a shader the palette, but 96 tissue colours do not fit in it
+  without taking them from the programs. The 16 colours are the shades of the four tissues that can just be read on the ground.
+- **No border around it** (`borderless[]`, patch 0063): a straight line around a ragged edge made a box of it. Focus shows in the flesh, which dims.
+- **54 pixels of margin**: a window of 800 has 76 columns instead of 86. A thinner one had no room for guts that lie over each other.
+- **One process for the windows of Super+Return**: a crash takes them all. `ghostty -e` (the launcher) starts its own.
+- **The export signals only who listens**: SIGUSR2 ends a Ghostty that has no handler yet, so `write_ghostty` reads `SigCgt` first.
+
+### D76 — A black hole keeps windows (2026-12-24)
+The user wanted the number keys back for something of use: windows put away and brought back without ever changing the workspace, by a
+black hole as real as can be, which the eye makes out of its pupil. See [ABYSS.md](ABYSS.md).
+- **Places, not workspaces.** A stored window leaves the canvas and there is no way to go after it. So nothing has to be drawn, restored or
+  switched, and tags stay unused. It is the `folded` of Nexus without a symbol: one more condition in `VISIBLEON`.
+- **The same key puts them away again.** Calling a place that is empty takes back what came from it, so one key shows and hides a set of
+  programs. Without that every set would have to be stored window by window after each look.
+- **Super+0 instead of a second set of keys** for one window out of many: the stored ones are seen, not remembered. Letters pick, since
+  a digit there means a place.
+- **The key acts, the hole shows.** State and focus change at once; the flight is a picture. A press in the middle turns it around, because a
+  fall is a recording that also runs backwards (as in D72).
+- **Physics instead of keyframes**: a table of light paths and a net of masses, both computed when needed. It costs 10 ms a window once,
+  and no effect had to be drawn by hand.
+- **A veil over the output, not over the window**: a hole bends what is around it, so it reads the frame below and draws it anew.
+- **The eye is told, it does not know**: `rw_feel` gets the place of the hole and how hard it works. With another wall the hole does without.
+- **24 windows, 8 to a place.** Each keeps its last buffer, some 8 MB for a whole screen, which is what makes it come at once.
+- Super+Shift+1 is taken from the program above the canvas, which goes down with Super+Ctrl+D now (D28, D74). The digit of a key counts under
+  Shift whatever the layout has above it.
+
+### D77 — Windows open where the pointer is, and the flesh feels (2026-12-24)
+The user wanted every new window where the pointer is, and flesh that is alive and aware of the system, without a price.
+- **Around the pointer, all of it in view.** Focus follows the pointer here: a window in the middle lost the keyboard with the next move of the
+  mouse. Dialogs stay in the middle, where they belong to their window. A place that somebody asked for comes first.
+- **Recorded and live physics side by side.** Ropes, pieces and bonds stay computed ahead (D72): a frame looks them up. Only what depends on
+  the hand is simulated live, as one coarse sheet that everything lies in. So one mechanism moves pieces, worms and guts alike, for 0.025 ms.
+- **The programs are made before they are needed.** They were 18 of the 29 ms for which an opening window stopped the compositor. Now it is 8 to
+  13 ms, and 16 instead of 27 for a closing one. Keeping them for good would have been simpler, but nothing may stay after the animation.
+- **The bar carries what was started.** An answer at once to a key whose program takes seconds, and no spinner. 6 s at most: many programs never open a
+  window.
+- **Pulse and bloat from counters that are read anyway**, at the pace at which the bar draws anyway. It wakes nothing up.
+
+### D78 — The black hole is a creature of the eye, not its pupil (2026-12-24)
+The user saw D76 on the panel and liked the mechanic, but found the hole generic, disliked that the pupil was the hole, and wanted windows to
+come out where the pointer is.
+- **Real physics that nobody shows**, instead of effects on top of the picture that everybody knows. A hole that spins has a flat shadow and
+  tears its disc into rings in planes of their own. That is strange enough to be horror, and true. The flat disc went.
+- **Flesh in the place of gas.** The light around it stays exact; what glows in it is sinew with a pulse, of one kind with the bar (D72).
+- **The eye keeps its pupil.** A pupil that leaves reads as an eye that lost something. Now it bears the hole, throws it, points at it with a slit
+  and closes on it: cause and effect can be seen. The gaze moves first and the hole follows, and it never stands before the iris.
+- **It evaporates out there.** Going back into the eye made the two one again.
+- **To the pointer, by the rule of D77**, and all in view before anything else. What was stored together still keeps its order; the places in the view
+  that D76 kept were lost on whoever looks at the pointer.
+- The choice of Super+0 circles the eye instead of the hole, which would otherwise have to stand before the pupil.
+
+### D79 — A limb of flesh binds two windows (2026-12-24)
+The user asked for a mechanic of flesh and entrails that is useful, has the physics the desktop has already, and belongs to one organism.
+- **A leash, because nothing here was one.** Groups (D55) are rigid, wormholes are doors, the black hole is a store. What was missing is a bond
+  between windows that stay free: one is brought along, fetched and put back with one key, or found by its flesh.
+- **No second physics.** The tether only changes speeds before a step of the solver of D22. So mass, friction, shoves and what is held in the
+  hand count for it without a line of their own.
+- **A muscle, not a spring.** The first one pulled without slowing down: the window that came shoved the other one 100 px away. A heavy one gets
+  more time, as it brakes late; the test of the solver found that.
+- **Below the windows**, only its fingers on them. Over them it covered what one reads. While it reaches or hauls it is on top, to be seen.
+- **It is printed like the guts** (D80), with the same letters, shades and tissues and as thick as they are. At 13 px it was a string of
+  letters; at 21 it is flesh.
+- **At rest it does not exist for the CPU or the GPU.** Its skin creeps on only in frames that somebody else asked for.
+- **On a light ground it has a dye of its own** (`tether_dye`). With inverted colours the user found it did not look like a tentacle, except in
+  Rofacale, whose ground is dark. The guts turn their shades around on such a ground, so its light came from below and its edge ran into the
+  wall. Now it is raw meat lit from above, with a dark outline and a shadow that darkens the wall. On a dark ground the dye is unchanged.
+
+### D80 — The guts are simulated live, and nothing gets away from them (2026-12-24)
+The user liked D77 on the panel, asked for flesh with real physics, disliked letters that crawled off uneaten, and showed a fault: close a
+window, the focus goes to one far away, the canvas glides there, and the guts tore off the bar.
+- **The guts are no longer recorded.** A recording can only be moved as a whole, so it went with the canvas. The window is still recorded:
+  its ends have to be exact, and a frame that looks up is cheap. The guts have no exact end to keep, so they can be free.
+- **Roots in the bar, prey hauled in.** With only the roots held, a long glide pulled the guts flat along the edge after a window that had left
+  the screen. What they have hold of now stays with them.
+- **Depth instead of an order of drawing.** Guts that cross, lie on each other and push each other aside read as a heap of flesh; layers do not.
+- **Every letter ends in a mouth**, also those that used to burrow into the wall (D72).
+- **Little slime.** Many threads, drawn tight, looked like twigs. Few that sag and drip look wet.
+- **By day it is meat too.** On light grounds the guts were a print, with bare ground where the light falls, and looked like plaster. The user
+  disliked the same on the tethers (D79) and asked for the correction here. Flesh is lit from above on any ground. The bar and the terminal
+  followed with D82.
+- **The price** is 0.2 ms of CPU for each frame of a transition; how long a window holds up the compositor did not change (D77).
+
+### D81 — The black hole is printed, and opens across from the pointer (2026-12-24)
+The user saw D78 on the panel: the physics is right, but it "looks like art, like a cartoon", its colours are not those of the system, and it
+opened on top of the pointer. They asked for pure ASCII, and for the hole at the opposite of the pointer.
+- **The matter of the eye, not a likeness of it.** Smooth light over a desk of letters is a sticker, whatever is drawn in it. Now it has the same grid, the
+  same fifteen letters and the same five inks, from the same code (`native/real-wall`), so another theme or another ramp changes both.
+- **Weighed for a letter instead of a pixel.** The physics stays as it was. Only what is asked of it is coarser, which is also what makes a larger
+  hole cost no more than the small one did.
+- **What is bent is reprinted.** Moving the pixels of the wall would cut its letters. Each place gets the letter that is as bright as what is seen there.
+- **A window falls as its own letters.** The tide used to draw its picture out, and a picture that is drawn out is a smear. The letters stay
+  upright and whole, and where the window is drawn out they repeat.
+- **A blade and a crescent, not a ring.** In few letters a pale ring around a dark middle reads as a second eye. Seen more from the side the
+  disc crosses the shadow, and only what comes towards us is pale.
+- **The dragging counts in radii of the hole.** It used to be a share of the way, which was right beside the hole. From across the screen it threw parts
+  of the window past it: 24 % of a small one never got in. Now it falls off with the cube of the distance, as Lense and Thirring have it, and a
+  fall from beside the hole is the same as before.
+- **Across from the pointer**, for both ways. Beside the window, as in D76 and D78, was always near the hand and in the way. The flight is longer, and that is
+  what one gets to see.
+
+### D82 — The bar and the terminal are raw meat by day too (2026-12-24)
+On light grounds the flesh of Birthday was a print like the wall: ink in the folds, bare ground where the light falls. Raw guts (D80) came out of a bar
+of plaster. The user wanted them to be one body.
+- **One dye for all of it.** `lay_by_day` in `theme.rs` mixes the 96 inks of the flesh as `asc_day` does in the compositor. The terminal (D75) takes its inks
+  from there. The ground decides, not the theme: a paper theme on the black real wall stays as at night.
+- **No shade is turned around any more**, neither in `flesh.rs` nor in `flesh.glsl`. That was right for a print, and lit the meat from below.
+- **Words that lie on flesh are light there** (`on_meat`), since the flesh is dark now. In the terminal they lie on the paper instead: a program
+  picks its own colours, so a shader cannot turn a word light safely.
+- **The rim gets its own dark.** At night its last letters have nothing under them. By day that is a dotted line.
+- **Drips are the dark of the muscle**: what is wet cannot be seen on white.
+- A test holds every light ground to it: words on flesh at least 4.5 : 1, tissue dark enough for the colours of the terminal, drips that can be seen.

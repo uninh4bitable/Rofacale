@@ -57,6 +57,16 @@ moves is the one outline, so nothing is ever put in its place. When the pointer 
 and gathers itself, 1.15 s. For a panel it comes up in the middle, no more of it than the bar is, and the panel grows out
 of that: seen after 0.05 s, read after 0.55 s. Hidden, nothing is drawn.
 
+**It bears the windows and eats them** (`Body::labour`, D72): the guts that do it are drawn by the compositor and come out from under the
+bar, and what the bar adds is what that does to a body. It cramps (`BIRTH`, `FEAST`): the middle is torn up, the ends are drawn in, a shudder
+goes through the skin, and the last gulp is the largest. If it was hidden it wells up for that, and sinks as soon as it is over.
+What they have got hold of drags it to that side.
+
+**It feels the machine it lives on** (D77). A program that was started and has no window yet is carried (`Body::expect`): a belly grows in the
+middle and is kicked from within, until it is born or `TERM` is over. Its heart beats 48 times a minute on an idle machine and 150 times on
+one at its limit, and it crawls faster (`Body::senses`, from the counters that the bar shows anyway). Full memory bloats it. It takes seconds to
+come to feel that. The words stay readable throughout, and none of it draws a frame that would not have been drawn.
+
 **Every theme is another state of the same meat** (`theme::palette`, D67): raw in a red one, starved of air in blue, cyan and
 purple, rotten in green, fat and bile in yellow and orange, bled dry in white and grey. The muscle has the colour of the theme and is most of
 what is seen; fat stays pale, what is rotten olive, the folds raw red, and there is blood in the veins (livid where the
@@ -110,7 +120,7 @@ and the export to the other programs all make their colours from it with `theme:
   each catalog entry gives `hue`, `chroma` and `neutral` (the lightness lift a grey wallpaper
   gets; Blue 0.15, Purple 0.3, Magenta 0.1, Pink 0.12 so their text reaches ~4.8–5.3 : 1). Gray and
   White have no chroma (lift 0.45 / 1). All surfaces, text, borders, accents and the exported
-  Lilith/foot/kitty/GTK/cava/Equibop sets follow; urgent stays red-orange, kitty's ANSI hues keep
+  Lilith/foot/kitty/GTK/cava sets follow; urgent stays red-orange, kitty's ANSI hues keep
   their meaning and only its ground, text, cursor and selection take the theme.
 
 - **Paper** (`paper-*`): four fixed sets after their reference images,

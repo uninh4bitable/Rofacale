@@ -10,11 +10,8 @@ The shell holds nothing: restarting it changes no group.
 | Super+Alt+G | join the focused window with the one focused before it |
 | Super+Alt+U | take the focused window out of its group |
 | Super+Alt+F | fold its group into one symbol, or unfold the one under the pointer (or the last folded) |
-| hold Super+Alt+1…9 | look at that bookmark; letting go returns |
 | left click during a visit | stay there. Any other button or key goes back |
 | click on a symbol | unfold. Super+drag on it moves the group |
-
-The regions are the bookmarks that Super+Shift+1…9 already save: position and zoom.
 
 ## Groups
 - A window is in one group at most. A group of one is dissolved.
@@ -29,6 +26,7 @@ The regions are the bookmarks that Super+Shift+1…9 already save: position and 
 - Groups last as long as the compositor. Nothing is written to disk.
 
 ## Visits
+Holding a marker of a [wormhole](WORMHOLES.md) is one.
 The camera goes to the place and comes back to where it was. Meanwhile the keyboard stays with the
 window that had it and the pointer reaches no window, so nothing at the place visited receives an event.
 A visit is no step of Chronos. It ends by itself when the session locks, the tag changes or its
@@ -48,8 +46,7 @@ special workspace open or with a window in fullscreen.
 | `focus GROUP` | show the whole group and focus its leader |
 | `name GROUP NAME` | letters, digits, `-`, `_`, `.` |
 
-`lilithctl visit X Y ZOOM [OUTPUT]`, then `visit stay` or `visit back`; `lilithctl mark peek N` is
-what the key runs and is refused once the key is up. `state` gives every window its `group` and `folded`.
+`lilithctl visit X Y ZOOM [OUTPUT]`, then `visit stay` or `visit back`. `state` gives every window its `group` and `folded`.
 
 ## Cost
 No timer and no work per frame: windows carry a copy of their group that is refreshed when a group changes.

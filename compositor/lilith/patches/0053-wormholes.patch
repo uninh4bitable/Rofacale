@@ -33,10 +33,10 @@ index 0f67655..d60fe06 100644
  		chronos_open();
  	if (action != SP_NOTHING) {
 diff --git a/src/ipc.h b/src/ipc.h
-index 1de47a5..aa068ae 100644
+index cb2ec96..681d0cb 100644
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -606,6 +606,11 @@ ipc_handle(IpcClient *cl, char *line)
+@@ -583,6 +583,11 @@ ipc_handle(IpcClient *cl, char *line)
  
  		nexus_request(arg, &reply, &len);
  		return ipc_write(cl, reply, len);
@@ -45,11 +45,11 @@ index 1de47a5..aa068ae 100644
 +
 +		wormhole_request(arg, &reply, &len);
 +		return ipc_write(cl, reply, len);
- 	} else if (!strcmp(line, "visit") || !strcmp(line, "visit-held")) {
+ 	} else if (!strcmp(line, "visit")) {
  		if (strcmp(arg, "stay") && strcmp(arg, "back"))
- 			return ipc_camera(cl, arg, line[5] ? CameraVisitHeld : CameraVisit);
+ 			return ipc_camera(cl, arg, CameraVisit);
 diff --git a/src/lilith.c b/src/lilith.c
-index d7cdbf9..930a958 100644
+index ac341e3..5c85357 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
 @@ -544,6 +544,11 @@ static void chronos_request(const char *line, const char **reply, size_t *len);
@@ -73,15 +73,15 @@ index d7cdbf9..930a958 100644
  static void nexus_symbols(void);
  static void nexus_sync(void);
  static void nexus_unfold(Client *c);
-@@ -686,6 +691,7 @@ static KeyboardGroup *kb_group;
+@@ -684,6 +689,7 @@ static struct wlr_seat *seat;
+ static KeyboardGroup *kb_group;
  static unsigned int cursor_mode;
  /* The buttons a client holds down. They keep it the receiver until the last is up. */
- static uint32_t visit_key; /* code of the last key that does not repeat (nexus.h) */
 +static struct wlr_scene_node *hole_hover; /* piece of the wormhole marker under the pointer */
  static Client *symbol_hover; /* leader of the folded group whose symbol is under the pointer */
  static struct {
  	struct wlr_pointer *pointer;
-@@ -1163,6 +1169,17 @@ buttonpress(struct wl_listener *listener, void *data)
+@@ -1161,6 +1167,17 @@ buttonpress(struct wl_listener *listener, void *data)
  		wlr_seat_pointer_notify_clear_focus(seat);
  		return;
  	}
@@ -99,7 +99,7 @@ index d7cdbf9..930a958 100644
  	/* A symbol: Super and left moves the group, left alone opens it. */
  	if (symbol_hover && event->state == WL_POINTER_BUTTON_STATE_PRESSED && cursor_mode == CurNormal
  			&& !seat->drag && !wlr_seat_pointer_has_grab(seat)) {
-@@ -1262,7 +1279,7 @@ buttonpress(struct wl_listener *listener, void *data)
+@@ -1260,7 +1277,7 @@ buttonpress(struct wl_listener *listener, void *data)
  				selmon = xytomon(cursor->x, cursor->y);
  				nexus_setmon(grabc, selmon, 0);
  			}
@@ -108,7 +108,7 @@ index d7cdbf9..930a958 100644
  				inertia_release(grabc);
  			grabc = NULL;
  			queue_pointer_refresh();
-@@ -3109,6 +3126,7 @@ closeanim_push(CloseAnim *a)
+@@ -3103,6 +3120,7 @@ closeanim_push(CloseAnim *a)
  #include "window_glitch.h"
  #include "chronos.h"
  #include "nexus.h"
@@ -116,7 +116,7 @@ index d7cdbf9..930a958 100644
  
  static int
  closeanim_copy(CloseAnim *a, struct wlr_scene_node *src,
-@@ -6048,10 +6066,11 @@ xytonode(double x, double y, struct wlr_surface **psurface,
+@@ -6042,10 +6060,11 @@ xytonode(double x, double y, struct wlr_surface **psurface,
  	Client *c = NULL;
  	LayerSurface *l = NULL;
  	int layer;
@@ -129,7 +129,7 @@ index d7cdbf9..930a958 100644
  	for (layer = NUM_LAYERS - 1; !surface && layer >= 0; layer--) {
  		/* While locked only the lock screen takes the pointer: its background is a rect,
  		 * which would let the search fall through to a game below it. */
-@@ -6064,7 +6083,8 @@ xytonode(double x, double y, struct wlr_surface **psurface,
+@@ -6058,7 +6077,8 @@ xytonode(double x, double y, struct wlr_surface **psurface,
  		if (!(node = wlr_scene_node_at(&layers[layer]->node, x, y, nx, ny)))
  			continue;
  
@@ -140,7 +140,7 @@ index d7cdbf9..930a958 100644
  			if (pc) *pc = NULL;
  			if (pl) *pl = NULL;
 diff --git a/src/nexus.h b/src/nexus.h
-index 59d2fc8..20657ec 100644
+index c593bd2..5fc1282 100644
 --- a/src/nexus.h
 +++ b/src/nexus.h
 @@ -8,13 +8,17 @@ typedef struct {
@@ -163,7 +163,7 @@ index 59d2fc8..20657ec 100644
  	struct {
  		Monitor *m; /* NULL unless visiting */
  		Camera from;
-@@ -117,13 +121,19 @@ symbol_drop(Symbol *s)
+@@ -115,13 +119,19 @@ symbol_drop(Symbol *s)
  	free(s);
  }
  
@@ -185,7 +185,7 @@ index 59d2fc8..20657ec 100644
  	int b = SYMBOL_BORDER, w, h;
  
  	if (!m) {
-@@ -134,11 +144,20 @@ symbol_project(Symbol *s)
+@@ -132,11 +142,20 @@ symbol_project(Symbol *s)
  	w = (int)llround(s->width * z);
  	h = (int)llround(s->height * z);
  
@@ -209,7 +209,7 @@ index 59d2fc8..20657ec 100644
  				+ m->zoom_pan_y - h / 2.0));
  	wlr_scene_buffer_set_dest_size(s->face, w, h);
  	wlr_scene_rect_set_size(s->edge[0], w, b);
-@@ -156,33 +175,26 @@ nexus_project(Monitor *m)
+@@ -154,33 +173,26 @@ nexus_project(Monitor *m)
  	Symbol *s;
  
  	wl_list_for_each(s, &nexus.symbols, link)
@@ -247,7 +247,7 @@ index 59d2fc8..20657ec 100644
  	}
  	pixman_image_fill_boxes(PIXMAN_OP_SRC, bb->image, &ground, 1,
  			&(pixman_box32_t){0, 0, s->width, s->height});
-@@ -194,15 +206,19 @@ symbol_add(const SpGroup *g, Client *leader)
+@@ -192,15 +204,19 @@ symbol_add(const SpGroup *g, Client *leader)
  	for (i = 0; i < 4; i++)
  		s->edge[i] = wlr_scene_rect_create(s->tree, 0, 0, spawnregion_inner_border_color);
  	wl_list_insert(&nexus.symbols, &s->link);
@@ -268,7 +268,7 @@ index 59d2fc8..20657ec 100644
  
  	symbol_hover = NULL;
  	wl_list_for_each_safe(s, tmp, &nexus.symbols, link)
-@@ -210,8 +226,29 @@ nexus_symbols(void)
+@@ -208,8 +224,29 @@ nexus_symbols(void)
  	for (i = 0; chronos.spatial && sp_group(chronos.spatial, i, 0, &g); i++) {
  		Client *leader = g.folded ? chronos_client(g.leader) : NULL;
  
@@ -300,7 +300,7 @@ index 59d2fc8..20657ec 100644
  	}
  }
  
-@@ -277,16 +314,26 @@ nexus_look(const SpPlan *plan)
+@@ -275,16 +312,26 @@ nexus_look(const SpPlan *plan)
  	focusclient(c, 1);
  }
  
@@ -332,7 +332,7 @@ index 59d2fc8..20657ec 100644
  	uint32_t action;
  
  	*reply = "err locked\n";
-@@ -299,12 +346,8 @@ nexus_request(const char *line, const char **reply, size_t *len)
+@@ -297,12 +344,8 @@ nexus_request(const char *line, const char **reply, size_t *len)
  		*reply = "err memory\n";
  		return;
  	}
@@ -347,7 +347,7 @@ index 59d2fc8..20657ec 100644
  	nexus_sync();
  	if (action == SP_LOOK)
  		nexus_look(&plan);
-@@ -341,7 +384,7 @@ nexus_key(const Arg *arg)
+@@ -339,7 +382,7 @@ nexus_key(const Arg *arg)
  		}
  		if (!symbol_hover) {
  			wl_list_for_each(s, &nexus.symbols, link)
@@ -356,7 +356,7 @@ index 59d2fc8..20657ec 100644
  					nexus_unfold(s->leader);
  					return;
  				}
-@@ -369,13 +412,16 @@ nexus_key(const Arg *arg)
+@@ -367,13 +410,16 @@ nexus_key(const Arg *arg)
  
  /* The leader of the folded group whose symbol holds this node. */
  static Client *
@@ -377,7 +377,7 @@ index 59d2fc8..20657ec 100644
  
 diff --git a/src/wormhole.h b/src/wormhole.h
 new file mode 100644
-index 0000000..f0509a3
+index 0000000..b3abaf3
 --- /dev/null
 +++ b/src/wormhole.h
 @@ -0,0 +1,144 @@
@@ -430,7 +430,7 @@ index 0000000..f0509a3
 +	wl_list_for_each(s, &nexus.symbols, link) {
 +		if (!s->hole || node->parent != s->tree || !(m = chronos_output(s->at.output)))
 +			continue;
-+		if (!strcmp(nexus_visit(m, wormhole_camera(s, m), false), "ok\n"))
++		if (!strcmp(nexus_visit(m, wormhole_camera(s, m)), "ok\n"))
 +			wormhole.pressed_ms = lilith_monotonic_ms();
 +		return true;
 +	}

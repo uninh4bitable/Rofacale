@@ -31,6 +31,13 @@ void rw_push(RealWall *wall, double dx, double dy);
 /* The pointer is at this pixel of the output, or outside it. Only the eye minds; the first time it
  * is looking there already. */
 void rw_look(RealWall *wall, double x, double y);
+/* Where the iris of the eye is and its radius, in pixels of the output. False for the other objects. */
+bool rw_iris(const RealWall *wall, double iris[3]);
+/* The eye has a black hole out there (black_hole.h, bh_felt): it bears it, throws it, commands it and
+ * crushes it. With `away` 0 it is gone. */
+void rw_feel(RealWall *wall, double x, double y, double away, double pull, double crush);
+/* The lids of the eye twitch, as deep as this, 0 to 1. */
+void rw_wink(RealWall *wall, double deep);
 /* The object eases to the scale of this canvas zoom, or takes it at once. */
 void rw_zoom(RealWall *wall, double zoom, bool at_once);
 /* Stop in place; the next step continues without a jump. */

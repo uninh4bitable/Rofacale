@@ -113,16 +113,15 @@ is "each change is told once" "$(grep -c '"event":"nexus"' "$out/events")" 4
 is "in order" "$(grep '"event":"nexus"' "$out/events" | jq -r .revision | sort -cn && echo yes)" yes
 
 # Visits. plock prints every pointer event it gets; it is at the place visited.
-ctl camera-goto -460 2700 1; ctl mark save 1 "Lejos"
 ctl camera-goto 12.25 -7.5 0.8; ctl focus c; ctl camera-goto 12.25 -7.5 0.8; sleep 0.2
 vin "move 960 600"; sleep 0.1
 home=$(camera) steps=$(ctl chronos | jq .undo) who=$(focused)
 grep -c . "$out/plock.log" > "$out/lines" || true
-vin "hold super+alt+1 500" & hold=$!; sleep 0.3
-is "while the key is down the place shows" "$(ctl camera | jq -r '"\(.x) \(.y) \(.zoom)"')" "-460 2700 1"
+ctl visit -460 2700 1; sleep 0.3
+is "the place shows" "$(ctl camera | jq -r '"\(.x) \(.y) \(.zoom)"')" "-460 2700 1"
 is "and the keyboard stays" "$(focused)" "$who"
-wait $hold; sleep 0.1
-is "the key up goes back" "$(camera) $(focused)" "$home $who"
+ctl visit back; sleep 0.1
+is "the visit goes back" "$(camera) $(focused)" "$home $who"
 for i in {1..100}; do
   printf 'visit -460 2700 1\n'; printf 'visit back\n'
 done | while read -r line; do ctl $line; done
@@ -134,9 +133,8 @@ is "the window visited got nothing" "$(grep -c . "$out/plock.log" || true)" "$(c
 ctl visit -460 2700 1; vin "move 960 540" "click"
 is "a left click stays" "$(camera) $(focused)" "-460 2700 1 plock"
 is "and is not passed on" "$(grep -ci 'button\|press' "$out/plock.log" || true)" 0
-is "a late request of a released key is refused" "$(ctl visit-held 0 0 1 2>&1 || true)" "lilithctl: released"
 ctl visit 0 0 1; vin "key super+alt+u"
-is "any other key ends the visit first" "$(camera)" "-460 2700 1"
+is "any key ends the visit first" "$(camera)" "-460 2700 1"
 ctl visit 0 0 1; kill "${pid[plock]}"; for _ in {1..60}; do [[ -z $(id plock) ]] && break; sleep 0.03; done; ctl visit back
 is "the focused window closed meanwhile: another has the keyboard" "$([[ -n $(focused) && $(focused) != plock ]] && echo yes)" yes
 

@@ -31,7 +31,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	pointer-constraints-unstable-v1-protocol.h wlr-layer-shell-unstable-v1-protocol.h \
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -26,6 +26,9 @@
+@@ -25,6 +25,9 @@
   *   reload-cursor                 refresh Birthday Parasite after a palette switch
   *   reload-colors                 re-read the palette file and recolour the scene
   *   wallpaper PATH | wallpaper none   canvas wallpaper (decoded once, follows zoom/pan)
@@ -41,7 +41,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
   *   quit                          end the session
   *
   * A client that cannot keep up (full socket buffer) is dropped; shells reconnect. */
-@@ -202,7 +205,12 @@ ipc_state_json(IpcBuf *b)
+@@ -201,7 +204,12 @@ ipc_state_json(IpcBuf *b)
  		first = 0;
  		ipc_client_json(b, c, focused);
  	}
@@ -55,7 +55,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	if (special.root && special.root->special) {
  		ipc_buf_printf(b, ",\"special_visible\":%s,\"special\":", special.shown ? "true" : "false");
  		ipc_client_json(b, special.root, focused);
-@@ -454,6 +462,14 @@ ipc_debug(IpcBuf *b)
+@@ -445,6 +453,14 @@ ipc_debug(IpcBuf *b)
  				m->foreign, m->exporter[0] ? m->exporter : "-",
  				scanout_policy == ScanoutAll ? "on" : scanout_policy == ScanoutOff ? "off" : "native",
  				m->inertia_ms != 0);
@@ -70,7 +70,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	wl_list_for_each(c, &clients, link) {
  		int n[3] = {0, 0, 0};
  		int minw, minh;
-@@ -690,6 +706,7 @@ ipc_handle(IpcClient *cl, char *line)
+@@ -667,6 +683,7 @@ ipc_handle(IpcClient *cl, char *line)
  			cursor_awake();
  		else
  			cursor_freeze();
@@ -78,7 +78,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  #else
  		reply = "err unsupported\n";
  #endif
-@@ -708,6 +725,9 @@ ipc_handle(IpcClient *cl, char *line)
+@@ -685,6 +702,9 @@ ipc_handle(IpcClient *cl, char *line)
  		palette_reload();
  	} else if (!strcmp(line, "wallpaper")) {
  		wallpaper_set(strcmp(arg, "none") ? arg : "");
@@ -88,7 +88,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	} else if (!strcmp(line, "quit")) {
  		ipc_write(cl, reply, strlen(reply));
  		quit(&a);
-@@ -880,6 +900,7 @@ palette_reload(void)
+@@ -857,6 +877,7 @@ palette_reload(void)
  
  	palette_load();
  	palette_apply();
@@ -96,7 +96,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	if (!root_bg)
  		return;
  	wlr_scene_rect_set_color(root_bg, rootcolor);
-@@ -912,8 +933,20 @@ palette_reload(void)
+@@ -889,8 +910,20 @@ palette_reload(void)
  
  /* --- runtime wallpaper (wallpaper.h) --- */
  
@@ -129,7 +129,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
  	int showbar;
 @@ -481,6 +482,8 @@ static uint64_t lilith_monotonic_ms(void);
  static void special_toggle(const Arg *arg);
- static void special_transfer(const Arg *fallback);
+ static void special_transfer(const Arg *arg);
  static void ipc_notify(void);
 +static void spawnwallpaper(const Arg *arg);
 +static void wallpaper_show(const char *path);

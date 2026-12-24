@@ -222,6 +222,50 @@ struct Strand {
     tears: f32,
 }
 
+/// A window comes out of it, or goes into it (compositor/lilith, window_ascii.h): its guts are there
+/// already, and this is what that does to the rest of it.
+struct Throe {
+    opens: bool,
+    age: f32,
+    long: f32,
+    /// How large the window is: a large one is hard on it.
+    much: f32,
+    /// Where it is: from -1 at the left edge of the screen to 1 at the right one.
+    side: f32,
+    /// Which of its cramps is next.
+    next: usize,
+}
+
+/// When it cramps, in parts of the whole, and how hard. What it eats arrives in lumps, the largest
+/// last; what it bears it has to press out, and then it draws its guts in again.
+const BIRTH: [(f32, f32); 6] = [
+    (0.02, 0.8),
+    (0.12, 1.0),
+    (0.24, 0.9),
+    (0.38, 0.6),
+    (0.80, 0.4),
+    (0.93, 0.7),
+];
+const FEAST: [(f32, f32); 7] = [
+    (0.03, 0.9),
+    (0.30, 0.3),
+    (0.46, 0.5),
+    (0.58, 0.6),
+    (0.70, 0.8),
+    (0.82, 0.9),
+    (0.94, 1.2),
+];
+
+/// A program is on its way that has no window yet. It carries that: a belly in its middle that grows,
+/// and that is kicked from within.
+struct Unborn {
+    age: f32,
+    kick: f32,
+}
+
+/// How long it carries at most. Not everything that is started ever gets a window.
+pub const TERM: f32 = 6.0;
+
 /// Flung off where it bursts.
 struct Fleck {
     at: (f32, f32),
@@ -266,6 +310,14 @@ pub struct Body {
     strands: Vec<Strand>,
     drips: Vec<Drip>,
     flecks: Vec<Fleck>,
+    throe: Option<Throe>,
+    unborn: Option<Unborn>,
+    /// How hard the machine works and how full it is, from 0 to 1: that is its pulse, and its bloat.
+    works: (f32, f32),
+    /// The same, as far as it has come to feel it.
+    feels: (f32, f32),
+    /// Where its heart is between two beats.
+    heart: f32,
     /// The skin is not as fast as what it hangs on: how far out it is at each place, and its speed.
     skin: [(f32, f32); NODES],
     dice: Dice,
@@ -366,6 +418,11 @@ impl Body {
             strands: vec![],
             drips: vec![],
             flecks: vec![],
+            throe: None,
+            unborn: None,
+            works: (0.0, 0.0),
+            feels: (0.0, 0.0),
+            heart: 0.0,
             skin: [(0.0, 0.0); NODES],
             dice,
             swarm: Swarm::new(),
@@ -487,6 +544,116 @@ impl Body {
         self.swarm.hide(hides, &mut self.dice);
     }
 
+    /// What it feels of the machine it lives on.
+    pub fn senses(&mut self, works: f32, full: f32) {
+        // A machine that has nothing to do is not felt, nor is one that is half empty.
+        self.works = (smooth(0.08, 0.95, works), smooth(0.30, 0.95, full));
+    }
+
+    /// There is no time to crawl in from the sides.
+    fn rise(&mut self) {
+        if !self.swarm.hides && self.gone() {
+            self.swarm.well(&mut self.dice);
+        }
+    }
+
+    /// A program was started, and its window is still to come.
+    pub fn expect(&mut self) {
+        self.rise();
+        if self.throe.is_none() && self.unborn.is_none() {
+            self.unborn = Some(Unborn {
+                age: 0.0,
+                kick: 0.25,
+            });
+        }
+    }
+
+    /// A window is on its way out of it, or into it, for so many seconds.
+    pub fn labour(&mut self, opens: bool, long: f32, much: f32, side: f32) {
+        self.rise();
+        if opens {
+            self.unborn = None;
+        }
+        self.throe = Some(Throe {
+            opens,
+            age: 0.0,
+            long: long.max(0.1),
+            much: 0.65 + 0.5 * much.clamp(0.0, 1.0).sqrt(),
+            side: side.clamp(-1.0, 1.0),
+            next: 0,
+        });
+    }
+
+    /// Whether it waits for a window.
+    pub fn carries(&self) -> bool {
+        self.unborn.is_some()
+    }
+
+    /// How large its belly is.
+    fn belly(&self) -> f32 {
+        self.unborn.as_ref().map_or(0.0, |u| {
+            smooth(0.05, 1.3, u.age) * smooth(TERM, TERM - 0.7, u.age)
+        })
+    }
+
+    /// What is in there wants out, and does not know where that is.
+    fn carry(&mut self, dt: f32) {
+        let Some(u) = &mut self.unborn else { return };
+        u.age += dt;
+        if u.age >= TERM {
+            self.unborn = None;
+            return;
+        }
+        if u.age < u.kick || u.age > TERM - 0.8 {
+            return;
+        }
+        let d = &mut self.dice;
+        u.kick = u.age + d.between(0.22, 0.80);
+        let (at, hard) = (d.between(-0.26, 0.26), d.between(0.5, 1.0));
+        let half = self.shape.wide() / 2.0;
+        for (n, s) in self.nodes.iter_mut().zip(&mut self.skin) {
+            let hit = bump((n.at.0 / half - at) * 7.0);
+            if n.out.1 > 0.0 {
+                n.v.1 += 950.0 * hard * hit * n.out.1;
+            }
+            s.1 += 380.0 * hard * hit;
+        }
+    }
+
+    /// Lives through that.
+    fn suffer(&mut self, dt: f32, time: f32) {
+        self.carry(dt);
+        let Some(t) = &mut self.throe else { return };
+        t.age += dt;
+        let cramps: &[(f32, f32)] = if t.opens { &BIRTH } else { &FEAST };
+        let (part, opens, side) = (t.age / t.long, t.opens, t.side);
+        let Some(&(_, hard)) = cramps.get(t.next).filter(|c| part >= c.0) else {
+            if part >= 1.0 {
+                self.throe = None;
+            }
+            return;
+        };
+        t.next += 1;
+        let last = t.next == cramps.len();
+        let hard = hard * t.much;
+        let half = self.shape.wide() / 2.0;
+        for (n, s) in self.nodes.iter_mut().zip(&mut self.skin) {
+            // Its guts come out in the middle: there it is torn up, and the ends are drawn in for it.
+            let x = n.at.0 / half;
+            let middle = bump(x * 2.6 - 0.8 * side);
+            if n.out.1 > 0.0 {
+                n.v.1 += 620.0 * hard * middle * n.out.1;
+            }
+            // And what they have got hold of pulls all of it over to where that is.
+            n.v.0 += hard * (260.0 * side - 330.0 * x * (1.0 - middle));
+            s.1 += hard * (260.0 * middle + 210.0 * wave(x * 9.0 + time * 7.0));
+        }
+        self.stir = self.stir.max(0.45 * hard);
+        if hard > 0.8 && (last || opens) && !self.gone() {
+            self.fling(5, 0.35, 360.0);
+        }
+    }
+
     /// Nothing of it is left to be seen.
     pub fn gone(&self) -> bool {
         self.swarm.gone >= 1.0
@@ -530,6 +697,7 @@ impl Body {
         self.coils.clear();
         self.strands.clear();
         self.flecks.clear();
+        (self.throe, self.unborn) = (None, None);
         self.skin = [(0.0, 0.0); NODES];
         self.swarm.settle();
     }
@@ -542,7 +710,11 @@ impl Body {
 
     /// Whether it is on its way, and not just crawling about.
     pub fn moving(&self) -> bool {
-        self.age < 0.75 || self.stir > 0.08 || self.swarm.moves()
+        self.age < 0.75
+            || self.stir > 0.08
+            || self.throe.is_some()
+            || self.unborn.is_some()
+            || self.swarm.moves()
     }
 
     /// It has arrived, but not come to rest: a last wobble, slime that is drawn in.
@@ -604,6 +776,12 @@ impl Body {
         // Small steps while it throws itself around; what only breathes is as round in large ones.
         let moves = self.moving();
         let most = if moves { 0.007 } else { 0.017 };
+        self.suffer(dt, time);
+        let slow = 1.0 - (-dt * 0.9).exp();
+        self.feels.0 += (self.works.0 - self.feels.0) * slow;
+        self.feels.1 += (self.works.1 - self.feels.1) * slow;
+        // From 48 beats a minute to 150.
+        self.heart = part(self.heart + dt * mix(0.8, 2.5, self.feels.0));
         let (mut left, before) = (dt.min(0.1), self.age);
         while left > 0.0 {
             let d = left.min(most);
@@ -622,7 +800,7 @@ impl Body {
         }
         self.fly(dt);
         let gone = self.swarm.gone;
-        self.swarm.step(dt, !self.shape.bar);
+        self.swarm.step(dt, !self.shape.bar || self.throe.is_some());
         if !self.swarm.hides && gone > KNOT && self.swarm.gone <= KNOT {
             // It runs into itself, and that goes through all of it.
             self.stir = self.stir.max(0.35);
@@ -631,7 +809,8 @@ impl Body {
             }
         }
         for g in &mut self.guts {
-            g.s = (g.s + g.crawl * dt * (1.0 + 5.0 * self.stir)).rem_euclid(1.0);
+            let haste = 1.0 + 5.0 * self.stir + 3.0 * self.feels.0;
+            g.s = (g.s + g.crawl * dt * haste).rem_euclid(1.0);
         }
         let mut burst = 0;
         for c in &mut self.cysts {
@@ -694,7 +873,8 @@ impl Body {
         let before: [(f32, f32); NODES] = std::array::from_fn(|i| self.nodes[i].v);
         let mut speed = 0.0f32;
         let all = 0.09 * wave(time * 2.4);
-        let near = self.near;
+        let (near, belly) = (self.near, self.belly());
+        let half = self.shape.wide() / 2.0;
         for (i, n) in self.nodes.iter_mut().enumerate() {
             if self.age >= n.wait {
                 n.goal = n.next;
@@ -707,6 +887,9 @@ impl Body {
             if let Some((x, y)) = near {
                 let far = far(n.at.0 - x, n.at.1 - y);
                 out += self.girth * 0.75 * (1.0 - far / 90.0).max(0.0).powi(2);
+            }
+            if belly > 0.0 && n.out.1 > 0.0 {
+                out += self.girth * 3.4 * belly * bump(n.goal.0 / half * 3.0);
             }
             let to = (n.goal.0 + n.out.0 * out, n.goal.1 + n.out.1 * out);
             // No two places of it are as strong.
@@ -766,6 +949,12 @@ impl Body {
                 (5, 0.9, 300.0)
             }
         };
+        self.fling(many, wide, up);
+    }
+
+    /// So many bits of it, from so much of its width, so fast.
+    fn fling(&mut self, many: usize, wide: f32, up: f32) {
+        let d = &mut self.dice;
         for _ in 0..many {
             let side = d.between(-1.0, 1.0);
             let x = side * wide * self.shape.wide() / 2.0;
@@ -901,8 +1090,10 @@ impl Body {
             return out.wipe(Cell::default());
         }
         self.trace(cols, time);
-        let beat = part(time / 1.25) * 1.25;
+        let beat = self.heart * 1.25;
         let beat = bump((beat - 0.12) / 0.07) + 0.6 * bump((beat - 0.36) / 0.08);
+        let (pulse, bloat) = self.feels;
+        let beat = beat * (1.0 + 0.9 * pulse);
         let (from, to) = self.manner.parts();
         let gulp = smooth(0.0, self.gulp(), self.age);
         // How much lies over the words.
@@ -911,7 +1102,7 @@ impl Body {
         } else {
             smooth(to, from, self.age)
         };
-        let swell = 1.0 + 0.10 * beat + 0.30 * cover + 0.25 * self.stir;
+        let swell = 1.0 + 0.10 * beat + 0.30 * cover + 0.25 * self.stir + 0.16 * bloat;
         let mut stamp = std::mem::take(&mut self.heap);
         stamp.wipe(cols, rows);
         let mut path = std::mem::take(&mut self.path);
@@ -955,7 +1146,7 @@ impl Body {
         for (n, c) in self.cysts.iter().enumerate() {
             let grown = smooth(0.0, 0.75, c.age / c.life);
             let pop = smooth(c.life - 0.12, c.life, c.age);
-            let r = c.r * g * grown * (1.0 + 0.5 * pop) * (1.0 - pop) * swell;
+            let r = c.r * g * grown * (1.0 + 0.5 * pop) * (1.0 - pop) * swell * (1.0 + 0.5 * bloat);
             if r > 2.5 {
                 let [x, y, nx, ny, thick] = Self::on(&self.ring, c.s);
                 let half = half * thick.min(1.0);
@@ -1164,10 +1355,15 @@ impl Body {
                     let deep = 0.50 + 0.50 * smooth(0.0, top, high);
                     let dim = deep * if shade { 0.55 } else { 1.0 };
                     let at = p.at(x, y);
-                    let mut cell = skin(p, &at, time, dim, beat, self.paper);
+                    let mut cell = skin(p, &at, time, dim, beat);
                     // Its edge is no wall: the last of it is letters with nothing under them.
                     if at.face.0 * at.face.0 + at.face.1 * at.face.1 > 0.62 && self.rim(col, row) {
-                        cell.ground = CLEAR;
+                        cell.ground = if self.paper {
+                            // On a light ground that would be a dotted line. There it is its own dark.
+                            dimmed(cell, 3).0
+                        } else {
+                            CLEAR
+                        };
                     }
                     Some(cell)
                 } else if self.inside(col, y) {
@@ -1180,7 +1376,7 @@ impl Body {
                     let film = self.film(x, y, torn, time);
                     Some(film.map_or(
                         if said.ground == CLEAR { bare } else { said },
-                        |(kind, light, place)| letter(kind, light * dim, place, self.paper),
+                        |(kind, light, place)| letter(kind, light * dim, place),
                     ))
                 } else {
                     None
@@ -1194,6 +1390,7 @@ impl Body {
                         let (ground, _) = dimmed(flesh, 3);
                         Cell {
                             ground: said.ground.max(ground),
+                            ink: on_meat(said.ink, self.paper),
                             ..said
                         }
                     }
@@ -1345,17 +1542,19 @@ impl Body {
                     } else {
                         '|'
                     };
-                    out.put(col, r as i32, wet(c, if r == b { 8 } else { 5 }));
+                    let shade = if r == b { 8 } else { 5 };
+                    out.put(col, r as i32, wet(c, shade, self.paper));
                 }
             }
         }
     }
 }
 
-fn wet(c: char, shade: u8) -> Cell {
+/// What drips. On a light ground it is the blood of the muscle: what is wet would not be seen.
+fn wet(c: char, shade: u8, paper: bool) -> Cell {
     Cell {
         glyph: glyph(c),
-        ink: FLESH + SHADES + shade,
+        ink: FLESH + if paper { shade / 2 } else { SHADES + shade },
         ground: GROUND,
         ..Cell::default()
     }
@@ -1369,6 +1568,20 @@ fn dimmed(flesh: Cell, most: u8) -> (u8, u8) {
     );
     let at = kind * SHADES + shade.min(most);
     (UNDER + at, FLESH + at)
+}
+
+/// The ink of a word that lies on flesh. On a light ground words are dark, and there they would vanish: they are
+/// written in what is wet, and what is urgent in what has gone off.
+fn on_meat(ink: u8, paper: bool) -> u8 {
+    let wet = |kind: u8, less: u8| FLESH + kind * SHADES + SHADES - 1 - less;
+    match ink {
+        _ if !paper => ink,
+        PALE => wet(1, 0),
+        ROSE | PINK => wet(1, 1),
+        URGENT => wet(2, 0),
+        BLOOD | FAINT | DUSK => wet(1, 2),
+        _ => ink,
+    }
 }
 
 /// Cuts what the bar says into its flesh: swollen out of it, full of what runs in its veins.
@@ -1389,10 +1602,10 @@ fn cut(said: Cell, flesh: Cell, paper: bool) -> Cell {
     if said.part == 0 {
         return said;
     }
-    // Dark letters need the light behind them more than light ones need the dark.
-    let (ground, tint) = dimmed(flesh, if paper { 3 } else { 4 });
+    let (ground, tint) = dimmed(flesh, 4);
     Cell {
         ground,
+        ink: on_meat(said.ink, paper),
         skin: flesh.glyph + 1,
         tint,
         ..said
@@ -1420,7 +1633,7 @@ fn shine(x: f32, y: f32, z: f32, coarse: f32) -> f32 {
 }
 
 /// Lights one character of a gut.
-fn skin(p: &Piece, s: &Spot, time: f32, dim: f32, beat: f32, paper: bool) -> Cell {
+fn skin(p: &Piece, s: &Spot, time: f32, dim: f32, beat: f32) -> Cell {
     let id = u32::from(p.id);
     let flow = time * (9.0 + 3.0 * (id % 4) as f32) * if id % 2 == 0 { 1.0 } else { -1.0 };
     let along = s.along - flow;
@@ -1460,7 +1673,6 @@ fn skin(p: &Piece, s: &Spot, time: f32, dim: f32, beat: f32, paper: bool) -> Cel
             id * 64 + (under(along / 7.0) as u32 & 63),
             (side * 3.4 + 4.0) as u32,
         ),
-        paper,
     )
 }
 
@@ -1737,6 +1949,87 @@ mod tests {
                 let bare = body.ring.iter().filter(|p| bare(p)).count();
                 assert!(bare < 3, "seed {seed}, minute {minute}: {bare} of {RING}");
             }
+        }
+    }
+
+    /// Whatever comes out of it or goes into it, it holds together, stays on its sheet, even called
+    /// up from under the edge for it, and lies still afterwards.
+    #[test]
+    fn throes() {
+        let words = said("0x43 12% 0x52 15%", 80, 4);
+        for seed in 1..4 {
+            for (opens, hid) in [(true, false), (false, false), (true, true), (false, true)] {
+                let mut body = Body::new(80, seed);
+                let mut time = 5.0;
+                if hid {
+                    body.hide(true);
+                    body.swarm.settle();
+                    body.hide(false);
+                }
+                body.labour(opens, if opens { 1.0 } else { 1.3 }, 1.0, seed as f32 - 2.0);
+                let (mut out, mut most) = (Grid::new(0, 0), 0.0f32);
+                for frame in 0..300 {
+                    time += 0.016;
+                    body.step(0.016, time);
+                    let (w, h) = body.room();
+                    out = Grid::new(w, h);
+                    body.draw(&mut out, &words, time);
+                    let high = body.ring.iter().map(|p| p[1]).fold(0.0, f32::max);
+                    most = most.max(high);
+                    assert!(
+                        body.ring.iter().flatten().all(|v| v.is_finite()) && high < (h * CH) as f32,
+                        "seed {seed}, opens {opens}, hid {hid}, frame {frame}: {high} of {}",
+                        h * CH
+                    );
+                }
+                assert!(
+                    most > body.shape.high() + 8.0,
+                    "seed {seed}: it did not feel it"
+                );
+                assert!(!body.moving() && body.throe.is_none() && body.flecks.is_empty());
+                let (seen, all) = read(&body, &out, &words);
+                assert_eq!(seen, all);
+            }
+        }
+    }
+
+    /// It carries what is still to come, on its sheet, and is either delivered of it or gives up: and
+    /// then it lies as still as before. A machine at its limit does not tear it either.
+    #[test]
+    fn carries() {
+        let words = said("0x43 99% 0x52 97%", 80, 4);
+        for (seed, born) in [(1, Some(40)), (2, None), (3, Some(200))] {
+            let mut body = Body::new(80, seed);
+            body.senses(1.0, 1.0);
+            let (mut time, mut out) = (5.0, Grid::new(0, 0));
+            let mut high = [0.0f32; 2];
+            for frame in 0..900 {
+                time += 0.016;
+                if frame == 60 {
+                    body.expect();
+                }
+                if Some(frame) == born.map(|b| b + 60) {
+                    assert!(body.unborn.is_some());
+                    body.labour(true, 1.0, 0.3, 0.4);
+                    assert!(body.unborn.is_none());
+                }
+                body.step(0.016, time);
+                let (w, h) = body.room();
+                out = Grid::new(w, h);
+                body.draw(&mut out, &words, time);
+                let top = body.ring.iter().map(|p| p[1]).fold(0.0, f32::max);
+                assert!(
+                    body.ring.iter().flatten().all(|v| v.is_finite()) && top < (h * CH) as f32,
+                    "seed {seed}, frame {frame}: {top} of {}",
+                    h * CH
+                );
+                let n = usize::from(frame >= 60);
+                high[n] = high[n].max(top);
+            }
+            assert!(high[1] > high[0] + 6.0, "seed {seed}: {high:?}");
+            assert!(!body.moving() && body.unborn.is_none());
+            let (seen, all) = read(&body, &out, &words);
+            assert_eq!(seen, all);
         }
     }
 

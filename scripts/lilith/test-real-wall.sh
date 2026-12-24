@@ -19,7 +19,14 @@ trap 'stop_clients; "$sandbox" stop' EXIT
 failed=0
 ctl() { "$sandbox" run lilithctl "$@"; }
 input() { "$sandbox" run "$tc/vinput/target/release/vinput" "wait 10" "$@"; }
-window() { "$sandbox" run "$tc/plock/target/release/plock" none "$@" > /dev/null 2>&1 & pids+=("$!"); sleep 0.8; }
+window() { "$sandbox" run "$tc/plock/target/release/plock" none "$@" > /dev/null 2>&1 & pids+=("$!"); sleep 0.3; still; }
+# Until no window is opening or closing: the wall is in view through them.
+still() {
+  for _ in {1..100}; do
+    grep -q '^windowfx open=0 close=0 ' <(ctl debug) && return
+    sleep 0.05
+  done
+}
 line() { ctl debug | grep '^realwall '; }
 field() { line | grep -o " $1=[^ ]*" | cut -d= -f2; }
 counters() { line | grep -o 'steps=.*'; }
@@ -222,7 +229,7 @@ n=$(field steps)
 input "move 300 300" "move 1500 800"; sleep 0.5
 check "nor does the pointer over a hidden eye" test "$(field steps)" = "$n"
 ctl realwall planet > /dev/null
-stop_clients; sleep 1
+stop_clients; sleep 0.2; still; sleep 0.3
 check "shows again unpaused" test "$(field paused)" = 0
 check "at rest" quiet
 

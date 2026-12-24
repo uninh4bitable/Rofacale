@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rofacale <dotfiles@localhost>
 Date: Sat, 12 Dec 2026 15:13:27 -0400
-Subject: [PATCH 12/12] ipc: canvas cameras and animated bookmark recall
+Subject: [PATCH 12/12] ipc: canvas cameras
 
 Invert the scene transform at the full output centre. Report logical
 pixels relative to home, positive right and down. Preserve the view on
@@ -15,8 +15,8 @@ Use the displayed frame when retargeting or interrupting either motion.
 Coalesce camera changes per output at 33 ms intervals and send a final
 stationary sample without rebuilding the window list.
 ---
- src/ipc.h    | 133 ++++++++++++++++-
- src/lilith.c | 415 ++++++++++++++++++++++++++++-----------------------
+ src/ipc.h    | 133 +++++++++++++++++--
+ src/lilith.c | 415 ++++++++++++++++++++++++++++++++---------------------------
  2 files changed, 352 insertions(+), 196 deletions(-)
 
 diff --git a/src/ipc.h b/src/ipc.h
@@ -225,7 +225,7 @@ index 719f484..f9f9335 100644
  		else
  			zoom(&a);
 diff --git a/src/lilith.c b/src/lilith.c
-index 016281b..584a05c 100644
+index 016281b..abf1a2a 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
 @@ -163,6 +163,8 @@ typedef struct {
@@ -693,7 +693,7 @@ index 016281b..584a05c 100644
  static uint64_t cin_ms;
  
 +/* Commit just the displayed portion of an interrupted pan. Keep zoom
-+ * centred even if a drag starts halfway through a bookmark jump. */
++ * centred even if a drag starts halfway through a camera jump. */
 +static void
 +camera_stop(Monitor *m)
 +{

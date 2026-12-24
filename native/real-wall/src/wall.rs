@@ -215,6 +215,32 @@ impl Wall {
         }
     }
 
+    /// Where the iris is on the output and its radius, in pixels.
+    pub fn iris(&self) -> Option<[f64; 3]> {
+        let life = self.motion.life.as_ref()?;
+        let scale = self.scale();
+        let [x, y, r] = eye::iris(life.at).map(|v| v * scale);
+        Some([x + self.width as f64 / 2.0, y + self.height as f64 / 2.0, r])
+    }
+
+    /// A black hole is to go to this pixel, as `Life::feel` has it.
+    pub fn feel(&mut self, x: f64, y: f64, away: f64, pull: f64, crush: f64) {
+        let out = [
+            2.0 * x / self.width as f64 - 1.0,
+            2.0 * y / self.height as f64 - 1.0,
+        ];
+        let toward = self.iris().map_or(0.0, |[a, b, _]| (y - b).atan2(x - a));
+        if let Some(life) = &mut self.motion.life {
+            life.feel(out, toward, away, pull, crush);
+        }
+    }
+
+    pub fn wink(&mut self, deep: f64) {
+        if let Some(life) = &mut self.motion.life {
+            life.wink(deep);
+        }
+    }
+
     pub fn moving(&self) -> bool {
         self.motion.moving() || self.sky.place() != self.placed
     }
@@ -643,6 +669,33 @@ mod tests {
             blood: 0xe8_0c2c,
         });
         assert_eq!(usize::from(wall.levels[pupil]), 2 * RAMP.len());
+    }
+
+    #[test]
+    fn the_iris_is_where_it_is_drawn() {
+        let mut wall = Wall::new(Object::Eye, 1920, 1080);
+        assert!(Wall::new(Object::Ring, 1920, 1080).iris().is_none());
+        for look in [[300.0, 500.0], [1700.0, 900.0]] {
+            wall.look(look[0], look[1]);
+            settle_down(&mut wall);
+            let [x, y, r] = wall.iris().unwrap();
+            // Its pupil is a bit more than a third of it.
+            let r = r * 42.0 / 118.0;
+            // The middle of it is dark, and beside it is not.
+            let page = wall.page();
+            let at = |x: f64, y: f64| {
+                let col = (x as i32 - page.x1) as usize / (WIDTH * wall.dot);
+                let row = (y as i32 - page.y1) as usize / (HEIGHT * wall.dot);
+                wall.levels[row * wall.cols + col]
+            };
+            assert!((60.0..140.0).contains(&r));
+            let middle = at(x, y);
+            assert!((0..8).all(|i| {
+                let turn = f64::from(i) * 0.785;
+                at(x + 0.7 * r * turn.cos(), y + 0.7 * r * turn.sin()) == middle
+            }));
+            assert_ne!(at(x + 1.35 * r, y), middle);
+        }
     }
 
     #[test]

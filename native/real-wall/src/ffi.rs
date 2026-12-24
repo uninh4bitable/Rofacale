@@ -113,6 +113,50 @@ pub unsafe extern "C" fn rw_look(wall: *mut Wall, x: f64, y: f64) {
     }
 }
 
+/// Where the iris is and its radius; false for an object without one.
+///
+/// # Safety
+/// `wall` is null or came from `rw_new`; `iris` can be written.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rw_iris(wall: *const Wall, iris: *mut [f64; 3]) -> bool {
+    // SAFETY: the caller's promise above.
+    match unsafe { wall.as_ref() }.and_then(Wall::iris) {
+        Some(at) => {
+            // SAFETY: the caller's promise above.
+            unsafe { iris.write(at) };
+            true
+        }
+        None => false,
+    }
+}
+
+/// # Safety
+/// `wall` is null or came from `rw_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rw_feel(
+    wall: *mut Wall,
+    x: f64,
+    y: f64,
+    away: f64,
+    pull: f64,
+    crush: f64,
+) {
+    // SAFETY: the caller's promise above.
+    if let Some(wall) = unsafe { wall.as_mut() } {
+        wall.feel(x, y, away, pull, crush);
+    }
+}
+
+/// # Safety
+/// `wall` is null or came from `rw_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rw_wink(wall: *mut Wall, deep: f64) {
+    // SAFETY: the caller's promise above.
+    if let Some(wall) = unsafe { wall.as_mut() } {
+        wall.wink(deep);
+    }
+}
+
 /// # Safety
 /// `wall` is null or came from `rw_new`.
 #[unsafe(no_mangle)]

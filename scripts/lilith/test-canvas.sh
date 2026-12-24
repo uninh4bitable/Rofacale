@@ -43,7 +43,8 @@ echo "Canvas test output in $out"
 "$sandbox" start
 [[ $("$sandbox" run printenv LILITH_SOCKET) == "$SANDBOX"/* ]]
 ctl animations off
-move "move 100 100"
+# Windows open where the pointer is: here that is the middle.
+move "move 960 540"
 "$sandbox" run "$tc/plock/target/release/plock" none win 20 > "$out/plock" &
 pid=$!
 sleep 0.5
@@ -94,6 +95,7 @@ echo "PASS negative geometry with continuous redraw"
 
 # popkeep creates a 120x80 popup centred at (50,50) on a 400x300 surface,
 # destroys the role before the surface, then keeps the connection alive.
+move "move 960 540"
 "$sandbox" run "$tc/popkeep/target/release/popkeep" 4 > "$out/popup" &
 pid=$!
 for _ in {1..80}; do

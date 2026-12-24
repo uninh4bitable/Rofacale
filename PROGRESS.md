@@ -10,6 +10,50 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### A limb of flesh binds two windows (D79): installed 2026-12-24, in use from the next login
+
+Lilith patch 0064 (`src/tether.h`, `glide_tug` and `glide_haul` in `inertia.h`), `native/limb`, `native/spatial/src/tether.rs`, docs/TETHERS.md.
+The user likes it on the panel in normal mode. With inverted colours on a light ground it was redone on the same day (`tether_dye`), and that is
+seen in the sandbox only so far (`test-tether.sh`). Way back: `scripts/lilith/build.sh rollback` as long as nobody has built since, or
+`local/birthday/before-tether/` (the compositor with D80).
+
+### The guts are alive, and nothing gets away from them (D80): installed 2026-12-24, in use from the next login
+
+Lilith patch 0065 (`asc_writhe`, `asc_drip`, `asc_place`, and `asc_day` for light grounds, in `src/window_ascii.h`). On light grounds the bar
+and the terminal wear the same raw meat (D82; way back `local/birthday/before-meat/`). Repairs the guts that tore off the bar when the canvas moved
+after a close. Seen in the sandbox only so far. Way back: `scripts/lilith/build.sh rollback` as long as nobody has built since, or
+`local/birthday/before-flesh/` (the compositor with D78).
+
+### Windows open where the pointer is, and the flesh feels (D77): installed 2026-12-24
+
+Lilith patch 0062 (`asc_stir`, `windowfx_warm`, `spawncentred`), `spawnatcursor`, and in the shell `Body::expect`, `Body::senses`, `App::summon`.
+Seen in the sandbox only so far. Open: how strongly the pointer stirs it, and the belly of the bar, on the panel.
+Way back: `scripts/lilith/build.sh rollback`, or `local/birthday/before-pointer/` (compositor and shell); either shell works with either compositor.
+
+### A black hole keeps windows (D76, D78, D81): installed 2026-12-24, in use from the next login
+
+Seen on the panel: D76 (the mechanic stays, its look and the pupil as the hole did not) and D78 (the physics stays; it looked like a cartoon, in colours of
+its own, and opened on the pointer). D81 is printed in the letters and inks of the eye and opens across from the pointer: Lilith patch 0061
+(`src/abyss.h`), `native/black-hole`. Tested in the sandbox only (`test-abyss.sh`, also under ASan): open is how it looks on the panel.
+docs/ABYSS.md. Way back: `local/birthday/before-print/` (the build before D81), `local/birthday/before-torn/` (before D78), or
+`local/birthday/before-abyss/` (without the hole, and from before D72).
+
+### Canvas bookmarks removed (D74): installed 2026-12-24, the compositor in use from the next login
+
+Until then Super+1â€¦9 still reach the old compositor and do nothing. `local/birthday/before-abyss/lilith.before-D72` is the build before D72, whose
+number keys do nothing either: `lilithctl mark` is gone.
+
+### Equibop removed (D73): 2026-12-24
+
+Lilith patch 0060, in use from the next login. Open: the native Discord client that takes its place, and `LILITH_SPECIAL` for it.
+
+### The bar bears the windows and eats them (D72): installed 2026-12-24, in use from the next login
+
+Lilith patch 0059 (`window_ascii.h`, `window_glitch.h`), `config_animation.h`, and in the shell `Body::labour` (`body.rs`), `App::labour`,
+`host.rs`. The fourth version, seen only in the sandbox so far. The third, with the black hole, was seen on the panel and liked. Way back:
+`local/birthday/before-hole/lilith.hole` (the third) or `local/birthday/before-abyss/lilith.before-D72` (the bands from before D72); either shell works
+with either compositor.
+
 ### One name: `birthday` (D69, D70): installed 2026-12-23, in use since the login after it
 
 Way back: `local/birthday/before-names/` (`home.tgz`, `system.tgz`, `lilith` with its wlroots), and `before-own.tgz`,

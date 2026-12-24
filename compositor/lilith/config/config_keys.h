@@ -3,7 +3,7 @@
  * Binding format: { modifiers, key, function, argument }
  * The first matching entry in keys[] wins.
  *
- * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction, bookmarks) and the
+ * Merge of the lilith-dotfiles rice (canvas: zoom, pan, focus by direction) and the
  * keymap the user already knows (panels, apps, media keys).
  * Where both claimed a key, the binding of the shell stays and the canvas action moves:
  *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
@@ -29,14 +29,7 @@
 #define RAISE(appid, cmd) { .v = &(const RaiseCommand){ appid, \
 	SHCMD("lilithctl focus " appid " >/dev/null 2>&1 || exec " cmd) } }
 
-/* One canvas on tag 1. XKB reports the shifted US symbol when saving. */
-#define MARKKEYS(N, SKEY) \
-	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/birthday-ipc.sh bookmark-missing " #N) }, \
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, (N) == 1 ? special_transfer : spawn, SHCMD("lilithctl mark save " #N) }, \
-	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }, \
-	{ MODKEY|WLR_MODIFIER_ALT, XKB_KEY_##N, nexus_visit_key, SHCMD("exec lilithctl mark peek " #N) }
-
-static const char *termcmd[] = { "foot", NULL };  /* terminal */
+static const char *termcmd[] = { "ghostty", NULL };  /* terminal */
 
 /* Keyboard bindings. */
 static const Key keys[] = {
@@ -44,7 +37,8 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_Return,      spawnapp,         {.v = termcmd} },  /* Super+Return: terminal */
 	{ MODKEY,                    XKB_KEY_q,           spawnapp,         SHCMD("exec zen-browser") },  /* Super+Q: browser (user override) */
 	{ MODKEY,                    XKB_KEY_n,           spawnapp,         SHCMD("exec thunar") },  /* Super+N: file manager */
-	{ MODKEY,                    XKB_KEY_d,           special_toggle,   {0} },  /* Super+D: Equibop */
+	{ MODKEY,                    XKB_KEY_d,           special_toggle,   {0} },  /* Super+D: the program of LILITH_SPECIAL above the canvas */
+	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_d,           special_transfer, {0} },  /* Super+Ctrl+D: that program from there to the canvas */
 	{ MODKEY,                    XKB_KEY_z,           raiseapp,         RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
 	/* Desk windows of the reference session: they live on the canvas like any window. */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SCRIPT("toggle-clock.sh") },  /* Super+Shift+D: block-digit clock */
@@ -113,16 +107,33 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_f,           nexus_key,        {.v = "toggle"} },  /* Super+Alt+F: fold the group into a symbol, or unfold it */
 	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
 
-	/* --- Camera bookmarks and monitors --- */
-	MARKKEYS(1, exclam),
-	MARKKEYS(2, at),
-	MARKKEYS(3, numbersign),
-	MARKKEYS(4, dollar),
-	MARKKEYS(5, percent),
-	MARKKEYS(6, asciicircum),
-	MARKKEYS(7, ampersand),
-	MARKKEYS(8, asterisk),
-	MARKKEYS(9, parenleft),
+	/* --- Tethers (docs/TETHERS.md) --- */
+	{ MODKEY,                    XKB_KEY_a,           tether_key,       {.i = TetherReach} },  /* Super+A: flesh out of this window, and into the one that has the focus the second time */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_A,           tether_key,       {.i = TetherHaul} },  /* Super+Shift+A: it hauls the other window here, and back */
+	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_a,           tether_key,       {.i = TetherFollow} },  /* Super+Ctrl+A: the view follows it to the other window */
+
+	/* --- The abyss (docs/ABYSS.md) --- */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_1,           abyss_send,       {.i = 1} },  /* Super+Shift+1..9: the black hole takes the window there */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_2,           abyss_send,       {.i = 2} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_3,           abyss_send,       {.i = 3} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_4,           abyss_send,       {.i = 4} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_5,           abyss_send,       {.i = 5} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_6,           abyss_send,       {.i = 6} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_7,           abyss_send,       {.i = 7} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_8,           abyss_send,       {.i = 8} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_9,           abyss_send,       {.i = 9} },
+	{ MODKEY,                    XKB_KEY_1,           abyss_call,       {.i = 1} },  /* Super+1..9: it gives back all that are there, or takes them again */
+	{ MODKEY,                    XKB_KEY_2,           abyss_call,       {.i = 2} },
+	{ MODKEY,                    XKB_KEY_3,           abyss_call,       {.i = 3} },
+	{ MODKEY,                    XKB_KEY_4,           abyss_call,       {.i = 4} },
+	{ MODKEY,                    XKB_KEY_5,           abyss_call,       {.i = 5} },
+	{ MODKEY,                    XKB_KEY_6,           abyss_call,       {.i = 6} },
+	{ MODKEY,                    XKB_KEY_7,           abyss_call,       {.i = 7} },
+	{ MODKEY,                    XKB_KEY_8,           abyss_call,       {.i = 8} },
+	{ MODKEY,                    XKB_KEY_9,           abyss_call,       {.i = 9} },
+	{ MODKEY,                    XKB_KEY_0,           abyss_orbit,      {0} },  /* Super+0: all that is stored circles the hole, to choose one */
+
+	/* --- Monitors --- */
 	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },  /* Super+.: next monitor */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_greater,     tagmon,           {.i = WLR_DIRECTION_RIGHT} },  /* Super+Shift+.: window to next monitor */
 

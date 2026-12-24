@@ -2,8 +2,8 @@ Subject: [PATCH] fullscreen: navigate the canvas without changing native fullscr
 
 Use the saved canvas box for directional selection. Present only the front
 fullscreen scene, and keep its client mapped at native size when focus moves.
-At bookmark recall, resolve the target point against live canvas boxes only
-when fullscreen participates. The mark format and key bindings stay unchanged.
+After camera-goto, resolve the target point against live canvas boxes only
+when fullscreen participates. The key bindings stay unchanged.
 diff --git a/src/lilith.c b/src/lilith.c
 --- a/src/lilith.c
 +++ b/src/lilith.c
@@ -11,7 +11,7 @@ diff --git a/src/lilith.c b/src/lilith.c
  	struct wlr_output *wlr_output;
  	struct wlr_scene_output *scene_output;
  	struct wlr_scene_rect *fullscreen_bg;
-+	bool canvas_focused; /* A bookmark away from fullscreen may land on empty canvas. */
++	bool canvas_focused; /* A camera jump away from fullscreen may land on empty canvas. */
  	struct wl_listener frame;
  	struct wl_event_source *frame_retry;
  	struct wl_array glides;
@@ -274,7 +274,7 @@ diff --git a/src/lilith.c b/src/lilith.c
  	zoom_to(m, s, fx * (1.0 - s), fy * (1.0 - s));
  }
  
-+/* IPC bookmark recall is a camera operation. Only transfer focus when
++/* camera-goto moves the view. Only transfer focus when
 + * crossing a fullscreen scene. canvas_shift has already translated the
 + * boxes to their destinations, even during a flight. No animation callback
 + * retains a client. */
@@ -286,7 +286,7 @@ diff --git a/src/lilith.c b/src/lilith.c
 +	double y = m->m.y + m->m.height / 2.0 - offset->frac_y;
 +	Client *c, *top = focustop(m);
 +
-+	/* A bookmark panel may still own the keyboard. focusclient updates
++	/* A panel may still own the keyboard. focusclient updates
 +	 * the stack and leaves that layer in control until it closes. */
 +	if (locked || m != selmon || (exclusive_focus && ((LayerSurface *)exclusive_focus)->type != LayerShell))
 +		return;
@@ -311,7 +311,7 @@ diff --git a/src/lilith.c b/src/lilith.c
 diff --git a/src/ipc.h b/src/ipc.h
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -151,9 +151,11 @@
+@@ -150,9 +150,11 @@
  	ipc_buf_printf(b, ",\"output\":");
  	ipc_buf_str(b, c->mon ? c->mon->wlr_output->name : "");
  	ipc_buf_printf(b, ",\"tags\":%" PRIu32 ",\"focused\":%s,\"urgent\":%s,\"fullscreen\":%s"
@@ -325,7 +325,7 @@ diff --git a/src/ipc.h b/src/ipc.h
  			box.x, box.y, box.width, box.height);
  }
  
-@@ -488,6 +490,7 @@
+@@ -479,6 +481,7 @@
  		return ipc_write(cl, "err no output\n", 14);
  	if (go) {
  		camera_goto(m, cam);

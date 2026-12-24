@@ -37,6 +37,7 @@ static double animationscale = 1.0;
 #define inertiastalems    100  /* no glide if the pointer was idle for this many ms before release */
 #define inertiashove      1  /* 1 = a Super+dragged window pushes the windows in its way (Super+Ctrl+drag never does) */
 #define inertiaevict      1  /* 1 = a new window pushes the windows it opens over out of its way */
+#define tetherslack       1.25  /* a tether is this much longer than the way it was bound over, before it pulls */
 #define inertiaghostappid "birthday"  /* app id of shell windows: like dialogs, they never collide */
 
 /* --- Canvas panning (homecanvas, movecanvas, centering windows, ...) --- */
@@ -44,18 +45,22 @@ static double animationscale = 1.0;
 #define canvasduration (0.7 * animationscale)  /* length of the canvas pan animation */
 #define canvasbezier ".28,.67,.28,1.04"  /* easing curve of the canvas pan animation */
 
-/* --- Window disintegration --- */
+/* --- Windows are born out of the bar and devoured by it (src/window_ascii.h) --- */
 #define windowglitch 1  /* Main window transitions */
-#define windowglitchintensity 1.0  /* 0..1.6, controls tearing and displacement */
 #define animateclose   (animations && windowglitch)  /* 1 = enabled, 0 = windows vanish instantly */
-#define closeduration  (0.370 * animationscale)  /* animation length */
+#define closeduration  (1.300 * animationscale)  /* animation length */
 #define closebezier    ".28,.67,.28,1.04"  /* easing curve */
 #define closescale     0.8  /* final size relative to the original (1.0 = no shrink) */
 #define closealpha     0.0  /* final opacity (0.0 = fully transparent) */
 
-/* --- Window reconstruction --- */
+/* The terminal's font and the margin of its text, both as in config/ghostty/config.ghostty: in a terminal
+ * every cell of the grid is then a character of it. */
+static const char windowglitchfont[] = "Gallant Raster Term:size=13";
+static const int windowglitchgrid[] = {54, 54};
+
+/* --- Windows come out of it again --- */
 #define animateopen   (animations && windowglitch)  /* 1 = enabled, 0 = windows appear instantly */
-#define openduration  (0.320 * animationscale)  /* animation length */
+#define openduration  (1.000 * animationscale)  /* animation length */
 #define openbezier    ".28,.67,.28,1.04"  /* easing curve */
 #define openscale     0.8  /* starting size relative to the final size */
 #define openalpha     0.0  /* starting opacity (0.0 = fully transparent) */

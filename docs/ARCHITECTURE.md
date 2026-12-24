@@ -65,7 +65,7 @@ cells; the cells that changed are painted into shared memory and reported to the
 | `host` | the compositor's state stream, processor and memory, watched files, helpers |
 | `ipc` | `birthday-shell call TARGET FUNCTION …`, over a socket in the runtime folder |
 | `bus`, `tray`, `notes`, `music` | the session bus: status icons and their menus, notifications, players |
-| `apps`, `lists`, `days`, `timer`, `capture`, `light`, `sound`, `set` | launcher; clipboard, networks, Bluetooth, files, marks; calendar and clock; countdown; recorder; brightness, colours, power; volume; settings |
+| `apps`, `lists`, `days`, `timer`, `capture`, `light`, `sound`, `set` | launcher; clipboard, networks, Bluetooth, files; calendar and clock; countdown; recorder; brightness, colours, power; volume; settings |
 | `theme`, `desk` | the palette; its export to the other programs, the cursor and the wallpaper |
 | `keys` | the keyboard, with repeat, dead keys and compose |
 | `lock`, `pam` | the lock screen, a process of its own; PAM in another, which can be killed |

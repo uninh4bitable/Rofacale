@@ -3,7 +3,7 @@ From: Rofacale <dotfiles@localhost>
 Date: Tue, 22 Dec 2026 03:00:00 -0400
 Subject: [PATCH] canvas: groups of windows, and a visit elsewhere that ends by itself
 
-Groups move, change tag and output, and fold into one symbol as a whole. A visit shows a place while a key is held. The logic is native/spatial; docs/NEXUS.md.
+Groups move, change tag and output, and fold into one symbol as a whole. A visit shows a place and goes back. The logic is native/spatial; docs/NEXUS.md.
 ---
 diff --git a/Makefile b/Makefile
 index 0412fa0..568285a 100644
@@ -103,10 +103,10 @@ index dd2c340..acb6606 100644
  	}
  	return moved;
 diff --git a/src/ipc.h b/src/ipc.h
-index 31f92a6..1de47a5 100644
+index 4456648..cb2ec96 100644
 --- a/src/ipc.h
 +++ b/src/ipc.h
-@@ -154,8 +154,9 @@ ipc_client_json(IpcBuf *b, Client *c, Client *focused)
+@@ -153,8 +153,9 @@ ipc_client_json(IpcBuf *b, Client *c, Client *focused)
  	ipc_buf_str(b, client_get_title(c));
  	ipc_buf_printf(b, ",\"output\":");
  	ipc_buf_str(b, c->mon ? c->mon->wlr_output->name : "");
@@ -117,21 +117,21 @@ index 31f92a6..1de47a5 100644
  			c->tags, c == focused ? "true" : "false", c->isurgent ? "true" : "false",
  			c->isfullscreen ? "true" : "false",
  			c->isfullscreen && c->scene && c->scene->node.enabled ? "true" : "false",
-@@ -492,6 +493,8 @@ ipc_debug(IpcBuf *b)
+@@ -483,6 +484,8 @@ ipc_debug(IpcBuf *b)
  	ipc_buf_add(b, "end\n", 4);
  }
  
-+enum { CameraTell, CameraGo, CameraVisit, CameraVisitHeld };
++enum { CameraTell, CameraGo, CameraVisit };
 +
  static int
  ipc_camera(IpcClient *cl, char *arg, int go)
  {
-@@ -525,7 +528,14 @@ ipc_camera(IpcClient *cl, char *arg, int go)
+@@ -516,7 +519,14 @@ ipc_camera(IpcClient *cl, char *arg, int go)
  	}
  	if (!m)
  		return ipc_write(cl, "err no output\n", 14);
-+	if (go >= CameraVisit) {
-+		const char *reply = nexus_visit(m, cam, go == CameraVisitHeld);
++	if (go == CameraVisit) {
++		const char *reply = nexus_visit(m, cam);
 +
 +		return ipc_write(cl, reply, strlen(reply));
 +	}
@@ -141,16 +141,16 @@ index 31f92a6..1de47a5 100644
  		camera_goto(m, cam);
  		camera_focus(m);
  		return ipc_write(cl, "ok\n", 3);
-@@ -556,7 +566,7 @@ ipc_handle(IpcClient *cl, char *line)
+@@ -547,7 +557,7 @@ ipc_handle(IpcClient *cl, char *line)
  		ipc_notify();
  		return 0;
  	} else if (!strcmp(line, "camera") || !strcmp(line, "camera-goto")) {
 -		return ipc_camera(cl, arg, !strcmp(line, "camera-goto"));
 +		return ipc_camera(cl, arg, line[6] ? CameraGo : CameraTell);
- 	} else if (!strcmp(line, "bookmarks-changed")) {
- 		char *slot = strchr(arg, ' ');
- 		if (slot)
-@@ -591,6 +601,18 @@ ipc_handle(IpcClient *cl, char *line)
+ 	} else if (!strcmp(line, "state") || !strcmp(line, "activewindow")) {
+ 		IpcBuf b = {0};
+ 		int r;
+@@ -568,6 +578,18 @@ ipc_handle(IpcClient *cl, char *line)
  
  		chronos_request(arg, &reply, &len);
  		return ipc_write(cl, reply, len);
@@ -159,9 +159,9 @@ index 31f92a6..1de47a5 100644
 +
 +		nexus_request(arg, &reply, &len);
 +		return ipc_write(cl, reply, len);
-+	} else if (!strcmp(line, "visit") || !strcmp(line, "visit-held")) {
++	} else if (!strcmp(line, "visit")) {
 +		if (strcmp(arg, "stay") && strcmp(arg, "back"))
-+			return ipc_camera(cl, arg, line[5] ? CameraVisitHeld : CameraVisit);
++			return ipc_camera(cl, arg, CameraVisit);
 +		if (!nexus_visiting())
 +			reply = "err none\n";
 +		else
@@ -169,7 +169,7 @@ index 31f92a6..1de47a5 100644
  	} else if (!strcmp(line, "debug")) {
  		IpcBuf b = {0};
  		int r;
-@@ -934,6 +956,7 @@ palette_reload(void)
+@@ -911,6 +933,7 @@ palette_reload(void)
  	}
  #endif
  	chronos_outline();
@@ -178,7 +178,7 @@ index 31f92a6..1de47a5 100644
  }
  
 diff --git a/src/lilith.c b/src/lilith.c
-index 1b02048..9ae725d 100644
+index 6331369..5e1f140 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
 @@ -91,7 +91,9 @@
@@ -201,7 +201,7 @@ index 1b02048..9ae725d 100644
  } Client;
  
  typedef struct {
-@@ -539,6 +543,22 @@ static void chronos_project(Monitor *m);
+@@ -539,6 +543,21 @@ static void chronos_project(Monitor *m);
  static void chronos_request(const char *line, const char **reply, size_t *len);
  static void chronos_rest(void);
  static void chronos_unmap(Client *c);
@@ -217,23 +217,21 @@ index 1b02048..9ae725d 100644
 +static void nexus_symbols(void);
 +static void nexus_sync(void);
 +static void nexus_unfold(Client *c);
-+static const char *nexus_visit(Monitor *m, Camera cam, bool held);
++static const char *nexus_visit(Monitor *m, Camera cam);
 +static void nexus_visit_end(bool stay);
-+static void nexus_visit_key(const Arg *arg);
 +static bool nexus_visiting(void);
  static void camera_focus(Monitor *m);
  static void zoom(const Arg *arg);
  static void zoomreset(const Arg *arg);
-@@ -665,6 +685,8 @@ static struct wlr_seat *seat;
+@@ -665,6 +684,7 @@ static struct wlr_seat *seat;
  static KeyboardGroup *kb_group;
  static unsigned int cursor_mode;
  /* The buttons a client holds down. They keep it the receiver until the last is up. */
-+static uint32_t visit_key; /* code of the last key that does not repeat (nexus.h) */
 +static Client *symbol_hover; /* leader of the folded group whose symbol is under the pointer */
  static struct {
  	struct wlr_pointer *pointer;
  	unsigned int n;
-@@ -1030,7 +1052,7 @@ axisnotify(struct wl_listener *listener, void *data)
+@@ -1030,7 +1050,7 @@ axisnotify(struct wl_listener *listener, void *data)
  
  	wlr_idle_notifier_v1_notify_activity(idle_notifier, seat);
  	cursor_awake();
@@ -242,7 +240,7 @@ index 1b02048..9ae725d 100644
  		return;
  
  #ifdef XWAYLAND
-@@ -1109,6 +1131,13 @@ buttonpress(struct wl_listener *listener, void *data)
+@@ -1109,6 +1129,13 @@ buttonpress(struct wl_listener *listener, void *data)
  		}
  	}
  
@@ -256,7 +254,7 @@ index 1b02048..9ae725d 100644
  	if (selection.discard_release && event->button == BTN_RIGHT) {
  		selection.discard_release = false;
  		if (event->state == WL_POINTER_BUTTON_STATE_RELEASED)
-@@ -1134,6 +1163,22 @@ buttonpress(struct wl_listener *listener, void *data)
+@@ -1134,6 +1161,22 @@ buttonpress(struct wl_listener *listener, void *data)
  		wlr_seat_pointer_notify_clear_focus(seat);
  		return;
  	}
@@ -279,7 +277,7 @@ index 1b02048..9ae725d 100644
  	if (cursor_mode == CurNormal && !seat->drag
  			&& (!active_constraint || active_constraint->type != WLR_POINTER_CONSTRAINT_V1_LOCKED))
  		pointerfocus(c, surface, sx, sy, 0);
-@@ -1215,7 +1260,7 @@ buttonpress(struct wl_listener *listener, void *data)
+@@ -1215,7 +1258,7 @@ buttonpress(struct wl_listener *listener, void *data)
  			}
  			if (grabc && !grabc->special) {
  				selmon = xytomon(cursor->x, cursor->y);
@@ -288,7 +286,7 @@ index 1b02048..9ae725d 100644
  			}
  			if (inertia_go)
  				inertia_release(grabc);
-@@ -1330,6 +1375,7 @@ cleanupmon(struct wl_listener *listener, void *data)
+@@ -1330,6 +1373,7 @@ cleanupmon(struct wl_listener *listener, void *data)
  	}
  
  	region_clear(m);
@@ -296,7 +294,7 @@ index 1b02048..9ae725d 100644
  	closeanim_flush(m);
  	wl_list_remove(&m->destroy.link);
  	wl_list_remove(&m->frame.link);
-@@ -1448,7 +1494,7 @@ closemon(Monitor *m)
+@@ -1448,7 +1492,7 @@ closemon(Monitor *m)
  			resize(c, (struct wlr_box){.x = c->geom.x - m->w.width, .y = c->geom.y,
  					.width = c->geom.width, .height = c->geom.height}, 0);
  		if (c->mon == m)
@@ -305,7 +303,7 @@ index 1b02048..9ae725d 100644
  	}
  	focusclient(focustop(selmon), 1);
  	printstatus();
-@@ -2435,6 +2481,9 @@ focusclient(Client *c, int lift)
+@@ -2435,6 +2479,9 @@ focusclient(Client *c, int lift)
  
  	if (locked)
  		return;
@@ -315,35 +313,16 @@ index 1b02048..9ae725d 100644
  	if (special.pending && !exclusive_focus)
  		queue_pointer_refresh();
  
-@@ -2787,8 +2836,10 @@ keybinding(uint32_t mods, xkb_keysym_t sym)
+@@ -2787,6 +2834,8 @@ keybinding(uint32_t mods, xkb_keysym_t sym)
  					return 1;
  				special_display(false);
  			}
-+			if (nexus_visiting() && k->func != nexus_visit_key)
++			if (nexus_visiting())
 +				nexus_visit_end(false);
  			k->func(&k->arg);
--			return (k->func == spawnapp || k->func == raiseapp) ? 2 : 1;
-+			return (k->func == spawnapp || k->func == raiseapp || k->func == nexus_visit_key) ? 2 : 1;
+ 			return (k->func == spawnapp || k->func == raiseapp) ? 2 : 1;
  		}
- 	}
- 	return 0;
-@@ -2836,11 +2887,15 @@ keypress(struct wl_listener *listener, void *data)
- 	wlr_idle_notifier_v1_notify_activity(idle_notifier, seat);
- 	cursor_awake();
- 
-+	if (event->state == WL_KEYBOARD_KEY_STATE_RELEASED && event->keycode == visit_key)
-+		nexus_visit_end(false);
-+
- 	if (!locked && event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
- 		for (i = 0; i < nsyms; i++) {
- 			int hit = keybinding(mods, syms[i]);
- 			if (hit == 2) { /* consume without auto-repeat */
- 				handled = 2;
-+				visit_key = event->keycode;
- 				if (selection.command)
- 					selection.keyboard = group;
- 				break;
-@@ -2916,6 +2971,7 @@ locksession(struct wl_listener *listener, void *data)
+@@ -2916,6 +2965,7 @@ locksession(struct wl_listener *listener, void *data)
  	SessionLock *lock;
  	wlr_scene_node_set_enabled(&locked_bg->node, 1);
  	region_clear(NULL);
@@ -351,7 +330,7 @@ index 1b02048..9ae725d 100644
  	if (cur_lock) {
  		wlr_session_lock_v1_destroy(session_lock);
  		return;
-@@ -3052,6 +3108,7 @@ closeanim_push(CloseAnim *a)
+@@ -3052,6 +3102,7 @@ closeanim_push(CloseAnim *a)
  
  #include "window_glitch.h"
  #include "chronos.h"
@@ -359,7 +338,7 @@ index 1b02048..9ae725d 100644
  
  static int
  closeanim_copy(CloseAnim *a, struct wlr_scene_node *src,
-@@ -3965,6 +4022,11 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
+@@ -3965,6 +4016,11 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
  	wlr_scene_node_set_position(&drag_icon->node, (int)round(cursor->x), (int)round(cursor->y));
  	realwall_look();
  
@@ -371,7 +350,7 @@ index 1b02048..9ae725d 100644
  	if (cursor_mode == CurSpawnRegion) {
  		double x = round(cursor->x), y = round(cursor->y);
  		if (x == spawnregion_x2 && y == spawnregion_y2)
-@@ -4022,7 +4084,9 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
+@@ -4022,7 +4078,9 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
  			snap_edges(grabc, m, &x, &y);
  			if (!grabc->special)
  				inertia_shove(grabc, x, y);
@@ -381,7 +360,7 @@ index 1b02048..9ae725d 100644
  		}
  		return;
  	} else if (cursor_mode == CurResize) {
-@@ -4102,6 +4166,8 @@ moveresize(const Arg *arg)
+@@ -4102,6 +4160,8 @@ moveresize(const Arg *arg)
  	if (cursor_mode != CurNormal && cursor_mode != CurPressed)
  		return;
  	xytonode(cursor->x, cursor->y, NULL, &grabc, NULL, NULL, NULL, false);
@@ -390,7 +369,7 @@ index 1b02048..9ae725d 100644
  	/* No grab: a window left in grabc would count as held, a fixed body in the physics. */
  	if (!grabc || !grabc->mon || client_is_unmanaged(grabc) || grabc->isfullscreen) {
  		grabc = NULL;
-@@ -5142,6 +5208,7 @@ tag(const Arg *arg)
+@@ -5142,6 +5202,7 @@ tag(const Arg *arg)
  		return;
  
  	sel->tags = arg->ui & TAGMASK;
@@ -398,7 +377,7 @@ index 1b02048..9ae725d 100644
  	if (selmon) {
  		int _i;
  		for (_i = 0; _i < TAGCOUNT; _i++) {
-@@ -5174,7 +5241,7 @@ tagmon(const Arg *arg)
+@@ -5174,7 +5235,7 @@ tagmon(const Arg *arg)
  	Client *sel = focustop(selmon);
  	if (sel) {
  		chronos_open();
@@ -407,7 +386,7 @@ index 1b02048..9ae725d 100644
  		chronos_rest();
  	}
  }
-@@ -5256,7 +5323,8 @@ snap_edges(Client *c, Monitor *m, int *nx, int *ny)
+@@ -5256,7 +5317,8 @@ snap_edges(Client *c, Monitor *m, int *nx, int *ny)
  
  	wl_list_for_each(o, &clients, link) {
  		int d;
@@ -417,7 +396,7 @@ index 1b02048..9ae725d 100644
  			continue;
  
  		if (cand.y < o->geom.y + o->geom.height && o->geom.y < cand.y + cand.height) {
-@@ -5653,6 +5721,7 @@ toggletag(const Arg *arg)
+@@ -5653,6 +5715,7 @@ toggletag(const Arg *arg)
  		return;
  
  	sel->tags = newtags;
@@ -425,7 +404,7 @@ index 1b02048..9ae725d 100644
  	focusclient(focustop(selmon), 1);
  	arrange(selmon);
  	printstatus();
-@@ -5838,7 +5907,7 @@ updatemons(struct wl_listener *listener, void *data)
+@@ -5838,7 +5901,7 @@ updatemons(struct wl_listener *listener, void *data)
  	if (selmon && selmon->wlr_output->enabled) {
  		wl_list_for_each(c, &clients, link) {
  			if (!c->mon && client_surface(c)->mapped)
@@ -434,7 +413,7 @@ index 1b02048..9ae725d 100644
  		}
  		focusclient(focustop(selmon), 1);
  		if (selmon->lock_surface) {
-@@ -5889,6 +5958,7 @@ view(const Arg *arg)
+@@ -5889,6 +5952,7 @@ view(const Arg *arg)
  
  	if (!selmon || (arg->ui & TAGMASK) == selmon->tagset[selmon->seltags])
  		return;
@@ -442,7 +421,7 @@ index 1b02048..9ae725d 100644
  
  	{
  		uint32_t ns = (arg->ui & TAGMASK) ? (arg->ui & TAGMASK)
-@@ -5979,6 +6049,7 @@ xytonode(double x, double y, struct wlr_surface **psurface,
+@@ -5979,6 +6043,7 @@ xytonode(double x, double y, struct wlr_surface **psurface,
  	bool blocked = false;
  
  	bar_hover = NULL;
@@ -450,7 +429,7 @@ index 1b02048..9ae725d 100644
  	for (layer = NUM_LAYERS - 1; !surface && layer >= 0; layer--) {
  		/* While locked only the lock screen takes the pointer: its background is a rect,
  		 * which would let the search fall through to a game below it. */
-@@ -5991,6 +6062,13 @@ xytonode(double x, double y, struct wlr_surface **psurface,
+@@ -5991,6 +6056,13 @@ xytonode(double x, double y, struct wlr_surface **psurface,
  		if (!(node = wlr_scene_node_at(&layers[layer]->node, x, y, nx, ny)))
  			continue;
  
@@ -464,7 +443,7 @@ index 1b02048..9ae725d 100644
  		/* A snapshot never accepts client input. An intentional press inside
  		 * the opening window settles it first, then uses its real hit test.
  		 * An overhanging slice or a disappearing window shields the click. */
-@@ -6673,7 +6751,7 @@ canvas_translate(Monitor *m, int dx, int dy)
+@@ -6673,7 +6745,7 @@ canvas_translate(Monitor *m, int dx, int dy)
  		return;
  	wl_list_for_each(c, &clients, link) {
  		struct wlr_box *box = c->isfullscreen ? &c->prev : &c->geom;
@@ -473,7 +452,7 @@ index 1b02048..9ae725d 100644
  			continue;
  		box->x += dx;
  		box->y += dy;
-@@ -6847,7 +6925,8 @@ inertia_movable(Client *c)
+@@ -6847,7 +6919,8 @@ inertia_movable(Client *c)
  	if (client_is_x11(c) && c->surface.xwayland->sticky)
  		return false;
  #endif
@@ -483,7 +462,7 @@ index 1b02048..9ae725d 100644
  }
  
  #ifndef inertiashove
-@@ -6904,7 +6983,7 @@ inertia_gather(Monitor *m, size_t *count, size_t copies)
+@@ -6904,7 +6977,7 @@ inertia_gather(Monitor *m, size_t *count, size_t copies)
  
  		if (c->mon != m)
  			continue;
@@ -492,7 +471,7 @@ index 1b02048..9ae725d 100644
  		if ((held && !shoving()) || !inertia_candidate(c, m)) {
  			c->inertia = 0;
  			continue;
-@@ -6922,6 +7001,7 @@ inertia_gather(Monitor *m, size_t *count, size_t copies)
+@@ -6922,6 +6995,7 @@ inertia_gather(Monitor *m, size_t *count, size_t copies)
  			.mass = movable ? (double)c->geom.width * c->geom.height : 0,
  			.driven = c->inertia && c->evict,
  			.ghost = inertia_ghost(c),
@@ -500,7 +479,7 @@ index 1b02048..9ae725d 100644
  			.client = c,
  		};
  	}
-@@ -6954,7 +7034,7 @@ inertia_publish(Monitor *m, size_t n)
+@@ -6954,7 +7028,7 @@ inertia_publish(Monitor *m, size_t n)
  		int x, y;
  
  		/* The pointer places the held window. */
@@ -509,7 +488,7 @@ index 1b02048..9ae725d 100644
  				&& !b->axis[0].v && !b->axis[1].v))
  			continue;
  		/* Round both ends of a contact the same way even across zero. */
-@@ -7342,6 +7422,9 @@ zoom_apply(Monitor *m)
+@@ -7342,6 +7416,9 @@ zoom_apply(Monitor *m)
  	if (selection.ready && selection.mon == m)
  		region_project(m);
  	chronos_project(m);
@@ -519,7 +498,7 @@ index 1b02048..9ae725d 100644
  
  	wl_list_for_each(c, &clients, link) {
  		if (c->mon != m || c->isfullscreen || !client_surface(c)->mapped)
-@@ -7352,6 +7435,7 @@ zoom_apply(Monitor *m)
+@@ -7352,6 +7429,7 @@ zoom_apply(Monitor *m)
  		}
  		zoom_update_scene_client(c);
  	}
@@ -529,10 +508,10 @@ index 1b02048..9ae725d 100644
  
 diff --git a/src/nexus.h b/src/nexus.h
 new file mode 100644
-index 0000000..59d2fc8
+index 0000000..c593bd2
 --- /dev/null
 +++ b/src/nexus.h
-@@ -0,0 +1,451 @@
+@@ -0,0 +1,438 @@
 +/* Nexus: windows that belong together, and a look at another place without going there
 + * (native/spatial, docs/NEXUS.md).
 + *
@@ -553,8 +532,6 @@ index 0000000..59d2fc8
 +	struct {
 +		Monitor *m; /* NULL unless visiting */
 +		Camera from;
-+		bool held; /* the key that shows it is down */
-+		uint32_t key;
 +	} visit;
 +} nexus = { .symbols = {&nexus.symbols, &nexus.symbols} };
 +
@@ -789,7 +766,7 @@ index 0000000..59d2fc8
 +		IpcBuf b = {0};
 +
 +		ipc_buf_add(&b, events, len);
-+		ipc_broadcast(b, NULL);
++		ipc_broadcast(b);
 +	}
 +}
 +
@@ -937,7 +914,6 @@ index 0000000..59d2fc8
 +	Client *c;
 +
 +	nexus.visit.m = NULL;
-+	nexus.visit.held = false;
 +	if (!m)
 +		return;
 +	if (!stay) {
@@ -955,12 +931,10 @@ index 0000000..59d2fc8
 +
 +/* The camera goes to cam and comes back at the end, unless the visitor stays. */
 +static const char *
-+nexus_visit(Monitor *m, Camera cam, bool held)
++nexus_visit(Monitor *m, Camera cam)
 +{
 +	Client *c;
 +
-+	if (held && !nexus.visit.held)
-+		return "err released\n";
 +	if (locked || seat->drag || cursor_mode != CurNormal || active_constraint || exclusive_focus
 +			|| special.shown || selection.right || wlr_seat_pointer_has_grab(seat))
 +		return "err busy\n";
@@ -975,12 +949,4 @@ index 0000000..59d2fc8
 +	camera_goto(m, cam);
 +	wlr_seat_pointer_notify_clear_focus(seat);
 +	return "ok\n";
-+}
-+
-+/* A key that shows a place for as long as it is down. What it spawns asks for the visit. */
-+static void
-+nexus_visit_key(const Arg *arg)
-+{
-+	nexus.visit.held = true;
-+	spawn(arg);
 +}

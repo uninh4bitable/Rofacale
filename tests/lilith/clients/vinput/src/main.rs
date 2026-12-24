@@ -2,8 +2,7 @@
 // usage: vinput STEP...   STEP = "move X Y" | "click [left|right]" | "down" | "up" |
 //                                "scroll DY" | "wait MS"   (X/Y in layout pixels of a WxH layout,
 //                                VINPUT_EXTENT=1920x1080 by default)
-//                         | "key [super+][shift+][num+]NAME" (d, tab, f, escape, left, right, up, down, 1..3, kp/ kp* kp- kp.)
-//                         | "hold COMBO MS"  the same, with the key down for that long
+//                         | "key [super+][shift+][num+]NAME" (0 to 9, d, tab, f, escape, left, right, up, down, kp/ kp* kp- kp.)
 //                         | "mods MASK"  hold modifiers (xkb mask: 64 super, 4 ctrl, 1 shift) on one
 //                                        virtual keyboard until "mods 0" or exit
 //                         | "rel DX DY [STEPS [MS]]"  STEPS equal relative events MS apart (8)
@@ -129,8 +128,7 @@ fn main() {
                 ptr.frame();
             }
             // keepmods leaves Super down on this keyboard until a subsequent "mods 0".
-            ["key" | "keepmods" | "hold", combo, rest @ ..] => {
-                let held_ms = rest.first().map_or(30, |ms| ms.parse().unwrap());
+            ["key" | "keepmods", combo] => {
                 let kmgr = st.kmgr.clone().expect("no zwp_virtual_keyboard_manager_v1");
                 let kb = kmgr.create_virtual_keyboard(st.seat.as_ref().unwrap(), &qh, ());
                 let (fd, size) = keymap_fd();
@@ -141,10 +139,11 @@ fn main() {
                 for part in combo.split('+') {
                     match part {
                         "super" => mods |= 64, "shift" => mods |= 1, "ctrl" => mods |= 4, "alt" => mods |= 8, "num" => locks |= 16,
-                        "q" => code = 16, "w" => code = 17, "z" => code = 44, "g" => code = 34, "period" => code = 52, "u" => code = 22, "n" => code = 49, "y" => code = 21, "m" => code = 50, "return" => code = 28,
+                        "q" => code = 16, "w" => code = 17, "z" => code = 44, "g" => code = 34, "period" => code = 52, "u" => code = 22, "n" => code = 49, "y" => code = 21, "m" => code = 50, "return" => code = 28, "backspace" => code = 14,
                         "d" => code = 32, "tab" => code = 15, "f" => code = 33, "escape" => code = 1,
                         "left" => code = 105, "right" => code = 106, "up" => code = 103, "down" => code = 108,
-                        "1" => code = 2, "2" => code = 3, "3" => code = 4,
+                        "0" => code = 11, "a" => code = 30, "b" => code = 48, "c" => code = 46,
+                        n if matches!(n.parse::<u32>(), Ok(1..=9)) => code = n.parse::<u32>().unwrap() + 1,
                         "kp*" => code = 55, "kp-" => code = 74, "kp." => code = 83, "kp/" => code = 98,
                         _ => { eprintln!("bad key: {combo}"); std::process::exit(2); }
                     }
@@ -152,7 +151,7 @@ fn main() {
                 kb.modifiers(mods, 0, locks, 0);
                 kb.key(ms(), code, 1);
                 flush(&mut q, &mut st);
-                std::thread::sleep(Duration::from_millis(held_ms));
+                std::thread::sleep(Duration::from_millis(30));
                 kb.key(ms(), code, 0);
                 if p[0] == "keepmods" {
                     held = Some(kb);

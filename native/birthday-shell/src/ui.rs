@@ -333,13 +333,12 @@ impl Ui<'_> {
     /// A picture, told in letters.
     pub fn picture(&mut self, x: i32, y: i32, (w, h): (usize, usize), shades: &[u8]) {
         for (i, v) in shades.iter().enumerate().take(w * h) {
-            // What is light in it has to stay light.
-            let v = if self.paper { 255 - v } else { *v };
-            self.grid.put(
-                x + (i % w) as i32,
-                y + (i / w) as i32,
-                flesh::told(v, i as u32),
-            );
+            let mut cell = flesh::told(*v, i as u32);
+            // What is black in it has to stay black on a light ground too.
+            if self.paper && cell.ground == GROUND {
+                cell.ground = UNDER;
+            }
+            self.grid.put(x + (i % w) as i32, y + (i / w) as i32, cell);
         }
     }
 }

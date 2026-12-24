@@ -1,0 +1,68 @@
+/* ---- The body. Everything lies on one ground, in an opening torn in the guts of the shell. ---- */
+#page-language { background: $ground; }
+#workspace, #app-title, #title-bar, #app-body, #rail-nav, #rail, #sidebar-nav, #user-panels-host, #user-panels,
+#friends-main, #friends-tab-panel, #friends-active-now, #chat-pane, #thread-pane, #forum-page, #channel-header,
+#thread-header, #member-list, #dm-header, #dm-list-box, #guild-header-row, #composer-backing, #dm-profile-aside,
+#search-results-panel, #discover-nav, #discover-header {
+  background-tint: $none;
+  border-color: $none;
+}
+#app-body > div, #app-body > div > div, #rail > div, #rail-nav > div, #sidebar-nav > div, #sidebar-nav > div > div,
+#user-panels > div, #friends-main > div, #friends-main > #el, #member-list > div, #chat-pane > div {
+  background-tint: $none;
+  border-color: $none;
+}
+/* The margin is where the flesh lies, as in the terminal. There is no title: Lilith closes, moves and names it. */
+#workspace > #app-title { height: 0; min-height: 0; }
+#title-bar { display: none; }
+#app-body { padding: 56px 58px 56px 60px; overflow: visible; }
+/* The list of servers ends above the panel of the user, not under it. */
+#rail { max-height: 89%; overflow: hidden; }
+#user-panels-host { overflow: visible; }
+
+/* Four tissues, two halves each. Each one hangs on something as large as the window, or in its lower left corner;
+   what Discord clips (the title bar) cut the right side off. */
+#page-language::before { guts(low, flesh, 0, 0) }
+#root::before { guts(high, flesh, 0, 0) }
+#workspace::before { guts(low, rot, 0, 0) }
+#workspace::after { guts(high, rot, 0, 0) }
+#app-body::before { guts(high, vein, 0, 0) }
+#app-body::after { guts(high, wet, 0, 0) }
+#user-panels-host::before { guts(low, vein, -72, -62) }
+#user-panels-host::after { guts(low, wet, -72, -62) }
+
+/* ---- The one place that asks for something: a prompt between two lines. ---- */
+#composer-scroller { background: $none; border: 2px solid $hush; border-left-width: 0; border-right-width: 0; }
+#composer-scroller:hover { border-color: $rose; }
+#composer-field::before { content: ">"; color: $rose; position: absolute; left: -14px; top: 16px; }
+#composer-area div:not(#composer-scroller) { border-width: 0; }
+#user-panels { background: $ground; border-width: 0; }
+#user-panels div { border-width: 0; }
+#member-list-heading::text { color: $faint; }
+#channel-header-title::text { color: $pale; }
+#channel-header-topic::text { color: $faint; }
+/* A page over the page covers it. */
+#layer-trap-* > div > div > div > div { background: $ground; border: 1px solid $dusk; }
+
+/* ---- Pictures are the one thing that is no character: square, and sunk into the flesh. ---- */
+#*::image, #*-box::box { border-radius: 0; }
+#media-image-*, #*-img, #picture, #chat-image-drag { border-radius: 0; }
+/* Who is in a call is a branch of its channel, and you are your name: words, no faces. */
+#vu-row #mana-avatar, #account-trigger #user-panel-avatar { display: none; }
+#vu-row::before { content: "└ "; color: $faint; }
+/* The shape of a server is cut by Discord; a frame of the ground makes it square. */
+#guild::after, #home::after, #rail-add::after, #rail-discover::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 12px; right: 12px;
+  background: $chosen; border: 5px solid $ground;
+}
+
+/* ---- Who speaks is pale, in the inks of the theme and not in those of a server. ---- */
+#chat-rows #*reveal #el::text, #reply-styled-name::text, #member #name::text, #member::text, #member #mh*::text,
+#account-name::text { color: $pale; }
+#member #*in-place { display: none; }
+
+/* ---- Login: its card, its words and the art behind it are not made of tokens. ---- */
+#login-card { background: $ground; border-width: 0; }
+#login-card::before { content: ""; position: absolute; inset: -1500px; background: $ground; }
+#login-card::text { color: $rose; }
+#login { background: $deep; border-width: 0; }

@@ -12,7 +12,7 @@ cat >"$out/bin/probe" <<'PROBE'
 #!/usr/bin/env bash
 set -eu
 name=${0##*/}
-if [[ $name == foot && -S "$REGION_LOG/socket" ]]; then
+if [[ $name == ghostty && -S "$REGION_LOG/socket" ]]; then
   exec footclient --server-socket="$REGION_LOG/socket" -a forwarded -o resize-by-cells=no -e sleep 8
 fi
 echo "$$ $name" >>"$REGION_LOG/launch"
@@ -26,14 +26,14 @@ export PLOCK_APP_ID="$name"
 exec "$TC/plock/target/release/plock" none win 40 >>"$REGION_LOG/app" 2>&1
 PROBE
 chmod +x "$out/bin/probe"
-for app in zen-browser foot thunar sone; do ln -s probe "$out/bin/$app"; done
+for app in zen-browser ghostty thunar sone; do ln -s probe "$out/bin/$app"; done
 touch "$out/launch"
 sb="$dir/sandbox.sh"
 trap '"$sb" stop' EXIT
 "$sb" start
 run() { "$sb" run "$@"; }
 [[ $(run printenv LILITH_SOCKET) == "$SANDBOX"/* ]]
-for app in zen-browser foot thunar sone; do [[ $(run which "$app") == "$out/bin/$app" ]]; done
+for app in zen-browser ghostty thunar sone; do [[ $(run which "$app") == "$out/bin/$app" ]]; done
 ctl() { run lilithctl "$@"; }
 input() { run "$tc/vinput/target/release/vinput" "$@"; }
 fail() { echo "FAIL $*" >&2; ctl debug >&2; cat "$out/launch" >&2; exit 1; }
@@ -52,10 +52,13 @@ endprobe() {
 region() { grep -q "^region $1" <<<"$(ctl debug)"; }
 emptyregion() { region 'armed=0 drawing=0 ready=0 outline=0 launches=0'; }
 ctl animations off
+"$sb" run lilithctl subscribe >"$out/events" &
+events=$!
+trap 'kill "$events" 2>/dev/null || true; "$sb" stop' EXIT
 input 'move 160 150' 'click right'
 sleep .15
 { count 0 && gone; } || fail "short right click"
-input 'key super+q'
+input 'move 960 540' 'key super+q'
 await check 'any(.clients[]; .app_id=="zen-browser" and .focused)'
 input 'move 960 540' 'click right'
 await grep -q 'button 273 .*Pressed' "$out/app"
@@ -68,8 +71,8 @@ input 'keepmods super+q' 'key escape' 'mods 0'
 sleep .15
 emptyregion || fail "residual outline"
 { count 1 && gone; } || fail "cancel or tiny"
-input 'move 140 120' 'down right' 'move 740 520' 'up right' 'key escape' 'key super+return'
-await box foot 556,236,808,608
+input 'move 140 120' 'down right' 'move 740 520' 'up right' 'key escape' 'move 960 540' 'key super+return'
+await box ghostty 556,236,808,608
 endprobe
 echo "ok tiny gesture and Escape before, during and after drag"
 ctl camera-goto 1280 -720 0.5
@@ -84,14 +87,14 @@ echo "ok all four directions with a translated camera at zoom 0.5"
 ctl camera-goto 0 0 1
 touch "$out/hints"
 input 'move 150 100' 'down right' 'move 250 700' 'up right' 'key super+return'
-await box foot 150,100,288,488
+await box ghostty 150,100,288,488
 endprobe
 unlink "$out/hints"
 input 'move 80 95' 'down right' 'move 530 335' 'up right'
 "$sb" shot "$out/selection.png"
 region 'armed=0 drawing=0 ready=1 outline=1 launches=0' || fail "no outline"
 touch "$out/slow"
-input 'key super+q'
+input 'key super+q' 'move 960 540'
 "$sb" run "$tc/plock/target/release/plock" none win 10 >"$out/other" 2>&1 &
 other=$!
 await box plock 556,236,808,608
@@ -105,7 +108,7 @@ ctl camera-goto 0 0 1
 input 'move 200 100' 'down right' 'move 780 540' 'up right'
 ctl camera-goto 0 0 0.5
 input 'key super+return'
-await box foot 580,320,290,220
+await box ghostty 580,320,290,220
 endprobe
 emptyregion || fail "zoom reprojection"
 ctl camera-goto 0 0 1
@@ -118,6 +121,7 @@ if [[ -x "$HOME/.local/opt/lilith/bin/foot" ]] && run which footclient >/dev/nul
   input 'move 200 100' 'down right' 'move 1000 700' 'up right' 'key super+return'
   await box forwarded 200,100,800,600
   emptyregion || fail "forwarded launch not consumed"
+  forwarded=1
   grep -q 'configure(792, 592,' < <(grep -m1 -E 'xdg_toplevel#[0-9]+.configure' "$out/server") || fail "wrong initial size"
   kill "$server"
   wait "$server" || true
@@ -146,7 +150,7 @@ ctl camera-goto 0 0 1
 input 'move 190 135' 'down right' 'move 1230 835' 'up right' 'key super+z'
 await box sone 190,135,1040,700
 endprobe
-input 'key super+z'
+input 'move 960 540' 'key super+z'
 await box sone 556,236,808,608
 endprobe
 count 12 || fail "ordinary SONE launch"
@@ -156,8 +160,8 @@ input 'move 70 75' 'down right' 'move 550 315' 'up right' 'key super+q'
 await count 13
 sleep .06
 unlink "$out/fail"
-input 'key super+return'
-await box foot 556,236,808,608
+input 'move 960 540' 'key super+return'
+await box ghostty 556,236,808,608
 endprobe
 run xprop -root _NET_SUPPORTED >/dev/null
 input 'move 160 160' 'down right' 'move 700 560' 'up right' 'key super+n'
@@ -174,6 +178,8 @@ grep -q 'windowfx open=1' <<<"$(ctl debug)" || fail "missing opening"
 sleep .38
 box zen-browser 350,200,640,380 || fail "post animation"
 count 16 || fail duplicate
+# The shell hears of every program that is called, and of none that was there.
+(( $(grep -c '"event":"launch"' "$out/events") == 16 + ${forwarded:-0} )) || fail "announced launches"
 echo "ok modifier released during drag, animated placement and single use"
 if [[ ${REGION_EXPIRY_TEST:-0} == 1 ]]; then
   endprobe

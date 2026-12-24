@@ -74,7 +74,6 @@ pub fn ask(app: &mut App, args: &[&str]) -> String {
                 p.query = text.join(" ");
             }
         }
-        ["cmd", "bookmark-missing", slot] => app.flash(&format!("mark[{slot}] = NULL")),
         // A page of the settings: pressing the key of the one that is open closes it.
         ["panel", ask, "settings", page] => {
             let page = set::PAGES

@@ -43,6 +43,7 @@ static const uint32_t palette_defaults[PalCount] = {
 /* Split configuration files: */
 #include "config/config_appearance.h"  /* borders, colors, wallpaper, spawn region */
 #include "config/config_animation.h"  /* tag/open/close/zoom/canvas animations, inertia */
+#include "config/config_abyss.h"  /* how many windows the black hole keeps */
 #include "config/config_bar.h"  /* status bar layout, modules, colors */
 #include "config/config_input.h"  /* keyboard, touchpad, tablet settings */
 

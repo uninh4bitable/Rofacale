@@ -6,7 +6,3 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 publish = false
-
-[dependencies]
-# Preserve out-of-range numbers until validation so only the affected slot is dropped.
-serde_json = { version = "1", features = ["arbitrary_precision"] }
