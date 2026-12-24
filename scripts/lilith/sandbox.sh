@@ -3,9 +3,9 @@
 # private XDG_RUNTIME_DIR (Wayland socket, shell IPC file), private D-Bus session bus
 # (notifications, tray) and private config/cache/state copies. Nothing it starts can
 # reach the live session; audio is shared (PipeWire sockets are linked in) so the
-# visualiser has data.
+# volume panel has data.
 #
-#   scripts/lilith/sandbox.sh start [--shell DIR]  compositor (+ Mugen Shell from DIR)
+#   scripts/lilith/sandbox.sh start [--shell DIR]  compositor (+ Birthday from DIR)
 #   scripts/lilith/sandbox.sh env                  print the client environment (eval it)
 #   scripts/lilith/sandbox.sh run CMD...           run a client inside the sandbox
 #   scripts/lilith/sandbox.sh shot FILE            screenshot of the headless output
@@ -46,8 +46,9 @@ start() {
     [[ -e "$REAL_RUNTIME/$s" && ! -e "$SANDBOX/run/$s" ]] && ln -s "$REAL_RUNTIME/$s" "$SANDBOX/run/$s"
   done
   # A copy of the real settings, so the shell starts as the user has it configured.
-  if [[ -d "$HOME/.config/mugen-shell" && ! -d "$SANDBOX/config/mugen-shell" ]]; then
-    cp -a "$HOME/.config/mugen-shell" "$SANDBOX/config/"
+  local settings="$HOME/.config/birthday" cache="$HOME/.cache/birthday"
+  if [[ -d "$settings" && ! -d "$SANDBOX/config/birthday" ]]; then
+    cp -a "$settings/." "$SANDBOX/config/birthday"
   fi
   # Private data dir: the shell's theme export writes GTK and icon themes there. Fonts and
   # desktop entries are only read, so they are linked from the real one.
@@ -56,19 +57,19 @@ start() {
     [[ -e "$REAL_DATA/$s" && ! -e "$SANDBOX/data/$s" ]] && ln -s "$REAL_DATA/$s" "$SANDBOX/data/$s"
   done
   # The wallpaper's palette, so the shell is themed as it would be in the session.
-  if [[ -f "$HOME/.cache/mugen-shell/colors.json" && ! -f "$SANDBOX/cache/mugen-shell/colors.json" ]]; then
-    mkdir -p "$SANDBOX/cache/mugen-shell/wallp"
-    cp "$HOME/.cache/mugen-shell/colors.json" "$SANDBOX/cache/mugen-shell/"
-    cp "$HOME/.cache/mugen-shell/wallp/shell-palette" "$HOME/.cache/mugen-shell/wallp/current_wallpaper_path.txt" \
-      "$SANDBOX/cache/mugen-shell/wallp/" 2>/dev/null || true
+  if [[ -f "$cache/colors.json" && ! -f "$SANDBOX/cache/birthday/colors.json" ]]; then
+    mkdir -p "$SANDBOX/cache/birthday/wallp"
+    cp "$cache/colors.json" "$SANDBOX/cache/birthday/"
+    cp "$cache/wallp/shell-palette" "$cache/wallp/current_wallpaper_path.txt" \
+      "$SANDBOX/cache/birthday/wallp/" 2>/dev/null || true
   fi
   # matugen writes the shell's colors.json through a template; the sandbox gets that template
   # only, aimed at its own cache (the real config also rewrites app themes).
-  local tpl="$HOME/.config/matugen/templates/quickshell-colors.json"
+  local tpl="$HOME/.config/matugen/templates/birthday-colors.json"
   if [[ -f "$tpl" && ! -f "$SANDBOX/config/matugen/config.toml" ]]; then
     mkdir -p "$SANDBOX/config/matugen"
-    printf '[config]\n\n[templates.quickshell-json]\ninput_path = %s\noutput_path = %s\n' \
-      "'$tpl'" "'$SANDBOX/cache/mugen-shell/colors.json'" > "$SANDBOX/config/matugen/config.toml"
+    printf '[config]\n\n[templates.birthday-json]\ninput_path = %s\noutput_path = %s\n' \
+      "'$tpl'" "'$SANDBOX/cache/birthday/colors.json'" > "$SANDBOX/config/matugen/config.toml"
   fi
   # foot takes includes only as absolute or ~/ paths, so the sandbox's copy of foot.ini points at
   # the sandbox's colours instead of the real ones.
@@ -82,7 +83,7 @@ start() {
   cat > "$startup" << EOF
 #!/usr/bin/env bash
 { echo "WAYLAND_DISPLAY=\$WAYLAND_DISPLAY"; echo "LILITH_SOCKET=\$LILITH_SOCKET"; echo "DBUS_SESSION_BUS_ADDRESS=\$DBUS_SESSION_BUS_ADDRESS"; echo "DISPLAY=\${DISPLAY:-}"; } > "$ENV_FILE"
-${shell_dir:+exec quickshell -p "$shell_dir" > "$SANDBOX/shell.log" 2>&1}
+${shell_dir:+exec "$shell_dir/scripts/shell.sh" > "$SANDBOX/shell.log" 2>&1}
 exec cat > /dev/null
 EOF
   chmod +x "$startup"

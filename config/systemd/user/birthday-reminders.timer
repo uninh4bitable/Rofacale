@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for due calendar reminders every minute
+
+[Timer]
+OnCalendar=*:*:00
+Persistent=true
+Unit=birthday-reminders.service
+
+[Install]
+WantedBy=timers.target

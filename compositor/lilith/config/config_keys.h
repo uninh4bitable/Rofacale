@@ -20,10 +20,9 @@
 /* Helper: run a shell command string via /bin/sh -c, e.g. SHCMD("cmd | cmd"). */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
-/* The Lilith session runs the same Mugen Shell tree as Hyprland; the shell picks its raster
- * look at run time (docs/DECISIONS.md D15). */
-#define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-shell"
-#define PANEL(name) SHCMD(SHELLDIR "/scripts/mugen-shell-ipc.sh " name)
+/* Where the shell keeps its scripts (docs/DECISIONS.md D59). */
+#define SHELLDIR "${XDG_CONFIG_HOME:-$HOME/.config}/birthday/shell"
+#define PANEL(name) SHCMD(SHELLDIR "/scripts/birthday-ipc.sh " name)
 #define SCRIPT(cmd) SHCMD(SHELLDIR "/scripts/" cmd)
 /* Focus an app if it is open (panning it into view), else start it:
  * the canvas counterpart of the Hyprland special-workspace toggles. */
@@ -32,7 +31,7 @@
 
 /* One canvas on tag 1. XKB reports the shifted US symbol when saving. */
 #define MARKKEYS(N, SKEY) \
-	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/mugen-shell-ipc.sh bookmark-missing " #N) }, \
+	{ MODKEY, XKB_KEY_##N, spawn, SHCMD("lilithctl mark go " #N " || \"" SHELLDIR "\"/scripts/birthday-ipc.sh bookmark-missing " #N) }, \
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_##SKEY, (N) == 1 ? special_transfer : spawn, SHCMD("lilithctl mark save " #N) }, \
 	{ MODKEY|WLR_MODIFIER_CTRL, XKB_KEY_##N, spawn, SHCMD("lilithctl mark delete " #N) }, \
 	{ MODKEY|WLR_MODIFIER_ALT, XKB_KEY_##N, nexus_visit_key, SHCMD("exec lilithctl mark peek " #N) }
@@ -53,7 +52,7 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F,           spawn,            SHCMD("exec foot -a fetch -T fetch --hold fastfetch") },  /* Super+Shift+F: system info */
 	/* Super+Escape: save window internals, state and a screenshot to ~/.local/state/lilith for a
 	 * bug report. Keys keep working when windows stop repainting, so this still runs then. */
-	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; echo; systemctl --user show mugen-shell.service -p MemoryCurrent -p MemoryPeak; grep -E '^(anon|file|shmem|kernel) ' /sys/fs/cgroup$(cut -d: -f3 /proc/$(systemctl --user show -p MainPID --value mugen-shell.service)/cgroup)/memory.stat; ps -eo rss=,comm= --sort=-rss | head -12; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
+	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; echo; systemctl --user show birthday.service -p MemoryCurrent -p MemoryPeak; grep -E '^(anon|file|shmem|kernel) ' /sys/fs/cgroup$(cut -d: -f3 /proc/$(systemctl --user show -p MainPID --value birthday.service)/cgroup)/memory.stat; ps -eo rss=,comm= --sort=-rss | head -12; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
 
 	/* --- Mugen Shell panels --- */
 	{ MODKEY,                    XKB_KEY_r,           spawn,            PANEL("launcher") },
@@ -72,6 +71,14 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_slash,       spawn,            SCRIPT("toggle-settings.sh keybinds") },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_I,           spawn,            SCRIPT("idle_inhibitor.sh") },
 	{ MODKEY,                    XKB_KEY_g,           spawn,            SCRIPT("game-mode.sh") },
+	/* What the bar has no buttons for, on the number pad: / * - . (the main row keeps its own).
+	 * With Num Lock off the last one is Delete. */
+	{ MODKEY,                    XKB_KEY_KP_Divide,   spawn,            SCRIPT("shell.sh call night toggle") },
+	{ MODKEY,                    XKB_KEY_KP_Multiply, spawn,            SCRIPT("shell.sh call power toggle") },
+	{ MODKEY,                    XKB_KEY_KP_Subtract, spawn,            SCRIPT("shell.sh call panel toggle notification") },
+	{ MODKEY,                    XKB_KEY_KP_Decimal,  spawn,            SCRIPT("shell.sh call recorder toggle") },
+	{ MODKEY,                    XKB_KEY_KP_Separator, spawn,           SCRIPT("shell.sh call recorder toggle") },
+	{ MODKEY,                    XKB_KEY_KP_Delete,   spawn,            SCRIPT("shell.sh call recorder toggle") },
 
 	/* --- Windows --- */
 	{ MODKEY,                    XKB_KEY_BackSpace,   killclient,       {0} },  /* Super+Backspace: close */
@@ -128,12 +135,12 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_F12,         spawn,            PANEL("screenshot-menu") },
 
 	/* --- Media keys: same scripts and on-screen panels as the Hyprland session --- */
-	{ 0, XKB_KEY_XF86AudioRaiseVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh up && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
-	{ 0, XKB_KEY_XF86AudioLowerVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh down && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
-	{ 0, XKB_KEY_XF86AudioMute,         spawn, SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
-	{ 0, XKB_KEY_XF86AudioMicMute,      spawn, SHCMD("pactl set-source-mute @DEFAULT_SOURCE@ toggle && " SHELLDIR "/scripts/mugen-shell-ipc.sh open volume") },
-	{ 0, XKB_KEY_XF86MonBrightnessUp,   spawn, SHCMD("brightnessctl --class backlight set +5% && " SHELLDIR "/scripts/mugen-shell-ipc.sh open brightness") },
-	{ 0, XKB_KEY_XF86MonBrightnessDown, spawn, SHCMD("brightnessctl --class backlight -n set 5%- && " SHELLDIR "/scripts/mugen-shell-ipc.sh open brightness") },
+	{ 0, XKB_KEY_XF86AudioRaiseVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh up && " SHELLDIR "/scripts/birthday-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioLowerVolume,  spawn, SHCMD(SHELLDIR "/scripts/volume-key.sh down && " SHELLDIR "/scripts/birthday-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioMute,         spawn, SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle && " SHELLDIR "/scripts/birthday-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86AudioMicMute,      spawn, SHCMD("pactl set-source-mute @DEFAULT_SOURCE@ toggle && " SHELLDIR "/scripts/birthday-ipc.sh open volume") },
+	{ 0, XKB_KEY_XF86MonBrightnessUp,   spawn, SHCMD("brightnessctl --class backlight set +5% && " SHELLDIR "/scripts/birthday-ipc.sh open brightness") },
+	{ 0, XKB_KEY_XF86MonBrightnessDown, spawn, SHCMD("brightnessctl --class backlight -n set 5%- && " SHELLDIR "/scripts/birthday-ipc.sh open brightness") },
 	{ 0, XKB_KEY_XF86AudioPlay,         spawn, SHCMD("exec playerctl play-pause") },
 	{ 0, XKB_KEY_XF86AudioNext,         spawn, SHCMD("exec playerctl next") },
 	{ 0, XKB_KEY_XF86AudioPrev,         spawn, SHCMD("exec playerctl previous") },

@@ -27,4 +27,4 @@ __pycache__/
 *.mp4
 *.webm
 # Third-party shaders and vendored font licenses add noise only.
-config/quickshell/mugen-shell/assets/fonts/
+config/birthday/shell/assets/fonts/

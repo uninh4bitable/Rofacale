@@ -1,0 +1,60 @@
+{
+  "autoCloseTimer": {
+    "interval": 5000
+  },
+  "animations": {
+    "speed": "normal",
+    "reduceMotion": false
+  },
+  "notification": {
+    "sound": "None",
+    "enabled": true,
+    "suppressOnFullscreen": false,
+    "popupTimeout": 5000
+  },
+  "launcher": {
+    "terminal": "kitty"
+  },
+  "screenRecorder": {
+    "systemAudio": true,
+    "microphone": false
+  },
+  "timer": {
+    "sound": "None"
+  },
+  "volume": {
+    "step": 2,
+    "max": 100
+  },
+  "wallpaper": {
+    "pauseWhen": "fullscreen",
+    "pauseApps": [],
+    "speed": 1.0,
+    "sound": false,
+    "volume": 50,
+    "fit": "fill"
+  },
+  "lockTimer": {
+    "minutes": 10
+  },
+  "idle": {
+    "suspendMinutes": 30,
+    "dpmsMinutes": 0
+  },
+  "lockScreen": {
+    "showEvents": true
+  },
+  "clock": {
+    "show24Hour": true,
+    "showSeconds": false
+  },
+  "calendar": {
+    "weekStart": 0
+  },
+  "bar": {
+    "autoHide": false
+  },
+  "display": {
+    "monitor": ""
+  }
+}

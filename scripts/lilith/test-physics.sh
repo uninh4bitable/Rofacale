@@ -4,8 +4,7 @@
 #   scripts/lilith/test-physics.sh PREFIX [SCENARIO...]
 # With no SCENARIO, all of them run, then spawn, twice, burst and close again with animations
 # on. "region" is not in that list: it needs a build with spawninteractive = 1.
-# Clients: plock and vinput from tests/lilith/clients (test-clients.sh); quickshell for a
-# shell window.
+# Clients: plock and vinput from tests/lilith/clients (test-clients.sh).
 set -euo pipefail
 export LILITH_PREFIX="${1:?prefix with bin/lilith}"
 shift
@@ -258,13 +257,9 @@ run() {
       rest
       check "a camera move or focus change pushed" is "$(geoms | tr '\n' ' ')" "$before" ;;
     shell) # a shell window opens over a window without moving it, and the hand passes over it
-      cat > "$out/shell.qml" << 'EOF'
-import Quickshell
-import QtQuick
-FloatingWindow { implicitWidth: 400; implicitHeight: 300; color: "#203040" }
-EOF
       win 760 340 400 400
-      "$sandbox" run quickshell -p "$out/shell.qml" > "$out/qs.log" 2>&1 &
+      ctl place 760 390 400 300
+      "$sandbox" run env PLOCK_APP_ID=birthday "$tc/plock/target/release/plock" none win 60 > "$out/shell.log" 2>&1 &
       pids+=($!)
       for _ in {1..120}; do (($(geoms | wc -l) >= 2)) && break; sleep 0.05; done
       sleep 0.3; rest

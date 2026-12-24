@@ -85,8 +85,8 @@ impl Variant {
         for (key, path) in [
             ("lilith", self.prefix.join("bin/lilith")),
             ("wlroots", self.prefix.join("lib/libwlroots-0.19.so")),
-            ("mugen_audio", self.bin.join("mugen-audio")),
-            ("mugen_caffeine", self.bin.join("mugen-caffeine")),
+            ("birthday_audio", self.bin.join("birthday-audio")),
+            ("birthday_caffeine", self.bin.join("birthday-caffeine")),
             ("lilithctl", self.bin.join("lilithctl")),
             (
                 "observer",
@@ -120,14 +120,14 @@ impl Variant {
                 }
             }
         }
-        for key in ["observer", "mugen_audio", "quickshell"] {
+        for key in ["observer", "birthday_audio", "quickshell"] {
             if let Some(value) = installed.get(key) {
                 stage.binaries.entry(key.into()).or_insert(value.clone());
             }
         }
         let mut v = Self {
             bin: stage.tree.join("native/target/release"),
-            shell: stage.tree.join("config/quickshell/mugen-shell"),
+            shell: stage.tree.join("config/quickshell/birthday"),
             prefix,
             stage,
             now: Hashes::new(),
@@ -162,9 +162,15 @@ impl Variant {
             && id["cmdline"]
                 .as_str()
                 .is_some_and(|cmd| cmd.trim_end() == format!("/usr/bin/quickshell -p {shell}"))
-            && ["lilith", "wlroots", "shell_tree", "mugen_audio", "observer"]
-                .iter()
-                .all(|&k| id[k] == self.now[k])
+            && [
+                "lilith",
+                "wlroots",
+                "shell_tree",
+                "birthday_audio",
+                "observer",
+            ]
+            .iter()
+            .all(|&k| id[k] == self.now[k])
             && id["quickshell"].as_str().is_some_and(|h| {
                 h.len() == 64
                     && self
@@ -188,7 +194,7 @@ fn installed(run: &Path) -> Hashes {
         let key = match path.rsplit('/').next().unwrap_or_default() {
             "libwlroots-0.19.so" => "wlroots",
             "mugen-sentinel" => "observer",
-            "mugen-audio" => "mugen_audio",
+            "birthday-audio" => "birthday_audio",
             "quickshell" => "quickshell",
             "lilith" => "lilith",
             _ => continue,

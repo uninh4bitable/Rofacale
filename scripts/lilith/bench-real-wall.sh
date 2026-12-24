@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real Wall against the picture wallpaper, measured by Sentinel: Lilith and Mugen Shell in a
+# Real Wall against the picture wallpaper, measured by Sentinel: Lilith and Birthday in a
 # headless sandbox on the Intel GPU, in their own PID and network namespaces.
 #   scripts/lilith/bench-real-wall.sh PREFIX static|ring|planet|eye OUT_DIR [SECONDS]
 # SHELL_DIR: the shell to run (default: this tree's). SETTINGS and WALLPAPER: whose to copy.
@@ -12,7 +12,7 @@ wall=${2:?static, ring, planet or eye}
 mkdir -p "${3:?output directory}"
 out=$(realpath "$3")
 seconds=${4:-20}
-shell=$(realpath "${SHELL_DIR:-config/quickshell/mugen-shell}")
+shell=$(realpath "${SHELL_DIR:-config/birthday/shell}")
 settings=$(realpath "${SETTINGS:-$shell/settings.default.json}")
 real=$(realpath "$HOME/.local/opt/lilith")
 gpu=/dev/dri/renderD128
@@ -21,22 +21,22 @@ for n in /dev/dri/renderD*; do
 done
 exec bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev --dev-bind "$gpu" "$gpu" \
   --tmpfs /run --tmpfs /tmp --bind "$out" /mnt --ro-bind "$prefix" /tmp/prefix --chdir "$PWD" \
-  --ro-bind "$shell" /tmp/mugen-shell --ro-bind "$settings" /tmp/settings.json ${WALLPAPER:+--ro-bind "$(realpath "$WALLPAPER")" "/tmp/wallpaper.${WALLPAPER##*.}"} \
+  --ro-bind "$shell" /tmp/birthday --ro-bind "$settings" /tmp/settings.json ${WALLPAPER:+--ro-bind "$(realpath "$WALLPAPER")" "/tmp/wallpaper.${WALLPAPER##*.}"} \
   --clearenv --setenv PATH "/tmp/prefix/bin:$PWD/native/target/release:$real/bin:/usr/bin" \
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX /tmp/prefix --setenv LD_LIBRARY_PATH /tmp/prefix/lib \
   bash -s -- "$wall" "$seconds" "${SPIN:-false}" <<'INNER'
 set -euo pipefail
 wall=$1 seconds=$2 spin=$3
-shell=/tmp/mugen-shell # one path for every shell: Sentinel knows it by this name
+shell=/tmp/birthday # one path for every shell: Sentinel knows it by this name
 sb="$PWD/scripts/lilith/sandbox.sh"
 clients="$PWD/tests/lilith/clients"
 mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR"
-wallp="$SANDBOX/cache/mugen-shell/wallp"
-mkdir -p "$SANDBOX/config/mugen-shell" "$wallp" "$SANDBOX/data/mugen-shell/wallpapers"
+wallp="$SANDBOX/cache/birthday/wallp"
+mkdir -p "$SANDBOX/config/birthday" "$wallp" "$SANDBOX/data/birthday/wallpapers"
 jq --arg wall "$wall" --arg spin "$spin" '.realWall = {enabled: ($wall != "static"), object: (if $wall == "static" then "ring" else $wall end), spin: ($spin == "true"),
   inverted: (.realWall.inverted == true)}' \
-  /tmp/settings.json > "$SANDBOX/config/mugen-shell/settings.json"
+  /tmp/settings.json > "$SANDBOX/config/birthday/settings.json"
 picture=$(command ls /tmp/wallpaper.* 2> /dev/null || true)
 if [[ -z $picture ]]; then
   picture=/tmp/wallpaper.png

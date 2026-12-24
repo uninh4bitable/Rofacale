@@ -37,62 +37,49 @@ else bd deploy "planning failed: $(tail -1 <<< "$plan")"; fi
 [[ -f "$DF_STATE_FILE" ]] || info deploy "no sync state yet ($(df_pretty "$DF_STATE_FILE")); first deploy will create it"
 
 # ---- links and permissions of installed files
-qs="$DF_CONFIG/quickshell/mugen-shell"
-if [[ -L "$qs" && ! -e "$qs" ]]; then bd quickshell "$(df_pretty "$qs") is a dangling symlink"
-elif [[ -L "$qs" ]]; then info quickshell "$(df_pretty "$qs") -> $(df_pretty "$(realpath "$qs")") (deploy writes through it)"
-elif [[ -d "$qs" ]]; then ok quickshell "config directory present"
-else bd quickshell "$(df_pretty "$qs") missing"; fi
+qs="$DF_CONFIG/birthday/shell"
+if [[ -L "$qs" && ! -e "$qs" ]]; then bd birthday "$(df_pretty "$qs") is a dangling symlink"
+elif [[ -L "$qs" ]]; then info birthday "$(df_pretty "$qs") -> $(df_pretty "$(realpath "$qs")") (deploy writes through it)"
+elif [[ -d "$qs" ]]; then ok birthday "config directory present"
+else bd birthday "$(df_pretty "$qs") missing"; fi
 broken=$(find "$DF_CONFIG/lilith" "$DF_CONFIG/systemd/user" "$DF_CONFIG/kitty" -xtype l 2> /dev/null | head -3)
 [[ -z "$broken" ]] && ok symlinks "no broken links in lilith/systemd/kitty" || bd symlinks "broken: $broken"
 nonexec=0
 if [[ -d "$qs/scripts" ]]; then
   while IFS= read -r -d '' f; do
-    rel=${f#"$REPO/config/quickshell/mugen-shell/"}
+    rel=${f#"$REPO/config/birthday/shell/"}
     [[ -x "$f" && -f "$qs/$rel" && ! -x "$qs/$rel" ]] && nonexec=$((nonexec + 1))
-  done < <(find "$REPO/config/quickshell/mugen-shell/scripts" -type f -print0)
+  done < <(find "$REPO/config/birthday/shell/scripts" -type f -print0)
 fi
 ((nonexec)) && bd perms "$nonexec installed script(s) lost their exec bit" || ok perms "installed scripts keep exec bits"
 
-# ---- runtime: Lilith, Quickshell, Qt
+# ---- runtime: Lilith, Birthday
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 [[ -x "$prefix/bin/lilith" ]] && ok lilith "compositor installed" || bd lilith "missing compositor (scripts/lilith/build.sh all)"
 [[ -x "$HOME/.local/bin/lilithctl" ]] || bd lilith "missing lilithctl (make native-install APPLY=1)"
 bin_dir=${XDG_BIN_HOME:-$HOME/.local/bin}
-if grep -qs '"mugen-audio"' "$qs/components/managers/AudioManager.qml"; then
-  [[ -x "$bin_dir/mugen-audio" ]] || bd audio "missing mugen-audio (make native-install APPLY=1)"
+for tool in birthday-shell birthday-audio birthday-caffeine; do
+  [[ -x "$bin_dir/$tool" ]] || bd birthday "missing $tool (make native-install APPLY=1)"
+done
+[[ -x "$bin_dir/birthdayctl" ]] || bd calendar "missing birthdayctl (make native-install APPLY=1)"
+[[ -x "$HOME/.local/bin/birthday-idle" ]] || bd idle "birthday-idle missing, check lock and suspend before use"
+pgrep -x birthday-shell > /dev/null || info birthday "not running in this session"
+if [[ -n ${LILITH_SOCKET:-} ]] && ! systemctl --user is-active --quiet birthday-idle.service; then
+  wn idle "birthday-idle.service is inactive, check the lock and sleep hooks"
 fi
-if grep -qs '"mugen-caffeine",' "$qs/components/managers/IdleInhibitorManager.qml"; then
-  [[ -x "$bin_dir/mugen-caffeine" ]] || wn caffeine "missing mugen-caffeine, using Qt fallback"
-fi
-[[ -x "$HOME/.local/bin/mugen-idle" ]] || bd idle "mugen-idle missing, check lock and suspend before use"
-if command -v quickshell > /dev/null; then
-  qv=$(quickshell --version 2> /dev/null | awk '{print $2; exit}')
-  qtv=$(pacman -Q qt6-declarative 2> /dev/null | awk '{print $2}')
-  [[ -f /usr/lib/qt6/qml/Mugen/Audio/qmldir ]] && ok quickshell "quickshell $qv, qt6-declarative $qtv, Mugen.Audio module present" \
-    || bd quickshell "Mugen.Audio QML module missing (mugen-audio package)"
-  pgrep -x quickshell > /dev/null || pgrep -f 'quickshell -c mugen-shell' > /dev/null || info quickshell "not running in this session"
-else bd quickshell "not installed"; fi
-ai_state=$(systemctl --user is-enabled mugen-ai.service 2>/dev/null || true)
-case "$ai_state" in
-  enabled*|linked*) wn services "mugen-ai.service still starts at login (./deploy.sh --activate-lilith)" ;;
-esac
-systemctl --user is-active --quiet mugen-ai.service 2>/dev/null && wn services "mugen-ai.service is still running"
-if [[ -n ${LILITH_SOCKET:-} ]] && ! systemctl --user is-active --quiet mugen-idle.service; then
-  wn idle "mugen-idle.service is inactive, check the lock and sleep hooks"
-fi
-for u in mugen-shell.service mugen-event-notifier.timer mugen-display.service; do
+for u in birthday.service birthday-reminders.timer birthday-display.service; do
   st=$(systemctl --user is-enabled "$u" 2> /dev/null || true)
   case "$st" in enabled | static | linked) ;; *) wn services "$u is ${st:-unknown}" ;; esac
 done
 systemctl is-active power-profiles-daemon > /dev/null 2>&1 || wn services "power-profiles-daemon inactive (Power Profiles panel)"
-if [[ -x "$HOME/.local/bin/mugen-display" ]]; then
-  ctm=$("$HOME/.local/bin/mugen-display" status 2> /dev/null | grep -o '"ctm":"[a-z]*"' | cut -d'"' -f4 || true)
+if [[ -x "$HOME/.local/bin/birthday-display" ]]; then
+  ctm=$("$HOME/.local/bin/birthday-display" status 2> /dev/null | grep -o '"ctm":"[a-z]*"' | cut -d'"' -f4 || true)
   case "$ctm" in
-    active) ok display "mugen-display: hardware colour transform active" ;;
-    "") info display "mugen-display not running in this session" ;;
-    *) wn display "mugen-display: hardware colour transform $ctm (mugen-display retry)" ;;
+    active) ok display "birthday-display: hardware colour transform active" ;;
+    "") info display "birthday-display not running in this session" ;;
+    *) wn display "birthday-display: hardware colour transform $ctm (birthday-display retry)" ;;
   esac
-else bd display "mugen-display not installed (make native-install APPLY=1)"; fi
+else bd display "birthday-display not installed (make native-install APPLY=1)"; fi
 
 # ---- drivers / kernel
 HW=$(hw_report)

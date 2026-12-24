@@ -5,16 +5,15 @@ SHELL := /usr/bin/env bash
 C ?=
 COMP := $(if $(C),--component $(C),)
 ID ?= last
-Q ?=
 
 .PHONY: help status doctor validate validate-fast test diff deploy-check deploy sync-check sync \
-        rollback rollback-list components hw qml-index qml shaders native native-install native-rollback \
+        rollback rollback-list components hw native native-install native-rollback \
         graph graph-update graph-status hooks \
         ai-status ai-doctor ai-tools ai-context-check ai-benchmark ai-skills-install ai-skills-remove ai-observe
 
 help: ## this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@echo "  Variables: C=<component>  ID=<backup id|last>  Q=<QML name>  APPLY=1  LIVE=1"
+	@echo "  Variables: C=<component>  ID=<backup id|last>  APPLY=1  LIVE=1"
 
 status: ## git status + deployment drift summary (read-only)
 	@git status --short --branch | head -20
@@ -23,17 +22,15 @@ status: ## git status + deployment drift summary (read-only)
 doctor: ## health check of the installed desktop and dev tools (read-only)
 	@./doctor.sh
 
-validate: ## all static checks: syntax, qmllint, shaders, privacy
+validate: ## all static checks: syntax, native, login theme, privacy
 	@scripts/validate.sh
 
-validate-fast: ## quick static checks (no qmllint/shaders)
+validate-fast: ## quick static checks (no native build, no login theme)
 	@scripts/validate.sh --fast
 
 test: ## deploy/sync/rollback/installer tests in a throw-away HOME
 	@tests/run.sh
 	@tests/lilith-activation.sh
-	@QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/lock
-	@QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/bar
 
 diff: ## unified diff of pending deploy changes (read-only)
 	@./deploy.sh --dry-run --diff $(COMP)
@@ -62,17 +59,6 @@ components: ## list manifest components
 hw: ## hardware detection report + proposed driver packages (read-only)
 	@bash -c 'source lib/hw.sh; r=$$(hw_report); echo "$$r"; echo "proposed:"; hw_driver_packages "$$r" | sed "s/^/  /"'
 
-qml-index: ## regenerate docs/generated/qml-index.md + qml-graph.json
-	@scripts/dev/qmlmap.py build
-
-qml: ## show one QML component: make qml Q=TrayMenu
-	@scripts/dev/qmlmap.py show "$(Q)"
-
-shaders: ## recompile changed .frag -> .frag.qsb (qt6-shadertools)
-	@find config/quickshell/mugen-shell -name '*.frag' -print0 | while IFS= read -r -d '' f; do \
-	  /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$$f.qsb.new" "$$f" >/dev/null || { rm -f "$$f.qsb.new"; echo "FAILED $$f"; exit 1; }; \
-	  if cmp -s "$$f.qsb.new" "$$f.qsb"; then rm -f "$$f.qsb.new"; else mv -f "$$f.qsb.new" "$$f.qsb"; echo "rebuilt $$f.qsb"; fi; done
-
 native: ## Rust components: fmt, clippy, tests, release build
 	@scripts/native.sh check && scripts/native.sh build
 
@@ -82,10 +68,10 @@ native-install: ## build and install native binaries into ~/.local/bin (needs AP
 native-rollback: ## put the previous native binaries back (needs APPLY=1)
 	@if [ "$(APPLY)" = 1 ]; then scripts/native.sh rollback; else echo "(dry run: add APPLY=1 to roll back)"; fi
 
-graph: qml-index ## (re)build the Graphify index from scratch (local AST, no LLM)
+graph: ## (re)build the Graphify index from scratch (local AST, no LLM)
 	@GRAPHIFY_FORCE=1 graphify update . --force
 
-graph-update: qml-index ## incremental Graphify update (changed files only, cached AST)
+graph-update: ## incremental Graphify update (changed files only, cached AST)
 	@graphify update .
 
 graph-status: ## graph size and files changed since the last build
@@ -96,7 +82,7 @@ graph-status: ## graph size and files changed since the last build
 	  echo "changed since: $$n file(s)$$( [ "$$n" -gt 0 ] && echo ' -> make graph-update')"; \
 	else echo "no graph: make graph"; fi
 
-hooks: ## install local git hooks: pre-commit (validate --fast), post-commit (QML index + graph refresh)
+hooks: ## install local git hooks: pre-commit (validate --fast), post-commit (graph refresh)
 	@for h in pre-commit post-commit; do install -m 755 scripts/dev/git-hooks/$$h .git/hooks/$$h && echo "installed .git/hooks/$$h"; done
 
 # ---- agent tooling (optional; docs/ai/). Read-only unless noted.
@@ -147,37 +133,35 @@ sentinel-baseline sentinel-metabolism sentinel-pulse sentinel-cortex:
 	if [[ $$stage == stage04 && $$history == unrecorded ]]; then echo "Specify HISTORY=cold or HISTORY=warm" >&2; exit 2; fi; \
 	d=$$(mktemp -d "$$PWD/local/sentinel/$$stage-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
 	echo "Results: $$d"; \
-	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/quickshell/mugen-shell"; \
-	  sha256sum "$$s" "$$HOME/.local/opt/lilith/bin/lilith" "$$HOME/.config/mugen-shell/settings.json"; \
+	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/birthday/shell"; \
+	  sha256sum "$$s" "$$HOME/.local/opt/lilith/bin/lilith" "$$HOME/.config/birthday/settings.json"; \
 	  if [[ $$stage != stage01 ]]; then \
-	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{shell.qml,components/bar/BarPanels.qml,lock-shell.qml}; \
-	    systemctl --user show mugen-shell.service -p MainPID -p DropInPaths; \
-	    pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
+	    sha256sum "$$HOME/.local/bin/birthday-shell"; \
+	    systemctl --user show birthday.service -p MainPID -p DropInPaths; \
+	    pid=$$(systemctl --user show birthday.service -p MainPID --value); \
 	    [[ $$pid =~ ^[1-9][0-9]*$$ ]] && test -r "/proc/$$pid/environ" || exit 1; \
 	    readlink "/proc/$$pid/exe"; sha256sum "/proc/$$pid/exe"; \
-	    awk -v RS='\0' '/^(MUGEN_SCOPED_ALLOCATOR|MALLOC_CONF)=/' "/proc/$$pid/environ"; \
-	    idle=$$(systemctl --user show mugen-idle.service -p MainPID --value); \
+	    awk -v RS='\0' '/^MALLOC_CONF=/' "/proc/$$pid/environ"; \
+	    idle=$$(systemctl --user show birthday-idle.service -p MainPID --value); \
 	    [[ $$idle =~ ^[1-9][0-9]*$$ ]] || exit 1; \
 	    readlink "/proc/$$idle/exe"; sha256sum "/proc/$$idle/exe"; \
 	  fi; \
 	  if [[ $$stage == stage03 || $$stage == stage04 ]]; then \
-	    sha256sum "$$HOME/.config/quickshell/mugen-shell/"{components/managers/{AudioManager,MusicPlayerManager,WallpaperManager}.qml,lib/TimerManager.qml}; \
-	    c=$$(timeout 5 "$$HOME/.config/quickshell/mugen-shell/scripts/qs-ipc.sh" caffeine active 2>/dev/null | tail -n1 || true); \
+	    c=$$(timeout 5 "$$HOME/.local/bin/birthday-shell" call caffeine active 2>/dev/null | tail -n1 || true); \
 	    case $$c in true) c=on ;; false) c=off ;; *) c=unknown ;; esac; \
 	    printf 'caffeine %s (ipc at launch; per sample in the JSON)\n' "$$c"; \
 	    if [[ $$stage == stage04 ]]; then \
-	      sha256sum "$$HOME/.config/quickshell/mugen-shell/components/managers/IdleInhibitorManager.qml"; \
 	      [[ $$c == on || $$c == off ]] || { echo "Unknown Caffeine state" >&2; exit 1; }; \
-	      for helper in mugen-audio mugen-caffeine; do \
-	        if [[ $$helper == mugen-caffeine && $$c == off ]]; then continue; fi; \
+	      for helper in birthday-caffeine; do \
+	        if [[ $$helper == birthday-caffeine && $$c == off ]]; then continue; fi; \
 	        child=$$(pgrep -P "$$pid" -x "$$helper") || { echo "Missing $$helper" >&2; exit 1; }; \
 	        [[ $$child =~ ^[1-9][0-9]*$$ ]] || exit 1; \
 	        readlink "/proc/$$child/exe"; sha256sum "/proc/$$child/exe"; \
 	      done; \
 	    fi; \
-	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/mugen-shell/settings.json")"; \
+	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/birthday/settings.json")"; \
 	  fi; \
-	  pid=$$(systemctl --user show mugen-shell.service -p MainPID --value); \
+	  pid=$$(systemctl --user show birthday.service -p MainPID --value); \
 	  [[ $$pid =~ ^[1-9][0-9]*$$ ]] && printf 'shell age %s s\n' "$$(ps -o etimes= -p "$$pid" | tr -d ' ')"; \
 	  printf 'panel history %s\n' "$$history"; \
 	} > "$$d/install.txt"; \

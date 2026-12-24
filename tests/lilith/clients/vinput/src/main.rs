@@ -2,7 +2,7 @@
 // usage: vinput STEP...   STEP = "move X Y" | "click [left|right]" | "down" | "up" |
 //                                "scroll DY" | "wait MS"   (X/Y in layout pixels of a WxH layout,
 //                                VINPUT_EXTENT=1920x1080 by default)
-//                         | "key [super+][shift+]NAME" (d, tab, f, escape, left, right, up, down, 1..3)
+//                         | "key [super+][shift+][num+]NAME" (d, tab, f, escape, left, right, up, down, 1..3, kp/ kp* kp- kp.)
 //                         | "hold COMBO MS"  the same, with the key down for that long
 //                         | "mods MASK"  hold modifiers (xkb mask: 64 super, 4 ctrl, 1 shift) on one
 //                                        virtual keyboard until "mods 0" or exit
@@ -136,18 +136,20 @@ fn main() {
                 let (fd, size) = keymap_fd();
                 kb.keymap(1, fd.as_fd(), size);
                 let mut mods = 0u32;
+                let mut locks = 0u32;
                 let mut code = 0u32;
                 for part in combo.split('+') {
                     match part {
-                        "super" => mods |= 64, "shift" => mods |= 1, "ctrl" => mods |= 4, "alt" => mods |= 8,
+                        "super" => mods |= 64, "shift" => mods |= 1, "ctrl" => mods |= 4, "alt" => mods |= 8, "num" => locks |= 16,
                         "q" => code = 16, "w" => code = 17, "z" => code = 44, "g" => code = 34, "period" => code = 52, "u" => code = 22, "n" => code = 49, "y" => code = 21, "m" => code = 50, "return" => code = 28,
                         "d" => code = 32, "tab" => code = 15, "f" => code = 33, "escape" => code = 1,
                         "left" => code = 105, "right" => code = 106, "up" => code = 103, "down" => code = 108,
                         "1" => code = 2, "2" => code = 3, "3" => code = 4,
+                        "kp*" => code = 55, "kp-" => code = 74, "kp." => code = 83, "kp/" => code = 98,
                         _ => { eprintln!("bad key: {combo}"); std::process::exit(2); }
                     }
                 }
-                kb.modifiers(mods, 0, 0, 0);
+                kb.modifiers(mods, 0, locks, 0);
                 kb.key(ms(), code, 1);
                 flush(&mut q, &mut st);
                 std::thread::sleep(Duration::from_millis(held_ms));

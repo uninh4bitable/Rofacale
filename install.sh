@@ -6,7 +6,6 @@ set -euo pipefail
 REPO=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 source "$REPO/lib/dotfiles.sh"
 source "$REPO/lib/hw.sh"
-source "$REPO/upstream.env"
 
 usage() {
   cat << 'EOF'
@@ -22,7 +21,7 @@ Usage: ./install.sh [options]
   --yes              answer yes to routine prompts (privileged steps still ask)
   -h, --help         this help
 
-Steps: preflight -> hardware -> packages -> upstream -> drivers -> dotfiles -> services -> checks
+Steps: preflight -> hardware -> packages -> native tools -> drivers -> dotfiles -> services -> checks
 EOF
 }
 
@@ -97,28 +96,8 @@ pkgs_of() { # source -> wanted package names
 }
 missing_of() { local p; for p in "$@"; do pacman -T "$p" > /dev/null 2>&1 || echo "$p"; done; }
 
-# The upstream split package pulls in Hyprland, its portal and config writer, and a login
-# wrapper that enables the AI server. Keep its PAM file, data and user units only.
-build_lilith_packages() (
-  cd "$src/arch/mugen-shell" || return 1
-  git diff --quiet HEAD -- ../.. || df_die "upstream checkout has local changes"
-  [[ $(sha256sum < PKGBUILD | cut -d' ' -f1) == 328c75557c4df45bcbb3130849a490739cc3037b703ca65c113d2878cc7d0ca4 ]] ||
-    df_die "upstream PKGBUILD changed, review the Lilith dependency filter"
-  recipe=$(mktemp PKGBUILD.lilith.XXXXXX) || return 1
-  trap 'rm -f -- "$recipe"' EXIT
-  sed -e "s/'hyprland>=0.56' //; s/ 'awww'//; s/ 'hypridle'//; /'xdg-desktop-portal-hyprland'/d; /'hyprland: hyprctl/d" \
-      -e '/install .*system\/bin\/mugen-shell-session/d' \
-      -e '/install .*system\/bin\/mugen-shell-sync/d' \
-      -e 's/for d in hypr matugen cava kitty fastfetch/for d in matugen cava kitty fastfetch/' \
-      -e 's/^pkgrel=1$/pkgrel=1.2/' \
-      -e '/install .*system\/wayland-sessions\/mugen-shell.desktop/,+1d' \
-      PKGBUILD > "$recipe" || return 1
-  diff -u PKGBUILD "$recipe" || [[ $? == 1 ]] || return 1
-  run env PKGDEST="$dest" makepkg -p "$recipe" -f --needed
-)
-
 if ((DOTONLY)); then
-  note_skip "packages, upstream build, drivers, services (--dotfiles-only)"
+  note_skip "packages, native tools, drivers, services (--dotfiles-only)"
 else
   step 3 packages
   mapfile -t repo_missing < <(missing_of $(pkgs_of repo))
@@ -157,27 +136,12 @@ else
     else note_pending "Oh My Zsh not installed (~/.zshrc expects ~/.oh-my-zsh)"; fi
   fi
 
-  # ----------------------------------------------------------- 4 upstream
-  step 4 "upstream Mugen Shell packages"
-  if pacman -Qq mugen-shell mugen-ai mugen-audio > /dev/null 2>&1; then
-    df_say "  mugen-shell, mugen-ai, mugen-audio already installed (kept; rebuild manually to update)"
-  else
-    src="$DF_CACHE/dotfiles/upstream/mugen-shell"
-    df_say "  builds from $MUGEN_UPSTREAM_URL at ${MUGEN_UPSTREAM_COMMIT:0:12} in $(df_pretty "$src")"
-    if ask routine "Clone/build the upstream packages (makepkg as you, then pacman -U)?"; then
-      if [[ ! -d "$src/.git" ]]; then run git clone "$MUGEN_UPSTREAM_URL" "$src"; fi
-      run git -C "$src" fetch --quiet origin
-      run git -C "$src" -c advice.detachedHead=false checkout --quiet "$MUGEN_UPSTREAM_COMMIT"
-      ((DRY)) || [[ "$(git -C "$src" rev-parse HEAD)" == "$MUGEN_UPSTREAM_COMMIT" ]] || df_die "upstream checkout is not the pinned commit"
-      df_say "  review before building: $(df_pretty "$src/arch/mugen-shell/PKGBUILD")"
-      dest=$(mktemp -d)
-      if build_lilith_packages; then
-        run_root "install the freshly built Mugen Shell packages" pacman -U --needed "$dest"/*.pkg.tar.zst && note_done "installed upstream packages"
-      else
-        note_pending "upstream makepkg failed (see output above)"
-      fi
-    else note_pending "upstream packages mugen-shell/mugen-ai/mugen-audio not installed"; fi
-  fi
+  # ----------------------------------------------------------- 4 native tools
+  # Before the dotfiles: the shell and its units need them from the first login.
+  step 4 "native tools"
+  if command -v cargo > /dev/null || ((DRY)); then
+    run env BIRTHDAY_NO_RESTART=1 "$REPO/scripts/native.sh" install && note_done "installed native tools"
+  else note_pending "native tools missing: install rust, then run make native-install APPLY=1"; fi
 
   # ----------------------------------------------------------- 5 drivers
   if ((NODRV)); then note_skip "drivers (--no-drivers)"
@@ -213,12 +177,12 @@ manifest=$DF_MANIFEST
 release=0
 if ((!DOTONLY && !${#COMPONENTS[@]})); then
   # Never write through the old shell symlink before preserving the checkout.
-  # Activation owns these three paths and has its own rollback ID.
+  # Activation owns these paths and has its own rollback ID.
   release=1
   staging=$(mktemp -d)
   manifest="$staging/manifest.tsv"
   trap 'rm -rf -- "$staging"' EXIT
-  awk -F'\t' '$1 !~ /^(mugen-shell|mugen-shell-settings)$/ &&
+  awk -F'\t' '$1 !~ /^birthday(-settings|-idle|-display)?$/ &&
     $2 != "config/lilith/startup.sh"' "$DF_MANIFEST" > "$manifest"
 fi
 for c in "${COMPONENTS[@]}"; do dargs+=(--component "$c"); done
@@ -245,9 +209,9 @@ if ((release)); then
     df_say "  [dry-run] would run ./deploy.sh --activate-lilith after installing jq"
   else
     "$REPO/deploy.sh" --activate-lilith
-    if ask routine "Activate this shell, migrate settings and mask the AI server for future logins?"; then
+    if ask routine "Activate this shell and migrate its settings and units for the next login?"; then
       "$REPO/deploy.sh" --activate-lilith --apply
-      note_done "activated Lilith shell"
+      note_done "activated Birthday"
     else note_pending "activate separately with ./deploy.sh --activate-lilith --apply"; fi
   fi
 fi
@@ -255,31 +219,8 @@ fi
 # ------------------------------------------------------------- 7 services
 if ((!DOTONLY)); then
   step 7 services
-  if [[ -f "$DF_CONFIG/systemd/user/mugen-display.service" ]] || ((DRY)); then
-    if command -v cargo > /dev/null; then
-      run env MUGEN_NO_RESTART=1 "$REPO/scripts/native.sh" install && note_done "installed native tools"
-    else note_pending "native tools missing: install rust, then run make native-install APPLY=1"; fi
-  fi
   if ((release)); then
-    # Lilith never invokes the upstream login wrapper. Seed only the colour templates
-    # for the shell. Existing user templates are machine-owned.
-    share=/usr/share/mugen-shell
-    for file in "$share/matugen/config.toml" "$share"/matugen/templates/*; do
-      [[ -f "$file" && "${file##*/}" != hyprland-colors.lua ]] || continue
-      target="$DF_CONFIG/${file#"$share/"}"
-      [[ ! -e "$target" && ! -L "$target" ]] || continue
-      df_safe_target "$target" "$target" || df_die "unsafe seed location"
-      if [[ "$file" == "$share/matugen/config.toml" ]]; then
-        # Omit the compositor template and its reload hook.
-        if ((DRY)); then df_say "  [dry-run] seed matugen/config.toml"
-        else
-          sed '/^\[templates.hyprland\]/,/^$/d' "$file" > "$manifest.matugen"
-          df_atomic_copy "$manifest.matugen" "$target"
-          rm -f -- "$manifest.matugen"
-        fi
-      else run install -Dm644 "$file" "$target"; fi
-    done
-    for unit in mugen-shell.service mugen-event-notifier.timer mugen-display.service; do
+    for unit in birthday.service birthday-reminders.timer birthday-display.service; do
       if ! systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
         run systemctl --user enable "$unit" && note_done "enabled $unit" || note_pending "enable $unit"
       fi

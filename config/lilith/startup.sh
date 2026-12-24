@@ -3,7 +3,7 @@
 set -uo pipefail
 
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-shell="$cfg/quickshell/mugen-shell"
+shell="$cfg/birthday/shell"
 
 # Lilith kills this script when it exits: that is the moment to end the session's units.
 # LILITH_SOCKET and the Mesa-only EGL list (session.sh) are dropped from the user manager so
@@ -26,16 +26,18 @@ else
   systemctl --user unset-environment __EGL_VENDOR_LIBRARY_FILENAMES
 fi
 
+# The user manager outlives a quick log out and in, and would start the units it read back then.
+systemctl --user daemon-reload
 # A bar stuck at its start limit is reset, then the session target pulls
 # graphical-session.target (which refuses a manual start) and its units.
-systemctl --user reset-failed mugen-shell.service
-systemctl --user try-restart mugen-shell.service
-systemctl --user start mugen-shell-session.target
-systemctl --user is-enabled --quiet mugen-shell.service && systemctl --user start mugen-shell.service
+systemctl --user reset-failed birthday.service
+systemctl --user try-restart birthday.service
+systemctl --user start birthday-session.target
+systemctl --user is-enabled --quiet birthday.service && systemctl --user start birthday.service
 
 (sleep 1; exec "$shell/scripts/wallp-restore.sh") &
 # Keep lock and sleep hooks running even while a client inhibits idle.
-systemctl --user start mugen-idle.service
+systemctl --user start birthday-idle.service
 wl-paste --type text --watch cliphist store &
 wl-paste --type image --watch cliphist store &
 systemctl --user start hyprpolkitagent

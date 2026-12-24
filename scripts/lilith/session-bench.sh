@@ -7,10 +7,10 @@
 #
 # -r limits the sample to PID and its descendants, e.g. the headless sandbox's compositor
 # (scripts/lilith/sandbox.sh) while the real desktop keeps running beside it. A process tree,
-# not a session id: quickshell starts a session of its own.
+# not a session id: a program may start a session of its own.
 #
-# Session processes: the compositor, Xwayland, every quickshell, and the desktop daemons
-# (mugen-display, mugen-ai, awww, mpvpaper, idle and polkit agents, portals). Per process:
+# Session processes: the compositor, Xwayland, the shell, and the desktop daemons
+# (birthday-display, awww, mpvpaper, idle and polkit agents, portals). Per process:
 # CPU % of one core over the window and RSS/PSS at the end. System: CPU busy %, memory in
 # use, Intel GPU idle residency (RC6, higher is better), NVIDIA runtime state and power,
 # battery drain when discharging.
@@ -28,7 +28,7 @@ while getopts 'd:l:o:r:' opt; do
 done
 
 hz=$(getconf CLK_TCK)
-names='^(lilith|Xwayland|quickshell|qs|mugen-display|mugen-ai|awww-daemon|swww-daemon|mpvpaper|mugen-idle|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
+names='^(lilith|Xwayland|birthday-shell|birthday-display|awww-daemon|swww-daemon|mpvpaper|birthday-idle|hypridle|swayidle|hyprpolkitagent|polkit-gnome-au|xdg-desktop-por|cliphist|wl-paste)$'
 
 declare -A inside=()
 if [[ -n "$root" ]]; then
@@ -100,10 +100,6 @@ rows="" tot_cpu=0 tot_rss=0 tot_pss=0
 for p in "${pids[@]}"; do
   [[ -r "/proc/$p/stat" ]] || continue
   c=$(cat "/proc/$p/comm")
-  cmd=$(tr '\0' ' ' < "/proc/$p/cmdline" | cut -c1-80)
-  # Named by config (-c NAME), entry file (x.qml) or config directory (-p DIR, as the sandbox runs it).
-  [[ "$c" == quickshell || "$c" == qs ]] &&
-    c="quickshell:$(sed -nE 's/.*-c ([^ ]+).*/\1/p; t; s/.*\/([^ /]+)\.qml.*/\1/p; t; s/.*-p ([^ ]+).*/\1/p' <<< "$cmd" | sed 's/.*\///' | head -1)"
   cpu=$(awk -v a="${t0[$p]}" -v b="$(cpu_ticks "$p")" -v hz="$hz" -v t="$elapsed" 'BEGIN{printf "%.2f", (b-a)/hz/t*100}')
   read -r rss pss < <(awk '/^Rss:/{r=$2} /^Pss:/{p=$2} END{print r+0, p+0}' "/proc/$p/smaps_rollup" 2> /dev/null || echo "0 0")
   rows+="$(printf '%s\t%s\t%s\t%s\n' "$c" "$cpu" "$((rss / 1024))" "$((pss / 1024))")"$'\n'

@@ -3,63 +3,57 @@
 #   package  source  group  component  reason
 #
 # source  repo = official Arch repositories (pacman), aur = AUR (helper), upstream = built
-#         from the pinned Mugen Shell checkout (see UPSTREAM.md), git = cloned, not a package
+#         from the pinned Birthday checkout (see UPSTREAM.md), git = cloned, not a package
 # group   required | optional:<name> (opt in: ./install.sh --with <name>)
 #         Hardware drivers are NOT listed here: lib/hw.sh decides them per machine.
 # Verified against the commands the shell and scripts actually run (2026-12-09).
 #
-# --- Lilith and Mugen Shell runtime
-mugen-shell	upstream	required	mugen-shell	PAM lock file, systemd units, idle and matugen templates
-mugen-ai	upstream	required	mugen-shell	calendar CLI and event notifier, album art trim and colour
-mugen-audio	upstream	required	mugen-shell	QML module Mugen.Audio (libcava spectrum)
-quickshell	repo	required	mugen-shell	QML shell runtime
-qt6-declarative	repo	required	mugen-shell	QtQuick
-qt6-5compat	repo	required	mugen-shell	Qt5Compat.GraphicalEffects imports
-qt6-imageformats	repo	required	mugen-shell	WebP album art and notification images
-qt6-shadertools	repo	optional:dev	mugen-shell	qsb, to recompile assets/shaders/*.frag
-rust	repo	required	mugen-display	cargo, builds the native engines under native/ (mugen-display and mugen-idle)
-dbus	repo	required	mugen-idle	libdbus for logind and ScreenSaver inhibitors, dbus-send for visible MPRIS position correction
+# --- Lilith and Birthday runtime
+sqlite	repo	required	birthday	calendar store of birthdayctl
+pam	repo	required	birthday	unlocking (libpam and config/birthday/shell/pam/unlock)
+qt6-declarative	repo	required	greeter	QtQuick of the login theme
+qt6-shadertools	repo	optional:dev	greeter	qsb, to recompile the login theme's shaders
+rust	repo	required	birthday	cargo, builds the shell and the native engines under native/
+dbus	repo	required	birthday	libdbus: tray, notifications, players, logind and ScreenSaver inhibitors
 hyprpolkitagent	repo	required	lilith	polkit agent (Qt; compositor-agnostic, not Hyprland)
-xdg-desktop-portal-gtk	repo	required	mugen-shell	file chooser portal
-mpvpaper	aur	required	mugen-shell	video wallpapers
-matugen	repo	required	mugen-shell	palette from wallpaper
-playerctl	repo	required	mugen-shell	media controls
-wl-clipboard	repo	required	mugen-shell	clipboard
-cliphist	repo	required	mugen-shell	clipboard history
-libnotify	repo	required	mugen-shell	notify-send
-grim	repo	required	mugen-shell	screenshots
-slurp	repo	required	mugen-shell	region selection
-cava	repo	required	cava	spectrum (terminal + bar)
-libcava	aur	required	mugen-shell	library behind mugen-audio
-ffmpeg	repo	required	mugen-shell	thumbnails, recording trims
-gpu-screen-recorder	repo	required	mugen-shell	hardware-accelerated screen recorder (scripts/screen-recorder.py)
-imv	repo	required	mugen-shell	image viewer
-pavucontrol	repo	required	mugen-shell	audio mixer
-libpulse	repo	required	mugen-shell	mugen-audio client library and pactl
-pipewire	repo	required	mugen-shell	audio server
-pipewire-pulse	repo	required	mugen-shell	pulse compatibility
-wireplumber	repo	required	mugen-shell	session manager
-brightnessctl	repo	required	mugen-shell	backlight
-jq	repo	required	mugen-shell	JSON in scripts
-curl	repo	required	mugen-shell	download remote album art
-socat	repo	required	mugen-shell	mpvpaper video socket
-networkmanager	repo	required	mugen-shell	nmcli (Wi-Fi panel)
-bluez	repo	required	mugen-shell	Bluetooth
-bluez-utils	repo	required	mugen-shell	bluetoothctl
-glib2	repo	required	mugen-shell	gsettings/gdbus/gio
+xdg-desktop-portal-gtk	repo	required	birthday	file chooser portal
+mpvpaper	aur	required	birthday	video wallpapers
+matugen	repo	required	birthday	palette from wallpaper
+playerctl	repo	required	birthday	media controls
+wl-clipboard	repo	required	birthday	clipboard
+cliphist	repo	required	birthday	clipboard history
+libnotify	repo	required	birthday	notify-send
+grim	repo	required	birthday	screenshots
+slurp	repo	required	birthday	region selection
+cava	repo	required	cava	spectrum (terminal)
+ffmpeg	repo	required	birthday	previews of videos, recording trims
+gpu-screen-recorder	repo	required	birthday	hardware-accelerated screen recorder (scripts/screen-recorder.py)
+imv	repo	required	birthday	image viewer
+pavucontrol	repo	required	birthday	audio mixer
+libpulse	repo	required	birthday	birthday-audio client library and pactl
+pipewire	repo	required	birthday	audio server
+pipewire-pulse	repo	required	birthday	pulse compatibility
+wireplumber	repo	required	birthday	session manager
+brightnessctl	repo	required	birthday	backlight
+jq	repo	required	birthday	JSON in scripts
+curl	repo	required	birthday	download remote album art
+socat	repo	required	birthday	mpvpaper video socket
+networkmanager	repo	required	birthday	nmcli (Wi-Fi panel)
+bluez	repo	required	birthday	Bluetooth
+bluez-utils	repo	required	birthday	bluetoothctl
+glib2	repo	required	birthday	gsettings/gdbus/gio
 gsettings-desktop-schemas	repo	required	gtk	GTK settings
 gnome-themes-extra	repo	required	gtk	Adwaita-dark
 dconf	repo	required	gtk	gsettings backend
-xdg-utils	repo	required	mugen-shell	xdg-open
-python	repo	required	mugen-shell	helper scripts
-python-gobject	repo	required	mugen-shell	helper scripts
+xdg-utils	repo	required	birthday	xdg-open
+python	repo	required	birthday	helper scripts
+python-gobject	repo	required	birthday	helper scripts
 gtk3	repo	required	gtk	GTK apps theming
-power-profiles-daemon	repo	required	mugen-shell	Battery/Power Profiles panel (UPower PowerProfiles)
-upower	repo	required	mugen-shell	battery state
+power-profiles-daemon	repo	required	birthday	Battery/Power Profiles panel (UPower PowerProfiles)
+upower	repo	required	birthday	battery state
 # --- Fonts
-ttf-mplus-git	aur	required	mugen-shell	M PLUS 2 (UI font)
-ttf-jetbrains-mono-nerd	repo	required	mugen-shell	icon glyphs
-noto-fonts-emoji	repo	required	mugen-shell	emoji
+ttf-mplus-git	aur	required	birthday	M PLUS 2 (font of the themed apps)
+noto-fonts-emoji	repo	required	birthday	emoji in apps
 ttf-googlesanscode-nerd	repo	required	kitty	GoogleSansCode Nerd Font (kitty.conf)
 # --- Terminal / shell
 kitty	repo	required	kitty	terminal
@@ -68,14 +62,14 @@ oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/oh
 starship	repo	optional:shell-extras	zsh	prompt of the upstream zshrc snippet
 fastfetch	repo	optional:shell-extras	fastfetch	system info
 # --- File manager and Qt/GTK tooling
-thunar	repo	required	mugen-shell	default file manager (themed by apply-app-theme.py)
-tumbler	repo	optional:files	mugen-shell	Thunar thumbnails
-ffmpegthumbnailer	repo	optional:files	mugen-shell	video thumbnails
-gvfs	repo	optional:files	mugen-shell	trash/mounts in Thunar
+thunar	repo	required	birthday	default file manager (themed by apply-app-theme.py)
+tumbler	repo	optional:files	birthday	Thunar thumbnails
+ffmpegthumbnailer	repo	optional:files	birthday	video thumbnails
+gvfs	repo	optional:files	birthday	trash/mounts in Thunar
 qt6ct	repo	required	qt	Qt platform theme config
 # --- Input method (upstream starts it when installed)
-fcitx5	repo	optional:input-method	mugen-shell	input method
-fcitx5-qt	repo	optional:input-method	mugen-shell	input method in Qt
+fcitx5	repo	optional:input-method	birthday	input method
+fcitx5-qt	repo	optional:input-method	birthday	input method in Qt
 # --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19, fcft and foot are built from
 # pinned sources into ~/.local/opt/lilith by scripts/lilith/build.sh; these are their inputs.
 meson	repo	required	lilith	builds wlroots, fcft, foot
@@ -94,7 +88,7 @@ pixman	repo	required	lilith	Lilith bar, fcft, foot
 freetype2	repo	required	lilith	fcft (Lilith bar, foot)
 fontconfig	repo	required	lilith	fcft font lookup
 libxkbcommon	repo	required	lilith	keymaps
-imagemagick	repo	required	mugen-shell	raster rendering of the wallpaper (apply-app-theme.py)
+imagemagick	repo	required	birthday	raster rendering of the wallpaper (apply-app-theme.py), previews in letters
 xdg-desktop-portal-wlr	repo	required	lilith	screenshot and screencast portal under Lilith (lilith-portals.conf)
 # --- Gaming
 gamemode	repo	optional:gaming	gamemode	gamemoded (gamemode.ini)
@@ -108,10 +102,7 @@ bubblewrap	repo	optional:dev	build	private PID, device and network namespaces fo
 # --- Build tools (upstream packages, AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream
-go	repo	required	build	builds mugen-ai
-cmake	repo	required	build	builds mugen-audio
-ninja	repo	required	build	builds mugen-audio
-pkgconf	repo	required	build	builds mugen-audio
-qt6-base	repo	required	build	builds mugen-audio
+ninja	repo	required	lilith	builds wlroots, fcft, foot
+pkgconf	repo	required	lilith	builds wlroots, fcft, foot
 sddm	repo	required	greeter	display manager and its Qt 6 greeter (docs/GREETER.md)
 weston	repo	required	greeter	Wayland compositor the login runs under (docs/GREETER.md)

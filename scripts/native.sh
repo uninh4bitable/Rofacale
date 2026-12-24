@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build, check and install the native (Rust) Mugen Shell components under native/.
+# Build, check and install the native (Rust) Birthday components under native/.
 #   scripts/native.sh check     fmt --check, clippy -D warnings, unit tests
 #   scripts/native.sh build     release build (Cargo.lock pinned)
 #   scripts/native.sh install [NAME...]
@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/native/Cargo.toml"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 # binary  user unit restarted after an update
-BINARIES=("mugen-display:mugen-display.service" "lilithctl:" "mugen-idle:mugen-idle.service" "mugen-caffeine:" "mugen-audio:" "mugen-parasite:")
+BINARIES=("birthday-shell:birthday.service" "birthday-display:birthday-display.service" "lilithctl:" "birthday-idle:birthday-idle.service" "birthday-caffeine:" "birthday-audio:" "birthdayctl:" "mugen-parasite:")
 
 need_cargo() {
   command -v cargo > /dev/null || { echo "cargo not found (pacman -S rust)" >&2; exit 1; }
@@ -21,7 +21,7 @@ need_cargo() {
 
 restart_unit() {
   local unit=$1
-  [[ -z "$unit" || -n "${DOTFILES_TEST:-}" || -n "${MUGEN_NO_RESTART:-}" ]] && return 0
+  [[ -z "$unit" || -n "${DOTFILES_TEST:-}" || -n "${BIRTHDAY_NO_RESTART:-}" ]] && return 0
   if systemctl --user is-active --quiet "$unit" 2> /dev/null; then
     systemctl --user restart "$unit" && echo "  restarted $unit"
   fi

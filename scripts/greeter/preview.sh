@@ -30,7 +30,7 @@ while (($#)); do
   esac
 done
 if [[ -z "$wallpaper" ]]; then
-  wallpaper=$(jq -r '.raster.wallpaper // empty' "${XDG_CACHE_HOME:-$HOME/.cache}/mugen-shell/app-theme.json" 2> /dev/null) || wallpaper=''
+  wallpaper=$(jq -r '.raster.wallpaper // empty' "${XDG_CACHE_HOME:-$HOME/.cache}/birthday/app-theme.json" 2> /dev/null) || wallpaper=''
 fi
 [[ -n "$wallpaper" && -f "$wallpaper" ]] || die "no wallpaper: give --wallpaper PATH"
 [[ -x "$QML" ]] || die "no qml runtime (qt6-declarative)"
@@ -49,7 +49,7 @@ fi
 rm -f -- "$out/frames.txt" "$out/match.txt"
 for f in "${FRAMES[@]}"; do rm -f -- "$out/$f.png"; done
 python3 "$SRC/scripts/greeter/palettes.py" "$theme" --payload --wallpaper "$wallpaper" > "$out/payload.json"
-MUGEN_GREETER_DIR="$out/data" python3 "$SRC/config/quickshell/mugen-shell/scripts/apply-app-theme.py" \
+BIRTHDAY_GREETER_DIR="$out/data" python3 "$SRC/config/birthday/shell/scripts/apply-app-theme.py" \
   --greeter-from "$out/payload.json" > "$out/export.log" 2>&1 || die "the export failed (see $out/export.log)"
 
 if ! "$SANDBOX_SH" env > /dev/null 2>&1; then

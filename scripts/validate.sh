@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Static validation of the repo. Read-only for the installed system.
 # Usage: scripts/validate.sh [--fast]
-#   --fast  skip qmllint, shader recompilation and the native build
+#   --fast  skip the login theme's qmllint and shaders, and the native build
 set -uo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$REPO/lib/dotfiles.sh"
@@ -78,7 +78,7 @@ bad=0
 for f in deploy.sh sync.sh rollback.sh install.sh uninstall.sh doctor.sh scripts/*.sh scripts/*/*.sh scripts/dev/*.py tests/*.sh; do
   [[ -f "$f" ]] || continue; [[ -x "$f" ]] || { echo "  not executable: $f"; bad=$((bad + 1)); }
 done
-for f in "${FILES[@]}"; do [[ "$f" == config/quickshell/* ]] && continue  # vendored: upstream modes kept as-is
+for f in "${FILES[@]}"; do [[ "$f" == config/birthday/shell/* ]] && continue  # vendored: upstream modes kept as-is
   [[ -x "$f" && -f "$f" ]] && [[ $(head -c2 "$f") != '#!' ]] && [[ "$f" != *.qsb ]] && { echo "  executable without shebang: $f"; bad=$((bad + 1)); }; done
 ((bad)) && warn perms "$bad issue(s)" || pass perms "entry points executable, no stray +x"
 # One allowed shape: .claude/skills/<n> -> ../../.agents/skills/<n> (one skill source for Claude and Codex).
@@ -105,23 +105,15 @@ if command -v gitleaks > /dev/null; then
     && pass gitleaks "clean (tree + history)" || { fail gitleaks "findings (redacted)"; tail -20 "$TMP/gl"; }
 else skip gitleaks "not installed; built-in scanner used"; fi
 
-# ---- QML references
-SHELL_DIR=config/quickshell/mugen-shell
+# ---- scripts that the shell, the compositor's keys and each other name
+SHELL_DIR=config/birthday/shell
 bad=0
 while IFS= read -r ref; do
   [[ -e "$SHELL_DIR/scripts/$ref" ]] || { echo "  missing script: scripts/$ref"; bad=$((bad + 1)); }
-done < <(grep -rhoE 'scripts/[A-Za-z0-9_.-]+\.(sh|py|css)' --include='*.qml' "$SHELL_DIR" | sed 's|scripts/||' | sort -u)
-while IFS= read -r ref; do
-  [[ -n "$(find "$SHELL_DIR" -name "$ref" -print -quit)" ]] || { echo "  missing shader: $ref"; bad=$((bad + 1)); }
-done < <(grep -rhoE '[A-Za-z0-9_-]+\.frag\.qsb' --include='*.qml' "$SHELL_DIR" | sort -u)
-while IFS= read -r ref; do
-  [[ -e "$SHELL_DIR/$ref" ]] || { echo "  missing asset: $ref"; bad=$((bad + 1)); }
-done < <(grep -rhoE '"[^"$]*assets/[A-Za-z0-9_./-]+\.(svg|png|otf|ttf|wav|ogg)"' --include='*.qml' "$SHELL_DIR" | tr -d '"' | sed -E 's|^.*(assets/)|\1|' | sort -u)
-while IFS= read -r line; do
-  f=${line%%:*}; dir=${line#*:}
-  [[ -d "$(dirname "$f")/$dir" ]] || { echo "  unresolved import \"$dir\" in ${f#"$SHELL_DIR"/}"; bad=$((bad + 1)); }
-done < <(grep -rHoE '^\s*import\s+"[^"]+"' --include='*.qml' "$SHELL_DIR" | sed -E 's/:\s*import\s+"/:/; s/"$//')
-((bad)) && fail qml-refs "$bad broken reference(s)" || pass qml-refs "imports, scripts, shaders, literal assets resolve"
+done < <({ grep -hoE 'join\("[A-Za-z0-9_-]+\.(sh|py)"\)' native/birthday-{shell,idle}/src/*.rs | grep -oE '[A-Za-z0-9_-]+\.(sh|py)'
+  grep -oE '(SCRIPT\("|/scripts/)[A-Za-z0-9_-]+\.(sh|py)' compositor/lilith/config/config_keys.h | grep -oE '[A-Za-z0-9_-]+\.(sh|py)'
+  grep -hoE '%/\*\}/[A-Za-z0-9_-]+\.sh' "$SHELL_DIR"/scripts/*.sh | grep -oE '[A-Za-z0-9_-]+\.sh'; } | sort -u)
+((bad)) && fail script-refs "$bad missing" || pass script-refs "every script that is named is there"
 
 # The SDDM login theme: its shader and import paths are relative to the file that names them.
 GREETER_DIR=greeter/lilith-mugen
@@ -133,22 +125,9 @@ done < <(grep -rHoE '"[^"$]*\.frag\.qsb"' --include='*.qml' "$GREETER_DIR" | tr 
   grep -rHoE '^\s*import\s+"[^"]+"' --include='*.qml' "$GREETER_DIR" | sed -E 's/:\s*import\s+"/:/; s/"$//')
 ((bad)) && fail greeter-refs "$bad broken reference(s)" || pass greeter-refs "login theme shaders and imports resolve"
 
-if [[ -f docs/generated/qml-graph.json ]]; then
-  stale=$(find "$SHELL_DIR" -name '*.qml' -newer docs/generated/qml-graph.json | wc -l)
-  ((stale)) && warn qml-index "$stale QML file(s) newer than the index (make qml-index)" || pass qml-index "up to date"
-else warn qml-index "missing (make qml-index)"; fi
-
 if ((!FAST)); then
   QMLLINT=/usr/lib/qt6/bin/qmllint
   if [[ -x "$QMLLINT" ]]; then
-    (cd "$SHELL_DIR" && find . -name '*.qml' -print0 | xargs -0 "$QMLLINT" -I . --json "$TMP/ql.json" > /dev/null 2>&1)
-    if [[ -s "$TMP/ql.json" ]]; then
-      crit=$(jq '[.files[].warnings[] | select(.type=="critical" or .id=="syntax")] | length' "$TMP/ql.json")
-      nw=$(jq '[.files[].warnings[] | select(.type=="warning")] | length' "$TMP/ql.json")
-      nf=$(jq '.files | length' "$TMP/ql.json")
-      if ((crit)); then fail qmllint "$crit critical/syntax error(s)"; jq -r '.files[] | .filename as $f | .warnings[] | select(.type=="critical" or .id=="syntax") | "  \($f):\(.line) \(.message)"' "$TMP/ql.json" | head -20
-      else pass qmllint "$nf files, 0 critical ($nw style/type warnings; Quickshell qmltypes are incomplete)"; fi
-    else warn qmllint "produced no report"; fi
     (cd "$GREETER_DIR" && find . -name '*.qml' -print0 | xargs -0 "$QMLLINT" -I . --json "$TMP/qlg.json" > /dev/null 2>&1)
     if [[ -s "$TMP/qlg.json" ]]; then
       crit=$(jq '[.files[].warnings[] | select(.type=="critical" or .id=="syntax")] | length' "$TMP/qlg.json")
@@ -165,9 +144,8 @@ if ((!FAST)); then
     while IFS= read -r -d '' f; do
       n=$((n + 1))
       "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$TMP/s.qsb" "$f" > "$TMP/e" 2>&1 || { echo "  compile error: $f"; bad=$((bad + 1)); continue; }
-      fix='make shaders'; [[ "$f" == greeter/* ]] && fix='scripts/greeter/greeter.sh shaders'
-      cmp -s "$TMP/s.qsb" "$f.qsb" || { echo "  stale or missing: $f.qsb ($fix)"; bad=$((bad + 1)); }
-    done < <(find "$SHELL_DIR" greeter -name '*.frag' -print0)
+      cmp -s "$TMP/s.qsb" "$f.qsb" || { echo "  stale or missing: $f.qsb (scripts/greeter/greeter.sh shaders)"; bad=$((bad + 1)); }
+    done < <(find greeter -name '*.frag' -print0)
     ((bad)) && fail shaders "$bad shader(s)" || pass shaders "$n .frag compile and match their .qsb"
   else skip shaders "qsb missing (qt6-shadertools)"; fi
 

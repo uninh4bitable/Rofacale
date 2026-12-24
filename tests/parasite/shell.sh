@@ -1,10 +1,10 @@
 # start: manual
 # The real shell: palette, reduced motion and Game Mode through its own script.
-shell=$PWD/config/quickshell/mugen-shell
-mkdir -p "$SANDBOX"/config/{mugen-shell,lilith} "$SANDBOX"/cache/mugen-shell/wallp
-settings=$SANDBOX/config/mugen-shell/settings.json
+shell=$PWD/config/birthday/shell
+mkdir -p "$SANDBOX"/config/{birthday,lilith} "$SANDBOX"/cache/birthday/wallp
+settings=$SANDBOX/config/birthday/settings.json
 jq '.appearance.theme="rofacale"' "$shell/settings.default.json" >"$settings"
-cp "$roles" "$SANDBOX/cache/mugen-shell/app-theme.json"
+cp "$roles" "$SANDBOX/cache/birthday/app-theme.json"
 XDG_DATA_HOME=$SANDBOX/data XDG_CONFIG_HOME=$SANDBOX/config XDG_CACHE_HOME=$SANDBOX/cache \
   XDG_STATE_HOME=$SANDBOX/state scripts/parasite.sh enable loop 24
 "$sb" start --shell "$shell" >/dev/null
@@ -32,7 +32,7 @@ run "$shell/scripts/game-mode.sh"; until_link '*-loop-*' "after Game Mode"; vin 
 [[ $(pgrep -x lilith) == "$pid" ]] || fail "Lilith restarted"
 [[ $(run gsettings get org.gnome.desktop.interface cursor-size) == 24 ]] || fail "size for GTK"
 run gsettings get org.gnome.desktop.interface cursor-theme | grep Mugen-Parasite
-if grep -E 'AppThemeExport|Mugen Parasite exited' "$SANDBOX/shell.log"; then fail "shell log"; fi
+if grep -E 'panicked|^Error: [^P]' "$SANDBOX/shell.log"; then fail "shell log"; fi
 for _ in {1..20}; do run lilithctl reload-cursor; done
 debug | grep -q 'commit_failures=0' || fail "commits"
 echo "shell OK"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the LitMugen session (Lilith + Mugen Shell) from a TTY or a display manager
+# Start the Rofacale session (Lilith + Birthday) from a TTY or a display manager
 # (docs/LILITH.md). It is the only graphical session.
 set -euo pipefail
 

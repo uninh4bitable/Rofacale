@@ -1,37 +1,35 @@
-# Sourced only by deploy.sh. Keep complete releases outside Quickshell's watched tree.
+# Sourced only by deploy.sh. Complete releases are kept side by side.
 # Every change exchanges a staged entry with its live name. The displaced entry itself
 # becomes the backup, including the exact symlink (even when its target was relative).
 set -euo pipefail
 umask 077
-versions="$DF_CONFIG/.mugen-versions"
-shell_src="$DF_REPO/config/quickshell/mugen-shell"
+versions="$DF_CONFIG/.birthday-versions"
+shell_src="$DF_REPO/config/birthday/shell"
+units="$DF_CONFIG/systemd/user"
 declare -A live=(
-  [shell]="$DF_CONFIG/quickshell/mugen-shell"
+  [shell]="$DF_CONFIG/birthday/shell"
   [startup]="$DF_CONFIG/lilith/startup.sh"
-  [settings]="$DF_CONFIG/mugen-shell/settings.json"
-  [mask]="$DF_CONFIG/systemd/user/mugen-ai.service"
-  [enabled]="$DF_CONFIG/systemd/user/default.target.wants/mugen-ai.service"
+  [settings]="$DF_CONFIG/birthday/settings.json"
 )
-entries=(mask enabled startup settings shell)
+unit_files=(birthday.service birthday-session.target birthday-idle.service birthday-display.service
+  birthday-reminders.service birthday-reminders.timer)
+for unit in "${unit_files[@]}"; do live[$unit]="$units/$unit"; done
+# The shell is last: until it is in place, a login still finds the one it had.
+entries=(startup settings "${unit_files[@]}" shell)
+
 for path in "$DF_STATE_FILE" "$versions/.check" "${live[startup]}" "${live[settings]}"; do
   df_safe_target "$path" "$path" || df_die "unsafe path: $(df_pretty "$path")"
 done
-for key in shell mask enabled; do
+for key in "${!live[@]}"; do
+  [[ "$key" != startup && "$key" != settings ]] || continue
   parent=$(dirname -- "${live[$key]}")
   df_safe_target "$parent/.check" "$parent/.check" || df_die "unsafe directory: $(df_pretty "$parent")"
 done
+previous=''
 if [[ -L "${live[shell]}" || -e "${live[shell]}" ]]; then
   [[ -d "${live[shell]}" ]] && df_under_home "${live[shell]}" || df_die "invalid shell root"
   previous=$(realpath -e -- "${live[shell]}")
   [[ "$versions/" != "$previous/"* ]] || df_die "shell root contains the release directory"
-fi
-if [[ -e "${live[mask]}" || -L "${live[mask]}" ]]; then
-  [[ -L "${live[mask]}" && $(readlink -- "${live[mask]}") == /dev/null ]] ||
-    df_die "local mugen-ai.service override present, leaving it alone"
-fi
-if [[ -e "${live[enabled]}" || -L "${live[enabled]}" ]]; then
-  [[ -L "${live[enabled]}" && $(realpath -m -- "${live[enabled]}") == /usr/lib/systemd/user/mugen-ai.service ]] ||
-    df_die "unexpected local mugen-ai.service enablement, leaving it alone"
 fi
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -58,17 +56,21 @@ exchange_entry() {
   fi
 }
 
-# Keep normal deploy/sync's three-way baseline for just the two managed entries.
+# Keep normal deploy/sync's three-way baseline for just the entries managed here.
+owned() {
+  local key
+  [[ "$1" != "${live[shell]}/"* && "$1" != "${live[startup]}" ]] || return 0
+  for key in "${unit_files[@]}"; do [[ "$1" != "${live[$key]}" ]] || return 0; done
+  return 1
+}
 replace_base() {
   local path hash
   [[ $(df_hash "$DF_STATE_FILE") == "$baseline" ]] || df_die "deployment state changed concurrently"
   for path in "${!DF_BASE[@]}"; do
-    if [[ "$path" == "${live[shell]}/"* || "$path" == "${live[startup]}" ]]; then
-      df_state_set "$path" absent
-    fi
+    if owned "$path"; then df_state_set "$path" absent; fi
   done
   while IFS=$'\t' read -r hash path; do
-    [[ "$path" == "${live[shell]}/"* || "$path" == "${live[startup]}" ]] || df_die "wrong deployment root"
+    owned "$path" || df_die "wrong deployment root"
     df_state_set "$path" "$hash"
   done < "$1"
   df_state_save
@@ -84,7 +86,7 @@ if [[ "$LILITH_MODE" == restore ]]; then
   # renames completed even after a power loss between a rename and the next line.
   restore=()
   while read -r key before after; do
-    case "$key" in shell|startup|settings|mask|enabled) ;; *) df_die "invalid backup" ;; esac
+    [[ "$key" =~ ^[a-z.-]+$ && -n "${live[$key]:-}" ]] || df_die "invalid backup"
     slot=$(identity "$version/swap/$key")
     current=$(identity "${live[$key]}")
     if [[ "$current" == "$before" && ( "$slot" == "$after" ||
@@ -111,10 +113,8 @@ fi
 declare -A initial=()
 for key in "${entries[@]}"; do initial[$key]=$(identity "${live[$key]}"); done
 settings="${live[settings]}"
-if [[ ! -f "$settings" && -f "$DF_LOCAL/config/mugen-shell/settings.json" ]]; then
-  settings="$DF_LOCAL/config/mugen-shell/settings.json"
-fi
-[[ -f "$settings" ]] || settings="$DF_REPO/config/mugen-shell/settings.json"
+[[ -f "$settings" ]] || settings="$DF_LOCAL/config/birthday/settings.json"
+[[ -f "$settings" ]] || settings="$DF_REPO/config/birthday/settings.json"
 jq -se '
   if length != 1 or (.[0] | type) != "object" then error("expected one settings object") end
   | .[0] | del(.weather, .ai, .yura, .glass, .blur, .barBackground, .barLayout, .workspaces,
@@ -131,34 +131,48 @@ if jq -e --slurpfile new "$scratch/settings" '. == $new[0]' "$settings" >/dev/nu
 fi
 chmod 600 "$scratch/settings"
 install -m755 "$DF_REPO/config/lilith/startup.sh" "$scratch/startup"
-ln -s /dev/null "$scratch/mask"
+for unit in "${unit_files[@]}"; do
+  install -m644 "$DF_REPO/config/systemd/user/$unit" "$scratch/$unit"
+done
 [[ -d "$shell_src" && ! -L "$shell_src" ]] || df_die "invalid shell source"
-df_list_dir "$shell_src" '*.qsb.tmp' > "$scratch/files"
+df_list_dir "$shell_src" '' > "$scratch/files"
 while IFS= read -r -d '' rel; do
   df_check_rel "$rel" && [[ ! -L "$shell_src/$rel" ]] || df_die "unsafe shell source"
 done < "$scratch/files"
 mkdir "$scratch/release"
 tar -C "$shell_src" --null -T "$scratch/files" -cf - | tar -C "$scratch/release" -xpf -
-[[ -f "$scratch/release/shell.qml" ]] || df_die "missing shell.qml"
+[[ -x "$scratch/release/scripts/shell.sh" ]] || df_die "missing scripts/shell.sh"
 while IFS= read -r -d '' rel; do
   hash=$(df_hash "$scratch/release/$rel")
   printf '%s\t%s\n' "$hash" "${live[shell]}/$rel"
 done < "$scratch/files" > "$scratch/base.after"
 printf '%s\t%s\n' "$(df_hash "$scratch/startup")" "${live[startup]}" >> "$scratch/base.after"
+for unit in "${unit_files[@]}"; do
+  printf '%s\t%s\n' "$(df_hash "$scratch/$unit")" "${live[$unit]}" >> "$scratch/base.after"
+done
 # A repeat install must not produce a new backup for an unchanged release.
-if [[ -L "${live[shell]}" && "$previous" == "$versions/"*/shell &&
-      "${initial[enabled]}" == absent && "${initial[mask]}" == "$(identity "$scratch/mask")" &&
-      "${initial[startup]}" == "$(identity "$scratch/startup")" &&
-      "${initial[settings]}" == "$(identity "$scratch/settings")" ]] &&
-    diff -qr --no-dereference "$scratch/release" "$previous" >/dev/null &&
+settled=1
+[[ -L "${live[shell]}" && "$previous" == "$versions/"*/shell ]] || settled=0
+for key in "${entries[@]}"; do
+  [[ "$key" == shell || "${initial[$key]}" == "$(identity "$scratch/$key")" ]] || settled=0
+done
+if ((settled)) && diff -qr --no-dereference "$scratch/release" "$previous" >/dev/null &&
     diff -q <(find "$scratch/release" -type f -executable -printf '%P\0' | sort -z) \
             <(find "$previous" -type f -executable -printf '%P\0' | sort -z) >/dev/null; then
-  df_info "Lilith release already active"
+  df_info "Birthday release already active"
   exit 0
 fi
 df_info "switch $(df_pretty "${live[shell]}") to a clean shell and update Lilith startup"
-df_info "migrate settings, mask mugen-ai.service and remove its default.target link"
-df_info "calendar timer and live services stay untouched"
+df_info "drop retired settings and install the user units"
+df_info "live services stay untouched"
+# Without these the next session would not lock when idle or before sleep.
+bin_dir=${XDG_BIN_HOME:-$HOME/.local/bin}
+for tool in birthday-shell birthday-idle birthday-display birthday-audio birthday-caffeine birthdayctl; do
+  [[ -x "$bin_dir/$tool" ]] || {
+    ((APPLY)) || { df_warn "missing $(df_pretty "$bin_dir/$tool"), needs make native-install APPLY=1 first"; continue; }
+    df_die "missing $(df_pretty "$bin_dir/$tool"), run make native-install APPLY=1 first"
+  }
+done
 ((APPLY)) || { df_info "dry run, no changes"; exit 0; }
 
 mkdir -p -- "$versions"
@@ -166,17 +180,17 @@ version=$(mktemp -d "$versions/$(date +%Y%m%dT%H%M%S)-XXXXXX")
 mkdir "$version/swap"
 cp -a -- "$scratch/release" "$version/shell"
 ln -s "$version/shell" "$scratch/shell"
-cp -a -- "$scratch"/{startup,settings,mask,shell} "$version/swap/"
+for key in "${entries[@]}"; do
+  [[ ! -e "$scratch/$key" && ! -L "$scratch/$key" ]] || cp -a -- "$scratch/$key" "$version/swap/"
+done
 cp -- "$scratch/base.after" "$version/"
 for path in "${!DF_BASE[@]}"; do
-  if [[ "$path" == "${live[shell]}/"* || "$path" == "${live[startup]}" ]]; then
-    printf '%s\t%s\n' "${DF_BASE[$path]}" "$path"
-  fi
+  if owned "$path"; then printf '%s\t%s\n' "${DF_BASE[$path]}" "$path"; fi
 done > "$version/base.before"
-if [[ -L "${live[shell]}" ]]; then
+if [[ -n "$previous" && -L "${live[shell]}" ]]; then
   # Restoring the link normally suffices. Keep an independent copy of the old
   # checkout too, in case it is later updated or removed.
-  cp -a -- "${live[shell]}/." "$version/previous-tree"
+  cp -a -- "$previous/." "$version/previous-tree"
 fi
 for key in "${entries[@]}"; do
   before=${initial[$key]}

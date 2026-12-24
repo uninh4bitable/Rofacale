@@ -24,7 +24,7 @@ fn script(path: &Path, content: &str) {
 const SWEEP: &str = r#"
 root=$(dirname "$0")
 run=$root/current
-v=${2%/config/quickshell/mugen-shell}
+v=${2%/config/quickshell/birthday}
 id=${v##*/}
 pre=$id
 if [[ $id == R1 || $id == R2 ]]; then pre=R0; fi
@@ -75,14 +75,14 @@ impl Night {
         for i in 0..=last {
             let name = format!("R{i}");
             let tree = run.join(&name);
-            let shell = tree.join("config/quickshell/mugen-shell");
+            let shell = tree.join("config/quickshell/birthday");
             write(&shell.join("shell.qml"), "body");
             write(&tree.join("source"), "body");
             let h = sha(&tree.join("source"));
             write(&tree.join("manifest"), &format!("{h}  ./shell.qml\n"));
             for tool in [
-                "mugen-audio",
-                "mugen-caffeine",
+                "birthday-audio",
+                "birthday-caffeine",
                 "lilithctl",
                 "mugen-sentinel",
             ] {
@@ -98,7 +98,7 @@ impl Night {
             }
             write(&run.join(format!("stages/{name}.json")), &s.to_string());
             let id = json!({"shell":shell,"shell_tree":sha(&tree.join("manifest")),"lilith":h,"wlroots":h,
-                "quickshell":h,"observer":h,"mugen_audio":h,"cmdline":format!("/usr/bin/quickshell -p {} ",shell.display())});
+                "quickshell":h,"observer":h,"birthday_audio":h,"cmdline":format!("/usr/bin/quickshell -p {} ",shell.display())});
             write(&tree.join("id.json"), &id.to_string());
         }
         Self(n)
@@ -216,7 +216,7 @@ fn changed_during_window() {
             .success()
     );
     write(
-        &n.0.join("current/R0/config/quickshell/mugen-shell/shell.qml"),
+        &n.0.join("current/R0/config/quickshell/birthday/shell.qml"),
         "body",
     );
     assert_eq!(

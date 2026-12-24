@@ -1,7 +1,7 @@
-# Native Mugen Shell components. Rust only (docs/DECISIONS.md, D12).
+# Native Birthday components. Rust only (docs/DECISIONS.md, D12).
 [workspace]
 resolver = "3"
-members = ["mugen-display", "lilithctl", "sentinel", "sentinel-night", "mugen-idle", "mugen-caffeine", "mugen-audio", "mugen-parasite", "real-wall", "spatial", "lilith-parts"]
+members = ["birthday-display", "lilithctl", "sentinel", "sentinel-night", "birthday-idle", "birthday-caffeine", "birthday-audio", "mugen-parasite", "real-wall", "spatial", "lilith-parts", "birthdayctl", "birthday-shell"]
 
 [workspace.package]
 edition = "2024"

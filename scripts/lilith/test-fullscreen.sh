@@ -29,7 +29,7 @@ reset() { if ((${#PIDS[@]})); then kill "${PIDS[@]}" 2> /dev/null || true; fi; P
 
 scripts/lilith/sandbox.sh stop > /dev/null 2>&1 || true
 rm -rf "$SANDBOX"
-scripts/lilith/sandbox.sh start --shell config/quickshell/mugen-shell > /dev/null
+scripts/lilith/sandbox.sh start --shell config/birthday/shell > /dev/null
 sleep 8
 [[ "$(R sh -c 'echo "$LILITH_SOCKET"')" == "$SANDBOX"/* ]] || { echo "not in the sandbox" >&2; exit 1; }
 
@@ -136,7 +136,7 @@ echo "== T12 session lock while an X11 grab confines the pointer"
 bg "$V" "move 400 300" "wait 6000" "rel 3000 0 60" "wait 200" > /dev/null 2>&1
 sleep 0.5
 bg "$X" override-win confine 10 > "$OUT/t12.txt" 2>&1; sleep 1.5
-bg qs -p config/quickshell/mugen-shell/lock-shell.qml > "$OUT/t12-lock.txt" 2>&1; sleep 7
+bg "$PWD/config/birthday/shell/scripts/shell.sh" lock > "$OUT/t12-lock.txt" 2>&1; sleep 7
 echo "  $(R lilithctl debug | grep -o 'locked=[01]' | head -1) leave=$(grep -c LEAVE "$OUT/t12.txt" || true) motion after lock=$(awk '$2 == "motion" && $1 > 2' "$OUT/t12.txt" | wc -l)"
 reset
 

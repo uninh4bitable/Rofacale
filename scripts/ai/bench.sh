@@ -5,7 +5,9 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$REPO"
-M=config/quickshell/mugen-shell
+M=config/quickshell/birthday
+# T1 and T2 are questions about the QML shell, which D58 replaced: this runs on a checkout before it.
+[[ -x scripts/dev/qmlmap.py ]] || { echo "needs a checkout from before D58; results: docs/ai/BENCHMARK.md" >&2; exit 2; }
 QTLINT=${XDG_DATA_HOME:-$HOME/.local/share}/agent-tools/src/agent-skills/skills/qt-qml-review/references/lint-scripts/qt_qml_lint.py
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 LIVE=0; [[ "${1:-}" == --live ]] && LIVE=1
@@ -69,7 +71,7 @@ echo "live: headless Claude (sonnet, read-only)"
 out=local/ai-bench; mkdir -p "$out"
 tools='Read,Grep,Glob,Bash(scripts/dev/qmlmap.py:*),Bash(rtk scripts/dev/qmlmap.py:*),Bash(graphify query:*),Bash(graphify def:*),Bash(graphify section:*)'
 declare -A P=(
-  [T1]='Where is the Mugen Shell tray context-menu component (TrayMenu) defined, and what public API does it expose (properties, signals, functions)? Read-only task. Answer: first line the relative path, then three lines "properties: ...", "signals: ...", "functions: ...".'
+  [T1]='Where is the Birthday tray context-menu component (TrayMenu) defined, and what public API does it expose (properties, signals, functions)? Read-only task. Answer: first line the relative path, then three lines "properties: ...", "signals: ...", "functions: ...".'
   [T2]='Which QML files use the JsonStore singleton, and which of its members does each use? Read-only task. Answer: one line per file, "relative/path.qml: member,member". No other text.'
 )
 for t in T1 T2; do
@@ -82,7 +84,7 @@ for t in T1 T2; do
   echo "$line" >> "$out/results.tsv"
   echo "  $line"
   if [[ $t == T2 ]]; then
-    hit=$(jq -r .result "$T/$t.json" | grep -oE '[A-Za-z/_.-]+\.qml' | sed "s|^.*mugen-shell/||" | sort -u | comm -12 - <(echo "$truth") | grep -c . || true)
+    hit=$(jq -r .result "$T/$t.json" | grep -oE '[A-Za-z/_.-]+\.qml' | sed "s|^.*birthday/||" | sort -u | comm -12 - <(echo "$truth") | grep -c . || true)
     echo "  T2 correctness: $hit/$(echo "$truth" | grep -c .) files"
   fi
 done

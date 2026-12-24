@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The theme export's raster set (AppThemeExport.rasterSet) for a theme id, without the shell.
+"""The theme export's raster set (native/birthday-shell/src/desk.rs) for a theme id, without the shell.
 
 For previews and tests of the login theme (greeter/lilith-mugen, docs/GREETER.md). It mirrors
-config/quickshell/mugen-shell/lib/Colors.qml: the hue ramp (rasterTone) for Crimson Red and the
+native/birthday-shell/src/theme.rs: the hue ramp (rasterTone) for Crimson Red and the
 fixed hue themes, and the fixed sets of Rofacale and Paper. Keep the two in step. Automatic follows
 the wallpaper's palette and is not covered here: the live export (app-theme.json) has it.
 
@@ -14,7 +14,7 @@ import json
 import math
 import sys
 
-# Colors.qml themeCatalog: hue, chroma, neutral. Crimson Red is the ramp at 0.994, full chroma.
+# theme.rs: hue, chroma, neutral. Crimson Red is the ramp at 0.994, full chroma.
 HUES = {
     "crimson": (0.994, 1, 0),
     "orange": (0.075, 1, 0),
@@ -31,7 +31,7 @@ HUES = {
     "white": (0, 0, 1),
 }
 
-# Colors.qml rofacaleSet and paperSets (roles as there).
+# theme.rs, Rofacale and the papers (roles as there).
 FIXED = {
     "rofacale": {
         "ground": "#060001", "face": "#120102", "raised": "#1a0104", "deep": "#58000f",
@@ -74,7 +74,7 @@ def q_round(x):
 
 
 def hsla(h, s, l):
-    """Qt.hsla(h, s, l, 1) as AppThemeExport.hex() writes it: QColor keeps the HSL in 1/100
+    """Qt.hsla(h, s, l, 1) as the export writes it: QColor keeps the HSL in 1/100
     degree and 16 bits, turns it to 16-bit RGB, and hex() rounds that to 8 bits."""
     h = q_round(h * 36000) / 36000
     s = q_round(s * 65535) / 65535

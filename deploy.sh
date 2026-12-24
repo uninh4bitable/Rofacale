@@ -18,7 +18,7 @@ Usage: deploy.sh [--dry-run | --apply] [options]
   --force              also overwrite CONFLICT / LIVE_DELETED files (backup first)
   --prune              remove installed files that were deleted from the repo
                        (only when unchanged since the last deploy; backup first)
-  --no-reload          do not reload systemd / Quickshell after applying
+  --no-reload          do not reload systemd after applying
   --adopt              record the installed files as the sync base (state only, no file
                        is written): first run on a machine whose files predate this repo,
                        so repo edits show as UPDATE instead of CONFLICT. Needs --apply.
@@ -67,8 +67,7 @@ df_state_load
 # Plan items: status \t component \t target \t source-file \t reload \t policy
 PLAN=()
 TMPGEN=$(mktemp -d)
-# A shell held for this deploy watches again however the script ends (df_qs_hold below).
-trap 'df_qs_release; rm -rf -- "$TMPGEN"' EXIT
+trap 'rm -rf -- "$TMPGEN"' EXIT
 
 add_item() { PLAN+=("$1"$'\t'"$2"$'\t'"$3"$'\t'"$4"$'\t'"$5"$'\t'"$6"); }
 
@@ -189,27 +188,9 @@ if ((ADOPT)); then
 fi
 
 # ---------------------------------------------------------------- apply
-mapfile -d '' -t PLAN < <(df_qs_order 3 "${PLAN[@]}")
-# Shells whose files this run writes stop reloading until the whole set is on disk.
-if ((RELOAD)) && df_qs_live; then
-  declare -A HOLD=()
-  for it in "${PLAN[@]}"; do
-    IFS=$'\t' read -r st comp target srcf reload pol <<< "$it"
-    [[ "$reload" == quickshell ]] || continue
-    case "$st" in
-      CREATE | UPDATE) ;;
-      CONFLICT | LIVE_DELETED) ((FORCE)) || continue ;;
-      REPO_DELETED) ((PRUNE)) || continue ;;
-      *) continue ;;
-    esac
-    root=$(df_qs_root_of "$target") && HOLD[$root]=1
-  done
-  ((${#HOLD[@]})) && df_qs_hold "${!HOLD[@]}"
-fi
 df_backup_begin deploy "${COMPONENTS[*]:-all}"
-declare -A RELOADS=() CHANGED_UNITS=() QS_ROOTS=()
+declare -A RELOADS=() CHANGED_UNITS=()
 written=0
-# A held shell keeps the previous files running (the EXIT trap lets it watch again).
 on_fail() { printf 'failed=1\n' >> "$DF_BK/meta"; df_state_save; df_err "deploy stopped after $written write(s); undo with: ./rollback.sh --restore $(basename -- "$DF_BK") --apply"; }
 for it in "${PLAN[@]}"; do
   IFS=$'\t' read -r st comp target srcf reload pol <<< "$it"
@@ -226,12 +207,10 @@ for it in "${PLAN[@]}"; do
       df_backup_done "$DF_BK_LAST" absent
       df_state_set "$target" absent
       written=$((written + 1)); RELOADS[$reload]=1
-      if [[ "$reload" == quickshell ]] && qs_root=$(df_qs_root_of "$target"); then QS_ROOTS["$qs_root"]=1; fi
       continue ;;
     GONE) df_state_set "$target" absent; continue ;;
     *) continue ;;
   esac
-  [[ "$reload" == quickshell ]] && df_qs_before_write "$target"
   df_backup_add "$target"
   if ! df_atomic_copy "$srcf" "$target"; then
     df_backup_done "$DF_BK_LAST" "$(df_hash "$target")"
@@ -243,7 +222,6 @@ for it in "${PLAN[@]}"; do
   written=$((written + 1))
   RELOADS[$reload]=1
   [[ "$reload" == systemd-user ]] && CHANGED_UNITS["$(basename -- "$target")"]=1
-  if [[ "$reload" == quickshell ]] && qs_root=$(df_qs_root_of "$target"); then QS_ROOTS["$qs_root"]=1; fi
 done
 df_backup_end
 df_state_save
@@ -255,25 +233,9 @@ fi
 
 # ---------------------------------------------------------------- reload
 live_session=0
-df_qs_live && live_session=1
-reload_failed=0
+df_live_session && live_session=1
 for kind in "${!RELOADS[@]}"; do
   case "$kind" in
-    quickshell)
-      # One reload of the complete set, confirmed by the shell (df_qs_reload in lib/dotfiles.sh).
-      if ((RELOAD && live_session)); then
-        for root in "${!QS_ROOTS[@]}"; do
-          rc=0
-          df_qs_reload "$root" || rc=$?
-          case $rc in
-            1) reload_failed=1
-               df_err "fix the files and deploy again, or undo with: ./rollback.sh --restore $(basename -- "$DF_BK") --apply" ;;
-            2) df_warn "no shell was running at $(df_pretty "$root"): it loads these files when it starts" ;;
-          esac
-        done
-      else
-        df_say "reload: Quickshell watches its config and hot-reloads by itself"
-      fi ;;
     systemd-user)
       if ((RELOAD && live_session)); then
         systemctl --user daemon-reload && df_info "systemd --user daemon reloaded"
@@ -285,5 +247,4 @@ for kind in "${!RELOADS[@]}"; do
       fi ;;
   esac
 done
-((reload_failed)) && exit 3
 exit 0

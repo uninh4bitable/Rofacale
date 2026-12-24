@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sentinel="$PWD/native/target/release/mugen-sentinel"
 sb="$PWD/scripts/lilith/sandbox.sh"
-shell="$PWD/config/quickshell/mugen-shell"
+shell="$PWD/config/birthday/shell"
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 scenario=${1:-panels}
 case "$scenario" in
@@ -31,19 +31,19 @@ exec nice -n 12 bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc
   --clearenv --setenv PATH "$prefix/bin:$PWD/native/target/release:/usr/bin" \
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX "$prefix" \
-  --setenv WLR_RENDERER pixman --setenv QT_QUICK_BACKEND software \
+  --setenv WLR_RENDERER pixman \
   bash -s -- "$scenario" "$duration" "$sb" "$shell" "$sentinel" "$plock" "${REVISION:-worktree}" <<'INNER'
 set -euo pipefail
 scenario=$1 duration=$2 sb=$3 shell=$4 sentinel=$5 plock=$6 revision=$7
 mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR"
-mkdir -p "$SANDBOX/config/mugen-shell"
-cp "$shell/settings.default.json" "$SANDBOX/config/mugen-shell/settings.json"
+mkdir -p "$SANDBOX/config/birthday"
+cp "$shell/settings.default.json" "$SANDBOX/config/birthday/settings.json"
 trap '"$sb" stop' EXIT
 "$sb" start --shell "$shell"
 [[ $("$sb" run printenv LILITH_SOCKET) == "$SANDBOX/run/"* ]]
 # The private PID namespace reaps the detached compositor and also contains the drivers.
 root=1
-panel() { "$sb" run qs -p "$shell" ipc call panel "$@"; }
+panel() { "$sb" run "$shell/scripts/shell.sh" call panel "$@"; }
 if [[ $scenario != cold-idle ]]; then sleep 6; fi
 if [[ $scenario == panels || $scenario == soak ]]; then panel current; fi
 "$sentinel" bench /tmp/results/run.json --profile sandbox --sandbox-root "$root" \
@@ -71,7 +71,7 @@ case "$scenario" in
     "$sb" run env PLOCK_LAT=25 PLOCK_TRACE=1 "$plock" none fs "$((duration-2))" > /tmp/results/plock.log
     "$sentinel" frames /tmp/results/plock.log > /tmp/results/frames.json ;;
   theme)
-    file="$SANDBOX/config/mugen-shell/settings.json"
+    file="$SANDBOX/config/birthday/settings.json"
     for ((i=0;i<(duration-2)/4;i++)); do
       for theme in orange crimson; do
         jq --arg theme "$theme" '.appearance.theme=$theme' "$file" > "$file.new"

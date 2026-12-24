@@ -5,62 +5,31 @@ cd "$(dirname "$0")/../.."
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
 input="$PWD/tests/lilith/clients/vinput/target/release/vinput"
 [[ -x $input && -x $prefix/bin/lilith ]]
-[[ $# == 0 || ( $# == 1 && $1 == --allocator ) ]]
-idle_test=$(cargo test --manifest-path native/Cargo.toml -p mugen-idle --locked --no-run --message-format=json |
-  jq -r 'select(.profile.test == true and .target.name == "mugen-idle") | .executable')
+[[ $# == 0 && -x native/target/release/birthday-shell ]]
+idle_test=$(cargo test --manifest-path native/Cargo.toml -p birthday-idle --locked --no-run --message-format=json |
+  jq -r 'select(.profile.test == true and .target.name == "birthday-idle") | .executable')
 [[ -x $idle_test ]]
-# Use the same executable for the bar, child windows, lock and test clients.
-binary=${MUGEN_TEST_QS:-$HOME/.local/opt/mugen-quickshell/current/bin/quickshell}
-if [[ ! -x $binary && -z ${MUGEN_TEST_QS:-} ]]; then binary=/usr/bin/quickshell; fi
-[[ -x $binary ]]
-graphics=(--setenv WLR_RENDERER pixman --setenv QT_QUICK_BACKEND software)
-if [[ ${MUGEN_TEST_INTEL:-0} == 1 ]]; then
-  node=""
-  for device in /dev/dri/renderD*; do
-    [[ -c $device && $(cat "/sys/class/drm/${device##*/}/device/vendor") == 0x8086 ]] || continue
-    node=$device
-    break
-  done
-  [[ -n $node ]] || { echo "Intel render node unavailable" >&2; exit 1; }
-  graphics=(--dev-bind "$node" "$node" --setenv WLR_RENDERER gles2 --setenv QSG_RHI_BACKEND opengl)
-fi
 exec bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev \
   --tmpfs /tmp --tmpfs /run --chdir "$PWD" --clearenv \
   --setenv PATH "$prefix/bin:$PWD/native/target/release:/usr/bin" \
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX "$prefix" \
-  --ro-bind "$binary" /usr/bin/quickshell "${graphics[@]}" \
-  bash -s -- "$input" "${1:-}" "$idle_test" <<'INNER'
+  --setenv WLR_RENDERER pixman bash -s -- "$input" "$idle_test" <<'INNER'
 set -euo pipefail
 input=$1
 sb="$PWD/scripts/lilith/sandbox.sh"
-mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR" /tmp/bin /tmp/pam
-mkdir -p "$SANDBOX/config"/{quickshell,mugen-shell}
-shell="$SANDBOX/config/quickshell/mugen-shell"
-cp -a config/quickshell/mugen-shell "$shell"
-# Verify both lookup paths. Exercise the private one on every lock and dialog.
-private="$HOME/.local/opt/mugen-quickshell/current/bin/quickshell"
-( source "$shell/scripts/qs-runtime.sh"; [[ $runner == qs ]] )
-mkdir -p "${private%/*}"
-ln -s /usr/bin/quickshell "$private"
-( source "$shell/scripts/qs-runtime.sh"; [[ $runner == "$private" ]] )
-settings="$SANDBOX/config/mugen-shell/settings.json"
+mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR" /tmp/bin
+mkdir -p "$SANDBOX/config/birthday"
+shell="$SANDBOX/config/birthday/shell"
+cp -a config/birthday/shell "$shell"
+settings="$SANDBOX/config/birthday/settings.json"
 cp "$shell/settings.default.json" "$settings"
-lockdir="$SANDBOX/run/mugen-shell"
-if [[ $2 == --allocator ]]; then
-  # Mirror the sample drop-in for the bar, without changing the host user manager.
-  policy=$(sed -n 's/^Environment="MALLOC_CONF=\([a-z0-9_,:]*\)"$/\1/p' docs/examples/60-mugen-metabolism.conf)
-  [[ -n $policy ]]
-  printf '%s\n' '#!/bin/bash' "[[ \$2 != */mugen-shell ]] || export MALLOC_CONF=$policy MUGEN_SCOPED_ALLOCATOR=1" \
-    'exec /usr/bin/quickshell "$@"' >/tmp/bin/quickshell
-  chmod +x /tmp/bin/quickshell
-  export PATH="/tmp/bin:$PATH"
-fi
+lockdir="$SANDBOX/run/birthday"
 trap 'if (( $? )); then tail -n 30 "$SANDBOX/shell.log" "$lockdir/lock.log" /tmp/idle.log || true; fi; "$sb" stop' EXIT
 trap 'echo "test-metabolism failed at line $LINENO" >&2' ERR
 "$sb" start --shell "$shell"
 [[ $("$sb" run printenv LILITH_SOCKET) == "$SANDBOX/run/"* ]]
-ipc() { "$sb" run qs -p "$shell" ipc call "$@"; }
+ipc() { "$sb" run "$shell/scripts/shell.sh" call "$@"; }
 keys() { "$sb" run "$input" "$@"; }
 wait_unlock() {
   for ((i=0;i<60;i++)); do
@@ -74,20 +43,7 @@ theme() {
   mv "$settings.new" "$settings"
 }
 sleep 2
-/usr/bin/quickshell --version -vv 2>/dev/null | grep '^Qt:'
-if [[ ${WLR_RENDERER:-} == gles2 ]]; then
-  grep -q '/dev/dri/renderD' <(readlink /proc/"$(pgrep -xo quickshell)"/fd/*) || exit 1
-fi
-if [[ $2 == --allocator ]]; then
-  tr '\0' '\n' <"/proc/$(pgrep -xo quickshell)/environ" | grep -Fx "MALLOC_CONF=$policy"
-  printf '%s\n' '#!/bin/bash' '[[ -z ${MALLOC_CONF+x} && -z ${MUGEN_SCOPED_ALLOCATOR+x} ]] && touch /tmp/clean-child' >/tmp/child
-  chmod +x /tmp/child
-  mv /tmp/child /tmp/child=fixture
-  ipc app launch /tmp/child=fixture
-  sleep .2
-  [[ -f /tmp/clean-child ]]
-fi
-"$sb" run notify-send -a Mugen -i "$shell/assets/icons/app-launcher.svg" 'Stage' 'Lifecycle'
+"$sb" run notify-send -a Birthday 'Stage' 'Lifecycle'
 sleep .5
 [[ $(ipc panel current) == notification-popup ]]
 ipc panel close
@@ -108,32 +64,40 @@ for mode in timer launcher clipboard screenshot-gallery recordings notification 
   ipc panel close
   sleep .35
 done
-"$sb" run "$shell/scripts/mugen-shell-ipc.sh" launcher-query term
+"$sb" run "$shell/scripts/birthday-ipc.sh" launcher-query term
 sleep .5
 [[ $(ipc panel current) == launcher ]]
 keys 'key d' 'key escape' 'wait 300' 'key escape' 'wait 400'
 [[ $(ipc panel current) != launcher ]]
-if grep -E 'TypeError|ReferenceError|Binding loop|Cannot assign|is not a function|is not a type|Cannot read property' "$SANDBOX/shell.log"; then exit 1; fi
-ipc timer get | jq -e '.running and (.remaining_sec > 0 and .remaining_sec < 120)'
-[[ $(ipc timer pause) == paused && $(ipc timer resume) == resumed && $(ipc timer cancel) == cancelled ]]
-[[ $(ipc notification clear_all) -ge 1 ]]
+# There is no sound server in here, and birthday-audio says so. Nothing else may be said.
+if grep -v '^Error: PAErr' "$SANDBOX/shell.log"; then exit 1; fi
+read -r state left <<< "$(ipc timer get)"
+[[ $state == running ]] && ((left > 0 && left < 120))
+ipc timer pause; [[ $(ipc timer get) == paused* ]]
+ipc timer resume; [[ $(ipc timer get) == running* ]]
+ipc timer cancel; [[ $(ipc timer get) == idle* ]]
+# Opening their panel has read the first one.
+[[ $(ipc notification unread) == 0 ]]
+"$sb" run notify-send -a Birthday 'Stage' 'Unread'
+sleep .3
+[[ $(ipc notification unread) == 1 ]]
+ipc notification clear_all
+[[ $(ipc notification unread) == 0 ]]
 [[ $(ipc caffeine active) == true ]]
 ipc caffeine toggle
-ipc recorder status | jq -e '.recordings == 0'
-for mode in settings calendar; do
-  [[ $(ipc panel open "$mode") == "$mode" ]]
-  sleep .9
-  pgrep -f "/$mode-shell\.qml" >/dev/null
+[[ $(ipc recorder status) == idle* ]]
+for mode in settings calendar clock; do
   "$sb" run "$shell/scripts/toggle-$mode.sh"
-  sleep .25
-  if pgrep -f "/$mode-shell\.qml" >/dev/null; then exit 1; fi
+  sleep .2
+  [[ $(ipc panel current) == "$mode" ]]
+  "$sb" run "$shell/scripts/toggle-$mode.sh"
+  sleep .4
+  [[ $(ipc panel current) == normal ]]
 done
 echo 'panels OK'
 
-# Only this copy can resolve the synthetic PAM service. Never submit to the host.
-sed -i '/^        id: pam$/a\        configDirectory: "/tmp/pam"' "$shell/lock-shell.qml"
-grep -q 'configDirectory: "/tmp/pam"' "$shell/lock-shell.qml"
-cat >/tmp/pam/metabolism-test <<'PAM'
+# This copy of the shell asks a service of its own. Never submit to the host's.
+cat >"$shell/pam/unlock" <<'PAM'
 auth [success=1 default=ignore] pam_exec.so expose_authtok quiet /tmp/bin/check-input
 auth requisite pam_deny.so
 auth required pam_permit.so
@@ -148,7 +112,7 @@ if [[ -e /tmp/delay ]]; then sleep .8; fi
 CHECK
 cat >/tmp/bin/systemctl <<'POWER'
 #!/bin/bash
-[[ $1 == suspend && -f $XDG_RUNTIME_DIR/mugen-shell/lock.secure ]] || exit 1
+[[ $1 == suspend && -f $XDG_RUNTIME_DIR/birthday/lock.secure ]] || exit 1
 echo suspend >>/tmp/power
 POWER
 printf '%s\n' '#!/bin/bash' 'cat /tmp/sleeping' >/tmp/bin/busctl
@@ -160,7 +124,7 @@ exec "$@"
 SCOPE
 chmod +x /tmp/bin/*
 export PATH="/tmp/bin:$PATH"
-lock() { "$sb" run env PATH="$PATH" MUGEN_LOCK_PAM_SERVICE=metabolism-test "$shell/scripts/mugen-lock.sh" "$@"; }
+lock() { "$sb" run env PATH="$PATH" "$shell/scripts/birthday-lock.sh" "$@"; }
 # Manual lock and prepare-for-sleep must still secure the session with Caffeine on.
 ipc caffeine toggle
 sleep .3
@@ -201,9 +165,9 @@ wait_unlock
 # A private mock of logind checks the lifetime of the actual delay FD. The
 # test build maps one minute to one second without a production override.
 printf '%s\n' '#!/bin/bash' 'echo "$1" >>/tmp/output-actions' >"$shell/scripts/dpms.sh"
-"$sb" run env PATH="$PATH" MUGEN_LOCK_PAM_SERVICE=metabolism-test \
+"$sb" run env PATH="$PATH" \
   bash -c 'export DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS; exec "$1" --ignored --exact fixture::disposable_desktop --nocapture' \
-  idle "$3" >/tmp/idle.log 2>&1 &
+  idle "$2" >/tmp/idle.log 2>&1 &
 idle_pid=$!
 for ((i=0;i<70;i++)); do
   [[ ! -e /tmp/rearmed ]] || break
@@ -215,7 +179,7 @@ wait_unlock
 [[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
 echo 'logind delay OK'
 [[ $(ipc caffeine active) == true ]]
-pgrep -x mugen-caffeine >/dev/null
+pgrep -x birthday-caffei >/dev/null  # the kernel keeps 15 letters of a name
 sleep .3
 jq '.lockTimer.minutes=2 | .idle.suspendMinutes=6 | .idle.dpmsMinutes=1' "$settings" >"$settings.new"
 mv "$settings.new" "$settings"
@@ -239,7 +203,7 @@ wait_unlock
 [[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
 echo 'idle listeners OK'
 # A fresh process which fails before secure cannot request sleep.
-printf '%s\n' 'invalid lock fixture' >"$shell/lock-shell.qml"
+printf '%s\n' '#!/bin/bash' 'exit 1' >"$shell/scripts/shell.sh"
 if lock --suspend; then exit 1; fi
 [[ $(wc -l </tmp/power) == 2 ]]
 echo 'lock OK'

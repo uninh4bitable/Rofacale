@@ -14,15 +14,15 @@ exec bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev
   --clearenv --setenv PATH "/tmp/prefix/bin:$PWD/native/target/release:$real/bin:/usr/bin" \
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX /tmp/prefix --setenv LD_LIBRARY_PATH /tmp/prefix/lib \
-  --setenv WLR_RENDERER pixman --setenv QT_QUICK_BACKEND software \
+  --setenv WLR_RENDERER pixman \
   bash -s <<'INNER'
 set -euo pipefail
 sb="$PWD/scripts/lilith/sandbox.sh"
-shell="$PWD/config/quickshell/mugen-shell"
+shell="$PWD/config/birthday/shell"
 mkdir -m700 "$HOME" "$XDG_RUNTIME_DIR"
-conf="$SANDBOX/config/mugen-shell/settings.json"
-wallp="$SANDBOX/cache/mugen-shell/wallp"
-pictures="$SANDBOX/data/mugen-shell/wallpapers"
+conf="$SANDBOX/config/birthday/settings.json"
+wallp="$SANDBOX/cache/birthday/wallp"
+pictures="$SANDBOX/data/birthday/wallpapers"
 mkdir -p "${conf%/*}" "$wallp" "$pictures"
 magick -size 1920x1080 xc:'#804020' "$pictures/one.png"
 magick -size 1920x1080 xc:'#208040' "$pictures/two.png"
@@ -30,7 +30,7 @@ echo "$pictures/one.png" > "$wallp/current_wallpaper_path.txt"
 jq '.wallpaper.ascii = false' "$shell/settings.default.json" > "$conf"
 failed=0
 ctl() { "$sb" run lilithctl "$@"; }
-ipc() { "$sb" run qs -p "$shell" ipc call "$@" 2>&1; }
+ipc() { "$sb" run "$shell/scripts/shell.sh" call "$@" 2>&1; }
 wall() { ctl state | jq -r '.realwall | "\(.on) \(.object) \(.spin)"'; }
 set_wall() { jq "$1" "$conf" > "$conf.new" && mv "$conf.new" "$conf"; }
 until_is() { # until_is WANT COMMAND...
@@ -46,13 +46,12 @@ check() {
 }
 palette_sum() { { cat "$SANDBOX/config/lilith/palette" "$wallp/shell-palette" 2> /dev/null || true; } | sha256sum; }
 corner() { "$sb" shot /tmp/shot.png; magick /tmp/shot.png -format '%[hex:p{40,1000}]' info:; }
-trap '"$sb" stop; cp "$SANDBOX/shell.log" "$SANDBOX/settings.log" "$SANDBOX/lilith.log" /mnt/ 2> /dev/null || true' EXIT
+trap '"$sb" stop; cp "$SANDBOX/shell.log" "$SANDBOX/lilith.log" /mnt/ 2> /dev/null || true' EXIT
 
 "$sb" start --shell "$shell" > /dev/null
 "$sb" run "$shell/scripts/wallp-restore.sh" # as startup.sh does at login
 echo "== off, the default"
 check "Lilith shows no Real Wall" until_is "false ring false" wall
-check "the wallpaper service answers" until_is "$pictures/one.png" ipc wallpaper current
 sleep 2
 check "the picture shows" until_is 804020 corner
 check "its picker opens" test "$(ipc panel open wallpaper)" = wallpaper
@@ -63,21 +62,28 @@ set_wall '.realWall.enabled = true'
 check "the setting reaches Lilith" until_is "true ring false" wall
 check "the open picker closes" until_is normal ipc panel current
 check "and does not open again" test "$(ipc panel open wallpaper)" != wallpaper
-check "the wallpaper service is gone" grep -q '^error: Real Wall' <(ipc wallpaper list)
 check "a script cannot change the wallpaper" bash -c '! "$0" run "$1/scripts/change-wallpaper.sh" "$2" 2> /dev/null' "$sb" "$shell" "$pictures/two.png"
 check "black behind it" until_is 000000 corner
-"$sb" run env MUGEN_SETTINGS_CATEGORY=wallpaper qs -p "$shell/settings-shell.qml" > "$SANDBOX/settings.log" 2>&1 &
-sleep 3
+ipc panel open settings wallpaper > /dev/null
+sleep 0.6
 "$sb" shot /mnt/on.png
 set_wall '.realWall.object = "eye"'
 check "the eye follows" until_is "true eye false" wall
+set_wall '.realWall.spin = true'
+until_is "true eye true" wall
+sleep 2
+# Two slow things, one frame: the eye takes its steps in the frames that the bar has drawn anyway.
+shared() { ctl debug | grep -o ' shared=[0-9]*' | cut -d= -f2; }
+n=$(shared); sleep 3; n=$(($(shared) - n))
+echo "       shared: $n steps in 3 s"
+check "it steps along with the bar" test "$n" -ge 15
 set_wall '.realWall.object = "planet" | .realWall.spin = true'
 check "object and spin follow" until_is "true planet true" wall
 set_wall '.realWall.spin = false'
 check "reactive again" until_is "true planet false" wall
 sleep 1.5
 check "the palette is untouched" test "$palette" = "$(palette_sum)"
-check "no wallpaper process is left" test -z "$(pgrep -f 'mpvpaper|sync-wallpaper-thumbs|wallp-restore' || true)"
+check "no wallpaper process is left" test -z "$(pgrep -f 'mpvpaper|wallp-restore' || true)"
 set_wall '.appearance.theme = "crimson"'
 sleep 2.5
 check "a theme change leaves it on" test "$(wall)" = "true planet false"
@@ -102,20 +108,18 @@ sleep 0.4
 set_wall '.realWall.enabled = true'
 sleep 3
 "$sb" shot /mnt/settings.png
-pkill -f settings-shell.qml || true
 check "a quick off and on ends on" test "$(wall)" = "true planet false"
 
 echo "== off again"
 set_wall '.realWall.enabled = false'
 check "the setting reaches Lilith" until_is "false planet false" wall
 check "the picture is back" until_is 804020 corner
-check "the wallpaper service answers" until_is "$pictures/one.png" ipc wallpaper current
 check "the picker opens" test "$(ipc panel open wallpaper)" = wallpaper
 
 cp "$conf" /tmp/settings.good
 echo '{' > "$conf"
 sleep 1.5
-check "a broken settings file does not take the wallpapers away" until_is "$pictures/one.png" ipc wallpaper current
+check "a broken settings file does not take the picture away" until_is 804020 corner
 cp /tmp/settings.good "$conf.new" && mv "$conf.new" "$conf"
 sleep 1
 
@@ -131,7 +135,7 @@ check "the login script turns it on" test "$(wall)" = "true eye false"
 check "with no picture loaded, inverted" test "$(corner)" = "$crimson"
 
 echo "== log"
-if grep -E "RealWall|wallpaperManager|WallpaperContent|Bar.qml.*(Error|undefined|null)|binding loop" "$SANDBOX/shell.log"; then failed=1; fi
+if grep -v '^Error: PAErr' "$SANDBOX/shell.log"; then failed=1; fi # no sound server in here
 ((failed == 0)) && echo "PASS real wall shell"
 exit "$failed"
 INNER

@@ -42,12 +42,12 @@ if test_case "01 initial install (simulated, --dotfiles-only)"; then
   out=$(sb "$R/install.sh" --dotfiles-only --yes < /dev/null 2>&1)
   check "installer exits 0" grep -q 'summary' <<< "$out"
   check "deployed dotfiles reported" grep -q 'done:    deployed dotfiles' <<< "$out"
-  check "shell entrypoint installed" test -f "$(CFG quickshell/mugen-shell/shell.qml)"
-  check "exec bit kept (dpms.sh 755)" test -x "$(CFG quickshell/mugen-shell/scripts/dpms.sh)"
-  check "non-exec QML kept 644 (shell.qml)" test ! -x "$(CFG quickshell/mugen-shell/shell.qml)"
+  check "shell entrypoint installed" test -x "$(CFG birthday/shell/scripts/shell.sh)"
+  check "exec bit kept (dpms.sh 755)" test -x "$(CFG birthday/shell/scripts/dpms.sh)"
+  check "PAM file kept 644" test ! -x "$(CFG birthday/shell/pam/unlock)"
   check "non-exec file stays 644" test ! -x "$(CFG kitty/kitty.conf)"
   check "generated file written from detection" grep -q 'gpu_topology=hybrid-intel-nvidia' "$(CFG 'gen test/local.conf')"
-  check "seed settings.json created" test -f "$(CFG mugen-shell/settings.json)"
+  check "seed settings.json created" test -f "$(CFG birthday/settings.json)"
   check ".zshrc installed in HOME" test -f "$H/.zshrc"
   check "state file written" test -s "$H/.local/state/dotfiles/state.tsv"
   check "nothing written outside HOME sandbox" bash -c "! find '$BASE/t1' -maxdepth 1 -newer '$R/manifest.tsv' -not -name home -not -name repo | grep -q ."
@@ -117,25 +117,25 @@ fi
 # 6 --------------------------------------------------------------------------
 if test_case "06 private/machine-owned files are preserved"; then
   fresh t6; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  s=$(CFG mugen-shell/settings.json)
+  s=$(CFG birthday/settings.json)
   python3 -I -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['display']['monitor']='Somewhere'; json.dump(d,open(p,'w'))" "$s"
-  echo '{"x":1}' > "$R/config/mugen-shell/settings.json"
+  echo '{"x":1}' > "$R/config/birthday/settings.json"
   sb "$R/deploy.sh" --apply --force > /dev/null 2>&1
   check "seed never overwritten (even with --force)" grep -q Somewhere "$s"
   out=$(sb "$R/sync.sh" --apply 2>&1)
   check "sync marks it MACHINE_OWNED" grep -q MACHINE_OWNED <<< "$out"
-  check "private value never imported" bash -c "! grep -q Somewhere '$R/config/mugen-shell/settings.json'"
+  check "private value never imported" bash -c "! grep -q Somewhere '$R/config/birthday/settings.json'"
   echo "generated file edited" >> "$(CFG 'gen test/local.conf')"
   sb "$R/deploy.sh" --apply > /dev/null 2>&1
   check "generated file kept after edits" grep -q 'generated file edited' "$(CFG 'gen test/local.conf')"
   # Secrets typed into an installed file are not imported.
-  q=$(CFG quickshell/mugen-shell/lib/Paths.qml)
-  printf '// key: sk-ant-%s\n' "abcdefghijklmnopqrstuvwxyz012345" >> "$q"
+  q=$(CFG birthday/shell/scripts/dpms.sh)
+  printf '# key: sk-ant-%s\n' "abcdefghijklmnopqrstuvwxyz012345" >> "$q"
   out=$(sb "$R/sync.sh" --apply 2>&1)
   check "secret-bearing file flagged" grep -q FLAGGED_LIVE_CHANGED <<< "$out"
-  check "flagged file not imported" bash -c "! grep -q sk-ant- '$R/config/quickshell/mugen-shell/lib/Paths.qml'"
+  check "flagged file not imported" bash -c "! grep -q sk-ant- '$R/config/birthday/shell/scripts/dpms.sh'"
   check "secret value not echoed" bash -c "! grep -q abcdefghijklmnop <<< '$out'"
-  echo "x" > "$(CFG quickshell/mugen-shell/.env)"
+  echo "x" > "$(CFG birthday/shell/.env)"
   check ".env in installed tree reported as PRIVATE_NAME" bash -c "env -i PATH='$PATH' HOME='$H' NO_COLOR=1 '$R/sync.sh' --new | grep -q PRIVATE_NAME"
 fi
 
@@ -175,11 +175,11 @@ if test_case "09 reverse sync"; then
   sb "$R/sync.sh" --apply > /dev/null 2>&1
   check "repo updated from live" grep -q 'live tweak' "$R/config/cava/config"
   check "now in sync both ways" bash -c "[[ '$(st)' != *LIVE_CHANGED* && '$(st)' != *UPDATE* ]]"
-  printf 'import QtQuick\nItem {}\n' > "$(CFG quickshell/mugen-shell/components/common/NewThing.qml)"
+  printf 'echo new\n' > "$(CFG birthday/shell/scripts/new-thing.sh)"
   sb "$R/sync.sh" --apply > /dev/null 2>&1
-  check "new live file not imported without --new" test ! -e "$R/config/quickshell/mugen-shell/components/common/NewThing.qml"
+  check "new live file not imported without --new" test ! -e "$R/config/birthday/shell/scripts/new-thing.sh"
   sb "$R/sync.sh" --apply --new > /dev/null 2>&1
-  check "new live file imported with --new" test -f "$R/config/quickshell/mugen-shell/components/common/NewThing.qml"
+  check "new live file imported with --new" test -f "$R/config/birthday/shell/scripts/new-thing.sh"
   check "sync backup of repo side exists" bash -c "ls '$H'/.local/state/dotfiles/backups | grep -q sync"
 fi
 
@@ -303,38 +303,17 @@ if test_case "16 uninstall"; then
   check "unchanged deployed files removed" test ! -e "$(CFG cava/config)"
   check "edited file kept" grep -q mine "$(CFG kitty/kitty.conf)"
   check "unrelated file kept" test -e "$(CFG kitty/other.conf)"
-  check "seed + generated kept" bash -c "test -f '$(CFG mugen-shell/settings.json)' && test -f '$(CFG 'gen test/local.conf')'"
+  check "seed + generated kept" bash -c "test -f '$(CFG birthday/settings.json)' && test -f '$(CFG 'gen test/local.conf')'"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1
   check "uninstall undone by rollback" test -f "$(CFG cava/config)"
 fi
 
 # 17 -------------------------------------------------------------------------
-# Stage 03.5 (D42): the write order and config-root lookup behind the single Quickshell reload.
-# The live reload itself needs a running shell: scripts/lilith/test-deploy-reload.sh.
-if test_case "17 quickshell reload plan"; then
+if test_case "17 no live session under test"; then
+  live() { env -i PATH="$PATH" HOME="$H" LILITH_SOCKET=/x "$@" bash -c 'source "$0"; df_live_session' "$R/lib/dotfiles.sh"; }
   fresh t17
-  out=$(SB_ENV="LILITH_SOCKET=/x" sb "$R/deploy.sh" --apply -c mugen-shell 2>&1) || true
-  check "deploy under DOTFILES_TEST makes no shell IPC" bash -c '! grep -q -e "Quickshell reloaded" -e "Quickshell loaded" -e "no shell was running" <<< "$1"' _ "$out"
-  q="$H/.config/quickshell/mugen-shell"
-  check "test deploy installed the shell" test -f "$q/shell.qml"
-  mkdir -p "$q/windows/sub"
-  touch "$q/windows/sub/shell.qml"
-  lib() { sb bash -c "source '$R/lib/dotfiles.sh'; $1"; }
-  item() { printf 'UPDATE\tmugen-shell\t%s\tquickshell' "$q/$1"; }
-  order=$(lib "df_qs_order 3 '$(item windows/Bar.qml)' '$(item windows/sub/shell.qml)' '$(item shell.qml)' '$(item lib/qmldir)' '$(item lib/A.qml)'" | tr '\0' '\n' | cut -f3)
-  # windows/sub holds its own shell.qml: a nested config root, also written after ordinary files.
-  want=$(printf '%s\n' "$q/lib/qmldir" "$q/windows/Bar.qml" "$q/lib/A.qml" "$q/windows/sub/shell.qml" "$q/shell.qml")
-  check "qmldir, the rest in plan order, each config root's shell.qml last" test "$order" == "$want"
-  # rollback.sh plans carry the target in field 5.
-  rb() { printf 'RESTORE\t%s\tb\ta\t%s' "$1" "$q/$2"; }
-  order=$(lib "df_qs_order 5 '$(rb 1 shell.qml)' '$(rb 2 windows/Bar.qml)'" | tr '\0' '\n' | cut -f5)
-  check "rollback plans keep shell.qml last too" test "$order" == "$(printf '%s\n' "$q/windows/Bar.qml" "$q/shell.qml")"
-  check "root of a nested file is the nearest shell.qml above it" test "$(lib "df_qs_root_of '$q/windows/sub/X.qml'")" == "$q/windows/sub"
-  check "root of a library file" test "$(lib "df_qs_root_of '$q/lib/A.qml'")" == "$q"
-  rc=0; lib "df_qs_root_of '$H/elsewhere/x.qml'" > /dev/null || rc=$?
-  check "no root outside the config tree" test "$rc" -ne 0
-  check "never live under DOTFILES_TEST" bash -c '! env -i PATH="$1" HOME="$2" DOTFILES_TEST=1 LILITH_SOCKET=/x bash -c "source \"\$0\"; df_qs_live" "$3"' _ "$PATH" "$H" "$R/lib/dotfiles.sh"
-  check "live inside a Lilith session" env -i PATH="$PATH" HOME="$H" LILITH_SOCKET=/x bash -c 'source "$0"; df_qs_live' "$R/lib/dotfiles.sh"
+  check "never live under DOTFILES_TEST" test "$(live DOTFILES_TEST=1 && echo live)" = ""
+  check "live inside a Lilith session" live
 fi
 
 # 18 -------------------------------------------------------------------------

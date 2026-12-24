@@ -95,8 +95,8 @@ echo "ok X11 click, camera, idle commits $((b - a))"
 ctl animations off
 ctl camera-goto 0 0 1
 run "$tc/vinput/target/release/vinput" 'move 960 540'
-PLOCK_APP_ID=org.quickshell win 6
-expect '^client org.quickshell '
+PLOCK_APP_ID=birthday win 6
+expect '^client birthday '
 sleep 0.08
 win 7
 expect '^client plock '

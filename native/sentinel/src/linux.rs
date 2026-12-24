@@ -295,8 +295,8 @@ fn drm(dev: &str, s: &str) -> Option<(String, Counters)> {
     }
     Some((format!("{dev}/{}", id?), c))
 }
-/// Caffeine as the running Mugen shell publishes it (IdleInhibitorManager.qml writes
-/// `$XDG_RUNTIME_DIR/mugen-caffeine` as "on PID" or "off PID" whenever its inhibitor changes).
+/// Caffeine as the running shell publishes it (native/birthday-shell/src/host.rs writes
+/// `$XDG_RUNTIME_DIR/birthday-caffeine` as "on PID" or "off PID" whenever its inhibitor changes).
 /// "on" or "off" only when exactly one shell runs and the file names that shell's PID; otherwise
 /// "unknown": no shell or several, a shell that predates the file, or a file left by another process.
 /// Read from the shell's own environment, so the same code serves the desktop and the sandbox.
@@ -318,7 +318,8 @@ pub fn caffeine(proc: &Path, inv: &Inventory) -> &'static str {
     else {
         return "unknown";
     };
-    let state = read(Path::new(OsStr::from_bytes(dir)).join("mugen-caffeine")).unwrap_or_default();
+    let state =
+        read(Path::new(OsStr::from_bytes(dir)).join("birthday-caffeine")).unwrap_or_default();
     match state.split_whitespace().collect::<Vec<_>>()[..] {
         ["on", owner] if owner == pid.to_string() => "on",
         ["off", owner] if owner == pid.to_string() => "off",
@@ -353,24 +354,25 @@ fn classify(pid: u32, name: &str, path: &Path) -> &'static str {
             "auxiliary"
         }
         "Xwayland" => "xwayland",
-        "quickshell" | "qs" => {
+        "birthday-shell" => {
+            // The key bindings ask through the same program.
             let cmd = read(path.join("cmdline")).unwrap_or_default();
-            if cmd.split('\0').any(|s| s == "ipc") {
-                return "driver";
-            }
-            if cmd.split('\0').any(|s| {
-                s == "mugen-shell" || s.contains("/mugen-shell/") || s.ends_with("/mugen-shell")
-            }) {
-                "mugen"
+            if cmd.split('\0').nth(1) == Some("call") {
+                "driver"
             } else {
-                "external"
+                "mugen"
             }
         }
         "dbus-broker" | "dbus-broker-lau" | "systemd" | "systemd-exec" | "(sd-pam)" => "services",
         "hypridle" | "hyprpolkitagent" | "wl-paste" | "cliphist" | "mpvpaper" | "awww-daemon"
         | "swayidle" | "fcitx5" | "mako" => "auxiliary",
         "mugen-sentinel" => "driver",
-        n if n.starts_with("mugen-") || n.starts_with("xdg-desktop-por") => "auxiliary",
+        n if n.starts_with("birthday-")
+            || n.starts_with("mugen-")
+            || n.starts_with("xdg-desktop-por") =>
+        {
+            "auxiliary"
+        }
         "claude" | "opencode" | "cursor" | "code" | "rust-analyzer" | "rustc" | "cargo"
         | "clangd" => "development",
         n if n.starts_with("codex") => "development",
@@ -662,10 +664,10 @@ mod tests {
             ("maybe 40", "unknown"),
             ("on", "unknown"),
         ] {
-            fs::write(run.join("mugen-caffeine"), text).unwrap();
+            fs::write(run.join("birthday-caffeine"), text).unwrap();
             assert_eq!(caffeine(&root, &i), want, "{text:?}");
         }
-        fs::write(run.join("mugen-caffeine"), "on 40").unwrap();
+        fs::write(run.join("birthday-caffeine"), "on 40").unwrap();
         i.processes.insert(41, proc(1, 0, 0, "mugen"));
         assert_eq!(caffeine(&root, &i), "unknown", "two shells");
         i.processes.remove(&41);

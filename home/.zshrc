@@ -109,7 +109,7 @@ PROMPT='%F{red}%n@%m%f %F{white}%~%f
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-source /usr/share/mugen-shell/zsh/mugen-shell.zshrc
+source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/birthday.zsh"
 
 # >>> Codex installer >>>
 export PATH="$HOME/.local/bin:$PATH"

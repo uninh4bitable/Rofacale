@@ -133,9 +133,9 @@ as_root() {
 # The login's palette, settings and ASCII data, written as you (the data dir is yours).
 export_data() {
   local py
-  py="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mugen-shell/scripts/apply-app-theme.py"
-  grep -q -- '--greeter' "$py" 2> /dev/null || py="$SRC/config/quickshell/mugen-shell/scripts/apply-app-theme.py"
-  if ! MUGEN_GREETER_DIR="$DATA_DIR" python3 "$py" --greeter; then
+  py="${XDG_CONFIG_HOME:-$HOME/.config}/birthday/shell/scripts/apply-app-theme.py"
+  grep -q -- '--greeter' "$py" 2> /dev/null || py="$SRC/config/birthday/shell/scripts/apply-app-theme.py"
+  if ! BIRTHDAY_GREETER_DIR="$DATA_DIR" python3 "$py" --greeter; then
     warn "no login data yet: the login shows Crimson Red until the shell exports a theme"
   fi
 }

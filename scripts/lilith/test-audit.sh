@@ -139,11 +139,11 @@ for z in 1 0.75 0.5; do is "the clear half shows what is below, zoom $z" "$(diff
 is "also after a buffer without alpha" "$(diffs later 1)" 0
 
 # Locking the session ends the drag that was under way, also with another button down.
-locks() { # locks NAME STEP...: the steps begin now, the lock screen comes 3 s later
+locks() { # locks NAME STEP...: the steps begin now, the lock screen comes 0.8 s later
   "$box" run "$tc/vinput/target/release/vinput" "wait 20" "${@:2}" &
   local steps=$!
   sleep 0.8; before=$(where a)
-  "$box" run qs -p "$PWD/config/quickshell/mugen-shell/lock-shell.qml" > "$out/lock-$1.log" 2>&1 & pid[lock]=$!
+  "$box" run "$PWD/config/birthday/shell/scripts/shell.sh" lock > "$out/lock-$1.log" 2>&1 & pid[lock]=$!
   wait "$steps"
   is "$1: the session is locked" "$(ctl debug | grep -o 'locked=[01]' | head -1)" locked=1
 }

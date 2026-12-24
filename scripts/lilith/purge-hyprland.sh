@@ -117,7 +117,7 @@ rollback_user() {
 TARGETS=(hyprland xdg-desktop-portal-hyprland awww hyprshade)
 # Needed whatever packages.tsv says: Xwayland is exec'd by Lilith (no link to see), the
 # protocols rebuild Lilith, and the rest is the session's login, audio and portal stack.
-PINNED=(xorg-xwayland wayland-protocols seatd xcb-util-errors sddm quickshell
+PINNED=(xorg-xwayland wayland-protocols seatd xcb-util-errors sddm
   hyprpolkitagent mugen-ai mugen-audio pipewire wireplumber xdg-desktop-portal
   xdg-desktop-portal-gtk xdg-desktop-portal-wlr flatpak gpu-screen-recorder)
 
@@ -167,7 +167,7 @@ system_phase() {
   for p in "${TARGETS[@]}"; do pacman -Qq "$p" > /dev/null 2>&1 && present+=("$p"); done
   mapfile -t pins < <(pinned_set "$user")
   local need
-  for need in xorg-xwayland quickshell hyprpolkitagent pipewire xdg-desktop-portal-wlr; do
+  for need in xorg-xwayland hyprpolkitagent pipewire xdg-desktop-portal-wlr; do
     grep -qx -- "$need" <<< "$(printf '%s\n' "${pins[@]}")" || die "protected list incomplete (no $need); nothing changed"
   done
   for p in "${pins[@]}"; do
@@ -224,7 +224,7 @@ system_phase() {
       mv -- "$s" "$dir/sessions/unowned-${s##*/}" && say "  moved unowned session $s"
     done
     cmp -s /etc/pam.d/mugen-lock "$dir/mugen-lock.pam" || { say "  WARNING: /etc/pam.d/mugen-lock changed"; ok=0; }
-    for p in xorg-xwayland hyprpolkitagent xdg-desktop-portal-wlr quickshell; do
+    for p in xorg-xwayland hyprpolkitagent xdg-desktop-portal-wlr; do
       pacman -Qq "$p" > /dev/null 2>&1 || { say "  WARNING: $p missing"; ok=0; }
     done
     ((ok)) && say "  verified: LitMugen is the only session; PAM, Xwayland, idle, polkit and portals intact"

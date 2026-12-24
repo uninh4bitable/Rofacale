@@ -37,7 +37,7 @@ grep -qE '^[-* ]*Objective:' "$TASK" || { echo "task file lacks an Objective: li
 # Exact read-only forms (also as rewritten by the RTK hook). No generic runners: rtk run/bypass,
 # graphify install/extract, rg --pre and sed -i are not reachable; search uses Grep/Glob.
 # make only in exact forms: Make variables and extra targets would reach a shell or a deploy.
-ro_cmds=("git diff" "git status" "git log" "git show" "scripts/dev/qmlmap.py"
+ro_cmds=("git diff" "git status" "git log" "git show"
   "graphify query" "graphify def" "graphify callers" "graphify callees" "graphify outline" "graphify section" "graphify explain" "graphify path")
 read_tools='Read,Grep,Glob,Bash(make validate-fast),Bash(make -s validate-fast),Bash(rtk make -s validate-fast)'
 for c in "${ro_cmds[@]}"; do read_tools+=",Bash($c:*),Bash(rtk $c:*)"; done
@@ -51,7 +51,7 @@ if ((WRITE)); then
     exit 3
   fi
   # No git add/commit: the coordinator reviews and commits (pre-commit gate, no --no-verify/-n).
-  tools="$tools,Edit,Write,Bash(make validate),Bash(make -s validate),Bash(make shaders),Bash(make qml-index)"
+  tools="$tools,Edit,Write,Bash(make validate),Bash(make -s validate)"
 fi
 
 out="$REPO/local/agent-runs"; mkdir -p "$out"

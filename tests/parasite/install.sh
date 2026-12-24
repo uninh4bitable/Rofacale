@@ -8,13 +8,13 @@ export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache" XDG
   XDG_STATE_HOME="$tmp/state" GSETTINGS_BACKEND=keyfile XDG_RUNTIME_DIR="$tmp" \
   DBUS_SESSION_BUS_ADDRESS="unix:path=$tmp/no-bus" PATH="$tmp/bin:$PWD/native/target/release:/usr/bin"
 unset LILITH_SOCKET DISPLAY WAYLAND_DISPLAY
-mkdir -p "$tmp"/{bin,cache/mugen-shell,config/lilith,data/icons/default}
+mkdir -p "$tmp"/{bin,cache/birthday,config/lilith,data/icons/default}
 echo -e '#!/bin/sh\necho "$1" >> "$HOME/requests"' > "$tmp/bin/lilithctl"
 chmod +x "$tmp/bin/lilithctl"
 echo -e '#!/bin/sh\necho "$XCURSOR_THEME $XCURSOR_SIZE" > "$HOME/environment"' > "$tmp/bin/lilith"
 chmod +x "$tmp/bin/lilith"
 export LILITH_PREFIX=$tmp
-cp local/parasite/palettes/rofacale.json "$tmp/cache/mugen-shell/app-theme.json"
+cp local/parasite/palettes/rofacale.json "$tmp/cache/birthday/app-theme.json"
 echo 'XCURSOR_THEME=Original XCURSOR_SIZE=32' > "$tmp/config/lilith/session.local"
 default=$tmp/data/icons/default/index.theme
 echo 'user data' > "$default"

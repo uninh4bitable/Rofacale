@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "config" / "quickshell" / "mugen-shell" / "scripts" / "apply-app-theme.py"
+SCRIPT = REPO / "config" / "birthday" / "shell" / "scripts" / "apply-app-theme.py"
 PALETTES = REPO / "scripts" / "greeter" / "palettes.py"
 
 # The module reads its directories at import: point them at a throwaway tree first.
@@ -23,7 +23,7 @@ TMP = Path(tempfile.mkdtemp(prefix="greeter-export-"))
 for _var, _sub in (("XDG_CACHE_HOME", "cache"), ("XDG_CONFIG_HOME", "config"),
                    ("XDG_DATA_HOME", "data")):
     os.environ[_var] = str(TMP / _sub)
-os.environ["MUGEN_GREETER_DIR"] = str(TMP / "greeter")
+os.environ["BIRTHDAY_GREETER_DIR"] = str(TMP / "greeter")
 # A test never talks to the running compositor.
 os.environ.pop("XDG_CURRENT_DESKTOP", None)
 os.environ.pop("LILITH_SOCKET", None)
@@ -145,8 +145,8 @@ class GreeterExport(unittest.TestCase):
         self.dir = TMP / "greeter"
         shutil.rmtree(self.dir, ignore_errors=True)
         # The desktop's own rendering (and its key) would be copied: each test starts without it.
-        shutil.rmtree(TMP / "cache" / "mugen-shell" / "wallp", ignore_errors=True)
-        (TMP / "cache" / "mugen-shell" / "wallp").mkdir(parents=True)
+        shutil.rmtree(TMP / "cache" / "birthday" / "wallp", ignore_errors=True)
+        (TMP / "cache" / "birthday" / "wallp").mkdir(parents=True)
         self.dir.mkdir(parents=True)
         m.GREETER_DIR = str(self.dir)
         m.output_size = lambda: (1920, 1080)
@@ -232,18 +232,18 @@ class GreeterExport(unittest.TestCase):
                          ("false", 0.0, "crimson"))
 
     def test_prefs_from_settings_json(self):
-        cfg = TMP / "config" / "mugen-shell"
+        cfg = TMP / "config" / "birthday"
         cfg.mkdir(parents=True, exist_ok=True)
         (cfg / "settings.json").write_text(json.dumps(
             {"clock": {"show24Hour": False, "showSeconds": True},
-             "animations": {"durationMultiplier": 1.5, "reduceMotion": True}}))
+             "animations": {"speed": "slow", "reduceMotion": True}}))
         try:
             c = parse(m.greeter_conf(palettes().raster_set("crimson"), None, (1920, 1080)))
         finally:
             (cfg / "settings.json").unlink()
         self.assertEqual((c["clock24"], c["clockSeconds"], c["reduceMotion"]),
                          ("false", "true", "true"))
-        self.assertEqual(float(c["motionScale"]), 1.5)
+        self.assertEqual(float(c["motionScale"]), 1.8)
 
     def test_missing_dir_writes_nothing(self):
         m.GREETER_DIR = str(TMP / "absent")
@@ -287,7 +287,7 @@ class GreeterExport(unittest.TestCase):
     def test_video_uses_first_frame(self):
         video = still().parent / "clip.mp4"
         video.write_bytes(b"not a real video")
-        first = TMP / "cache" / "mugen-shell" / "wallp" / "video-first.png"
+        first = TMP / "cache" / "birthday" / "wallp" / "video-first.png"
         first.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(still(), first)
         self.assertEqual(m.greeter_source(self.raster("crimson", video)), str(first))

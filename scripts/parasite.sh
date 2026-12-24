@@ -5,7 +5,7 @@
 set -euo pipefail
 umask 077
 icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons
-cache=${XDG_CACHE_HOME:-$HOME/.cache}/mugen-shell
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/birthday
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/lilith
 state=${XDG_STATE_HOME:-$HOME/.local/state}/mugen-parasite
 default=$icons/default/index.theme

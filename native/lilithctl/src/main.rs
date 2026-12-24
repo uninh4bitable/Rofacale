@@ -27,7 +27,7 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           nexus [link|unlink|dissolve|fold|unfold|toggle|focus|name] (docs/NEXUS.md)
           wormhole [here|cancel|close ID|send ID END WINDOW] (docs/WORMHOLES.md)
           chronos [windows|undo|redo|propose|preview|confirm|cancel|point] (docs/CHRONOS.md)
-          bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle | spawn CMD
+          bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle|SCALE | spawn CMD
           reload-colors | reload-cursor | wallpaper PATH|none | realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...
           debug (window internals, for bug reports) | quit";
 

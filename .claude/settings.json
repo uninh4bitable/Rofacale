@@ -6,8 +6,8 @@
       "Read(**/docs/generated/qml-graph.json)",
       "Read(**/*.qsb)",
       "Bash(*hyprctl dispatch exit*)",
-      "Bash(*pkill*mugen-screenrec*)",
-      "Bash(*killall*mugen-screenrec*)",
+      "Bash(*pkill*birthday-screenrec*)",
+      "Bash(*killall*birthday-screenrec*)",
       "Bash(reboot*)",
       "Bash(poweroff*)",
       "Bash(systemctl reboot*)",
@@ -25,7 +25,7 @@
       "Bash(*git clean -*)",
       "Bash(sudo *)",
       "Edit(~/.config/**)",
-      "Edit(~/mugen-shell/**)"
+      "Edit(~/birthday/**)"
     ],
     "allow": [
       "Bash(make validate-fast)",

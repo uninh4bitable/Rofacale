@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Resource sample of the running Mugen Shell processes over a time window, for before/after
+# Resource sample of the running Birthday processes over a time window, for before/after
 # comparisons. Read-only: it never touches the shell, only /proc.
 #
 #   scripts/dev/shell-bench.sh [-d SECONDS] [-l LABEL] [-c] [-- COMMAND...]
@@ -28,16 +28,16 @@ shift $((OPTIND - 1))
 
 hz=$(getconf CLK_TCK)
 
-# Processes: every quickshell instance, the display daemon, and Lilith for context.
-mapfile -t pids < <({ pgrep -x quickshell; pgrep -x mugen-display; pgrep -x lilith; } 2> /dev/null | sort -un)
+# Processes: the shell and its lock screen, the display daemon, and Lilith for context.
+mapfile -t pids < <({ pgrep -x birthday-shell; pgrep -x birthday-displa; pgrep -x lilith; } 2> /dev/null | sort -un)
 ((${#pids[@]})) || { echo "no shell processes" >&2; exit 1; }
 
 name_of() {
   local cmd
   cmd=$(tr '\0' ' ' < "/proc/$1/cmdline" 2> /dev/null) || return 1
   case "$cmd" in
-    *"-c mugen-shell"*) echo shell ;;
-    *-p*/*.qml*) basename -- "$(grep -oE '[^ ]+\.qml' <<< "$cmd")" .qml ;;
+    *birthday-shell\ lock*) echo lock ;;
+    *birthday-shell*) echo shell ;;
     *) cat "/proc/$1/comm" ;;
   esac
 }
@@ -79,7 +79,7 @@ declare -A seen=()
 if (($#)); then "$@" > /dev/null 2>&1 & fi
 end=$((t0 + dur * 1000000000))
 if ((poll_children)); then
-  shell=$(systemctl --user show -p MainPID --value mugen-shell 2> /dev/null || true)
+  shell=$(systemctl --user show -p MainPID --value birthday 2> /dev/null || true)
   while (($(date +%s%N) < end)); do
     for p in "${pids[@]}"; do
       while read -r -d ' ' k; do

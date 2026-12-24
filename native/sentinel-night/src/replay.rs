@@ -166,7 +166,7 @@ impl Slot<'_> {
             .env_remove("NIGHT_EVENTS")
             .env_remove("NIGHT_ON")
             .env_remove("NIGHT_SET")
-            .env_remove("MUGEN_TEST_QS")
+            .env_remove("BIRTHDAY_TEST_QS")
             .arg(&self.name)
             .arg(&self.v.shell)
             .arg(&self.v.prefix)

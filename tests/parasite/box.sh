@@ -7,8 +7,6 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 d=$repo/local/parasite
 prefix=${LILITH_PREFIX:-$HOME/.local/opt/lilith}
-qs=${MUGEN_TEST_QS:-$HOME/.local/opt/mugen-quickshell/current/bin/quickshell}
-[[ -x $qs ]] || qs=$(command -v quickshell)
 script=$(realpath "$1")
 shift
 umask 077
@@ -22,7 +20,7 @@ done
 exec bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev "${gpu[@]}" \
   --tmpfs /tmp --tmpfs /run --bind "$out" /tmp/results --chdir "$repo" \
   --ro-bind "${PARASITE_LILITH:-$d/build/lilith}" /tmp/opt/bin/lilith --ro-bind "$script" /tmp/inner.sh \
-  --clearenv --setenv PATH "${qs%/*}:$prefix/bin:$repo/native/target/release:/usr/bin" \
+  --clearenv --setenv PATH "$prefix/bin:$repo/native/target/release:/usr/bin" \
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX /tmp/opt --setenv GSETTINGS_BACKEND keyfile \
   --setenv WLR_RENDERER "${PARASITE_RENDERER:-gles2}" --setenv QT_QUICK_BACKEND software --setenv QT_QPA_PLATFORM wayland \
