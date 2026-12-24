@@ -10,10 +10,14 @@
  * it is physics rather than decoration. */
 #define LILITH_RUNTIME_ANIMATIONS 1
 static int animations = 1;
+/* How long they take, times the lengths below: `lilithctl animations 0.5`. The shell sets it to
+ * what the user chose (animations.speed). */
+#define LILITH_ANIMATION_SCALE 1
+static double animationscale = 1.0;
 
 #define animatetag   animations  /* 1 = animate tag switches, 0 = switch instantly */
 #define tagstyle     2  /* 0 = whole view slides, 1 = old windows fade out in place, 2 = old windows play the close animation and new ones the open animation */
-#define tagduration  0.4  /* length of the tag switch animation */
+#define tagduration  (0.4 * animationscale)  /* length of the tag switch animation */
 #define tagbezier    ".28,.67,.28,1.04"  /* easing curve of the tag switch animation */
 
 /* 1 = the canvas view offset carries over when switching tags and windows
@@ -33,25 +37,25 @@ static int animations = 1;
 #define inertiastalems    100  /* no glide if the pointer was idle for this many ms before release */
 #define inertiashove      1  /* 1 = a Super+dragged window pushes the windows in its way (Super+Ctrl+drag never does) */
 #define inertiaevict      1  /* 1 = a new window pushes the windows it opens over out of its way */
-#define inertiaghostappid "org.quickshell"  /* app id of shell windows: like dialogs, they never collide */
+#define inertiaghostappid "birthday"  /* app id of shell windows: like dialogs, they never collide */
 
 /* --- Canvas panning (homecanvas, movecanvas, centering windows, ...) --- */
 #define animatecanvas animations  /* 1 = animate canvas movement, 0 = jump instantly */
-#define canvasduration 0.7  /* length of the canvas pan animation */
+#define canvasduration (0.7 * animationscale)  /* length of the canvas pan animation */
 #define canvasbezier ".28,.67,.28,1.04"  /* easing curve of the canvas pan animation */
 
 /* --- Window disintegration --- */
 #define windowglitch 1  /* Main window transitions */
 #define windowglitchintensity 1.0  /* 0..1.6, controls tearing and displacement */
 #define animateclose   (animations && windowglitch)  /* 1 = enabled, 0 = windows vanish instantly */
-#define closeduration  0.370  /* animation length */
+#define closeduration  (0.370 * animationscale)  /* animation length */
 #define closebezier    ".28,.67,.28,1.04"  /* easing curve */
 #define closescale     0.8  /* final size relative to the original (1.0 = no shrink) */
 #define closealpha     0.0  /* final opacity (0.0 = fully transparent) */
 
 /* --- Window reconstruction --- */
 #define animateopen   (animations && windowglitch)  /* 1 = enabled, 0 = windows appear instantly */
-#define openduration  0.320  /* animation length */
+#define openduration  (0.320 * animationscale)  /* animation length */
 #define openbezier    ".28,.67,.28,1.04"  /* easing curve */
 #define openscale     0.8  /* starting size relative to the final size */
 #define openalpha     0.0  /* starting opacity (0.0 = fully transparent) */
@@ -60,7 +64,7 @@ static int animations = 1;
 #define ZOOMMIN 0.3  /* smallest allowed zoom factor (0.3 = 30%); also used to warn when the wallpaper is too small */
 #define ZOOMMAX 1  /* largest allowed zoom factor (1 = 100%) */
 #define animatezoom (animations ? 1.5 : 0)  /* non-zero = animate zoom changes, 0 = instant (only used as an on/off switch) */
-#define zoomduration 0.42  /* length of the zoom animation */
+#define zoomduration (0.42 * animationscale)  /* length of the zoom animation */
 #define zoombezier ".22,1,.36,1"  /* Stop at the target without reversing direction. */
 #define zoomnearest 0  /* Bilinear sampling keeps thin strokes steadier on scaled windows. */
 #define movecanvasmouse_multiplier_is_affected_by_zoom 0  /* 1 = mouse canvas dragging is divided by the zoom factor, 0 = raw pointer distance */

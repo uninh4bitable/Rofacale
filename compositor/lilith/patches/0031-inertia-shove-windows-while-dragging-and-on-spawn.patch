@@ -561,7 +561,7 @@ index 8204f7f..abe64ef 100644
 +#define inertiaevict 1
 +#endif
 +#ifndef inertiaghostappid
-+#define inertiaghostappid "org.quickshell"
++#define inertiaghostappid "birthday"
 +#endif
 +
 +/* Dialogs belong to their parent and shell windows to the shell. Like popups they
