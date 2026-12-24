@@ -99,8 +99,8 @@ login (the DRM device list is chosen at start).
 
 | Keys | Action |
 |---|---|
-| Super+Return | Ghostty |
-| Right drag on empty canvas | Spawn Region for Super+Q, Super+Return, Super+N or Super+Z. Escape cancels |
+| Super+Return, Super+B | Ghostty, Zen Browser |
+| Right drag on empty canvas | Spawn Region for Super+B, Super+Return, Super+N or Super+Z. Escape cancels |
 | Super+R, Super+Space | launcher |
 | Super+D | launch, recall or toggle the program of `LILITH_SPECIAL` above the canvas; nothing while there is none |
 | Super+Ctrl+D | send the selected special window to the canvas |
@@ -110,7 +110,7 @@ login (the DRM device list is chosen at start).
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
 | Super+G | Game Mode (also turns Lilith's animations off) |
 | Super + number pad / * - . | Night Light, performance mode, notifications, screen recorder |
-| Super+Backspace, Super+F | close, fullscreen |
+| Super+Q, Super+F | close, fullscreen |
 | Super+Tab, Super+O | next window (centred), centre on focused window |
 | Super+hjkl / arrows | focus by direction |
 | Super+=/-, scroll on empty canvas | zoom |
@@ -191,7 +191,7 @@ on it, somewhere else. At both ends the skin is flat, so the last frame is the w
 
 Three programs of the GPU draw it, and Mesa takes 18 ms to have them ready, also from its cache. A window would hold up the compositor for that,
 and the pointer with it. So all windows share them, and `windowfx_warm` makes them one by one as soon as a window is about to come or go: at a
-launch key, at Super+BackSpace, at the first commit of a window. `windowfx_sweep` deletes them with the rest.
+launch key, at Super+Q, at the first commit of a window. `windowfx_sweep` deletes them with the rest.
 
 The guts come from the middle of the layer surface `birthday-bar`, or of the lower edge on a monitor without one, and pass under it.
 They are printed as it is, with its letters, light and colours: `asc_skin` and `asc_dye` follow `skin()` in `body.rs` and `palette()` in
@@ -361,7 +361,7 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
 - No foreign-toplevel protocol: the shell's window list comes from Lilith's socket instead.
 - Night Light on Lilith is gamma-based: temperature and brightness work; saturation (a CTM
   feature) does not.
-- Lilith's own bar is off; Super+B shows it as a fallback if the shell is down.
+- Lilith's own bar is off and has no key.
 - foot reads `colors.ini` only at start; open windows are re-tinted live with OSC 4/10/11/12/17/19
   sequences (as pywal does). A program that resets the palette (OSC 104/110/111) gets the
   colours foot started with.

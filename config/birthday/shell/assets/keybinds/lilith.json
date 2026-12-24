@@ -17,7 +17,7 @@
   {"id": "shell.power", "keys": "SUPER + KP *", "desc": "Performance mode", "cat": "shell", "fixed": true, "overridden": false},
   {"id": "shell.notifications", "keys": "SUPER + KP -", "desc": "Notifications", "cat": "shell", "fixed": true, "overridden": false},
   {"id": "shell.recorder", "keys": "SUPER + KP .", "desc": "Screen recorder", "cat": "shell", "fixed": true, "overridden": false},
-  {"id": "win.close", "keys": "SUPER + BACKSPACE", "desc": "Close window", "cat": "window", "fixed": true, "overridden": false},
+  {"id": "win.close", "keys": "SUPER + Q", "desc": "Close window", "cat": "window", "fixed": true, "overridden": false},
   {"id": "win.fullscreen", "keys": "SUPER + F", "desc": "Fullscreen", "cat": "window", "fixed": true, "overridden": false},
   {"id": "win.focusdir", "keys": "SUPER + ARROWS / HJKL", "desc": "Focus the window in that direction", "cat": "window", "fixed": true, "overridden": false},
   {"id": "win.cycle", "keys": "SUPER + TAB", "desc": "Next window, centred (Shift: previous)", "cat": "window", "fixed": true, "overridden": false},
@@ -40,8 +40,8 @@
   {"id": "canvas.fit", "keys": "SUPER + SHIFT + Z", "desc": "Zoom to fit every window", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "canvas.home", "keys": "SUPER + HOME", "desc": "Canvas origin", "cat": "canvas", "fixed": true, "overridden": false},
   {"id": "app.terminal", "keys": "SUPER + RETURN", "desc": "Terminal", "cat": "apps", "fixed": true, "overridden": false},
-  {"id": "app.region", "keys": "RIGHT DRAG ON CANVAS", "desc": "Spawn region for Super + Q, Return, N or Z. Esc cancels", "cat": "apps", "fixed": true, "overridden": false},
-  {"id": "app.browser", "keys": "SUPER + Q", "desc": "Browser", "cat": "apps", "fixed": true, "overridden": false},
+  {"id": "app.region", "keys": "RIGHT DRAG ON CANVAS", "desc": "Spawn region for Super + B, Return, N or Z. Esc cancels", "cat": "apps", "fixed": true, "overridden": false},
+  {"id": "app.browser", "keys": "SUPER + B", "desc": "Browser", "cat": "apps", "fixed": true, "overridden": false},
   {"id": "app.files", "keys": "SUPER + N", "desc": "File manager", "cat": "apps", "fixed": true, "overridden": false},
   {"id": "app.sone", "keys": "SUPER + Z", "desc": "SONE (focus or start)", "cat": "apps", "fixed": true, "overridden": false},
   {"id": "app.clock", "keys": "SUPER + SHIFT + D", "desc": "Desk clock", "cat": "apps", "fixed": true, "overridden": false},
@@ -52,6 +52,5 @@
   {"id": "media.play", "keys": "PLAY / NEXT / PREV KEYS", "desc": "Playback", "cat": "media", "fixed": true, "overridden": false},
   {"id": "sys.screenshot", "keys": "PRINT / SHIFT + PRINT / CTRL + PRINT", "desc": "Screen, region, screenshot menu", "cat": "system", "fixed": true, "overridden": false},
   {"id": "sys.monitor", "keys": "SUPER + . / SUPER + SHIFT + .", "desc": "Next monitor / window to next monitor", "cat": "system", "fixed": true, "overridden": false},
-  {"id": "sys.bar", "keys": "SUPER + B", "desc": "Lilith's own bar (fallback)", "cat": "system", "fixed": true, "overridden": false},
   {"id": "sys.debug", "keys": "SUPER + ESCAPE", "desc": "Save a debug report", "cat": "system", "fixed": true, "overridden": false}
 ]

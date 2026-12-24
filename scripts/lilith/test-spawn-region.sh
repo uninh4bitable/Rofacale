@@ -58,16 +58,26 @@ trap 'kill "$events" 2>/dev/null || true; "$sb" stop' EXIT
 input 'move 160 150' 'click right'
 sleep .15
 { count 0 && gone; } || fail "short right click"
-input 'move 960 540' 'key super+q'
+input 'move 960 540' 'key super+b'
 await check 'any(.clients[]; .app_id=="zen-browser" and .focused)'
 input 'move 960 540' 'click right'
 await grep -q 'button 273 .*Pressed' "$out/app"
 endprobe
 count 1 || fail "ordinary launch"
-echo "ok short click, ordinary Super+Q and application context click"
-input 'keepmods super+q' 'move 130 120' 'down right' 'move 133 123' 'up right' 'mods 0'
+echo "ok short click, ordinary Super+B and application context click"
+# The probe ignores a request to close; foot honours it.
+run "$HOME/.local/opt/lilith/bin/foot" -a closeme -e sleep 20 >"$out/closeme" 2>&1 &
+await check 'any(.clients[]; .app_id=="closeme" and .focused)'
+input 'key super+backspace'
+sleep .3
+check 'any(.clients[]; .app_id=="closeme")' || fail "Super+Backspace still closes"
+input 'key super+q'
+await gone
+count 1 || fail "Super+Q launched something"
+echo "ok Super+Q closes, Super+Backspace does not"
+input 'keepmods super+b' 'move 130 120' 'down right' 'move 133 123' 'up right' 'mods 0'
 input 'move 130 120' 'down right' 'move 650 520' 'key escape' 'up right'
-input 'keepmods super+q' 'key escape' 'mods 0'
+input 'keepmods super+b' 'key escape' 'mods 0'
 sleep .15
 emptyregion || fail "residual outline"
 { count 1 && gone; } || fail "cancel or tiny"
@@ -78,7 +88,7 @@ echo "ok tiny gesture and Escape before, during and after drag"
 ctl camera-goto 1280 -720 0.5
 for corners in '210 140 870 590' '870 140 210 590' '210 590 870 140' '870 590 210 140'; do
   read -r x y x2 y2 <<< "$corners"
-  input 'keepmods super+q' "move $x $y" 'down right' "move $x2 $y2" 'up right' 'mods 0'
+  input 'keepmods super+b' "move $x $y" 'down right' "move $x2 $y2" 'up right' 'mods 0'
   await box zen-browser 210,140,660,450
   endprobe
 done
@@ -94,7 +104,7 @@ input 'move 80 95' 'down right' 'move 530 335' 'up right'
 "$sb" shot "$out/selection.png"
 region 'armed=0 drawing=0 ready=1 outline=1 launches=0' || fail "no outline"
 touch "$out/slow"
-input 'key super+q' 'move 960 540'
+input 'key super+b' 'move 960 540'
 "$sb" run "$tc/plock/target/release/plock" none win 10 >"$out/other" 2>&1 &
 other=$!
 await box plock 556,236,808,608
@@ -156,7 +166,7 @@ endprobe
 count 12 || fail "ordinary SONE launch"
 echo "ok Super+Z both orders, existing instance and conventional launch"
 touch "$out/fail"
-input 'move 70 75' 'down right' 'move 550 315' 'up right' 'key super+q'
+input 'move 70 75' 'down right' 'move 550 315' 'up right' 'key super+b'
 await count 13
 sleep .06
 unlink "$out/fail"
@@ -171,7 +181,7 @@ await grep -q 'fileprobe press 3 96,96' "$out/x"
 endprobe
 echo "ok failed launch, region-first X11 and right click in X11 client"
 ctl animations on
-input 'keepmods super+q' 'move 350 200' 'down right' 'mods 0' 'move 990 580' 'up right'
+input 'keepmods super+b' 'move 350 200' 'down right' 'mods 0' 'move 990 580' 'up right'
 await box zen-browser 350,200,640,380
 grep -q 'windowfx open=1' <<<"$(ctl debug)" || fail "missing opening"
 "$sb" shot "$out/reconstruction.png"

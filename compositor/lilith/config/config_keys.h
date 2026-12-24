@@ -8,8 +8,8 @@
  * Where both claimed a key, the binding of the shell stays and the canvas action moves:
  *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
  *   zoom to fit         Super+Z        ->  Super+Shift+Z (Super+Z is the user's SONE toggle)
- *   close window        Super+C        ->  Super+Backspace (Super+C is the calendar)
- *   terminal            Super+Q        ->  Super+Return (Super+Q is the user's browser)
+ *   close window        Super+C        ->  Super+Q (Super+C is the calendar)
+ *   terminal            Super+Q        ->  Super+Return (Super+Q closes the window)
  * The full table is in docs/LILITH.md.
  */
 
@@ -35,7 +35,7 @@ static const char *termcmd[] = { "ghostty", NULL };  /* terminal */
 static const Key keys[] = {
 	/* --- Apps --- */
 	{ MODKEY,                    XKB_KEY_Return,      spawnapp,         {.v = termcmd} },  /* Super+Return: terminal */
-	{ MODKEY,                    XKB_KEY_q,           spawnapp,         SHCMD("exec zen-browser") },  /* Super+Q: browser (user override) */
+	{ MODKEY,                    XKB_KEY_b,           spawnapp,         SHCMD("exec zen-browser") },  /* Super+B: browser */
 	{ MODKEY,                    XKB_KEY_n,           spawnapp,         SHCMD("exec thunar") },  /* Super+N: file manager */
 	{ MODKEY,                    XKB_KEY_d,           special_toggle,   {0} },  /* Super+D: the program of LILITH_SPECIAL above the canvas */
 	{ MODKEY|WLR_MODIFIER_CTRL,  XKB_KEY_d,           special_transfer, {0} },  /* Super+Ctrl+D: that program from there to the canvas */
@@ -75,7 +75,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_KP_Delete,   spawn,            SCRIPT("shell.sh call recorder toggle") },
 
 	/* --- Windows --- */
-	{ MODKEY,                    XKB_KEY_BackSpace,   killclient,       {0} },  /* Super+Backspace: close */
+	{ MODKEY,                    XKB_KEY_q,           killclient,       {0} },  /* Super+Q: close */
 	{ MODKEY,                    XKB_KEY_f,           togglefullscreen, {0} },  /* Super+F: fullscreen */
 	{ MODKEY,                    XKB_KEY_Tab,         focusstackcenter, {.i = +1} },  /* Super+Tab: next window, centred */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_ISO_Left_Tab, focusstackcenter, {.i = -1} },  /* Super+Shift+Tab: previous window */
@@ -105,7 +105,6 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_u,           nexus_key,        {.v = "unlink"} },  /* Super+Alt+U: take the window out of its group */
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_w,           wormhole_key,     {0} },  /* Super+Alt+W: one end of a wormhole at the pointer, then the other */
 	{ MODKEY|WLR_MODIFIER_ALT,   XKB_KEY_f,           nexus_key,        {.v = "toggle"} },  /* Super+Alt+F: fold the group into a symbol, or unfold it */
-	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },  /* Super+B: Lilith's own tag bar (fallback) */
 
 	/* --- Tethers (docs/TETHERS.md) --- */
 	{ MODKEY,                    XKB_KEY_a,           tether_key,       {.i = TetherReach} },  /* Super+A: flesh out of this window, and into the one that has the focus the second time */

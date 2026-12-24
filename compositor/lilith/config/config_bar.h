@@ -34,7 +34,7 @@ enum { SchemeOcc = SchemeUrg + 1, SchemeBar, SchemeStatus, SchemeSep, SchemeBord
 
 /* --- Position and size --- */
 /* Birthday draws the bar; the built-in one stays hidden and polls nothing (no clock,
- * no system modules below), but Super+B can still show its tags as a fallback. */
+ * no system modules below). `lilithctl` can still show it; no key does. */
 static const int showbar         = 0;  /* 1 = bar visible at startup */
 static const int barpos          = BarBottom;  /* screen edge: BarTop, BarBottom, BarLeft or BarRight */
 static const int barreserve      = 0;  /* 1 = reserve screen space for the bar, 0 = bar floats over the windows */
