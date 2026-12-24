@@ -31,11 +31,6 @@ birthday	config/systemd/user/birthday-reminders.service	@CONFIG/systemd/user/bir
 birthday	config/systemd/user/birthday-reminders.timer	@CONFIG/systemd/user/birthday-reminders.timer	managed	reload=systemd-user
 birthday-idle	config/systemd/user/birthday-idle.service	@CONFIG/systemd/user/birthday-idle.service	managed	reload=systemd-user
 birthday-display	config/systemd/user/birthday-display.service	@CONFIG/systemd/user/birthday-display.service	managed	reload=systemd-user
-matugen	config/matugen/config.toml	@CONFIG/matugen/config.toml	seed	reload=none
-matugen	config/matugen/templates/gtk-colors.css	@CONFIG/matugen/templates/gtk-colors.css	seed	reload=none
-matugen	config/matugen/templates/kitty-colors.conf	@CONFIG/matugen/templates/kitty-colors.conf	seed	reload=none
-matugen	config/matugen/templates/matugen-cava	@CONFIG/matugen/templates/matugen-cava	seed	reload=none
-matugen	config/matugen/templates/birthday-colors.json	@CONFIG/matugen/templates/birthday-colors.json	seed	reload=none
 lilith	config/lilith/session.sh	@CONFIG/lilith/session.sh	managed	reload=none
 lilith	config/lilith/startup.sh	@CONFIG/lilith/startup.sh	managed	reload=none
 lilith	config/xdg-desktop-portal/lilith-portals.conf	@CONFIG/xdg-desktop-portal/lilith-portals.conf	managed	reload=none

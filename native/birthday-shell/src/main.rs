@@ -4,8 +4,11 @@
 //!
 //!     birthday-shell                          the shell
 //!     birthday-shell call TARGET FUNCTION …   asks the one that runs, and prints its answer
-//!     birthday-shell lock                     the lock screen (scripts/birthday-lock.sh)
+//!     birthday-shell secure [--instant|…]     locks, and comes back once it is so (guard.rs)
+//!     birthday-shell guard, lock              what it starts: who watches the lock screen, and that
 //!     birthday-shell unlock DIR SERVICE       asks PAM, for the lock screen
+//!     birthday-shell wall [FILE]              shows a wallpaper, or again the one of the settings
+//!     birthday-shell shot region|window|screen, volume up|down      what the keys of these do
 mod apps;
 mod bar;
 mod body;
@@ -15,6 +18,7 @@ mod days;
 mod desk;
 mod flesh;
 mod grid;
+mod guard;
 mod host;
 mod ipc;
 mod keys;
@@ -34,6 +38,7 @@ mod theme;
 mod timer;
 mod tray;
 mod ui;
+mod wall;
 
 use body::{Body, Manner};
 use grid::{Cell, GROUND, Grid, Palette};
@@ -1087,9 +1092,16 @@ fn main() -> Result<()> {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["call", ..] => return ipc::call(&args[1..]),
         ["lock"] => return lock::run(),
+        ["guard"] => return guard::guard(),
+        ["secure"] => return guard::secure(None),
+        ["secure", how @ ("--instant" | "--suspend")] => return guard::secure(Some(how)),
+        ["wall"] => return wall::run(None),
+        ["wall", file] => return wall::run(Some(file)),
+        ["shot", what @ ("region" | "window" | "screen")] => return capture::take(what),
+        ["volume", way @ ("up" | "down")] => return sound::step(way == "up"),
         ["unlock", dir, service] => pam::serve(dir, service),
         [] => {}
-        _ => return Err("usage: birthday-shell [call TARGET FUNCTION … | lock]".into()),
+        _ => return Err("usage: birthday-shell [call TARGET FUNCTION … | secure | wall [FILE] | shot WHAT | volume WAY]".into()),
     }
     let listener = ipc::listen(ipc::SHELL)?;
     let conn = Connection::connect_to_env()?;

@@ -3,6 +3,43 @@ use crate::host::{Host, Job};
 use serde_json::Value;
 use std::process::Command;
 
+/// `birthday-shell volume up|down`, for the keys: by the step of the settings, not over the most
+/// they allow, and with the sound on.
+pub fn step(up: bool) -> crate::Result<()> {
+    let set = crate::theme::settings();
+    let number = |key: &str, or: f64, least, most| {
+        let v = set["volume"][key].as_f64().unwrap_or(or).round();
+        (v as i32).clamp(least, most)
+    };
+    let pactl = |args: &[&str]| Command::new("pactl").env("LC_ALL", "C").args(args).output();
+    let mut by = number("step", 2.0, 1, 10);
+    if up {
+        let said = pactl(&["get-sink-volume", "@DEFAULT_SINK@"])?.stdout;
+        by = by.min(number("max", 100.0, 100, 150) - loudest(&String::from_utf8_lossy(&said)));
+    }
+    if by > 0 {
+        // By so much and not to so much: the balance between the channels stays.
+        let by = format!("{}{by}%", if up { '+' } else { '-' });
+        pactl(&["set-sink-volume", "@DEFAULT_SINK@", &by])?;
+    }
+    pactl(&["set-sink-mute", "@DEFAULT_SINK@", "0"])?;
+    Ok(())
+}
+
+fn loudest(said: &str) -> i32 {
+    said.split_whitespace()
+        .filter_map(|w| w.strip_suffix('%')?.parse().ok())
+        .max()
+        .unwrap_or(0)
+}
+
+#[test]
+fn channels() {
+    let said =
+        "Volume: front-left: 26214 /  40% / -23.88 dB,   front-right: 32768 /  50% / -18.06 dB";
+    assert_eq!((loudest(said), loudest("")), (50, 0));
+}
+
 #[derive(Default, Clone)]
 pub struct Device {
     pub name: String,

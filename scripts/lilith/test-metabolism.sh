@@ -33,7 +33,7 @@ ipc() { "$sb" run "$shell/scripts/shell.sh" call "$@"; }
 keys() { "$sb" run "$input" "$@"; }
 wait_unlock() {
   for ((i=0;i<60;i++)); do
-    if [[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]; then return; fi
+    if [[ ! -e $lockdir/lock.secure ]]; then return; fi
     sleep .1
   done
   return 1
@@ -159,7 +159,7 @@ sleep 1.3
 [[ -f $lockdir/lock.secure ]]
 keys 'key d' 'key return' 'wait 600'
 wait_unlock
-[[ $(wc -l </tmp/auth) == 3 && ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
+[[ $(wc -l </tmp/auth) == 3 && ! -e $lockdir/lock.secure ]]
 [[ $(cat /tmp/power) == suspend ]]
 
 # A private mock of logind checks the lifetime of the actual delay FD. The
@@ -176,7 +176,7 @@ done
 [[ -f /tmp/rearmed && -e $lockdir/lock.secure ]]
 keys 'key d' 'key return' 'wait 600'
 wait_unlock
-[[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
+[[ ! -e $lockdir/lock.secure ]]
 echo 'logind delay OK'
 [[ $(ipc caffeine active) == true ]]
 pgrep -x birthday-caffei >/dev/null  # the kernel keeps 15 letters of a name
@@ -200,11 +200,34 @@ kill "$idle_pid"
 wait "$idle_pid" || true
 keys 'key d' 'key return' 'wait 600'
 wait_unlock
-[[ ! -e $lockdir/lock.secure && ! -e $lockdir/lock.pid ]]
+[[ ! -e $lockdir/lock.secure ]]
 echo 'idle listeners OK'
-# A fresh process which fails before secure cannot request sleep.
-printf '%s\n' '#!/bin/bash' 'exit 1' >"$shell/scripts/shell.sh"
+# A lock screen that dies is started again, and the session never opens.
+lock
+[[ -e $lockdir/lock.secure ]]
+old=$(pgrep -f 'birthday-shell lock$')
+kill -9 "$old"
+for ((i=0;i<40;i++)); do
+  new=$(pgrep -f 'birthday-shell lock$' || true)
+  [[ -n $new && $new != "$old" && -e $lockdir/lock.secure ]] && break
+  sleep .1
+done
+[[ -n $new && $new != "$old" && -e $lockdir/lock.secure ]]
+[[ $(pgrep -fc 'birthday-shell guard$') == 1 ]]
+# Whoever asks twice, at once, gets one lock and one that watches it.
+lock & lock --instant & wait %+ && wait %-
+[[ $(pgrep -fc 'birthday-shell guard$') == 1 && $(pgrep -fc 'birthday-shell lock$') == 1 ]]
+sleep .4
+keys 'key d' 'key return' 'wait 600'
+wait_unlock
+! pgrep -f 'birthday-shell (guard|lock)$' >/dev/null || exit 1
+echo 'guard OK'
+# One which fails before it is shut cannot ask for a sleep.
+cp "$shell/scripts/shell.sh" /tmp/shell.sh
+sed -i '2i [[ ${1:-} != lock ]] || exit 1' "$shell/scripts/shell.sh"
 if lock --suspend; then exit 1; fi
-[[ $(wc -l </tmp/power) == 2 ]]
+if lock; then exit 1; fi
+[[ $(wc -l </tmp/power) == 2 && ! -e $lockdir/lock.secure ]]
+cp /tmp/shell.sh "$shell/scripts/shell.sh"
 echo 'lock OK'
 INNER

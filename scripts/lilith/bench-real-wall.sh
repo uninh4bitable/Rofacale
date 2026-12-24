@@ -4,7 +4,7 @@
 #   scripts/lilith/bench-real-wall.sh PREFIX static|ring|planet|eye OUT_DIR [SECONDS]
 # SHELL_DIR: the shell to run (default: this tree's). SETTINGS and WALLPAPER: whose to copy.
 # SPIN=true: with "Spin freely", so the rest is not one.
-# Compare runs with `mugen-sentinel compare`; the machine should be otherwise idle.
+# Compare runs with `birthday-sentinel compare`; the machine should be otherwise idle.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 prefix=$(realpath "${1:?prefix with bin/lilith}")
@@ -45,16 +45,16 @@ fi
 echo "$picture" > "$wallp/current_wallpaper_path.txt"
 trap '"$sb" stop; cp "$SANDBOX/shell.log" "$SANDBOX/lilith.log" /mnt/ 2> /dev/null || true' EXIT
 "$sb" start --shell "$shell" > /dev/null
-"$sb" run "$shell/scripts/wallp-restore.sh"
+"$sb" run "$shell/scripts/shell.sh" wall
 sleep 9 # theme export, wallpaper rendering and the shell's own start
 bench() { # bench NAME SCENARIO COMMAND...   (Sentinel only knows its own scenarios)
-  mugen-sentinel bench "/mnt/$1.json" --profile sandbox --sandbox-root 1 --seconds "$seconds" --interval-ms 1000 \
+  birthday-sentinel bench "/mnt/$1.json" --profile sandbox --sandbox-root 1 --seconds "$seconds" --interval-ms 1000 \
     --scenario "$2" --revision "$wall" --conditions headless-intel-shell > "/mnt/$1.txt" 2>&1 &
   local capture=$!
   sleep 0.5
   "${@:3}"
   wait "$capture"
-  mugen-sentinel report "/mnt/$1.json" > "/mnt/$1.md"
+  birthday-sentinel report "/mnt/$1.json" > "/mnt/$1.md"
 }
 # Frames of the output, and Real Wall's own counters, after each phase.
 note() { "$sb" run lilithctl debug | awk -v phase="$1" '/^mon /{match($0, /commit_seq=[0-9]+/); seq=substr($0, RSTART+11, RLENGTH-11)}
@@ -88,6 +88,6 @@ note pointer
 sleep 3 # the inertia of the last move
 note before-fullscreen
 bench fullscreen fullscreen "$sb" run env PLOCK_LAT=25 PLOCK_TRACE=1 "$clients/plock/target/release/plock" none fs "$((seconds - 2))" > /mnt/plock.log
-mugen-sentinel frames /mnt/plock.log > /mnt/presented.json
+birthday-sentinel frames /mnt/plock.log > /mnt/presented.json
 note fullscreen
 INNER

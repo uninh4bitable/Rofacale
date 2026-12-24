@@ -32,6 +32,13 @@ pub fn now() -> libc::tm {
     }
 }
 
+pub fn stamp(format: &std::ffi::CStr) -> String {
+    let (tm, mut text) = (now(), [0u8; 64]);
+    // SAFETY: the buffer is as long as it says, and the format ends in a null.
+    let n = unsafe { libc::strftime(text.as_mut_ptr().cast(), text.len(), format.as_ptr(), &tm) };
+    String::from_utf8_lossy(&text[..n]).into()
+}
+
 pub fn time(settings: &Value) -> String {
     let (tm, clock) = (now(), &settings["clock"]);
     let hour = if clock["show24Hour"] != false {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Real Wall from the shell's side: the setting reaches Lilith, the picture wallpaper's picker and
 # services go away, the palette stays, and everything comes back when it is switched off.
-# Runs in its own PID and network namespaces (wallp-restore.sh stops mpvpaper by name).
+# Runs in PID and network namespaces of its own, where nothing of the session can be seen.
 # scripts/lilith/test-real-wall-shell.sh PREFIX [OUT_DIR]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -49,7 +49,7 @@ corner() { "$sb" shot /tmp/shot.png; magick /tmp/shot.png -format '%[hex:p{40,10
 trap '"$sb" stop; cp "$SANDBOX/shell.log" "$SANDBOX/lilith.log" /mnt/ 2> /dev/null || true' EXIT
 
 "$sb" start --shell "$shell" > /dev/null
-"$sb" run "$shell/scripts/wallp-restore.sh" # as startup.sh does at login
+"$sb" run "$shell/scripts/shell.sh" wall # as startup.sh does at login
 echo "== off, the default"
 check "Lilith shows no Real Wall" until_is "false ring false" wall
 sleep 2
@@ -62,7 +62,7 @@ set_wall '.realWall.enabled = true'
 check "the setting reaches Lilith" until_is "true ring false" wall
 check "the open picker closes" until_is normal ipc panel current
 check "and does not open again" test "$(ipc panel open wallpaper)" != wallpaper
-check "a script cannot change the wallpaper" bash -c '! "$0" run "$1/scripts/change-wallpaper.sh" "$2" 2> /dev/null' "$sb" "$shell" "$pictures/two.png"
+check "a script cannot change the wallpaper" bash -c '! "$0" run "$1/scripts/shell.sh" wall "$2" 2> /dev/null' "$sb" "$shell" "$pictures/two.png"
 check "black behind it" until_is 000000 corner
 ipc panel open settings wallpaper > /dev/null
 sleep 0.6
@@ -83,7 +83,7 @@ set_wall '.realWall.spin = false'
 check "reactive again" until_is "true planet false" wall
 sleep 1.5
 check "the palette is untouched" test "$palette" = "$(palette_sum)"
-check "no wallpaper process is left" test -z "$(pgrep -f 'mpvpaper|wallp-restore' || true)"
+check "no wallpaper process is left" test -z "$(pgrep -f 'mpvpaper|shell wall' || true)"
 set_wall '.appearance.theme = "crimson"'
 sleep 2.5
 check "a theme change leaves it on" test "$(wall)" = "true planet false"
@@ -130,7 +130,7 @@ check "still inverted" test "$(inverted)" = true
 "$sb" stop > /dev/null
 until_is "" pgrep -x lilith || true # it unlinks its sockets on the way out
 "$sb" start > /dev/null
-"$sb" run "$shell/scripts/wallp-restore.sh"
+"$sb" run "$shell/scripts/shell.sh" wall
 check "the login script turns it on" test "$(wall)" = "true eye false"
 check "with no picture loaded, inverted" test "$(corner)" = "$crimson"
 

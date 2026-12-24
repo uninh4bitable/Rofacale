@@ -591,6 +591,12 @@ impl Host {
             .status();
     }
 
+    /// Something this program does by itself, outliving the shell as well.
+    pub fn own(&mut self, what: &str) {
+        let shell = theme::scripts().join("shell.sh");
+        self.spawn(&format!("exec '{}' {what}", shell.display()));
+    }
+
     pub fn order(&mut self, line: &str) {
         if let Some(s) = &mut self.lilith {
             let _ = s.write_all(format!("{line}\n").as_bytes());

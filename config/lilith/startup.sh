@@ -35,7 +35,7 @@ systemctl --user try-restart birthday.service
 systemctl --user start birthday-session.target
 systemctl --user is-enabled --quiet birthday.service && systemctl --user start birthday.service
 
-(sleep 1; exec "$shell/scripts/wallp-restore.sh") &
+(sleep 1; exec "$shell/scripts/shell.sh" wall) &
 # Keep lock and sleep hooks running even while a client inhibits idle.
 systemctl --user start birthday-idle.service
 wl-paste --type text --watch cliphist store &

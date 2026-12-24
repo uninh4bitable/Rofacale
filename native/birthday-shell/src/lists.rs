@@ -6,7 +6,7 @@ use crate::keys::{Key, Mods};
 use crate::panel::{LIST, SIDE, TOP};
 use crate::ui::{Act, Row, Ui, cut};
 use crate::{App, Mode, theme};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 /// Of the picture beside a list, in characters.
@@ -76,13 +76,7 @@ fn fetch(app: &mut App, scan: &str) {
             c
         }
         Some(Mode::Bluetooth) => sh(BLUE),
-        Some(Mode::Shots) => {
-            let mut c = sh(&format!(
-                "set -- \"$(bash \"$1/pictures-dir.sh\")/mugen-screenshots\" 1; {FILES}"
-            ));
-            c.arg(scripts);
-            c
-        }
+        Some(Mode::Shots) => files(&crate::capture::shots().to_string_lossy(), "1"),
         Some(Mode::Recordings) => {
             let mut c = sh(&format!(
                 "set -- \"$(python3 -I \"$1/screen-recorder.py\" probe | jq -r .videosDir)\" 1; {FILES}"
@@ -711,9 +705,7 @@ pub fn act(app: &mut App, what: &str, key: &str) {
             change(app, "rm", sh("gio trash -- \"$1\" 2>&1").arg(key))
         }
         (Mode::Wallpaper, "take") => {
-            let script: PathBuf = theme::scripts().join("change-wallpaper.sh");
-            app.host
-                .spawn(&format!("exec bash '{}' {quoted}", script.display()));
+            app.host.own(&format!("wall {quoted}"));
             app.close();
         }
         _ => {}

@@ -1,4 +1,4 @@
-//! The lock screen: a process of its own, that scripts/birthday-lock.sh starts and watches. The
+//! The lock screen: a process of its own, that guard.rs starts and watches. The
 //! compositor keeps the session locked whatever happens to it; it only draws, listens to the keys
 //! and asks PAM (pam.rs). The one way out is `leave`, which only a verdict of PAM calls.
 use crate::flesh::Flesh;
@@ -151,7 +151,8 @@ struct Lock {
     leaving: Option<Instant>,
 }
 
-fn ready_file() -> PathBuf {
+/// There while the session is locked; the idle service looks at it as well.
+pub fn ready_file() -> PathBuf {
     theme::runtime().join("birthday/lock.secure")
 }
 
@@ -351,13 +352,8 @@ impl Lock {
     /// What the scripts ask over the socket.
     fn told(&mut self, args: &[&str]) -> String {
         match args {
-            ["lock", "suspend", owner] => {
-                if *owner == std::process::id().to_string() && self.sleep() {
-                    "ok"
-                } else {
-                    "busy"
-                }
-            }
+            ["lock", "suspend"] if self.sleep() => "ok",
+            ["lock", "suspend"] => "busy",
             ["lock", "beforeSleep"] if self.leaving.is_some() => "exiting",
             ["lock", "beforeSleep"] if !self.secure => "busy",
             ["lock", "beforeSleep"] => {
@@ -663,17 +659,7 @@ impl Lock {
     }
 
     fn date() -> String {
-        let (tm, mut text) = (bar::now(), [0u8; 64]);
-        // SAFETY: the buffer is as long as it says, and the format ends in a null.
-        let n = unsafe {
-            libc::strftime(
-                text.as_mut_ptr().cast(),
-                text.len(),
-                c"%a %d %b %Y".as_ptr(),
-                &tm,
-            )
-        };
-        String::from_utf8_lossy(&text[..n]).to_lowercase()
+        bar::stamp(c"%a %d %b %Y").to_lowercase()
     }
 
     // Time.
@@ -857,7 +843,7 @@ pub fn run() -> Result<()> {
         )
     };
     std::fs::create_dir_all(theme::runtime().join("birthday"))?;
-    // Without it the lock still locks: only the sleep is left to the timeout of the script.
+    // Without it the lock still locks: only a sleep is refused.
     let listener = ipc::listen(ipc::LOCK)
         .inspect_err(|e| eprintln!("lock: {e}"))
         .ok();

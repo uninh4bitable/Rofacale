@@ -157,7 +157,8 @@ pub fn export(app: &mut App) {
     }
 }
 
-fn player() -> std::path::PathBuf {
+/// Where the film of the background listens.
+pub fn player() -> std::path::PathBuf {
     theme::cache().join("wallp/mpvpaper.sock")
 }
 
@@ -179,6 +180,18 @@ pub fn pace(app: &mut App) {
     }
 }
 
+/// Real Wall as the settings want it, in the words of the compositor.
+pub fn wanted(settings: &Value) -> String {
+    let set = &settings["realWall"];
+    let pick = |key: &str, yes, no| if set[key] == true { yes } else { no };
+    format!(
+        "realwall on {} {} {}",
+        set["object"].as_str().unwrap_or("ring"),
+        pick("spin", "spin", "reactive"),
+        pick("inverted", "inverted", "normal")
+    )
+}
+
 /// Keeps the background the one the settings ask for, and a video still when nobody can see it.
 pub fn background(app: &mut App) {
     if app.host.wall.is_empty() {
@@ -192,22 +205,8 @@ pub fn background(app: &mut App) {
     {
         app.close();
     }
-    let set = &app.settings["realWall"];
     let want = if real(app) {
-        format!(
-            "realwall on {} {} {}",
-            set["object"].as_str().unwrap_or("ring"),
-            if set["spin"] == true {
-                "spin"
-            } else {
-                "reactive"
-            },
-            if set["inverted"] == true {
-                "inverted"
-            } else {
-                "normal"
-            }
-        )
+        wanted(&app.settings)
     } else {
         "realwall off".into()
     };
@@ -216,9 +215,8 @@ pub fn background(app: &mut App) {
         if real(app) && app.host.wall != "realwall off" {
             app.host.order(&want);
         } else {
-            // The script of the login: it stops a video or brings the picture back.
-            let script = theme::scripts().join("wallp-restore.sh");
-            app.host.spawn(&format!("exec bash '{}'", script.display()));
+            // As at login: it stops a film or brings the picture back.
+            app.host.own("wall");
         }
     } else if want == app.host.wall {
         app.asked_wall.clear();

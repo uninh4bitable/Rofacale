@@ -5,10 +5,11 @@ use crate::host::Job;
 use crate::notes::millis;
 use crate::panel::{SIDE, TOP};
 use crate::ui::{Act, Ui, clock, cut};
-use crate::{App, Mode, theme};
+use crate::{App, Mode, Result, theme};
 use serde_json::Value;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::Duration;
 
 const UNIT: &str = "birthday-screenrec.service";
 
@@ -278,7 +279,95 @@ pub fn draw(app: &App, ui: &mut Ui) {
 /// Region, window or screen; the panel has to be off the screen before it is taken.
 pub fn shot(app: &mut App, what: &str) {
     app.vanish();
-    let script = theme::scripts().join("take-screenshot.sh");
-    app.host
-        .spawn(&format!("exec bash '{}' {what}", script.display()));
+    app.host.own(&format!("shot {what}"));
+}
+
+/// The folder of pictures of the user, as xdg-user-dirs has it.
+fn pictures() -> PathBuf {
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    let all =
+        std::fs::read_to_string(theme::xdg("XDG_CONFIG_HOME", ".config").join("user-dirs.dirs"));
+    named(&all.unwrap_or_default(), &home).unwrap_or_else(|| home.join("Pictures"))
+}
+
+fn named(all: &str, home: &std::path::Path) -> Option<PathBuf> {
+    let line = all
+        .lines()
+        .rev()
+        .find_map(|l| l.trim().strip_prefix("XDG_PICTURES_DIR="))?;
+    let dir = line.trim_matches('"');
+    match dir.strip_prefix("$HOME") {
+        Some(rest) => Some(home.join(rest.trim_matches('/'))),
+        None => Some(PathBuf::from(dir)).filter(|d| d.is_absolute()),
+    }
+}
+
+pub fn shots() -> PathBuf {
+    pictures().join("birthday-screenshots")
+}
+
+/// `birthday-shell shot …`: into the folder and the clipboard.
+pub fn take(what: &str) -> Result<()> {
+    let said = |c: &mut Command| -> Result<String> {
+        let o = c.stderr(Stdio::inherit()).output()?;
+        if o.status.success() {
+            Ok(String::from_utf8(o.stdout)?.trim().into())
+        } else {
+            Err("nothing was taken".into())
+        }
+    };
+    let mut grim = Command::new("grim");
+    if what == "region" {
+        let area = said(&mut Command::new("slurp"))?;
+        grim.args(["-g", &area]);
+    } else {
+        // What was open is still on its way out.
+        std::thread::sleep(Duration::from_millis(350));
+    }
+    if what == "window" {
+        let w = said(Command::new("lilithctl").arg("activewindow"))?;
+        let w: Value = serde_json::from_str(&w)?;
+        let n = |k: &str| w[k].as_f64().map(f64::round).ok_or("no window is active");
+        let area = format!("{},{} {}x{}", n("x")?, n("y")?, n("width")?, n("height")?);
+        grim.args(["-g", &area]);
+    }
+    let dir = shots();
+    std::fs::create_dir_all(&dir)?;
+    let name = crate::bar::stamp(c"%Y-%m-%d_%H-%M-%S");
+    // Two in one second are two pictures.
+    let path = (1..)
+        .map(|i| match i {
+            1 => dir.join(format!("{name}.png")),
+            _ => dir.join(format!("{name}_{i}.png")),
+        })
+        .find(|p| !p.exists())
+        .unwrap_or_default();
+    said(grim.arg(&path))?;
+    Command::new("wl-copy")
+        .args(["--type", "image/png"])
+        .stdin(std::fs::File::open(&path)?)
+        .status()?;
+    println!("{}", path.display());
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folder() {
+        let home = std::path::Path::new("/h");
+        let of = |t: &str| named(t, home);
+        assert_eq!(
+            of("XDG_PICTURES_DIR=\"$HOME/Fotos\"\n"),
+            Some("/h/Fotos".into())
+        );
+        assert_eq!(
+            of("#x\nXDG_PICTURES_DIR=\"/mnt/a b\""),
+            Some("/mnt/a b".into())
+        );
+        assert_eq!(of("XDG_PICTURES_DIR=\"relative\""), None);
+        assert_eq!(of("XDG_MUSIC_DIR=\"/m\""), None);
+    }
 }
