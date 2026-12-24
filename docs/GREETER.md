@@ -62,7 +62,9 @@ The conf sets `[Theme] Current=birthday`. When the cursor was copied it also set
 `CursorTheme` and `CursorSize=24`. It also runs the login on Wayland (`DisplayServer=wayland`) under weston's kiosk shell,
 which `install` adds when it is missing. SDDM starts weston with the greeter and it ends with it, so
 nothing of the login stays running behind your session (an X11 login leaves its Xorg up). Without
-weston the conf leaves the login on X11. A cursor directory that something else put there is left alone,
+weston the conf leaves the login on X11. When the GPU that drives the screen is not NVIDIA, the
+conf starts weston with Mesa's EGL only: weston 16.0.93 otherwise renders on the NVIDIA GPU of a hybrid
+laptop, fails with `Failed to import dmabuf`, and the login stays black. A cursor directory that something else put there is left alone,
 and so are the conf files of other themes. The greeter backups live outside
 `dotfiles/backups/`, so `rollback.sh` and `doctor.sh` never mistake them for deploy backups.
 

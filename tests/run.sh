@@ -353,7 +353,11 @@ case $1 in
 esac
 EOF
   chmod +x "$P"
-  G() { SB_ENV="GREETER_ROOT=$F GREETER_PACMAN=$P" sb "$R/scripts/greeter/greeter.sh" "$@"; }
+  # A hybrid laptop: the Intel GPU drives the panel, NVIDIA is the second one.
+  mkdir -p "$BASE/t18/pci/0" "$BASE/t18/pci/1"
+  echo 0x8086 > "$BASE/t18/pci/0/vendor"; echo 1 > "$BASE/t18/pci/0/boot_vga"
+  echo 0x10de > "$BASE/t18/pci/1/vendor"; echo 0 > "$BASE/t18/pci/1/boot_vga"
+  G() { SB_ENV="GREETER_ROOT=$F GREETER_PACMAN=$P GREETER_PCI=$BASE/t18/pci" sb "$R/scripts/greeter/greeter.sh" "$@"; }
   rc=0; G install > "$BASE/t18/install.log" 2>&1 || rc=$?
   check "install exits 0" test "$rc" -eq 0
   ((rc == 0)) || tail -n 5 "$BASE/t18/install.log" | sed 's/^/       /'
@@ -362,7 +366,8 @@ EOF
   check "conf selects the theme" grep -qx 'Current=birthday' "$C/10-birthday.conf"
   check "conf names the copied cursor" grep -qx 'CursorTheme=Birthday-Parasite' "$C/10-birthday.conf"
   check "conf runs the login on Wayland" grep -qx 'DisplayServer=wayland' "$C/10-birthday.conf"
-  check "conf starts weston's kiosk shell" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-birthday.conf"
+  check "conf starts weston's kiosk shell on Mesa's EGL (Intel panel)" \
+    grep -qx 'CompositorCommand=/usr/bin/env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json weston --shell=kiosk' "$C/10-birthday.conf"
   check "weston installed for the login" grep -qx -- '-S --needed --noconfirm weston' "$BASE/t18/pacman.log"
   check "cursor lines stay in [Theme]" \
     test "$(awk '/^\[/{s=$0} /^CursorTheme=/{print s}' "$C/10-birthday.conf")" == "[Theme]"
@@ -423,6 +428,11 @@ EOF
     > "$BASE/t18/noqsb.log" 2>&1 || rc=$?
   check "install without qsb goes on" test "$rc" -eq 0 -a -f "$T/shaders/ascii.frag.qsb"
   check "install without qsb says the shaders were not checked" grep -q 'shaders not checked' "$BASE/t18/noqsb.log"
+  G uninstall > /dev/null 2>&1 || true
+  # NVIDIA drives the screen: Mesa cannot, so weston keeps the default EGL.
+  echo 0 > "$BASE/t18/pci/0/boot_vga"; echo 1 > "$BASE/t18/pci/1/boot_vga"
+  G install > /dev/null 2>&1 || true
+  check "conf leaves EGL alone when NVIDIA drives the screen" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-birthday.conf"
   G uninstall > /dev/null 2>&1 || true
   # Without weston the login stays on X11 rather than a screen nothing can draw.
   sed -i '/^weston$/d' "$BASE/t18/pacman.state"

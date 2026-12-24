@@ -11,7 +11,7 @@
 # System changes run as root in one pkexec prompt per action. Nothing restarts SDDM: the new login
 # shows at the next logout or reboot. Root never reads your files: what it installs arrives as a
 # tar stream on stdin, made as you. Env: GREETER_ROOT prefixes every system path (tests),
-# GREETER_PACMAN replaces pacman, DOTFILES_TEST=1 runs the root part without pkexec and skips the
+# GREETER_PACMAN replaces pacman, GREETER_PCI the PCI devices, DOTFILES_TEST=1 runs the root part without pkexec and skips the
 # check that the sddm user can read the files.
 set -euo pipefail
 
@@ -19,6 +19,7 @@ SELF=$(realpath -- "${BASH_SOURCE[0]}")
 SRC=$(cd -- "$(dirname -- "$SELF")/../.." && pwd -P)
 ROOT=${GREETER_ROOT:-}
 PACMAN=${GREETER_PACMAN:-pacman}
+PCI=${GREETER_PCI:-/sys/bus/pci/devices}
 QSB=${GREETER_QSB:-/usr/lib/qt6/bin/qsb}
 QSB_FLAGS=(--glsl "100 es,120,150" --hlsl 50 --msl 12)
 
@@ -323,13 +324,19 @@ root_install() {
   # greeter and which ends with it, so no display server is left running behind the session (an
   # X11 greeter leaves its Xorg up). Without weston it stays on X11 rather than a blank screen.
   # Wayland comes first so the cursor lines still land in [Theme].
-  local wayland=0
+  # weston 16.0.93 takes the first EGL vendor, NVIDIA's, even when another GPU drives the screen, and
+  # then cannot enable any output (a black login). There it gets Mesa's EGL only.
+  local wayland=0 egl='' gpu
+  for gpu in "$PCI"/*/; do
+    [[ "$(cat -- "$gpu/boot_vga" 2> /dev/null)" == 1 && "$(cat -- "$gpu/vendor")" != 0x10de ]] || continue
+    egl='/usr/bin/env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json '
+  done
   "$PACMAN" -Qq weston > /dev/null 2>&1 || "$PACMAN" -S --needed --noconfirm weston || true
   if "$PACMAN" -Qq weston > /dev/null 2>&1; then wayland=1; else warn "weston missing: the login stays on X11"; fi
   install -d -m755 -- "$CONF_DIR"
   {
     if ((wayland)); then
-      printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=weston --shell=kiosk\n\n'
+      printf '[General]\nDisplayServer=wayland\n\n[Wayland]\nCompositorCommand=%sweston --shell=kiosk\n\n' "$egl"
     fi
     cat -- "$WORK/sddm.conf"
     if ((cursor)); then printf 'CursorTheme=%s\nCursorSize=24\n' "$CURSOR"; fi
