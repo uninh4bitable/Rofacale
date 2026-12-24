@@ -13,8 +13,9 @@ for patchfile in compositor/lilith/patches/*.patch; do
 done
 cp compositor/lilith/config.h "$work/config.h"
 cp compositor/lilith/config/*.h "$work/config/"
-cargo build --release --locked --quiet --manifest-path native/Cargo.toml -p real-wall
-cp "${CARGO_TARGET_DIR:-native/target}/release/libreal_wall.a" native/real-wall/include/real_wall.h "$work/"
+cargo build --release --locked --quiet --manifest-path native/Cargo.toml -p lilith-parts
+cp "${CARGO_TARGET_DIR:-native/target}/release/liblilith_parts.a" native/real-wall/include/real_wall.h \
+  native/spatial/include/spatial.h "$work/"
 PKG_CONFIG_PATH="$prefix/lib/pkgconfig" nice -n 15 make -C "$work" -j2 PREFIX="$prefix" CFLAGS='-O2 -pipe' \
   LDFLAGS="-Wl,-rpath,$prefix/lib" > "$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
 mkdir -p local/parasite/build
