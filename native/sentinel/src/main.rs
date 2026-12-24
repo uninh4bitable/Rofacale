@@ -1,5 +1,5 @@
-mod audit;
 mod capture;
+mod frames;
 mod linux;
 mod metrics;
 mod pulse;
@@ -7,10 +7,8 @@ mod report;
 mod stage;
 use std::{env, process::ExitCode};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-const HELP: &str = "mugen-sentinel
- stage01 DIR | stage02 DIR | stage03 DIR | stage04 DIR   wait for clean desktop, then 3 x 60 s and 20 min
-                             (installed-A/B/C/D); stage03 and stage04 add 5 min of pulse on the shell
- audit QML_DIR
+const HELP: &str = "birthday-sentinel
+ reference DIR                wait for a clean desktop, then 3 x 60 s, 20 min and 5 min of pulse on the shell
  bench FILE | baseline FILE   [--full] [--seconds 60] [--repeat N] [--interval-ms 5000] [--delay SEC]
    --profile development-idle|clean-idle|sandbox|diagnostic [--sandbox-root PID]
    --scenario warm-idle|cold-idle|panels|panzoom|fullscreen|theme|soak
@@ -48,15 +46,11 @@ fn run() -> Result<u8> {
             ));
         }
         [s, path] if s == "detail" => stage::detail(path)?,
-        [s, dir] if s == "stage01" => stage::run(dir, "installed-A")?,
-        [s, dir] if s == "stage02" => stage::run(dir, "installed-B")?,
-        [s, dir] if s == "stage03" => stage::run(dir, "installed-C")?,
-        [s, dir] if s == "stage04" => stage::run(dir, "installed-D")?,
-        [s, dir] if s == "audit" => audit::audit(dir)?,
+        [s, dir] if s == "reference" => stage::run(dir)?,
         [s, rest @ ..] if s == "pulse" => pulse::run(rest)?,
         [s, file] if s == "frames" => println!(
             "{}",
-            serde_json::to_string_pretty(&audit::frames(&std::fs::read_to_string(file)?)?)?
+            serde_json::to_string_pretty(&frames::frames(&std::fs::read_to_string(file)?)?)?
         ),
         _ => return Err(HELP.into()),
     }

@@ -20,7 +20,7 @@ fn stats(v: &[f64]) -> (f64, f64) {
     )
 }
 pub fn show(r: &Report, all: bool) {
-    println!("# Mugen Sentinel v{} · schema {}\n", r.version, r.schema);
+    println!("# Birthday Sentinel v{} · schema {}\n", r.version, r.schema);
     let p = &r.plan;
     println!(
         "{} / {} · {} × {} s · interval {} ms · delay {} s  ",
@@ -106,7 +106,7 @@ fn rule(k: &str) -> Option<f64> {
         return Some(1.);
     }
     if !(k.contains("lilith.")
-        || k.contains("mugen.")
+        || k.contains("birthday.")
         || k.contains("auxiliary.")
         || k.contains("xwayland."))
     {
@@ -240,8 +240,8 @@ pub fn compare(a: &Report, b: &Report, relative: f64) -> u8 {
     for k in [
         "system.used_mib",
         "lilith.pss_mib",
-        "mugen.pss_mib",
-        "mugen.cpu_pct",
+        "birthday.pss_mib",
+        "birthday.cpu_pct",
         "lilith.cpu_pct",
     ] {
         if values(a, k).is_empty() || values(b, k).is_empty() {

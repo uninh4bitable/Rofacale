@@ -1,4 +1,4 @@
-//! Minimal MPRIS player for scripts/lilith/test-pulse.sh, on the sandbox's private session bus.
+//! Minimal MPRIS player for the sandbox (scripts/lilith/test-clients.sh), on its private session bus.
 //! The playhead advances at `--rate`. Commands on stdin, one per line:
 //!   seek SECONDS   jump there and emit Seeked, as a well-behaved player does
 //!   jump SECONDS   jump there silently (a player that never signals Seeked)

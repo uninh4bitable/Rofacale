@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
-sentinel="$PWD/native/target/release/mugen-sentinel"
+sentinel="$PWD/native/target/release/birthday-sentinel"
 probe="$PWD/tests/lilith/clients/idleprobe/target/release/idleprobe"
 shell="$PWD/config/birthday/shell"
 [[ -x native/target/release/birthday-shell && -x native/target/release/birthday-caffeine && -x $sentinel && -x $probe && -x $prefix/bin/lilith ]] || {

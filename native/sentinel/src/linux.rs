@@ -304,7 +304,7 @@ pub fn caffeine(proc: &Path, inv: &Inventory) -> &'static str {
     let mut shells = inv
         .processes
         .keys()
-        .filter(|id| inv.processes[id].group == "mugen");
+        .filter(|id| inv.processes[id].group == "birthday");
     let (Some(pid), None) = (shells.next(), shells.next()) else {
         return "unknown";
     };
@@ -360,19 +360,14 @@ fn classify(pid: u32, name: &str, path: &Path) -> &'static str {
             if cmd.split('\0').nth(1) == Some("call") {
                 "driver"
             } else {
-                "mugen"
+                "birthday"
             }
         }
         "dbus-broker" | "dbus-broker-lau" | "systemd" | "systemd-exec" | "(sd-pam)" => "services",
         "hypridle" | "hyprpolkitagent" | "wl-paste" | "cliphist" | "mpvpaper" | "awww-daemon"
         | "swayidle" | "fcitx5" | "mako" => "auxiliary",
-        "mugen-sentinel" => "driver",
-        n if n.starts_with("birthday-")
-            || n.starts_with("mugen-")
-            || n.starts_with("xdg-desktop-por") =>
-        {
-            "auxiliary"
-        }
+        "birthday-sentinel" => "driver",
+        n if n.starts_with("birthday-") || n.starts_with("xdg-desktop-por") => "auxiliary",
         "claude" | "opencode" | "cursor" | "code" | "rust-analyzer" | "rustc" | "cargo"
         | "clangd" => "development",
         n if n.starts_with("codex") => "development",
@@ -425,7 +420,7 @@ fn scope(all: &mut BTreeMap<u32, Process>, root: Option<(u32, u64)>) {
                     .map(|(_, a)| a.group)
                     .find(|g| !g.is_empty())
                 {
-                    Some("mugen" | "auxiliary") => "auxiliary",
+                    Some("birthday" | "auxiliary") => "auxiliary",
                     Some("development") => "development",
                     Some("driver") => "driver",
                     Some("external" | "lilith") => "external",
@@ -599,15 +594,15 @@ mod tests {
                 id,
                 Process {
                     memory_kib,
-                    group: "mugen",
+                    group: "birthday",
                     ..Default::default()
                 },
             );
         }
         let m = gauges(&s, &i);
-        assert_eq!(m["mugen.pss_mib"], 1026. / 1024.);
-        assert_eq!(m["mugen.uss_mib"], 18. / 1024.);
-        assert_eq!(m["mugen.shared_mib"], 2030. / 1024.);
+        assert_eq!(m["birthday.pss_mib"], 1026. / 1024.);
+        assert_eq!(m["birthday.uss_mib"], 18. / 1024.);
+        assert_eq!(m["birthday.shared_mib"], 2030. / 1024.);
         assert_eq!(m["system.used_mib"], 3073. / 1024.);
         assert!(!m.contains_key("system.swap_mib"));
         s.memory_kib.remove("MemAvailable");
@@ -651,7 +646,7 @@ mod tests {
         fs::write(root.join("40/environ"), &env).unwrap();
         let mut i = Inventory::default();
         assert_eq!(caffeine(&root, &i), "unknown", "no shell");
-        i.processes.insert(40, proc(1, 0, 0, "mugen"));
+        i.processes.insert(40, proc(1, 0, 0, "birthday"));
         assert_eq!(
             caffeine(&root, &i),
             "unknown",
@@ -668,7 +663,7 @@ mod tests {
             assert_eq!(caffeine(&root, &i), want, "{text:?}");
         }
         fs::write(run.join("birthday-caffeine"), "on 40").unwrap();
-        i.processes.insert(41, proc(1, 0, 0, "mugen"));
+        i.processes.insert(41, proc(1, 0, 0, "birthday"));
         assert_eq!(caffeine(&root, &i), "unknown", "two shells");
         i.processes.remove(&41);
         fs::write(root.join("40/environ"), "HOME=/h\0").unwrap();
@@ -688,9 +683,9 @@ mod tests {
     fn churn_and_reparenting() {
         let mut a = Inventory::default();
         let mut b = Inventory::default();
-        a.processes.insert(1, proc(1, 2, 0, "mugen"));
+        a.processes.insert(1, proc(1, 2, 0, "birthday"));
         a.processes.insert(2, proc(3, 3, 1, ""));
-        b.processes.insert(1, proc(1, 52, 0, "mugen"));
+        b.processes.insert(1, proc(1, 52, 0, "birthday"));
         b.processes.insert(3, proc(4, 7, 1, ""));
         for i in [&mut a, &mut b] {
             scope(&mut i.processes, Some((1, 1)));
@@ -698,9 +693,9 @@ mod tests {
         }
         assert_eq!(b.processes[&3].group, "auxiliary");
         let rates = activity(&a, &b, 100., 2.);
-        assert_eq!(rates["mugen.cpu_pct"], 25.);
+        assert_eq!(rates["birthday.cpu_pct"], 25.);
         assert!(!rates.contains_key("auxiliary.cpu_pct"));
-        b.processes.insert(1, proc(5, 77, 0, "mugen"));
+        b.processes.insert(1, proc(5, 77, 0, "birthday"));
         assert!(activity(&a, &b, 100., 2.).is_empty());
         let mut run = Run::default();
         run.continuity(&a, &b);

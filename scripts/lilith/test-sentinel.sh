@@ -2,7 +2,7 @@
 # Synthetic workloads only. A nested PID namespace also isolates theme-export signals.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-sentinel="$PWD/native/target/release/mugen-sentinel"
+sentinel="$PWD/native/target/release/birthday-sentinel"
 sb="$PWD/scripts/lilith/sandbox.sh"
 shell="$PWD/config/birthday/shell"
 prefix="${LILITH_PREFIX:-$HOME/.local/opt/lilith}"
@@ -82,6 +82,6 @@ case "$scenario" in
 esac
 wait "$capture"
 "$sentinel" report /tmp/results/run.json > /tmp/results/report.md
-grep -q '^mugen.pss_mib ' /tmp/results/report.md
+grep -q '^birthday.pss_mib ' /tmp/results/report.md
 grep -q '^lilith.pss_mib ' /tmp/results/report.md
 INNER

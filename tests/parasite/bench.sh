@@ -24,14 +24,14 @@ if [[ $kind == churn ]]; then
 fi
 if [[ $kind == track ]]; then vin "rel 700 300 $((secs * 125 + 250)) 8" & child=$!; sleep 1; fi
 read -r -a a <<<"$(snap)"
-mugen-sentinel bench "$res/sentinel.json" --profile sandbox --sandbox-root 1 --seconds "$secs" \
+birthday-sentinel bench "$res/sentinel.json" --profile sandbox --sandbox-root 1 --seconds "$secs" \
   --interval-ms 1000 --scenario warm-idle --revision "$label" --conditions "headless-$WLR_RENDERER" >/dev/null
 read -r -a b <<<"$(snap)"
 after=$(memory)
 awk -v a="${a[*]}" -v b="${b[*]}" -v m="$before $after" -v n="$label" 'BEGIN{split(a,x);split(b,y);split(m,z);t=(y[1]-x[1])/1e9;c=y[6]-x[6];
   printf "%-14s cpu %.3f%% of a core  wakeups %5.1f/s  gpu %.3f%%  rc6 %.1f%%  commits %5.1f/s  %3.0f us each  drawn %s  pss %s -> %s  uss %s -> %s MiB\n",
   n,(y[2]-x[2])/1e7/t,(y[3]-x[3])/t,(y[4]-x[4])/1e7/t,(y[5]-x[5])/10/t,c/t,c?(y[2]-x[2])/1e3/c:0,(7 in y)?sprintf("%.1f/s",(y[7]-x[7])/t):"-",z[1],z[3],z[2],z[4]}'
-mugen-sentinel report "$res/sentinel.json" >"$res/report.md" || true
+birthday-sentinel report "$res/sentinel.json" >"$res/report.md" || true
 grep -hE '^\| *lilith\.|^lilith\.' "$res/report.md" | head -12 >"$res/lilith.txt" || true
 [[ -z ${child:-} ]] || kill "$child" 2>/dev/null || true
 debug | grep -q 'commit_failures=0' || fail "commits"

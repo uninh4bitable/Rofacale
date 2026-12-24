@@ -175,7 +175,7 @@ fn measure(
     }
     for (k, values) in history {
         if values.len() == run.samples as usize {
-            if k.starts_with("mugen.") || k.starts_with("lilith.") || k == "system.used_mib" {
+            if k.starts_with("birthday.") || k.starts_with("lilith.") || k == "system.used_mib" {
                 run.metrics
                     .insert(format!("growth.{k}"), values.last().unwrap() - values[0]);
                 run.metrics.insert(

@@ -9,7 +9,7 @@ ID ?= last
 .PHONY: help status doctor validate validate-fast test diff deploy-check deploy sync-check sync \
         rollback rollback-list components hw native native-install native-rollback \
         graph graph-update graph-status hooks \
-        ai-status ai-doctor ai-tools ai-context-check ai-benchmark ai-skills-install ai-skills-remove ai-observe
+        ai-status ai-doctor ai-tools ai-context-check ai-skills-install ai-skills-remove ai-observe
 
 help: ## this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -98,9 +98,6 @@ ai-tools: ## agents: inventory (packages/ai-tools.tsv) vs installed versions
 ai-context-check: ## agents: start-of-session instruction size (LIVE=1: exact tokens, 4 tiny model calls)
 	@scripts/ai/ai.sh context $(if $(filter 1,$(LIVE)),--live,)
 
-ai-benchmark: ## agents: navigation/output benchmarks (LIVE=1: + headless Claude tasks, costs cents)
-	@scripts/ai/bench.sh $(if $(filter 1,$(LIVE)),--live,)
-
 ai-skills-install: ## agents: link pinned external skills (Qt) for Claude and Codex (writes ~/.agents, ~/.claude)
 	@scripts/ai/ai.sh skills-install
 
@@ -110,61 +107,26 @@ ai-skills-remove: ## agents: remove those skill links
 ai-observe: ## agents: start a Claude session with the opt-in task-observer skill
 	@scripts/ai/ai.sh observe
 
-.PHONY: sentinel-night
-sentinel-night: ## inspect, replay or report private night variants (ACTION=status|replay|report)
-	@cargo run --offline --locked --quiet --manifest-path native/Cargo.toml -p sentinel-night -- "$${ACTION:-status}" $(if $(filter 1,$(JSON)),--json)
-
-.PHONY: sentinel-baseline sentinel-metabolism sentinel-pulse sentinel-cortex
-sentinel-baseline: ## detach a Stage 01 reference (60 s clean, 3 x 60 s, 20 min soak)
-sentinel-metabolism: ## repeat the clean reference after deploying Stage 02
-sentinel-cortex: ## Stage 04 reference including pulse, requires HISTORY=cold|warm
-sentinel-pulse: ## repeat it after deploying Stage 03, plus 5 min of shell activity (pulse); HISTORY=cold|warm
-sentinel-baseline sentinel-metabolism sentinel-pulse sentinel-cortex:
+.PHONY: sentinel-baseline
+sentinel-baseline: ## measure the resting desktop, detached (60 s clean, 3 x 60 s, 20 min, 5 min of the shell)
 	@set -euo pipefail; umask 077; \
 	if pgrep -x codex >&2; then \
 	  echo "Codex still running (PIDs above). Capture NOT started. Inspect with ps -C codex -o pid,ppid,etime,comm." >&2; exit 1; \
 	else test "$$?" -eq 1 || exit 1; fi; \
-	history="$${HISTORY:-unrecorded}"; \
-	case $$history in cold|warm|unrecorded) ;; *) echo "HISTORY is cold or warm (docs/SENTINEL.md)" >&2; exit 2 ;; esac; \
-	s="$$PWD/native/target/release/mugen-sentinel"; \
+	s="$$PWD/native/target/release/birthday-sentinel"; \
 	"$$s" --help >/dev/null; \
 	mkdir -p local/sentinel; \
-	case "$@" in sentinel-cortex) stage=stage04 ;; sentinel-pulse) stage=stage03 ;; sentinel-metabolism) stage=stage02 ;; *) stage=stage01 ;; esac; \
-	if [[ $$stage == stage04 && $$history == unrecorded ]]; then echo "Specify HISTORY=cold or HISTORY=warm" >&2; exit 2; fi; \
-	d=$$(mktemp -d "$$PWD/local/sentinel/$$stage-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
+	d=$$(mktemp -d "$$PWD/local/sentinel/baseline-$$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX"); \
 	echo "Results: $$d"; \
 	{ date -u +%FT%TZ; readlink -f "$$HOME/.config/birthday/shell"; \
 	  sha256sum "$$s" "$$HOME/.local/opt/lilith/bin/lilith" "$$HOME/.config/birthday/settings.json"; \
-	  if [[ $$stage != stage01 ]]; then \
-	    sha256sum "$$HOME/.local/bin/birthday-shell"; \
-	    systemctl --user show birthday.service -p MainPID -p DropInPaths; \
-	    pid=$$(systemctl --user show birthday.service -p MainPID --value); \
-	    [[ $$pid =~ ^[1-9][0-9]*$$ ]] && test -r "/proc/$$pid/environ" || exit 1; \
+	  for unit in birthday birthday-idle; do \
+	    systemctl --user show "$$unit.service" -p MainPID -p DropInPaths; \
+	    pid=$$(systemctl --user show "$$unit.service" -p MainPID --value); \
+	    [[ $$pid =~ ^[1-9][0-9]*$$ ]] || exit 1; \
 	    readlink "/proc/$$pid/exe"; sha256sum "/proc/$$pid/exe"; \
-	    awk -v RS='\0' '/^MALLOC_CONF=/' "/proc/$$pid/environ"; \
-	    idle=$$(systemctl --user show birthday-idle.service -p MainPID --value); \
-	    [[ $$idle =~ ^[1-9][0-9]*$$ ]] || exit 1; \
-	    readlink "/proc/$$idle/exe"; sha256sum "/proc/$$idle/exe"; \
-	  fi; \
-	  if [[ $$stage == stage03 || $$stage == stage04 ]]; then \
-	    c=$$(timeout 5 "$$HOME/.local/bin/birthday-shell" call caffeine active 2>/dev/null | tail -n1 || true); \
-	    case $$c in true) c=on ;; false) c=off ;; *) c=unknown ;; esac; \
-	    printf 'caffeine %s (ipc at launch; per sample in the JSON)\n' "$$c"; \
-	    if [[ $$stage == stage04 ]]; then \
-	      [[ $$c == on || $$c == off ]] || { echo "Unknown Caffeine state" >&2; exit 1; }; \
-	      for helper in birthday-caffeine; do \
-	        if [[ $$helper == birthday-caffeine && $$c == off ]]; then continue; fi; \
-	        child=$$(pgrep -P "$$pid" -x "$$helper") || { echo "Missing $$helper" >&2; exit 1; }; \
-	        [[ $$child =~ ^[1-9][0-9]*$$ ]] || exit 1; \
-	        readlink "/proc/$$child/exe"; sha256sum "/proc/$$child/exe"; \
-	      done; \
-	    fi; \
-	    printf 'clock.showSeconds %s\n' "$$(jq -r '.clock.showSeconds // false' "$$HOME/.config/birthday/settings.json")"; \
-	  fi; \
-	  pid=$$(systemctl --user show birthday.service -p MainPID --value); \
-	  [[ $$pid =~ ^[1-9][0-9]*$$ ]] && printf 'shell age %s s\n' "$$(ps -o etimes= -p "$$pid" | tr -d ' ')"; \
-	  printf 'panel history %s\n' "$$history"; \
+	    printf 'age %s s\n' "$$(ps -o etimes= -p "$$pid" | tr -d ' ')"; \
+	  done; \
 	} > "$$d/install.txt"; \
-	nohup setsid -f "$$s" "$$stage" "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \
-	minutes=25; if [[ $$stage == stage03 || $$stage == stage04 ]]; then minutes=30; fi; \
-	echo "Close external apps. Allow $$minutes minutes after closing the last one. See sentinel.log for status."
+	nohup setsid -f "$$s" reference "$$d" </dev/null >"$$d/launcher.log" 2>"$$d/sentinel.log"; \
+	echo "Close external apps. Allow 30 minutes after closing the last one. See sentinel.log for status."

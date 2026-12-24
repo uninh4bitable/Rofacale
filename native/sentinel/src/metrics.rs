@@ -162,7 +162,7 @@ pub fn global_rates(m: &mut Metrics, a: &System, b: &System, elapsed: f64) {
 impl Run {
     pub fn continuity(&mut self, a: &Inventory, b: &Inventory) {
         for (id, p) in &a.processes {
-            if matches!(p.group, "mugen" | "lilith")
+            if matches!(p.group, "birthday" | "lilith")
                 && !b.processes.get(id).is_some_and(|q| same(p, q))
             {
                 self.warnings
@@ -185,7 +185,7 @@ impl Run {
         }
         if i.processes
             .values()
-            .any(|p| p.name == "mugen-sentinel" && p.group != "observer")
+            .any(|p| p.name == "birthday-sentinel" && p.group != "observer")
         {
             self.warnings.insert("concurrent observer".into());
         }
@@ -198,7 +198,7 @@ impl Run {
         for (key, n) in bg {
             self.conditions.insert(format!("{key}×{n}"));
         }
-        for g in ["mugen", "lilith"] {
+        for g in ["birthday", "lilith"] {
             if i.processes.values().filter(|p| p.group == g).count() != 1 {
                 self.warnings.insert(format!("expected one {g}"));
             }

@@ -21,7 +21,7 @@ fn blockers(i: &Inventory) -> BTreeSet<String> {
             names.insert(p.name.clone());
         }
     }
-    for g in ["mugen", "lilith"] {
+    for g in ["birthday", "lilith"] {
         if i.processes.values().filter(|p| p.group == g).count() != 1 {
             names.insert(format!("expected one {g}"));
         }
@@ -55,7 +55,7 @@ fn wait() -> Result<()> {
     Err("no continuous 60 s clean interval in 15 minutes".into())
 }
 
-pub fn run(dir: &str, revision: &str) -> Result<()> {
+pub fn run(dir: &str) -> Result<()> {
     wait()?;
     let dir = Path::new(dir);
     for (file, scenario, repeat, seconds) in [
@@ -69,7 +69,7 @@ pub fn run(dir: &str, revision: &str) -> Result<()> {
             "--scenario",
             scenario,
             "--revision",
-            revision,
+            "installed",
             "--conditions",
             "laptop-static-ac-awake-v1",
             "--repeat",
@@ -99,13 +99,10 @@ pub fn run(dir: &str, revision: &str) -> Result<()> {
         }
     }
     eprintln!("Finished both reports");
-    if matches!(revision, "installed-C" | "installed-D") {
-        pulse_phase(dir)?;
-    }
-    Ok(())
+    pulse_phase(dir)
 }
 
-/// Stages 03 and 04: after the reference, what the shell starts and how often its threads wake over
+/// After the reference, what the shell starts and how often its threads wake over
 /// five minutes, and the thread and descriptor kinds of shell and compositor, so a later
 /// count difference can be attributed. Separate files; the reference above is unchanged.
 fn pulse_phase(dir: &Path) -> Result<()> {
@@ -118,7 +115,7 @@ fn pulse_phase(dir: &Path) -> Result<()> {
             .map(|(pid, _)| *pid)
             .ok_or(format!("no {group} process"))
     };
-    let (shell, lilith) = (pid("mugen")?, pid("lilith")?);
+    let (shell, lilith) = (pid("birthday")?, pid("lilith")?);
     for (file, target, seconds, interval) in [
         ("pulse-lilith.json", lilith, 1.0, 50),
         ("pulse-shell.json", shell, 300.0, 5),
@@ -171,7 +168,7 @@ pub fn detail(path: &str) -> Result<()> {
     report::show(&r, true);
     let trace: Trace = serde_json::from_reader(std::io::BufReader::new(fs::File::open(path)?))?;
     println!(
-        "\n## Memory evolution (MiB)\n\nRun | Second | Global | Mugen PSS | Mugen USS | Lilith PSS | XWayland PSS\n---|---:|---:|---:|---:|---:|---:"
+        "\n## Memory evolution (MiB)\n\nRun | Second | Global | Birthday PSS | Birthday USS | Lilith PSS | XWayland PSS\n---|---:|---:|---:|---:|---:|---:"
     );
     let mut rows = BTreeMap::new();
     for s in &trace.samples {
@@ -192,8 +189,8 @@ pub fn detail(path: &str) -> Result<()> {
             s.repetition + 1,
             s.at_s,
             mib(crate::linux::difference(m, "MemTotal", "MemAvailable")),
-            mib(sum("mugen", "Pss")),
-            mib(sum("mugen", "Uss")),
+            mib(sum("birthday", "Pss")),
+            mib(sum("birthday", "Uss")),
             mib(sum("lilith", "Pss")),
             mib(sum("xwayland", "Pss"))
         );

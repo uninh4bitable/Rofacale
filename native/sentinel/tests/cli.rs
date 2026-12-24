@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 use std::{fs, os::unix::fs::PermissionsExt, process::Command};
 
 fn cli(args: &[&str]) -> i32 {
-    let out = Command::new(env!("CARGO_BIN_EXE_mugen-sentinel"))
+    let out = Command::new(env!("CARGO_BIN_EXE_birthday-sentinel"))
         .args(args)
         .output()
         .unwrap();
@@ -39,7 +39,7 @@ fn regression_exit_codes_and_missing_data() {
     let path = |n| dir.join(n).to_string_lossy().into_owned();
     let (a, b) = (path("a"), path("b"));
     let run = json!({"samples":13,"elapsed_s":60,"conditions":[],"warnings":[],"metrics":{
- "system.used_mib":900,"mugen.pss_mib":150,"lilith.pss_mib":50,"mugen.cpu_pct":0,"lilith.cpu_pct":0}});
+ "system.used_mib":900,"birthday.pss_mib":150,"lilith.pss_mib":50,"birthday.cpu_pct":0,"lilith.cpu_pct":0}});
     let mut candidate = json!({"schema":1,"version":"test","revision":"r1","unix_s":1,"delay_s":0,"plan":{
  "seconds":60,"interval_ms":5000,"scenario":"warm-idle","profile":"clean-idle","conditions":"static","kernel":"linux","hz":100,"cores":8,"mem_total_kib":5432100,"swap_total_kib":0},
  "runs":[run,run,run]});
@@ -50,9 +50,9 @@ fn regression_exit_codes_and_missing_data() {
     };
     candidate["unix_s"] = json!(1000);
     check(&candidate, 0);
-    candidate["runs"][0]["metrics"]["mugen.pss_mib"] = json!(190);
+    candidate["runs"][0]["metrics"]["birthday.pss_mib"] = json!(190);
     check(&candidate, 0);
-    candidate["runs"][1]["metrics"]["mugen.pss_mib"] = json!(185);
+    candidate["runs"][1]["metrics"]["birthday.pss_mib"] = json!(185);
     check(&candidate, 1);
     candidate["plan"]["conditions"] = json!("video");
     check(&candidate, 3);
@@ -60,7 +60,7 @@ fn regression_exit_codes_and_missing_data() {
     candidate["runs"][1]["metrics"]
         .as_object_mut()
         .unwrap()
-        .remove("mugen.pss_mib");
+        .remove("birthday.pss_mib");
     check(&candidate, 3);
     candidate["runs"].as_array_mut().unwrap().truncate(1);
     check(&candidate, 3);
@@ -72,7 +72,7 @@ fn regression_exit_codes_and_missing_data() {
 #[test]
 fn delayed_full_report_matches_replay() {
     let path = std::env::temp_dir().join(format!("sentinel-delay-{}.json", std::process::id()));
-    let bin = env!("CARGO_BIN_EXE_mugen-sentinel");
+    let bin = env!("CARGO_BIN_EXE_birthday-sentinel");
     let p = path.to_str().unwrap();
     let start = std::time::Instant::now();
     let out = Command::new(bin)
@@ -124,7 +124,7 @@ fn pulse_counts_short_children_by_name_only() {
         }
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
-    let out = Command::new(env!("CARGO_BIN_EXE_mugen-sentinel"))
+    let out = Command::new(env!("CARGO_BIN_EXE_birthday-sentinel"))
         .args([
             "pulse",
             &parent.id().to_string(),
