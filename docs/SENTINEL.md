@@ -1,6 +1,9 @@
 # Mugen Sentinel · 01/16
 
-Local Linux sampler for Rofacale (Lilith) and Birthday (Mugen Shell). It reads the
+> The captures and the scenarios `pulse`, `drm-warmup` and `cortex-launcher` below are of the shell that ran in
+> Quickshell, until D58 (2026-12-23); their scripts went with it.
+
+Local Linux sampler for Rofacale (Lilith) and Birthday. It reads the
 running session. Only the separate test harness drives a private headless session.
 No unit, login hook, network, package installation, deployment or permanent monitor.
 The experimental target is 800 MB (763 MiB) at rest and includes the OS; it was 700 until 2026-12-22.
@@ -18,8 +21,8 @@ make native
 S=$PWD/native/target/release/mugen-sentinel
 umask 077
 mkdir -p local/sentinel
-"$S" audit config/quickshell/mugen-shell > local/sentinel/source.md
-"$S" audit "$HOME/.config/quickshell/mugen-shell" > local/sentinel/installed.md
+"$S" audit config/birthday/shell > local/sentinel/source.md
+"$S" audit "$HOME/.config/birthday/shell" > local/sentinel/installed.md
 scripts/dev/qmlmap.py usedby BatteryManager -d 2
 make qml Q=Bar
 ```
@@ -157,7 +160,7 @@ environment and open paths are not read. The observer costs CPU at 2 ms; use 5 m
 more beside a reference capture.
 
 ```sh
-"$S" pulse "$(systemctl --user show mugen-shell.service -p MainPID --value)" --seconds 120 > local/sentinel/pulse.json
+"$S" pulse "$(systemctl --user show birthday.service -p MainPID --value)" --seconds 120 > local/sentinel/pulse.json
 ```
 
 `scripts/lilith/test-pulse.sh SHELL_DIR SCENARIO [SECONDS]` measures one shell tree in a
@@ -171,8 +174,8 @@ times scheduled). Match thread IDs and check for turnover before subtracting.
 `expiry`, `integration`, `resources` and `cycles` use their own probes instead.
 All save `checks.log` under private `local/sentinel/pulse-*` and fail on failed assertions.
 Default settings, panel auto-close off.
-`MUGEN_TEST_INTEL=1` renders on the Intel node as the desktop does.
-`MUGEN_TEST_ALLOCATOR=1` additionally applies the Stage 02 bar-only allocator
+`BIRTHDAY_TEST_INTEL=1` renders on the Intel node as the desktop does.
+`BIRTHDAY_TEST_ALLOCATOR=1` additionally applies the Stage 02 bar-only allocator
 settings and verifies jemalloc at runtime. To compare trees, copy
 the reference tree under `local/` (bwrap hides `/tmp`), alternate A and B, repeat, and
 compare medians. Results and the A/B protocol of Stage 03: [Cortex handoff](CORTEX.md).
@@ -282,7 +285,7 @@ per-sample Caffeine remain readable. See [Stage 04](ECLIPSE.md) for limitations.
 
 Each sample records Caffeine as `system.shell.caffeine`: `on`, `off` or `unknown`. Each run
 records the states it saw (`runs[].caffeine`). The source is the file that the running shell
-publishes whenever its inhibitor changes: `$XDG_RUNTIME_DIR/mugen-caffeine`, as `on PID` or
+publishes whenever its inhibitor changes: `$XDG_RUNTIME_DIR/birthday-caffeine`, as `on PID` or
 `off PID`. It is written from `IdleInhibitorManager.isInhibited`, so it states what the shell
 asked the compositor for. From Stage 04 the IPC answer is the retained request
 during startup. The file publishes on after the Wayland roundtrip or Qt fallback

@@ -1,5 +1,7 @@
 # Stage 04 · Mugen Cortex
 
+> Written for the shell that ran in Quickshell, until D58 (2026-12-23). Kept for its method and numbers.
+
 Deployed locally from `migration/lilith`, 2026-12-20. The installed Stage 03.5 tree
 matched all 303 shell files at `1707049` before the changes. The installation is
 a versioned shell directory reached through the usual configuration link. It
@@ -22,14 +24,14 @@ excludes the surface being destroyed. Pixel occlusion alone does not disable
 the tree. Relying on the missing-tree case would bind the implementation to
 an accident of this build.
 
-While requested, `mugen-caffeine` creates an input-empty 1×1 bottom layer with
+While requested, `birthday-caffeine` creates an input-empty 1×1 bottom layer with
 no reservation. It acknowledges configure, commits a transparent
 buffer from `wp_single_pixel_buffer_manager_v1`, requests inhibition and completes a roundtrip
 before reporting ready. The client blocks on Wayland. No Qt render loop, DRM
 client, timer or daemon is needed in this process. Loss of the client destroys
 its Wayland objects. Both Rust clients arm a Linux parent-death signal and then
 check their parent PID. The shell's ordinary process ownership also handles
-reloads. Moving inhibition to `mugen-idle` would require a second ownership
+reloads. Moving inhibition to `birthday-idle` would require a second ownership
 protocol. A logind lock alone cannot suppress compositor idle notifications.
 
 The previous Qt layer stays hidden unless the client exits, a protocol is
@@ -44,7 +46,7 @@ lock and logind paths.
 **Audio.** The deployed Quickshell build filters for exact PipeWire audio node
 classes, missing `Audio/Source/Virtual`, and does not expose the active port
 used by the headset indicator. Adding a second monitor for those gaps would
-duplicate state. The Rust `mugen-audio` executable replaces `pactl subscribe`.
+duplicate state. The Rust `birthday-audio` executable replaces `pactl subscribe`.
 It uses the existing libpulse ABI and PipeWire-Pulse server. One main loop
 watches stdin and server, card, sink and source events. It requests server
 info and both device lists together, coalesces changes during reads and sends
@@ -99,8 +101,8 @@ scripts/lilith/test-clients.sh
 mkdir -p local/sentinel
 out=$(mktemp -d local/sentinel/cortex.XXXXXXXX)
 git archive 1707049 | tar -x -C "$out"
-shell=config/quickshell/mugen-shell
-export MUGEN_TEST_INTEL=1
+shell=config/quickshell/birthday
+export BIRTHDAY_TEST_INTEL=1
 for scenario in audio music music-events idle resources cycles; do
     scripts/lilith/test-pulse.sh "$out/$shell" "$scenario" 30
     scripts/lilith/test-pulse.sh "$shell" "$scenario" 30
@@ -117,7 +119,7 @@ scripts/lilith/test-drm-warmup.sh "$shell" 3
 ```
 
 For individual variants, copy the archived shell to a separate directory
-ending in `mugen-shell` for each manager. Replace just that manager with the
+ending in `birthday` for each manager. Replace just that manager with the
 candidate. Use identical release binaries in PATH for both sides. Alternate
 order on repeats. Use the same Intel node, OpenGL, headless Lilith, private
 PipeWire and session buses, test player, default settings and disabled panel
@@ -125,7 +127,7 @@ autoclose. Keep the source trees unchanged throughout each window. A hot
 reload invalidates a window. The integration scenario injects its test-only
 IPC and late binary into a disposable copy.
 
-For the installed allocator policy add `MUGEN_TEST_ALLOCATOR=1` to
+For the installed allocator policy add `BIRTHDAY_TEST_ALLOCATOR=1` to
 `test-pulse.sh`. The wrapper checks for jemalloc and the scoped settings
 in the running bar. Leave the variable unset for the historical Pulse
 comparison. Keep the two series separate.
@@ -351,7 +353,7 @@ animation cost.
 ## Deployment and rollback
 
 To reproduce the Stage 03.5 upgrade, run `make native`, `make validate`,
-`make test` and `make diff C=mugen-shell`. Check that only the three managers
+`make test` and `make diff C=birthday`. Check that only the three managers
 will change. The active shell's PATH must include the chosen binary directory.
 Keep a private copy of any previous binaries. The following Bash procedure
 limits the install to these two files and avoids unrelated service restarts.
@@ -364,7 +366,7 @@ bin=${XDG_BIN_HOME:-$HOME/.local/bin}
 mkdir -p "$bin" local/sentinel
 saved=$(mktemp -d local/sentinel/cortex-bin.XXXXXXXX)
 printf 'Keep this backup directory %s\n' "$saved"
-for name in mugen-audio mugen-caffeine; do
+for name in birthday-audio birthday-caffeine; do
     dst=$bin/$name
     if [[ -e $dst || -L $dst ]]; then
         cp -a "$dst" "$saved/$name"
@@ -376,7 +378,7 @@ for name in mugen-audio mugen-caffeine; do
     mv -Tf "$tmp" "$dst"
     cmp "native/target/release/$name" "$dst"
 done
-./deploy.sh --apply -c mugen-shell
+./deploy.sh --apply -c birthday
 ```
 
 Keep the printed deployment ID separately. Require one confirmed full-set

@@ -98,7 +98,7 @@ Se borra:
   depende de ellos.
 
 Se queda: `20-igpu-only.conf`, `61-nvidia-device-nodes.rules`, el paquete `sddm` y sus themes de
-fábrica, `qt5-wayland` (y con él `qt5-declarative`), `qt6-5compat` (lo pide mugen-shell) y
+fábrica, `qt5-wayland` (y con él `qt5-declarative`), `qt6-5compat` (lo pide birthday) y
 `~/.local/share/sddm/wayland-session.log`.
 
 No hay clones de Qylock, ni scripts, ni reglas sudoers, ni entradas en el historial ligadas a
@@ -130,7 +130,7 @@ lo quita todo).
 | Enlace a los datos | ninguno | `…/lilith-mugen/theme.conf.user` → `/var/lib/lilith-mugen-greeter/theme.conf.user` |
 | Config SDDM | `greeter/10-lilith-mugen.conf` | `/etc/sddm.conf.d/10-lilith-mugen.conf`: `[Theme] Current=lilith-mugen`, y `CursorTheme` y `CursorSize=24` si se instaló el cursor |
 | Cursor | ninguno (copia del home) | `/usr/share/icons/Skyrim-by-ru5tyshark-cursors/` |
-| Export | función nueva en `config/quickshell/mugen-shell/scripts/apply-app-theme.py` | ninguno |
+| Export | función nueva en `config/quickshell/birthday/scripts/apply-app-theme.py` | ninguno |
 | Instalador | `scripts/greeter/greeter.sh` (`install`, `uninstall`, `rollback`, `status`) | ninguno |
 
 ### 7.3 Export sin root

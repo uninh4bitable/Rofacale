@@ -1,5 +1,7 @@
 # Stage 02 handoff · Metabolism
 
+> Written for the shell that ran in Quickshell, until D58 (2026-12-23). Kept for its method and numbers.
+
 No desktop changes in Stage 01. Start from [Sentinel](SENTINEL.md) and the
 private measurements under `local/sentinel/` on the measuring host. Check the
 session and installed source again. A release prefix and the versioned Quickshell
@@ -66,7 +68,7 @@ Potential impact is qualitative. No savings have been measured.
 | 4 · Theme and cache paths | `lib/Colors.qml:14` watches and caches the seed. `AppThemeExport.qml:75–97` debounces Python exports. `WallpaperTile.qml:73–77` and `CrossfadeArt.qml:86–89` bound source sizes and enable caching. Investigate repeated decoding, thumbnail and export bursts after theme changes. | Medium risk of stale themes, art or transient flashes. Measure theme cycles and cooldown, compare anonymous/file PSS and Intel resident memory. Verify visual parity and app theme propagation in isolation. |
 | 5 · GPU hypotheses only | `components/ui/Tray.qml:167`, `TrayMotion.qml:76` and `TraySymbiote.qml:125–153` gate frame clocks and a live texture. Test whether hidden, raster and fullscreen states actually quiesce. | High visual risk. Correlate render-engine deltas, residency and RC6, inspect real presentation separately. Software headless cannot prove hardware savings. Preserve motion, reversed transitions and reduced-motion behavior. |
 
-Paths are relative to `config/quickshell/mugen-shell/`. Check updated lines against the audit.
+Paths are relative to `config/quickshell/birthday/`. Check updated lines against the audit.
 Check system services and kernel allocations separately before attributing a global
 gap to QML. Do not sum RSS, shared or GPU bytes into global memory.
 

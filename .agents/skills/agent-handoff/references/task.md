@@ -3,8 +3,8 @@
 ID: <short-kebab-id>
 Objective: <one concrete outcome>
 Base: <commit sha> on <branch>; worktree: <path or "main, read-only">
-Relevant files: <paths, at most ~10; the delegate finds the rest via graph/qmlmap>
-Constraints: follow AGENTS.md; <task-specific limits, e.g. keep Motion tokens, no new deps>
+Relevant files: <paths, at most ~10; the delegate finds the rest via graphify>
+Constraints: follow AGENTS.md; <task-specific limits, e.g. keep the inks, no new deps>
 Writable: <exact files or globs; "none" for read-only>
 Acceptance: <observable criteria, e.g. "Tray menu closes on second click; no binding-loop warning">
 Tests: <commands that must pass, e.g. make validate>

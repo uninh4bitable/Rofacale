@@ -1,6 +1,6 @@
 # Shell repair and performance audit — 2026-12-10
 
-Scope: Mugen Shell (`config/quickshell/mugen-shell/`), Arch + Hyprland 0.57.2, Quickshell 0.3.2,
+Scope: Birthday (`config/quickshell/birthday/`), Arch + Hyprland 0.57.2, Quickshell 0.3.2,
 Qt 6.12.1, Intel iGPU (i915) rendering at 144 Hz. Every number below is from this machine and is
 **exact** (read from `/proc`, i915 fdinfo, Qt scene-graph timing or frame captures) unless marked
 *estimate*. Decisions that came out of this work: `DECISIONS.md` D13, D14.
@@ -261,7 +261,7 @@ old settings object (never at a clean start); left as is.
 
 ## 4. Changed files
 
-Shell (`config/quickshell/mugen-shell/`): `assets/shaders/symbiote.frag(.qsb)`,
+Shell (`config/quickshell/birthday/`): `assets/shaders/symbiote.frag(.qsb)`,
 `components/content/settings/BarSurfaceSection.qml` (border switch removed),
 `components/content/SymbioteSelector.qml`, `PowerProfileContent.qml`, `DisplayContent.qml`,
 `lib/Colors.qml`, `components/ui/MugenSurface.qml`, `windows/Bar.qml`,
@@ -289,7 +289,7 @@ and `display.json` byte-identical to the checkpoint, screen brightness back to i
 - One deploy: `./rollback.sh --restore <id> --apply`, ids `20261210T062955-143533-deploy` …
   `20261210T212721-562774-deploy` (`./rollback.sh --list`; the two later deploys,
   `20261210T223122-626498-deploy` and `20261210T223129-626617-deploy`, are already rolled back), then
-  `systemctl --user restart mugen-shell` (shaders and `Bar.qml` need a restart).
+  `systemctl --user restart birthday` (shaders and `Bar.qml` need a restart).
 - Everything from this session: the git ref `refs/checkpoints/20261210T030307` holds the repo state
   before it (`git diff refs/checkpoints/20261210T030307 -- config/`), and
   `~/.local/state/dotfiles/checkpoints/20261210T030307/` holds the live tree (`live-shell.tgz`), the

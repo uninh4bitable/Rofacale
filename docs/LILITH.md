@@ -2,8 +2,8 @@
 
 Lilith (https://github.com/ohto121/lilith) is a dwl-based Wayland compositor with an infinite
 canvas: zoom, pan with inertia, snapping, floating windows and its own animations. This repo runs
-Mugen Shell on it in the raster look of the reference rice (ceapeapea/lilith-dotfiles). Together
-they are LitMugen, the only graphical session: Hyprland is no longer used or installed (D34). Why it
+Birthday on it in the raster look of the reference rice (ceapeapea/lilith-dotfiles). Together
+they are Rofacale, the only graphical session: Hyprland is no longer used or installed (D34). Why it
 is built this way: `docs/DECISIONS.md` D15–D17, D34.
 
 ## Pieces
@@ -15,17 +15,17 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 | Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `realwall`, `animations`, `camera`, `mark`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
-| Shell | same `config/quickshell/mugen-shell` | `lib/Lilith.qml` (socket), `lib/Style.qml` (raster/glass) |
+| Shell | `native/birthday-shell`, `config/birthday/shell` | `host.rs` (socket) |
 | Terminal | `config/foot/foot.ini` + `colors.ini` | Gallant Raster Term 13, colours written by the shell |
 | Portals | `config/xdg-desktop-portal/lilith-portals.conf` | gtk, wlr for screenshots/screencast |
-| Night Light | `native/mugen-display` | wlr-gamma-control (warmth and brightness) |
+| Night Light | `native/birthday-display` | wlr-gamma-control (warmth and brightness) |
 
 ## Build and install (no root)
 
 ```bash
 scripts/lilith/build.sh all          # deps + lilith + Gallant font, into ~/.local/opt/lilith
-make native && make native-install APPLY=1   # lilithctl, mugen-idle and mugen-display
-./deploy.sh --apply -c lilith -c foot -c mugen-shell
+make native && make native-install APPLY=1   # lilithctl, birthday-idle and birthday-display
+./deploy.sh --apply -c lilith -c foot -c birthday
 ```
 
 `scripts/lilith/build.sh rollback` puts the previous compositor back together with the wlroots it was
@@ -55,7 +55,7 @@ greeter). Each start is logged to `~/.local/state/lilith/session.log` (the previ
 
 and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
 polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
-(`mugen-shell`, `mugen-display`, `mugen-idle`) are started for this session and stopped with it.
+(`birthday`, `birthday-display`, `birthday-idle`) are started for this session and stopped with it.
 
 ## NVIDIA power (optional, needs root)
 
@@ -96,19 +96,19 @@ login (the DRM device list is chosen at start).
 
 ## Removing Hyprland
 
-`scripts/lilith/purge-hyprland.sh` (dry run unless `--apply`; run from LitMugen or a TTY):
+`scripts/lilith/purge-hyprland.sh` (dry run unless `--apply`; run from Rofacale or a TTY):
 
 1. `scripts/lilith/purge-hyprland.sh user --apply` moves Hyprland-only configs, units, caches and
    matugen's `hyprctl reload` hook to `~/.local/state/litmugen-migration/<id>/user`. `hypridle.conf`
    is left alone for users migrating their timers to [Mugen Idle](PULSE.md#lock-first).
 2. Build the filtered packages (as above, `install.sh` step 4, or `build_lilith_packages`), then
-   `sudo scripts/lilith/purge-hyprland.sh system --apply <mugen-shell-0.1.0-1.2-any.pkg.tar.zst>`.
+   `sudo scripts/lilith/purge-hyprland.sh system --apply <birthday-0.1.0-1.2-any.pkg.tar.zst>`.
    It backs up to `/var/backups/litmugen-migration/<id>`, installs the package (PAM file and units
    kept, Hyprland session dropped), marks every package the desktop declares or the user-prefix
    binaries load as explicit, and removes `hyprland xdg-desktop-portal-hyprland awww hyprshade` with
    their orphaned dependencies. It refuses if that would reach a pinned package (Xwayland, seatd…).
 
-The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. The session uses hyprpolkitagent for polkit and mugen-idle for idle timers.
+The system phase also runs under `pkexec` (polkit password dialog) instead of `sudo`. Each phase prints its `rollback-user` / `rollback-system` command. The session uses hyprpolkitagent for polkit and birthday-idle for idle timers.
 
 ## Keys (Super = mod)
 
@@ -119,11 +119,12 @@ The system phase also runs under `pkexec` (polkit password dialog) instead of `s
 | Super+R, Super+Space | launcher |
 | Super+D | launch, recall or toggle Equibop above the canvas |
 | Super+Shift+1 | send selected special Equibop to the canvas, otherwise save bookmark 1 |
-| Super+W | wallpaper picker; nothing while Real Wall is on |
+| Super+W | wallpaper picker; its settings while Real Wall is on |
 | Super+M / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
 | Super+C, Super+, | calendar, settings |
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
 | Super+G | Game Mode (also turns Lilith's animations off) |
+| Super + number pad / * - . | Night Light, performance mode, notifications, screen recorder |
 | Super+Backspace, Super+F | close, fullscreen |
 | Super+Tab, Super+O | next window (centred), centre on focused window |
 | Super+hjkl / arrows | focus by direction |
@@ -155,7 +156,8 @@ Only canvas windows belong to `clients`. `lilithctl debug` shows pending toggles
 and glide activity. Super+D plays the same Cyberpsychosis open and close effect as any
 window (0043), driven by `windowglitch`, `openduration` and `closeduration`; the client is
 only hidden while the snapshot plays and is never unmapped. Game Mode already uses
-`lilithctl animations off`.
+`lilithctl animations off`. `lilithctl animations 0.5` makes them all twice as fast (0.01 to 10; the shell sends it
+for `animations.speed`).
 
 ### Cursor
 
@@ -266,7 +268,7 @@ How the three settings that used to fight the dynamic palette behave in raster:
   from ~0.44 up the hue is kept in full. A cache without the figure changes nothing.
 - **Power profile** (bar button and its panel): drawn from the theme's accent and text colours;
   the selector is a solid block in the accent instead of the liquid, and follows the hue too.
-- **Night Light**: on Lilith `mugen-display` uses wlr-gamma-control ramps, below the palette:
+- **Night Light**: on Lilith `birthday-display` uses wlr-gamma-control ramps, below the palette:
   it warms the whole output and never rewrites theme colours, so it cannot fight them.
 - An explicit bar surface colour in Settings still wins (D13), drawn opaque in raster (D15).
 
@@ -276,9 +278,9 @@ The reference wallpaper is ASCII art: rows of characters whose ink follows the p
 kinds of wallpaper get that look in raster, about 104 text rows on any output.
 
 - Stills: shown by Lilith itself (stb_image, GPU texture, zoom/pan parallax). In raster they are
-  rendered once per wallpaper, palette and output size into `~/.cache/mugen-shell/wallp/raster.png`
+  rendered once per wallpaper, palette and output size into `~/.cache/birthday/wallp/raster.png`
   (Gallant glyphs, ImageMagick + Python, about 0.3–0.4 s on 1080p; cached after that).
-  `MUGEN_STYLE=glass` shows them untouched.
+  `BIRTHDAY_STYLE=glass` shows them untouched.
 - Videos and GIFs: mpvpaper, plus a one-pass GLSL shader
   (`assets/shaders/raster-wallpaper.glsl`) drawing the same ASCII rows with built-in 4x6 glyphs.
   A palette change updates its parameters over mpv's IPC without a restart. Decoding uses VA-API
@@ -328,7 +330,7 @@ Samples so far (60 s idle each; CPU is % of one core, memory in MiB; files in `d
 
 ## Development sandbox
 
-`scripts/lilith/sandbox.sh start --shell config/quickshell/mugen-shell` runs a headless Lilith with
+`scripts/lilith/sandbox.sh start --shell config/birthday/shell` runs a headless Lilith with
 its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside the live desktop;
 `run CMD…`, `shot FILE.png`, `stop`. Nothing it does reaches the real configuration.
 `SANDBOX_OUTPUTS=2` adds a second 1920x1080 output to the right of the first.
@@ -379,11 +381,11 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
   looked frozen. Patch 0008 clamps every resize to the minimum. Super+Escape still saves a
   `lilithctl debug` dump if a window ever stops repainting again.
 - Verified on the real panel (2026-12-12): gamma Night Light on eDP-1 (2000 K hold and release
-  through `mugen-display`). The historical sandbox test used hypridle for locking
+  through `birthday-display`). The historical sandbox test used hypridle for locking
   and DPMS. Stage 02 replaces the idle client with [Mugen Idle](PULSE.md#lock-first).
 - Fixed (2026-12-12): binding loop on the bar's `lilithFullscreen` when a window went fullscreen
   (hiding the bar re-notified `screen`); it now reads the output by name.
-- Shell memory (2026-12-12): systemd's "memory peak" of `mugen-shell.service` reached 1.5-1.7 GB
+- Shell memory (2026-12-12): systemd's "memory peak" of `birthday.service` reached 1.5-1.7 GB
   in two sessions. It counts the whole cgroup (quickshell, page cache, GPU buffers and every
   helper it starts), not quickshell alone, which stays near 360 MiB (`VmHWM`) and did not grow
   over 8 wallpaper changes, zoom and the picker in the sandbox. The largest helper was the raster

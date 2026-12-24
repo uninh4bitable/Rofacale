@@ -71,13 +71,13 @@
       "pss_mib": 34
     },
     {
-      "name": "mugen-display",
+      "name": "birthday-display",
       "cpu_pct": 0.00,
       "rss_mib": 3,
       "pss_mib": 0
     },
     {
-      "name": "quickshell:mugen-shell",
+      "name": "quickshell:birthday",
       "cpu_pct": 26.16,
       "rss_mib": 359,
       "pss_mib": 251

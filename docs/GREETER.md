@@ -77,7 +77,7 @@ dialog. Root never reads your files: what it installs reaches it as a stream mad
 | `uninstall` | Removes the theme, its conf, the data directory and the copied cursor. SDDM falls back to its default theme. |
 | `rollback [ID\|last]` | Reinstalls the Qt5 packages (from the repos, else from pacman's cache), restores `material-you` and its conf, then uninstalls. If the packages cannot come back, nothing changes. `last` is the newest backup that holds `material-you`. |
 | `status` | What is installed. |
-| `shaders` | Recompiles `greeter/**/*.frag` after an edit, with the flags of `make shaders`. |
+| `shaders` | Recompiles `greeter/**/*.frag` after an edit. |
 
 Nothing restarts SDDM: the new login shows at the next logout or reboot.
 

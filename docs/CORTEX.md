@@ -1,5 +1,7 @@
 # Stage 03 delivery · handoff for Stage 04
 
+> Written for the shell that ran in Quickshell, until D58 (2026-12-23). Kept for its method and numbers.
+
 Stage 03, Mugen Pulse, makes the shell's resident sources follow events instead of
 fixed polls where the event is reliable and cheaper in total, helpers included
 (D41). It keeps every feature, animation and refresh rate, and Stage 02's memory
@@ -31,7 +33,7 @@ New tools, none resident:
 
 ## Evidence
 
-Private headless Lilith on the Intel render node (`MUGEN_TEST_INTEL=1`, as the
+Private headless Lilith on the Intel render node (`BIRTHDAY_TEST_INTEL=1`, as the
 desktop renders), default settings, panel auto-close off. `A` is the Stage 02
 tree frozen before any change, `B` this tree. Runs alternate A and B; each value is
 the median of the runs shown, a 60 s window unless noted. Wakeups are voluntary
@@ -126,8 +128,8 @@ the next comparison can attribute them.
 Only when the user asks; never while recording or with a pending settings write.
 
 ```sh
-./deploy.sh --dry-run -c mugen-shell     # expect 6 UPDATE, nothing else
-./deploy.sh --apply -c mugen-shell       # prints the backup ID; Quickshell reloads
+./deploy.sh --dry-run -c birthday     # expect 6 UPDATE, nothing else
+./deploy.sh --apply -c birthday       # prints the backup ID; Quickshell reloads
 ```
 
 Then check on the desktop: a countdown to expiry and its alarm, volume and mute
@@ -180,7 +182,7 @@ Two results are not effects of Pulse:
 Inputs, not plans; Stage 03 did not start any of them.
 
 - Caffeine costs a GL context in the shell and seven compositor descriptors for a
-  1×1 window. `mugen-idle` already talks to Wayland idle and logind; an inhibitor
+  1×1 window. `birthday-idle` already talks to Wayland idle and logind; an inhibitor
   owned there would remove the window.
 - The battery decision assumes UPower stays inactive. If another component starts
   UPower anyway, its `PropertiesChanged` signals become the cheaper source.
@@ -218,6 +220,6 @@ Found while deploying and capturing Stage 03, fixed in Stage 03.5 (Deployment Ha
   ([SENTINEL.md](SENTINEL.md#cold-and-warm-gpu-memory)).
 
 Cortex starts from these rules:
-- Deploy with `./deploy.sh --apply -c mugen-shell`. Expect "Quickshell reloaded the full set";
+- Deploy with `./deploy.sh --apply -c birthday`. Expect "Quickshell reloaded the full set";
   exit 3 means the shell kept the previous files.
 - Capture with Caffeine recorded and the history declared.

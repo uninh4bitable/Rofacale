@@ -1,5 +1,7 @@
 # Stage 02 delivery · handoff for Stage 03
 
+> Written for the shell that ran in Quickshell, until D58 (2026-12-23). Kept for its method and numbers.
+
 Stage 03 is delivered in [Cortex](CORTEX.md). Keep the [Stage 01 evidence](METABOLISM.md) and
 the Stage 02 synthetic controls separate. The host report, traces, lock
 previews, rejected variants and QML review live under ignored
@@ -29,7 +31,7 @@ unrelated settings leaves deadlines intact. The defaults are 10, 30 and 0.
 On PrepareForSleep it keeps the delay FD through the locker's synchronous
 `--instant` confirmation. The lock runs in a separate transient user scope
 so restarting the idle client leaves PAM and the lock watcher intact. Resume
-reacquires the inhibitor and restores the output. Idle suspend calls `mugen-lock.sh --suspend`. The PID, secure stamp and live
+reacquires the inhibitor and restores the output. Idle suspend calls `birthday-lock.sh --suspend`. The PID, secure stamp and live
 `WlSessionLock.secure` must agree and the locker must be clear of input and
 authentication. The independent `--instant` hook prepares for sleep and clears
 stale input. The first submission checks logind's `PreparingForSleep`. A failed
@@ -55,7 +57,7 @@ A compositor lock failure cannot veto all external sleep requests.
 
 The largest synthetic reduction came from allocator policy. The optional
 [example](examples/60-mugen-metabolism.conf) applies to user
-`mugen-shell.service` only. It limits [jemalloc](https://jemalloc.net/jemalloc.3.html)
+`birthday.service` only. It limits [jemalloc](https://jemalloc.net/jemalloc.3.html)
 arenas and retention and requests ordinary pages in this process. It adds no
 background purger. Reclamation still depends on allocation activity. Check
 CPU tails, memory recovery and frame times under load before retaining it.
@@ -74,10 +76,10 @@ client fixtures, run the following in a development environment.
 make validate-fast
 make validate
 make test
-make diff C=mugen-shell
+make diff C=birthday
 scripts/lilith/test-metabolism.sh
 scripts/lilith/test-metabolism.sh --allocator
-MUGEN_TEST_INTEL=1 scripts/lilith/test-metabolism.sh --allocator
+BIRTHDAY_TEST_INTEL=1 scripts/lilith/test-metabolism.sh --allocator
 for s in cold-idle warm-idle panels panzoom theme fullscreen; do
   scripts/lilith/test-sentinel.sh "$s" 12
 done
@@ -105,14 +107,14 @@ and the [Arch recipe for the corresponding release](https://gitlab.archlinux.org
 Verify the archive against the package recipe. Build the same release against
 the installed Qt with jemalloc, PAM and Wayland session lock enabled. Compare
 feature flags and dependencies with the packaged executable. Use
-`MUGEN_TEST_QS=/absolute/path/to/quickshell` on the lifecycle tests above
+`BIRTHDAY_TEST_QS=/absolute/path/to/quickshell` on the lifecycle tests above
 before installing. Keep the source, build log, checksum and rollback information
 in private storage.
 
 Install the executable as `~/.local/opt/mugen-quickshell/<version>/bin/quickshell`
 with the upstream license. During maintenance, point the sibling `current`
 symlink at that version and install the [service override](examples/50-mugen-local-qt.conf)
-under the user `mugen-shell.service.d` directory. This example assumes the
+under the user `birthday.service.d` directory. This example assumes the
 stock command line. Inspect existing overrides before applying it. Reload
 the user manager. The same path is preferred by the locker, dialogs and IPC
 scripts. The scripts fall back to packaged binaries when the link is absent.
@@ -125,23 +127,23 @@ copy until the packaged runtime passes the lock tests.
 ## Authorized deployment only
 
 1. Save the existing user idle configuration and note the running unit, package
-   versions and any user overrides. Check `systemctl --user cat mugen-shell.service`,
+   versions and any user overrides. Check `systemctl --user cat birthday.service`,
    `pacman -Q quickshell qt6-base qt6-declarative`, `ldd /usr/bin/quickshell`,
    the PAM service and the pre-sleep hook. Resolve ABI warnings first. Choose an
    unlocked maintenance window with no recording, capture or pending settings
    write and a known recovery path for the session.
 2. Build `make native`. Compare the three settings above with the previous
    listener times. Review custom listeners separately before migrating. Preview
-   `./deploy.sh --dry-run -c mugen-shell -c mugen-idle -c lilith --prune`.
+   `./deploy.sh --dry-run -c birthday -c birthday-idle -c lilith --prune`.
    The only session-script change should be the idle unit name. Inspect any
    other drift before proceeding. Keep a copy of the previous binary, settings,
-   idle config and activation state. Stage `native/target/release/mugen-idle`
-   at `~/.local/bin/mugen-idle` with mode 0755. Avoid overwriting a running inode.
+   idle config and activation state. Stage `native/target/release/birthday-idle`
+   at `~/.local/bin/birthday-idle` with mode 0755. Avoid overwriting a running inode.
 3. Hold a temporary sleep inhibitor during maintenance. Stop the former user
    idle client and bar to avoid auto-reloading partial changes. Apply the
    reviewed plan with `--apply` in place of `--dry-run` and add `--no-reload`.
    Record the backup ID. Run `systemctl --user daemon-reload` and
-   `systemctl --user start mugen-shell.service mugen-idle.service`. Confirm
+   `systemctl --user start birthday.service birthday-idle.service`. Confirm
    stable PIDs, IPC and the Mugen sleep delay in `systemd-inhibit --list`.
    Retire the old user idle config and mask the old user unit if still installed.
    Recover the previous files and user units on failure. Keep the machine
@@ -152,9 +154,9 @@ copy until the packaged runtime passes the lock tests.
    file at that path. The sample is outside the manifest.
 
 ```sh
-drop=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/mugen-shell.service.d/60-mugen-metabolism.conf
+drop=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/birthday.service.d/60-mugen-metabolism.conf
 test ! -e "$drop" && install -Dm644 docs/examples/60-mugen-metabolism.conf "$drop" &&
-  systemctl --user daemon-reload && systemctl --user try-restart mugen-shell.service
+  systemctl --user daemon-reload && systemctl --user try-restart birthday.service
 ```
 
 5. For rollback, remove only the newly added drop-in or restore its backup,
@@ -171,7 +173,7 @@ test ! -e "$drop" && install -Dm644 docs/examples/60-mugen-metabolism.conf "$dro
 ## Physical acceptance
 
 - Confirm all outputs are opaque including after hotplug. Run the installed
-  locker manually, verify the secure marker under `$XDG_RUNTIME_DIR/mugen-shell/`,
+  locker manually, verify the secure marker under `$XDG_RUNTIME_DIR/birthday/`,
   retry after a rejection and verify PAM success, cleanup, focus and bar
   restoration. Test idle lock, guarded sleep, external sleep, wake while
   typing, Caffeine and a second sleep. Inspect the private lock log and user

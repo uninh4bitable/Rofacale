@@ -7,7 +7,7 @@ that develop them. Tool choices and evidence: [TOOLS.md](TOOLS.md). Numbers: [BE
 | Level | Content | Loaded |
 |---|---|---|
 | L0 | `AGENTS.md` (shared), `CLAUDE.md` (imports it + 3 Claude lines), skill names/descriptions | every session |
-| L1 | `make qml`, `qmlmap.py`, `graphify query/def/callers/section`, `PROGRESS.md` active work | per task, on demand |
+| L1 | `graphify query/def/callers/section`, `PROGRESS.md` active work | per task, on demand |
 | L2 | skills `mugen-dev`, `agent-handoff`, `qt-qml`, `qt-qml-review`; `docs/*.md`; `scripts/ai/qt-docs.sh` | when the task matches |
 | L3 | `docs/DECISIONS.md`, git history, `local/agent-runs/*.json` (delegation results) | when asked "why/when" |
 | L4 | source, full logs, lint output, profiles | last, only the needed lines |

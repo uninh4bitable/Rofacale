@@ -1,42 +1,123 @@
 # Design system
 
-Conventions **as implemented** in `config/quickshell/mugen-shell` (paths below are relative to it).
-Read this before building or changing UI; match these instead of inventing new values.
+Conventions **as implemented** in `native/birthday-shell/src` (paths below are relative to it).
+Read this before building or changing anything that shows; match these instead of inventing values.
+
+The shell is code, and what grows around code left to rot. A panel is lines of a program on black,
+the bar one line of it, cut into what crawls there. It is flesh: guts that fold over each other, cysts, sinew, drips. Both are characters and
+nothing else. There are no icons, no pictures and no shapes, and the marks of the tray are spelled in letters
+too; the one exception is the cover of a song, which is the real picture. Nothing in the shell is an eye: that is the wallpaper's.
+
+## Print
+
+| Rule | Value |
+|---|---|
+| Cell | 6 × 9 px and six bytes: a character, its ink, its light, its size, and the tissue behind it with its ink (`grid.rs`) |
+| Text | twice the size, two by two cells, on bare ground in a panel, cut into the flesh in the bar (`body::cut`): the tissue goes on between and behind the letters, which have the colour of the theme, a wet upper edge and 1 px of shadow |
+| Letters | `letters.rs`, printable ASCII only, written by `scripts/dev/code-font.py` |
+| Inks | `PALE`, `ROSE`, `PINK`, `BLOOD`, `DUSK`, `URGENT`, `FAINT` on `GROUND`, made from the theme |
+| Flesh | four kinds of tissue in twelve shades each; the darker the shade, the lighter its letters (`LETTERS`) |
+
+## Words
+
+Everything is written as source: `volume = 40;`, `return again()`, `// 6500K`, `exec("fire")`.
+
+- What can be pressed is a word (`ui.rs`). It is brighter under the pointer or the arrow keys. No boxes.
+- What is chosen is pale, what could be is pink, what only informs is dusk and stands in a comment.
+- A quantity is a tube of flesh between brackets (`Ui::gauge`): press, drag or turn the wheel.
+- What cannot be done is an error with the name C gives it: `ENOENT: birthday-display`.
+- What destroys work is asked twice, in place. What ends the session is held for 700 ms.
+- Nothing in the bar is white but what is new: names and values have the colour of the theme (`body::cut`).
+- The bar is one line: `[x y]`, `0x43 12%` (C), `0x52 15%` (R), the time. Caffeine is its one mark: a `.` that is a `:` while it is on.
+
+## Flesh
+
+There is one body (`body.rs`, D61), and it is all there is: a ring of 64 points on springs, and fourteen
+guts, ten cysts and a few feelers that live along it. They are the same ones from the start of the shell
+to its end. The bar is what they are when the ring lies tight around its words, and it never stops moving.
+
+- **It turns into a panel**, whole. In 0.1 s the guts have swallowed the words of the bar; the ring goes
+  where the new words need it, and they part. Nothing of the bar is left meanwhile, and nothing lies over it.
+- **It closes** the same way: it swallows the panel, pulls itself together, and the line comes up again.
+- **Four manners** (`Mode::manner`). *Unfold*, for what is large: five lobes heave up. *Climb*, for lists:
+  from one end to the other. *Boil*, for popups and menus: a blister that bursts. *Clench*, for what is
+  small: a cramp.
+- **Each panel is as large as its words** (`panel::size`), and so is the flesh around it (`Shape::girth`).
+  A player of music takes 92 characters by 10, not a page. Do not give two panels a size because it is at hand.
+- The outline is lumpy and never a tween: it overshoots, breathes in waves, and leans towards the pointer.
+- What is torn is ragged. A hole with a smooth edge looks like an eye.
+- A frame lays the guts anew as round tubes with a depth, and only what is seen is lit. A glint is as broad
+  as the gut is thin (`shine`), or it would jump from letter to letter.
+- **On a light ground it is ink**: thick in the folds, white where it is wet (`letter`), and pictures keep
+  their light (`Ui::picture`). The other way round it is a negative.
+
+**It hides like a slug** (`bar.autoHide`, `swarm.rs`, D66): waves run through it, it is drawn out to both sides, thin
+between its heaps, and goes over the edge of the screen, 1.45 s. It has no legs and does not fall to pieces: all that
+moves is the one outline, so nothing is ever put in its place. When the pointer touches the edge (`EDGE`, 6 px) it wells up
+and gathers itself, 1.15 s. For a panel it comes up in the middle, no more of it than the bar is, and the panel grows out
+of that: seen after 0.05 s, read after 0.55 s. Hidden, nothing is drawn.
+
+**Every theme is another state of the same meat** (`theme::palette`, D67): raw in a red one, starved of air in blue, cyan and
+purple, rotten in green, fat and bile in yellow and orange, bled dry in white and grey. The muscle has the colour of the theme and is most of
+what is seen; fat stays pale, what is rotten olive, the folds raw red, and there is blood in the veins (livid where the
+meat itself is red). A theme must be known at a glance, and never be only a coloured thing.
+
+**It is a part of the wall** (`theme::ink`, D68). While Real Wall is on, the shell prints with the inks of that (`real_wall::ink::Ink`, the
+same code): on black, also under a paper theme; with inverted colours on the light of the theme, in black, the flesh in shades of
+that ground with only a trace of its own colours, and what is wet in the light ink of the eye. A paper theme is paper only without the
+wall. Never give the shell a ground that the wall does not have.
+
+`Flesh::world` is the ruined scene of the lock. That one is laid once and only lit.
+
+## Motion
+
+| Token (`main.rs`, `lock.rs`, `body.rs`) | Value | Use |
+|---|---|---|
+| `RUSH` | every frame of a 60 Hz monitor, every second one from 100 Hz up | while the body changes its shape |
+| `NEAR` | 42 ms, 24 a second | the pointer moves over it, and until 1.5 s after it changed its shape |
+| `PACE` | 66 ms, 15 a second: the step of the eye | always else, bar or panel |
+| `GULP` | 0.10 s, 0.15 s from a panel | until nothing of the old words is left |
+| `Manner::parts` | 0.15 to 0.50 s | when it begins to part, and when all of the new ones can be read |
+| `BREATH` | 280 ms | a step of the lock after 20 s without a key |
+
+It stands still when nobody can see it: under a fullscreen window, hidden, locked, or with the
+monitor off. **Game Mode and reduced motion** (`App::motion`): panels are there or not there, flesh is still, and
+at rest nothing runs at all.
+The user's speed (`animations.speed`: `slow` 1.8, `normal` 1, `fast` 0.5; `instant` counts as reduced) scales all of
+it through `App::tempo`, the lock, the login, and the windows and camera of Lilith (`lilithctl animations SCALE`).
 
 ## Palette
 
-**Themes** (Settings ▸ Appearance ▸ Theme, Super+Comma). `Colors.themeCatalog` lists them:
+**Themes** (Settings ▸ Appearance ▸ Theme, Super+Comma). `THEMES` in `theme.rs` lists them:
 **Automatic**, **Crimson Red**, **Rofacale**, and fixed hue themes **Orange, Yellow, Lime, Green,
 Teal, Cyan, Blue, Purple, Magenta, Pink, Gray, White**, and the **Paper** collection (**Coffee,
 Royal, Soft Earth, Dark Royalty**). The choice is `appearance.theme` in
-`~/.config/mugen-shell/settings.json` (`SettingsManager.themeChoice`); every `Colors` instance
-(bar, Settings, lock, clock, calendar) reads it from that file, so there is one effective palette,
-`Colors.activeTheme`, and every `raster*` token and the app export follow it.
+`~/.config/birthday/settings.json`; the shell, the lock
+and the export to the other programs all make their colours from it with `theme::roles`.
 
 - **Automatic** (`auto`): colours come from the wallpaper through matugen
-  (`$XDG_CACHE_HOME/mugen-shell/colors.json`, applied with a cross-fade). After each wallpaper
+  (`$XDG_CACHE_HOME/birthday/colors.json`, applied with a cross-fade). After each wallpaper
   change `scripts/wallpaper-palette.py` samples the image (64×64 via ffmpeg); if ≥ 12 % of pixels
   are saturated red (hue 337°–16°, S ≥ 0.27, V ≥ 0.12) *and* red is ≥ 55 % of the chromatic
-  pixels it writes `crimson` to `wallp/shell-palette` (`Colors.wallpaperRed`), and Automatic
+  pixels it writes `crimson` to `wallp/shell-palette`, and Automatic
   then uses **Rofacale**.
-- **Crimson Red** (`crimson`): the original red theme. The raster ramp (`rasterTone`) at hue 0.994
+- **Crimson Red** (`crimson`): the original red theme. The raster ramp (`Roles::tone`) at hue 0.994
   with full chroma: ground `#0b0303`, face `#1e0909`, deep `#591215`, muted `#9b272b`, text
-  `#e03b41`, accent `#fb373e`; urgent stays `#ff685c`; popups `#ae160b10` / `#fff5f5`; kitty keeps
-  the static colours of `config/kitty/kitty.conf`; the symbiote derives its ramp from the accent.
-- **Rofacale** (`rofacale`): the aggressive Black Crimson set, `rofacale*` tokens in `Colors.qml`.
-- **Fixed hue themes**: presets of the same ramp Automatic draws from the wallpaper (`rasterTone`):
+  `#e03b41`, accent `#fb373e`; urgent stays `#ff685c`; kitty keeps
+  the static colours of `config/kitty/kitty.conf`.
+- **Rofacale** (`rofacale`): the aggressive Black Crimson set.
+- **Fixed hue themes**: presets of the same ramp Automatic draws from the wallpaper (`Roles::tone`):
   each catalog entry gives `hue`, `chroma` and `neutral` (the lightness lift a grey wallpaper
   gets; Blue 0.15, Purple 0.3, Magenta 0.1, Pink 0.12 so their text reaches ~4.8–5.3 : 1). Gray and
   White have no chroma (lift 0.45 / 1). All surfaces, text, borders, accents and the exported
   Lilith/foot/kitty/GTK/cava/Equibop sets follow; urgent stays red-orange, kitty's ANSI hues keep
-  their meaning and only its ground, text, cursor and selection take the theme
-  (`Colors.kittyColors`).
+  their meaning and only its ground, text, cursor and selection take the theme.
 
-- **Paper** (`paper-*`, `Colors.paperSets`): four fixed sets after their reference images,
+- **Paper** (`paper-*`): four fixed sets after their reference images,
   ink on paper. Coffee `#f6efe6`/`#5b4b3c`, Royal `#ffffff`/`#772a29`, Soft Earth
   `#fdf4f3` with sage `#8caa9d` borders and darker sage text (`#3f6355`), Dark Royalty `#772a29`
   with black accents and borders and pale-rose text (black on maroon is under 2 : 1). Three are
-  light (`Colors.lightTheme`): GTK, foot and kitty switch polarity with them without the old Dark
+  light: GTK, foot and kitty switch polarity with them without the old Dark
   Mode setting. Unfocused window borders are a lighter ink, not the paper tone, since every
   window in the references wears a dark rule; terminal selections are the accent block with the
   paper as text. The wallpaper is the same ASCII rendering
@@ -44,144 +125,36 @@ Royal, Soft Earth, Dark Royalty**). The choice is `appearance.theme` in
   straight from the paper to the ink, with no faint cell ground: that ground, and the old
   luminance inversion, turned flat areas into tinted blocks on paper. Stills and videos (the mpv
   shader's `paper` parameter) alike.
-- **Ink themes** (`Colors.inkTheme`: Crimson Red, Rofacale, Paper) draw every panel in their own
-  tones; the others keep the shell's default night touches (calendar sky, blue scan chips).
-
 A named theme ignores the wallpaper: `change-wallpaper.sh` skips matugen and the red detection
 (the wallpaper itself still changes and is re-rendered in the theme). Choosing Automatic again
 runs `change-wallpaper.sh --refresh-palette` once, which regenerates the current wallpaper's
-palette. `Colors.crimsonWallpaper` means "a crimson-family theme is in force" (Crimson Red or
-Rofacale); `Colors.rofacale` selects the Rofacale tokens.
+palette.
 
 | Rofacale token | Value | Use |
 |---|---|---|
-| `rofacaleGround` / `crimsonBase` | `#060001` / `#0a0001` @0.68 | root background / inset faces |
-| `rofacaleFace` / `rofacaleRaised` | `#120102` / `#1a0104` | main / secondary surface |
-| `rofacaleDeep` | `#58000f` | selection, inactive rules, chip borders |
-| `rofacaleActive` | `#8c001a` | accent (`rasterAccent`, glow, chips) |
-| `rofacaleBorder` | `#a8001f` | focused window border, panel rules (`rasterBorderFocus`) |
-| `rofacaleHover` | `#c80025` | hover, foot cursor/URLs/selection text (`rasterHighlight`) |
-| `rofacaleTermRed` | `#c4003c` | terminal bright red (foot `bright1`, kitty `color9`): bluer than the text |
-| `rofacaleUrgent` | `#ff1a38` | urgent / danger |
-| `rofacaleText` / `rofacaleSecondary` / `rofacaleMuted` | `#e80c2c` / `#c40c2a` / `#b00a25` | text: 4.4 / 3.3 / 2.9 : 1 on the face |
+| ground | `#060001` | root background |
+| face / raised | `#120102` / `#1a0104` | main / secondary surface |
+| deep | `#58000f` | selection, inactive rules, chip borders |
+| active | `#8c001a` | accent |
+| border | `#a8001f` | focused window border, panel rules |
+| hover | `#c80025` | hover, foot cursor/URLs/selection text |
+| term red | `#c4003c` | terminal bright red (foot `bright1`, kitty `color9`): bluer than the text |
+| urgent | `#ff1a38` | urgent / danger |
+| text / secondary / muted | `#e80c2c` / `#c40c2a` / `#b00a25` | text: 4.4 / 3.3 / 2.9 : 1 on the face |
 
-On every other theme `rasterHighlight` and `rasterBorderFocus` equal the accent. On Rofacale
-foot's bright tones are scaled darker (`brightScale` 0.52 in the export) so they do not turn pink,
-the symbiote takes `Colors.symbioteTones` (symbiote body `#7a0016`) instead of its derived ramp, and
-kitty gets `Colors.kittyColors` through `~/.config/kitty/mugen-theme.conf`, which `kitty.conf`
+On every other theme the highlight and the focused border equal the accent. On Rofacale
+foot's bright tones are scaled darker (`brightScale` 0.52 in the export) so they do not turn pink, and
+kitty gets its colours through `~/.config/kitty/mugen-theme.conf`, which `kitty.conf`
 includes last (`apply-app-theme.py` writes it, empty for the other themes, and sends kitty SIGUSR1).
-
-Crimson is a palette, not a lock: settings still win. The glass opacity scales the crimson face
-(`crimsonFaceAlpha`: 0.82 → 0.68, 0 → 0, 1 → 1), light mode gets a neutral-warm light face
-(`surfaceBaseLight`) and the light token set. The closed bar has a two-pixel frame with corner brackets.
-The tray menu draws its own continuous surface when open.
-Only the backdrop base gradient and the accent stay crimson. `MugenSurface.matte` now means
-"no border by default, no glass fade"; it no longer paints a fixed-colour face.
-
-Otherwise the dark/light token sets in `Colors.qml` apply (`darkSurfaceGlass`, `darkTextPrimary`,
-… / `light…`), with `onLightSurface` switching text to dark ink over bright window tints.
-`danger` = `dangerOnDark` rgba(0.95,0.55,0.65) / `dangerOnLight`.
-
-Components receive the palette as a `theme` property (an instance of `Colors`) rather than
-importing a global; follow that pattern.
 
 Outside the shell kitty's static colours are Crimson Red (`#080608` background, `#d8d0d2` text, cursor/URLs `#b31235`, selection `#8f102c`), overridden per theme as above; cava gradient `#3d0000 → #910000 → #6e0f00`,
 fastfetch keys `#3d0000 / #570000 / #6e0f00`.
 
-**Symbiote liquid palette** (power-profile and Night Light selectors, `assets/shaders/symbiote.frag`).
-The shader takes eight `tone*` uniforms; `SymbioteSelector.qml` derives them from `baseColor`
-(`theme.glowPrimary`) by moving the crimson reference set — core `#45000D`, deep `#800018`, body
-`#DC143C`, intense `#EF2345`, highlight `#FF667A`, shadow `#210006`, ink `#050001`, specular tint
-`#FFDBE0` — by the hue and saturation offset between `baseColor` and `#DC143C`, keeping each
-tone's luma. Crimson reproduces the reference set exactly; any other theme gets the same light
-structure in its own hue, and a theme change cross-fades with `glowPrimary`. Do not hard-code
-colours in the shader again.
-
-## Surfaces
-
-- The session draws the raster look (`lib/Style.qml`, `raster: true`): square, 1 px-ruled opaque
-  faces and no compositor blur (Lilith has none, and the blur settings were removed with Hyprland,
-  D34). Glass opacities survive only as the palette's face alphas.
-- `components/ui/MugenSurface.qml` is the standard panel face (`theme`, `baseColor`, `showBorder`;
-  raster face colour from the palette). `MatteSurface.qml` is the
-  opaque variant (`#070608`).
-
-## Shape
-
-`lib/Motion.qml` radii: panel 24, section 20, card 12, small 8. Bar (settings): height 57,
-radius 13, margins 10 × 6.
-
-## Typography
-
-`lib/Typography.qml`: UI `M PLUS 2`, code `M PLUS 1 Code`; sizes tiny 10, small 11, normal 13,
-large 15, huge 18 (× `scale`); full weight ladder Thin…Black. Terminal: GoogleSansCode Nerd Font
-10.5. Bundled: Metropolis Bold (OFL) in `assets/fonts/`.
-
-## Motion
-
-All durations come from `lib/Motion.qml` and scale with the user's speed setting:
-
-| Token | ms | Use |
-|---|---|---|
-| `micro` | 150 | colour/opacity ticks, hover tint |
-| `fast` | 200 | hover scale, chip toggles |
-| `standard` | 300 | fades, most state changes |
-| `gentle` | 400 | content cross-fades |
-| `slow` | 600 | panels growing, big fades |
-| `drift` | 850 | full panel slides |
-| `sweep` | 1000 | whole-bar reshapes |
-
-Easing: `easeOut` OutCubic (default), `easeMove` InOutCubic (A→B), `easeOrganic` InOutSine
-(breathing), `easeArrive` OutExpo, `easeSpring` OutBack (sparingly).
-
-**Game Mode and reduced motion.** `Motion.gameMode` reads `$XDG_RUNTIME_DIR/mugen-game-mode`;
-when on, `speed = 0` and `reduced = true`. `ambient` (looping decoration) is off when reduced or
-paused. Every new animation must respect `Motion.reduced` (jump to the end state) and stop
-ambient loops when `!Motion.ambient`. Game Mode also turns Lilith's animations off
-(`scripts/game-mode.sh` → `lilithctl animations off`).
-
-## Organic motion: springs
-
-The newer components animate with **critically damped springs on plain properties**, not
-fixed-duration animations, so any interruption continues from the current position and velocity:
-
-- `components/ui/TraySpring.qml` — exact solution of x'' + 2ζωx' + ω²(x − target) = 0; retargeting
-  changes only the force. Tuning in `TrayTuning.qml` (time to cover 99 % of a step, e.g. open 705 ms,
-  close 505 ms at normal speed).
-- The spring clock stops at rest; shaders get no uniform updates once settled (no idle redraws).
-- One-shot flourishes are additive and start/end at rest, so hover in/out mid-flight never jumps.
-
-The tray and power-profile panel follow this approach. `TraySpring` is the reusable implementation for new organic motion.
-
-## Signature components (local)
-
-| Component | Technique |
-|---|---|
-| Bar (`common/PixelButton.qml`, `common/PixelGlyph.qml`) | sprites use integer pixels and one filled path per glyph. Dotted rules separate the coordinates, fixed-width CPU and RAM meters, controls and clock. |
-| Power profiles (`bar/right/PowerProfileButton.qml`, `content/PowerProfileContent.qml`, `SymbioteSelector.qml`, `assets/shaders/symbiote.frag`) | a pixel bolt, half disc or leaf in the bar. The panel selector is a crimson liquid SDF: a body, swelling masses and four tapered Bézier tendrils merged with smooth-min, lit as a dome with specular highlights, a **wet rim** and outer glow; labels turn to ink where the liquid covers them; `glow` (default 1) softens the halo and rim where a panel holds many other controls |
-| Game Mode (`bar/right/GameModeButton.qml`) | controller outline fills when Game Mode is active |
-| Tray menus (`ui/TrayMenu*.qml`, `TraySplineSpan.qml`) | rail and menu share one filled spline on the bar surface; shoulders open first, lower edge follows, neck narrows on release; text inks in per row (`FEATURES.md`) |
-| Tray symbiote (`ui/TraySymbiote.qml`, `assets/shaders/tray-symbiote-haze.frag`) | the power-profile liquid's motion on any axis, drawn like the dim workspace lights (`Workspaces.hasWindowsColor` in `blob.frag`): `glowPrimary` at alpha 0.18–0.40 by field density over the surface's own glass, edge blurred from 7 px inside to 4 px outside the outline, no rim, lighting or glow: menu rows (vertical; covered glyphs turn black) and the hovered tray icon (horizontal); one scalar field with a single outline (no part draws its own edge): a lens pooled toward the pointer at rest; on a move a drop is pulled out ahead while the body stays attached, joined by a neck and filaments rooted inside the body; the body chases the drop (not the slot), a lagging drain spring moves the volume across and a slower settle spring keeps the landed mass pooled wide before it gathers in; all springs slow and critically damped (thick slime, no bounce); icons swell with a width-first spring |
-| Night Light (`bar/right/NightLightButton.qml`) | pixel sun or star and crescent, following the display engine |
-| Display panel (`content/DisplayContent.qml`, `assets/shaders/display-preview.frag`) | text is one ink, the clock's source token `textPrimary`, at four opacities (primary .94, secondary .74, tertiary .62, disabled .40; never the clock's `textPrimaryBright`, which clamps to #FFFFFF on crimson); one grid of label column, controls and a value column snug to the tracks; the power-profile liquid selector at `glow: 0.35`; sliders with a cool→warm gradient over an ink groove, clipped at the handle; profile cards are hairline-framed tiles of one shared landscape photo (`assets/textures/profile-preview.jpg`, decoded once at card size) put through the engine's own maths at twice each profile's strength so thumbnails read apart, then one glass finish (vignette, top sheen) identical on every card; every uniform eased; Custom carries a small on-dark slider mark; the selection (accent wash, fine ring, the selector's underline under the name) springs between cards and the profile note travels under it; engine status and the recovery actions sit apart in a darker footer well; the panel grows through the bar morph when Custom opens its controls |
-| Recorder (`bar/left/ScreenRecordButton.qml`) | outlined record button, solid live disc, pause bars or hourglass while starting and saving |
-| Blobs (`common/BlobEffect.qml`, `assets/shaders/blob.frag`) | layered SDF blobs on a shared, visibility-gated clock |
-| Glow (`common/GlowText.qml`, `GlowSvgIcon.qml`) | text/icons with optional glow (`glowColor`, `glowRadius`, `glowSpread`) |
-
-## Interaction patterns
-
-- Icon buttons: `components/common/IconButton.qml` (`iconSource` or `iconText`, optional `rig`
-  for animated icons, hover/pressed opacity, `clicked`/`rightClicked`).
-- Destructive actions on user work ask twice (recording gallery trash).
-- Panels open from the bar; galleries (screenshots, recordings) share `content/gallery/MediaGallery.qml`.
-- Tray: hover to reveal, right-click pins, arrows/Enter/Escape for keyboard use.
-
 ## Rules for new UI
 
-1. Colours from `theme`/`Colors` tokens; no literal hex except component-local shader palettes.
-2. Durations/easing from `Motion`; springs for anything the pointer can interrupt.
-3. Respect `Motion.reduced`, `Motion.ambient`, Game Mode.
-4. Faces via `MugenSurface`; radii from `Motion.radius*`.
-5. Shaders: animate via uniforms driven from QML; compile with `make shaders`.
-   A running shell keeps the shader it first loaded from a URL: a hot reload picks up new QML but
-   not a rebuilt `.qsb` at the same path. Restart the shell, or rename the shader when it changes.
+1. Characters, in the inks above. No picture, no shape, no colour written in the code.
+2. The fewest words that say it. What nobody needs to read is not written.
+3. Draw only on a change. Anything that moves asks `App::motion` first, and stops when it is not seen.
+4. Nothing waits: a helper is run by `Host` and its answer is dealt with when it comes.
+5. What a frame costs is the cells that differ. The lock's whole screen is 0.65 ms on the test laptop:
+   `cd native && WORLD=/tmp/world.ppm cargo test --release -p birthday-shell world -- --nocapture` draws it and says.

@@ -8,7 +8,7 @@ moving and turns into every other shape. Version 8, opt-in.
 | Generator | `native/mugen-parasite/` | Grows the 39 shapes, writes the pack, the palettes and the static Xcursors |
 | Engine | `src/cursor_flesh.h` in patch 0044 | Reads sprites, computes a metamorphosis. Plain C without wlroots |
 | Clock and routes | `src/cursor_theme.h` in patch 0044 | When to draw, who asked for which cursor, grabs, Game Mode |
-| Colours | `AppThemeExport.qml` | Sends the final raster roles to `mugen-parasite sync` |
+| Colours | `native/birthday-shell/src/desk.rs` | Sends the final raster roles to `mugen-parasite sync` |
 | Selection | `scripts/parasite.sh`, `config/lilith/session.sh` | Enable, upgrade, roll back, publish at login |
 
 ## The creature

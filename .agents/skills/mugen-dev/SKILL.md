@@ -1,62 +1,46 @@
 ---
 name: mugen-dev
-description: Engineering procedure for Mugen Shell (Quickshell/QML) and its Hyprland Lua overrides in this dotfiles repo — feature work, component navigation, animation, and performance diagnosis. Use when a task changes or investigates files under config/quickshell/mugen-shell/ or config/hypr/, or asks about a shell component, singleton, animation, shader or frame-time problem. Not for deploy-only or docs-only tasks.
+description: Engineering procedure for Birthday, the desktop shell (Rust, native/birthday-shell), and its scripts in this dotfiles repo — feature work, navigation, animation, and performance diagnosis. Use when a task changes or investigates native/birthday-shell/, config/birthday/shell/scripts/ or asks about a panel, the bar, the lock screen, an animation or what the shell costs. Not for deploy-only or docs-only tasks.
 ---
 
-# Mugen Shell development
+# Birthday development
 
-Source of truth is the code; the indexes only tell you where to look. Pair with the official
-`qt-qml` skill (QML best practices) when writing QML and `qt-qml-review` before committing QML.
+One Rust program without toolkit or GPU: a grid of characters in shared memory. Source of truth is
+the code; the indexes only tell you where to look.
 
 ## 1. Locate (cheapest first, stop when answered)
 | Need | Command |
 |---|---|
-| component API + uses / used-by | `make qml Q=<Name>` |
-| who depends on X (depth n) | `scripts/dev/qmlmap.py usedby <Name> -d 2` |
-| one file's section of the QML index | `graphify section "components/…/<File>.qml"` |
-| sh/py/lua/json symbol | `graphify def <X>` · `graphify callers <X>` |
-| a Quickshell type's real API | `rg -n '/<Type> 0' -B4 -A80 -g '*.qmltypes' /usr/lib/qt6/qml/Quickshell` (props, signals, methods, `prototype:`) |
-| Qt type behaviour | `scripts/ai/qt-docs.sh search "<q>" 6.12`, then `read <file.html> [member]` |
-| visual rules | `graphify section "Motion"` / `"Glass and blur"` / `"Rules for new UI"` (docs/DESIGN_SYSTEM.md) |
+| what a module is for | `head -5 native/birthday-shell/src/<module>.rs`, or the table in docs/ARCHITECTURE.md |
+| a symbol, its callers | `graphify def <X>` · `graphify callers <X>` |
+| what a key or script can ask | `native/birthday-shell/src/ipc.rs` |
+| a setting | `ITEMS` in `set.rs`, `config/birthday/shell/settings.default.json` |
+| visual rules | `graphify section "Print"` / `"Words"` / `"Rules for new UI"` (docs/DESIGN_SYSTEM.md) |
 
-Never guess a Quickshell API from memory: check the qmltypes. Singletons live in `lib/`
-(`pragma Singleton`, registered by directory import). Semantic LSP navigation was evaluated and
-rejected for QML here (qmlls misses cross-directory references) — use qmlmap + `rg`.
+The login theme (`greeter/`) is the only QML left: skills `qt-qml` and `qt-qml-review` for that.
 
 ## 2. Change
-- Reuse tokens: durations/easings from `lib/Motion.qml` (`Motion.dur(ms)`, `fast`, `standard`,
-  `gentle`, `easeOut`…), colours from `lib/Colors.qml`, radii from Motion. No literal durations or hex.
-- Honour `Motion.reduced` (Game Mode / reduce-motion) and `Motion.ambient` for idle animation.
-- Do not redesign: crimson palette, wet-glass blur, organic/symbiote transitions, tray, workspaces,
-  battery profiles, Game Mode and screen recording keep their current look unless the task says so.
-- New QML/asset file under `config/` → add to `manifest.tsv`. `*.frag` edit → `make shaders`.
-- Host values (monitor, GPU, device) → `configs/local.lua` or `local/`, never shared files.
+- A panel: a `Mode` in `main.rs`, its size and its text in `panel.rs`, what it does as an `Act` in `ui.rs`.
+- Colours come from the inks, times from the constants in `main.rs`; ask `App::motion` before anything moves.
+- Nothing blocks the one thread. A command goes through `Host::fetch` (its answer reaches
+  `App::done`), a lasting helper through `Host::run`, a D-Bus call through `bus.rs`.
+- Secrets never reach an argument, the environment of another program or a log.
+- The lock is security: only a verdict of PAM calls `leave`. Read `lock.rs` and `pam.rs` whole first.
+- New file under `config/` → `manifest.tsv`. New dependency → `packages/packages.tsv`; new crates need a reason.
 
-## 3. QML performance rules (defaults; break one only with a stated reason or a measurement)
-Budget: 144 Hz ≈ 6.94 ms per frame on this machine; a reference, not a promise.
-- Bindings: keep them cheap and pure; no JS loops, allocations or `Qt.binding` chains in hot
-  properties. Typed properties (`int`, `real`, `bool`) over `var`. Watch for binding loops in logs.
-- Reactive over polling: signals, `Connections`, `FileView` watches, Quickshell services. A `Timer`
-  needs a reason; never < 100 ms unless driving an on-screen animation, and `running` only while visible.
-- Lifecycles: `Loader { active: … }` / `asynchronous` for heavy, rarely shown UI; avoid create/destroy
-  churn in repeaters; reuse delegates. `Process`: one owner, stop it on close, no orphaned children.
-- Rendering: avoid overdraw (stacked translucent full-size layers), unneeded `clip`, `layer.enabled`
-  and `ShaderEffect`/`MultiEffect` passes on large items; `Image.sourceSize` set to display size.
-  Canvas: repaint only on change (`requestPaint` from signals), never per frame without need.
-- Animations: interruptible (`Behavior`/`SmoothedAnimation`/springs retarget mid-flight), symmetric
-  open/close/reverse, no state jumps on rapid toggles; stop ambient loops when hidden or `Motion.reduced`.
-- GUI thread: no synchronous file/process work in handlers; use `Process`/`FileView` async paths.
+## 3. Budget
+At rest the bar crawls at 24 frames a second for about 1 % of one core, and 0 ticks when it is covered, tucked,
+locked or without motion; about 3 MiB of its own (PSS); a panel open about 3 MiB; the lock about 6 MiB.
+A frame of flesh costs under a millisecond. A change that moves one of these needs a reason.
 
-## 4. Diagnose performance (evidence before change)
-1. Static first: `python3 -I <qt-qml-review>/references/lint-scripts/qt_qml_lint.py --summary --diff=HEAD`
-   (PRF/IMG/BND rules), plus `qmlmap usedby` to see who rebuilds when a singleton changes.
-2. Runtime numbers need the user: the live desktop must not get a second shell or preview without
-   asking. Proposed, user-run: `QSG_RENDER_TIMING=1` or `QSG_VISUALIZE=overdraw` on a test instance
-   (`qs -p <worktree path>`), `quickshell` logs for binding loops/warnings, `nvidia-smi`/`intel_gpu_top`.
-3. Compare before/after with the same scenario; report frame-time or CPU numbers, not impressions.
-`qt-qml-profiler` does not apply: Quickshell ships without a QML debugger hook.
+## 4. Look at it
+Never start a second shell on the live desktop. `scripts/lilith/sandbox.sh start --shell
+config/birthday/shell` runs the release build in a headless Lilith of its own; `run`, `shot` and
+`stop` do the rest. The system bus, NetworkManager, Bluetooth, the backlight and the sound in there
+are the real ones: list, never act. `test-metabolism.sh` has none of them, so sleep is tested there.
 
 ## 5. Validate (all must pass before handing back)
-`make validate-fast` → for QML/shaders/Hyprland: `make validate` (qmllint, qsb byte-equality,
-`Hyprland --verify-config` on a throw-away tree) → `make diff C=<component>` to show the installed
-delta. Never `./deploy.sh --apply` unless the user asked. After integration: `make graph-update`.
+`make validate-fast` → `make validate` (fmt, clippy, tests, the login theme) →
+`scripts/lilith/test-metabolism.sh` for panels, lock and idle, `test-caffeine.sh`,
+`test-real-wall-shell.sh PREFIX` for the wallpaper → `make diff C=<component>`. Never
+`./deploy.sh --apply` unless the user asked. After integration: `make graph-update`.

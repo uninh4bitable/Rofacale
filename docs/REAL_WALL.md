@@ -16,7 +16,7 @@ Settings ▸ Wallpaper ▸ Real Wall (Super+comma), off by default (D47).
 | Render hook | `compositor/wlroots/patches/0002` | A *painter*: a scene node drawn by the compositor inside the render pass |
 | C interface | `native/real-wall/src/ffi.rs`, `include/real_wall.h` | A static library linked into Lilith |
 | Compositor | `src/realwall.h` in patch 0045 | Scene node, damage, pauses, `realwall` request |
-| Settings | `RealWallSection.qml`, `RealWallManager.qml` | The four settings; unloads the wallpaper's services |
+| Settings | `native/birthday-shell/src/{set,desk}.rs` | The four settings; keeps Lilith to them |
 
 ## How it behaves
 
@@ -55,11 +55,13 @@ Settings ▸ Wallpaper ▸ Real Wall (Super+comma), off by default (D47).
   up the characters between the lids; the skin near them is laid again only when they move, and the
   light on the iris only when it has fallen a step. On a fast screen it draws every other refresh. While it only
   breathes it asks for its own time (`rw_pace`): 15 steps a second, 30 when something hurts.
+- **It shares frames** (patch 0058): a step at least three quarters due goes along with a frame that is drawn for
+  something else, such as the bar; else the timer waits once for a quarter of the pace more. `shared=` in `lilithctl debug`.
 
 ## Colour
 
-Lilith already reads the palette again on every theme change (`reload-colors`), so Real Wall takes
-its inks there: nothing new in the shell and nothing to poll. The ground is black under every
+Lilith reads the palette again on every theme change (`reload-colors`), and Real Wall takes its inks there: nothing to
+poll. The shell writes it in the moment it changes itself (`desk::colours`) and prints with the same inks (D68). The ground is black under every
 theme unless the colours are inverted. The light is the role that shines most on black: the text or the accent of a dark set, the
 paper of a light one (Coffee, Royal, Soft Earth). The shade is halfway from there to the muted
 role. Colours darker than white print thin strokes heavier, or the shaded side would vanish; White
@@ -68,8 +70,7 @@ if it was moving, its motion.
 
 **Inverted colors** makes that light the ground and prints the object and the stars in black. A
 theme whose light would glare over a whole screen names its own ground: `wall` in
-`~/.config/lilith/palette`, sent by `AppThemeExport.qml`. Rofacale does, `#520000` (`rofacaleWall`
-in `Colors.qml`). Colours are exact, 8 bits per channel. A new tone is a change of the shell
+`~/.config/lilith/palette`, sent by the shell (`desk.rs`). Rofacale does, `#520000`. Colours are exact, 8 bits per channel. A new tone is a change of the shell
 alone, without building Lilith or logging in again. The
 Paper sets print in their own ink on white instead: the text colour, or in Dark Royalty the maroon
 that is its ground. Lilith tells Paper by its ground, which is a colour and not a tinted black
@@ -94,7 +95,7 @@ covers is not drawn. The pixman renderer has no painter and shows the plain grou
 A shape is a function in `scene.rs` that fills a grid with a `Tone` per character (0 is empty), a
 variant of `Object`, its `reach()` and its entry in `RADIUS`. Motion, stars, colours, pauses and
 painting do not know which shape it is. `bead()` draws a lit ball into a depth buffer, so anything
-swept along a curve is a list of beads. The C interface, `realwall.h` and `RealWallSection.qml`
+swept along a curve is a list of beads. The C interface, `realwall.h` and `set.rs`
 hold the list of names; Lilith sends it in its state, so the settings know what the running one has.
 Keep a trace under 0.1 ms: it runs in every frame.
 

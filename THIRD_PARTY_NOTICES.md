@@ -1,11 +1,10 @@
 # Third-party notices
 
 ## Mugen Shell — MIT
-`config/quickshell/mugen-shell/` is derived from https://github.com/tmy7533018/mugen-shell
-(commit pinned in `upstream.env`), including its icons, branding images and shaders, with local
-modifications (`docs/UPSTREAM.md`). `home/.zshrc` sources the upstream zsh snippet at runtime
-(not copied).
-Built packages (`mugen-shell`, `mugen-ai`, `mugen-audio`) come from upstream source.
+Derived from https://github.com/tmy7533018/mugen-shell at commit `ae5ca0b84ee0be704e93c9ba3ca991a2527ad77f`,
+with modifications (`docs/UPSTREAM.md`): `config/birthday/shell/`,
+`config/matugen/`, `config/zsh/birthday.zsh`, the units
+`config/systemd/user/birthday*` and the database layout of `native/birthdayctl/`.
 
 ```
 MIT License
@@ -31,18 +30,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Metropolis font — SIL Open Font License 1.1
-`config/quickshell/mugen-shell/assets/fonts/metropolis/Metropolis-Bold.otf`; the license text is
-next to it (`SIL Open Font License.txt`).
-
 ## CAVA "Orion" shaders — MIT
 `config/cava/shaders/orion_*.frag`, © 2026 rezky_nightky (SPDX header kept in each file).
-
-## Colour profile preview photo — public domain
-`config/quickshell/mugen-shell/assets/textures/profile-preview.jpg` is cropped, graded and resized from
-"Sunset at Fort Ord National Monument" by the Bureau of Land Management California (Flickr
-52978516212), a work of the U.S. federal government in the public domain:
-https://commons.wikimedia.org/wiki/File:Sunset_at_Fort_Ord_National_Monument_(52978516212).jpg
 
 ## Lilith compositor — GPL-3.0-or-later
 `compositor/lilith/` holds patches against, and configuration headers derived from, Lilith
@@ -72,7 +61,7 @@ Sun Gallant console font distributed with FreeBSD. Not redistributed here.
 theme on the same machine (`/usr/share/sddm/themes/lilith-mugen/fonts/`).
 
 ## wlr-gamma-control-unstable-v1 protocol — MIT-style (X11)
-`native/mugen-display/protocols/wlr-gamma-control-unstable-v1.xml`, © 2015 Giulio Camuffo,
+`native/birthday-display/protocols/wlr-gamma-control-unstable-v1.xml`, © 2015 Giulio Camuffo,
 © 2018 Simon Ser; the permission notice is kept inside the file.
 
 ## Wayland protocol definitions for the test clients — MIT-style (X11)
@@ -82,6 +71,5 @@ wlr-virtual-pointer-unstable-v1 (© 2019 Josef Gajdusek). Each file keeps its co
 permission notice.
 
 ## Not included (user-supplied)
-- Wallpapers: no redistribution license; put your own in `~/.local/share/mugen-shell/wallpapers/`.
-- Fonts other than Metropolis (M PLUS 2, JetBrains Mono Nerd, GoogleSansCode Nerd, Noto Emoji)
-  are installed from Arch/AUR packages under their own licenses.
+- Wallpapers: no redistribution license; put your own in `~/.local/share/birthday/wallpapers/`.
+- Fonts (M PLUS 2, JetBrains Mono Nerd, GoogleSansCode Nerd, Noto Emoji) are installed from Arch/AUR packages under their own licenses.

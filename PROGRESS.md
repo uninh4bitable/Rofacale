@@ -12,7 +12,7 @@ Bootstrap log. Machine-specific findings live in `local/NOTES.md` (gitignored).
 | 4 Architecture | done | `manifest.tsv`, `packages/packages.tsv`, `upstream.env`, `lib/` |
 | 5 Deployment | done | `deploy.sh` `sync.sh` `rollback.sh` `uninstall.sh`, state/backups under `$XDG_STATE_HOME/dotfiles` |
 | 6 Installer | done | `install.sh`, `lib/hw.sh`, `scripts/hw/gen-hypr-local.sh`, `doctor.sh` |
-| 7 AI context | done | `AGENTS.md`, `CLAUDE.md`, Graphify AST graph, QML index (`make qml-index`), post-commit hook |
+| 7 AI context | done | `AGENTS.md`, `CLAUDE.md`, Graphify AST graph, post-commit hook |
 | 8 Validation | done | `make validate` 0 fail; `make test` 16 scenarios pass |
 | 9 Docs & Git | done | `README`, `docs/`, `LICENSE`, `THIRD_PARTY_NOTICES`; repo-local git identity, logical local commits |
 | 10 First deploy | done | `hypr`, `hypr-local`, `zsh` applied on this machine (backup `20261209T145433-2651-deploy`); all components IN_SYNC |
@@ -24,6 +24,66 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
+
+### The shell prints with the inks of the wall (D68): installed 2026-12-23, uncommitted
+
+`theme.rs`, `desk.rs`, `body.rs` (`cut`), `apply-app-theme.py` (no longer writes Lilith's palette: install both together).
+Way back: `local/birthday/birthday-shell.before-wall`, `before-wall.tgz` (sources and script).
+A sandbox needs `LILITH_PALETTE=$SANDBOX/config/lilith/palette`, or its wall has the colours of the session it runs in.
+
+### The bar crawls, and every theme is a state of its meat (D66, D67): installed 2026-12-23, uncommitted
+
+`body.rs`, `swarm.rs`, `theme.rs`, `grid.rs`. Way back: `local/birthday/birthday-shell.before-crawl`, `before-crawl.tgz` (sources);
+for the colours alone `birthday-shell.before-states`, `before-states.tgz`.
+Asked for next, not begun: things of space, black holes above all, that act on what is around them. The whole rice is
+cosmic horror (Saya no Uta, the Crimson of Terraria): as real as physics allows, at next to no cost.
+
+### The bar has weight (D64): installed 2026-12-23, uncommitted
+
+`body.rs`, `swarm.rs`, `main.rs` (`pace`). Way back: `local/birthday/birthday-shell.before-motion`, `before-motion.tgz` (sources).
+
+### The bar at a third of its cost, Mugen Shell removed (D63): installed 2026-12-23, uncommitted
+
+`native/birthday-shell` (`body`, `grid`, `sheet`, `main`) is live; Lilith patch 0058 from the next login.
+Way back: `local/birthday/birthday-shell.before-lean`, `before-lean.tgz` (sources), `before-mugen-removal.tgz` (scripts).
+
+`scripts/lilith/test-audit.sh` fails in "the clear half shows what is below", also with the build before 0058: the window
+below has moved by some 36 px between the two pictures it compares. The test, not the compositor; not repaired.
+
+`~/.local/state/litmugen-migration` is deleted too, by the user's wish: `purge-hyprland.sh rollback-user` has nothing left to restore.
+
+### The bar is made of guts, and hides as a rat king (D61, D62): installed 2026-12-23, uncommitted
+
+`native/birthday-shell/src`: `body.rs` and `swarm.rs`, the letters cut into the flesh, settings that act. Lilith patch 0057.
+Way back: `local/birthday/birthday-shell.before-ratking` (the program), `before-ratking.tgz` (the tree) and
+`removed-2026-12-23.tgz` (Legcord theme, font, old script). To look at a change without a desktop, the test `film` writes raw
+1200x600 frames at 60 a second:
+`FILM=out.rgb SCRIPT="0.5 98x12 clench;1.7 close;2.5 hide;4 show" LONG=5 THEME=rofacale cargo test --release film`
+(manners: `unfold climb boil clench`). Restarting `birthday.service` turns caffeine off: check it before and after.
+
+From the next login: the compositor that knows `animations SCALE`; until then the speed drives only the shell.
+
+Not tried: a real recording by the new shell. Panel, unit and recorder were run in a sandbox whose monitor the recorder
+does not know, so it stopped where it would have begun to film.
+
+### Birthday without Quickshell (D58, D59): installed 2026-12-23, uncommitted
+
+`native/birthday-shell` runs as release `20261223T010321-DfGDd5`; Quickshell and the packages of Mugen Shell are
+uninstalled. The older releases are deleted, so there is no `--restore-lilith` from here. Backups of the tree:
+`local/birthday/before-path.tgz`, `before-native.tgz` (just before the QML went), `before-rename.tgz`, `before-step1.tgz`.
+
+From the next login: the compositor with the number pad keys and the new paths, and the last link in
+`~/.config/quickshell` goes. `build.sh rollback` would bring back a compositor whose shell keys lead nowhere.
+
+Not tried yet: the lock with the real password, a real suspend, a real recording.
+
+Checks: `scripts/lilith/test-metabolism.sh` (panels, lock, sleep, idle), `test-caffeine.sh`,
+`test-real-wall-shell.sh`, `test-audit.sh`, `test-fullscreen-navigation.sh`, `test-spawn-region.sh`,
+`test-pointer-routing.sh`, `test-window-glitch.sh`, `test-physics.sh PREFIX shell`, `test-sentinel.sh panels`,
+`make validate`, `make test`.
+
+Left: `native/sentinel-night` compares trees by the hash of Quickshell and cannot judge this shell. Not deployed:
+`foot` and `kitty` (comments only).
 
 ### Night variant R17 (installed 2026-12-22, compositor active from the next Lilith login, uncommitted)
 

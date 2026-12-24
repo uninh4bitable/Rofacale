@@ -35,25 +35,25 @@
 ### Task 1: Greeter data from the theme export
 
 **Files:**
-- Modify: `config/quickshell/mugen-shell/scripts/apply-app-theme.py` (ASCII helpers at L988–1108, `main()` at L1159)
-- Modify: `config/quickshell/mugen-shell/components/managers/AppThemeExport.qml` (payload), `config/quickshell/mugen-shell/windows/Bar.qml:272` (pass settings)
+- Modify: `config/quickshell/birthday/scripts/apply-app-theme.py` (ASCII helpers at L988–1108, `main()` at L1159)
+- Modify: `config/quickshell/birthday/components/managers/AppThemeExport.qml` (payload), `config/quickshell/birthday/windows/Bar.qml:272` (pass settings)
 - Create: `scripts/greeter/palettes.py`, `tests/greeter/test_export.py`
 
 **Interfaces:**
 - Produces (Python, `apply-app-theme.py`):
-  - `GREETER_DIR = os.environ.get("MUGEN_GREETER_DIR") or "/var/lib/lilith-mugen-greeter"`
+  - `GREETER_DIR = os.environ.get("BIRTHDAY_GREETER_DIR") or "/var/lib/lilith-mugen-greeter"`
   - `ascii_geometry(size: tuple[int, int]) -> tuple[int, int, int, int]` → `(cw, ch, cols, rows)`, the formulas now inline in `raster_wallpaper`.
   - `glyph_strip(cw: int, ch: int) -> bytes | None`: raw Gallant ink, `len(ASCII_RAMP)*cw` × `ch`, row-major 8-bit. `ascii_tiles` is rebuilt on it.
   - `cell_levels(src: str, size: tuple[int, int]) -> bytes | None`: the `lum` raster (cols×rows).
   - `raster_wallpaper(src, r, size, out=None)`: unchanged output; `out` overrides the path (the key file is `out + ".key"`).
-  - `greeter_source(r: dict) -> str | None`: the still, or `CACHE/mugen-shell/wallp/video-first.png` for a video.
+  - `greeter_source(r: dict) -> str | None`: the still, or `CACHE/birthday/wallp/video-first.png` for a video.
   - `greeter_conf(r: dict, prefs: dict, size: tuple[int, int]) -> str`: INI text, `[General]` keys `version=1, ground, face, raised, deep, muted, secondary, text, accent, highlight, urgent, border, borderFocus, onAccent, ink, paper, light, cols, rows, cellWidth, cellHeight, outputWidth, outputHeight, ramp, gamma, cellGround, clock24, clockSeconds, reduceMotion, motionScale`. Colours are `#rrggbb`. `onAccent` defaults to `background`, `ink` to `accent`. Booleans are `true`/`false`.
   - `write_greeter(r: dict, prefs: dict | None = None) -> str | None`: `None` when `GREETER_DIR` is missing or not writable. It writes atomically `theme.conf.user`, `levels.png` (cols×rows gray), `glyphs.png` (12·cw × ch gray) and `raster.png`. `levels.png`/`glyphs.png` are keyed by `levels.key` (`src`, mtime, size, ASCII constants). `raster.png` is copied from `wallp/raster.png` when that file's key equals the greeter's, and otherwise rendered with `raster_wallpaper(..., out=)`.
   - CLI `apply-app-theme.py --greeter`: `write_greeter` from the cached `app-theme.json`, exit 0 or 1. `--greeter-from FILE` (previews and tests): the same, with the raster set (and an optional `greeter` object) read from the JSON FILE instead of the cache.
   - The payload gains `greeter: {clock24, clockSeconds, reduceMotion, motionScale}`. `prefs` comes from `t.get("greeter")`, else from `settings.json` (`clock.show24Hour`, `clock.showSeconds`, `animations.reduceMotion`, `animations.durationMultiplier`), else the defaults.
 - Produces (`scripts/greeter/palettes.py`): `raster_set(theme_id: str) -> dict`, the export's raster set for `crimson`, `rofacale`, `green`, `paper-coffee`, `paper-dark-royalty` and the other catalog ids, mirroring `Colors.qml` (`rasterTone` = HSL(hue, min(1, s·chroma), l)). CLI: `palettes.py <id>` prints JSON.
 
-- [ ] **Step 1: Write the failing tests** in `tests/greeter/test_export.py` (unittest). Load the hyphenated module with `importlib.util.spec_from_file_location` after setting `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `MUGEN_GREETER_DIR` to temp dirs.
+- [ ] **Step 1: Write the failing tests** in `tests/greeter/test_export.py` (unittest). Load the hyphenated module with `importlib.util.spec_from_file_location` after setting `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `BIRTHDAY_GREETER_DIR` to temp dirs.
 
 ```python
 def test_geometry_1080p(self):        assertEqual(m.ascii_geometry((1920, 1080)), (5, 10, 384, 108))
@@ -67,7 +67,7 @@ def test_conf_rofacale(self):   c = parse(m.greeter_conf(palettes.raster_set("ro
 def test_conf_paper_coffee(self):   # ink #5b4b3c, paper true, light true, cellGround 0
 def test_conf_dark_royalty(self):   # ink #000000, accent #000000, text #ead4d2, paper true, light false
 def test_prefs_from_payload(self):  # {"clock24": False, "motionScale": 0} -> clock24 false, motionScale 0.0
-def test_missing_dir_writes_nothing(self):  # MUGEN_GREETER_DIR=<absent> -> None, nothing created
+def test_missing_dir_writes_nothing(self):  # BIRTHDAY_GREETER_DIR=<absent> -> None, nothing created
 def test_write_files(self):   # magick-made 640x360 gradient still, size (1920,1080) ->
     # levels.png 384x108, glyphs.png 60x10, raster.png 1920x1080, theme.conf.user parses
 def test_formula_matches_raster(self):  # compose_reference(levels, glyphs, conf) vs raster.png:
@@ -159,7 +159,7 @@ Animation in the shader:
 **Interfaces:**
 - `RasterBox` (Rectangle, the `LockBox` look): `required property GreeterPalette palette`, `property GreeterMotion motion`, `property real reveal: 1`, readonly `bool drawn`. For `reveal` 0→0.8 the 1 px rule traces clockwise from the top-left (top, right, bottom, left, each a quarter of the span). For 0.8→1 the face fills from top to bottom in 4 steps. `function draw(delayMs: int)` animates `reveal` to 1 over `motion.slow`.
 - `TypedText` (Item): `property string text`, `property color color`, `property alias font`, `property bool animated: true`, `property bool cursor: false`, `property int charMs: 14`, readonly `int shown`. When `text` changes it erases backwards, then types (`charMs` per char, × speed). With `animated` false it shows the text at once. The block cursor is `font.pixelSize*0.55` wide. It blinks every 530 ms only while `cursor && shown === text.length && !motion.reduced`.
-- `RasterDigits`: a copy of `config/quickshell/mugen-shell/components/common/RasterDigits.qml` (same glyph table, `cell`, `aspect`, `color`, `contentWidth`), plus `property bool animated`. On a change, cells that go dark switch off at once and new cells light 60–120 ms later in hashed order.
+- `RasterDigits`: a copy of `config/quickshell/birthday/components/common/RasterDigits.qml` (same glyph table, `cell`, `aspect`, `color`, `contentWidth`), plus `property bool animated`. On a change, cells that go dark switch off at once and new cells light 60–120 ms later in hashed order.
 - `PixelGlyph` (Item): `property var rows` (strings of `#`/`.`), `property real pixel`, `property color color`; one `Rectangle` per lit pixel, `antialiasing: false`.
 - `ClockBox` (RasterBox): `property date now`. `function timeText(d: date): string` gives `HH:mm` or `h:mm`, with `:ss` when `palette.clockSeconds`. `readonly property string suffix` is ` AM`/` PM` in 12 h mode and empty in 24 h. It shows the date as ISO `yyyy-MM-dd` + suffix in Gallant at 16 px. Its `Timer` ticks at the next second or minute boundary only while visible.
 - [ ] **Step 1: Write the failing tests:**
@@ -268,7 +268,7 @@ Animation in the shader:
 **Interfaces:**
 - `preview.sh <theme-id> <out-dir> [--wallpaper PATH]`:
   1. `palettes.py <id>` → raster set, with the wallpaper defaulting to the cached `app-theme.json` one.
-  2. `MUGEN_GREETER_DIR=<tmp>/data apply-app-theme.py --greeter-from <json>` (Task 1).
+  2. `BIRTHDAY_GREETER_DIR=<tmp>/data apply-app-theme.py --greeter-from <json>` (Task 1).
   3. Start `scripts/lilith/sandbox.sh start` if it is not running.
   4. `sandbox.sh run qml tests/greeter/harness/Preview.qml -- <tmp>/data <out-dir>`.
 - `Preview.qml`: a frameless 1920×1080 window with mocks (`users` = one user `user`, one session, layout `us`), and `cfg` read from `<data>/theme.conf.user` via XHR. It plays a script and saves frames with `grabToImage` as `intro-0200.png`, `intro-0600.png`, `intro-1000.png`, `rest.png` (2.0 s), `typing.png` (three keys at 2.2 s), `error-0100.png` (fail at 2.6 s), `granted.png` (success at 4.0 s, +120 ms). It writes `frames.txt` with the number of `frameSwapped` between 6 s and 9 s at rest, then quits.
@@ -292,8 +292,8 @@ Animation in the shader:
 
 ### Task 10: Live deploy, install and verification
 
-- [ ] **Step 1:** `./deploy.sh --dry-run -c mugen-shell` → the plan lists exactly `scripts/apply-app-theme.py`, `components/managers/AppThemeExport.qml` and `windows/Bar.qml`. If it lists anything else, stop and report instead of deploying.
-- [ ] **Step 2:** `./deploy.sh --apply -c mugen-shell` → one reload with no QML errors (`deploy.sh` reports it).
+- [ ] **Step 1:** `./deploy.sh --dry-run -c birthday` → the plan lists exactly `scripts/apply-app-theme.py`, `components/managers/AppThemeExport.qml` and `windows/Bar.qml`. If it lists anything else, stop and report instead of deploying.
+- [ ] **Step 2:** `./deploy.sh --apply -c birthday` → one reload with no QML errors (`deploy.sh` reports it).
 - [ ] **Step 3:** `scripts/greeter/greeter.sh install`. The user types the password into the polkit dialog. Expected: the summary lists installed paths and the backup id, and the export wrote 4 files in `/var/lib/lilith-mugen-greeter/`.
 - [ ] **Step 4:** Verify:
   - `scripts/greeter/greeter.sh status` is all OK;

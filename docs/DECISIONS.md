@@ -511,3 +511,181 @@ The user wanted none of them: the live push stays the one way of making room, zo
 a new window opens where it opens. Lilith patches 0050, 0051 and 0054 were taken out of the series, not
 reverted by a later one, so their numbers stay free. What Wormholes needs of it, the shortest step to a
 free place, is `native/spatial/src/room.rs`.
+
+### D57 — The shell is Birthday, on its own, and printed like the eye (2026-12-22)
+Supersedes D1 and the part of D36 about names. The user wanted neither to start from nothing nor to
+go on carrying Mugen Shell, so it was cleaned, cut loose, redrawn and renamed, in that order.
+
+- **On its own.** Nothing is merged from upstream and none of its packages is needed: the audio
+  module, the calendar tool, the units, the palette templates, the zsh snippet and the PAM file live
+  here (`docs/UPSTREAM.md`). The MIT notice stays.
+- **The PAM file is part of the shell** (`pam/unlock`), so the lock cannot be left without one by a
+  package that goes away; `/etc/pam.d/swaylock` is the second choice.
+- **One exception to D12:** `native/qml-audio` stays C++. A QML type is a C++ class, and a Rust
+  bridge would add a framework to save three hundred lines. The shell loads it through a `Loader`,
+  so a missing module costs the spectrum and nothing else.
+- **The look** is the eye of Real Wall: characters, five inks, 15 steps a second and nothing at rest
+  (`docs/DESIGN_SYSTEM.md`). One shader pass per character and one to print, no layers.
+- **The name** is `birthday` in paths, units, programs, variables and windows. What other programs
+  have saved or compiled in still answers to the old one through a link or a two-line script:
+  `~/.config/quickshell/mugen-shell`, `mugen-lock.sh`, `mugen-shell-ipc.sh`, the old config, state,
+  cache and data folders. Left with their name on purpose: the cursor `mugen-parasite`,
+  `mugen-sentinel`, the greeter and session `lilith-mugen`, the GTK theme `MugenShell`, the theme ids
+  and CSS variables of Legcord and Equibop, `~/.config/kitty/mugen-theme.conf`,
+  `~/Pictures/mugen-screenshots`, `~/.local/opt/mugen-quickshell` and `.mugen-versions`, which holds
+  the way back.
+- **The texture atlas of Qt is off** (`QSG_ATLAS_SIZE_LIMIT=1` in every entry): the shaders take
+  their pictures out of it, so it was 6 MiB of graphics memory for nothing.
+
+### D58 — The shell is one native program, nothing but characters (2026-12-23)
+Supersedes the look and the C++ exception of D57, and everything about reloading Quickshell. The user
+rejected the shell printed like the eye: nothing in it may have to do with an eye, no icons outside the
+tray, everything code and ASCII, rotten flesh, as cheap as possible, without Quickshell if that helps.
+
+- **Why not Quickshell.** Qt, a QML engine and a scene graph cost 111 MiB at rest to show one line of text.
+  `native/birthday-shell` shows it with about 2 MiB, no GPU client and no wake-ups but the clock's. Nothing in
+  the new look needs a toolkit: a cell is four bytes, and a frame paints the cells that differ.
+- **The crates** are the ones the workspace already had plus libxkbcommon, libdbus and libpam, which
+  the compositor, the session and the login bring anyway.
+- **The lock is a process of its own**, and PAM another. The compositor keeps the session locked if either
+  falls over; only a verdict of PAM opens it. A service that is missing refuses to lock rather than
+  lock for good.
+- **Keys on the number pad.** `/ * - .` with Super were asked for; `/ - .` of the main row already had an
+  action, and on the pad the four stand together and are free.
+- **What went:** the icons, the settings window, the sound spectrum, the Runes font, `native/qml-audio`,
+  `qmlmap.py`, hot reload and the machinery of the deploy around it, the tests of all that.
+
+### D59 — Nothing on the machine is called Quickshell any more (2026-12-23)
+The user asked for the native shell to be installed and every trace of Quickshell to go.
+
+- **Paths.** The shell's scripts live in `config/birthday/shell`, installed as `~/.config/birthday/shell` (a link to
+  the release). `birthday-shell`, `birthday-idle` and the compositor's keys have that path compiled in. Shell
+  windows have the app ID `birthday`, the bar the layer name `birthday-bar`, matugen writes the template
+  `birthday-colors.json`.
+- **One link outlives the change.** A compositor that is running keeps its old keys until it ends, so the activation
+  leaves `~/.config/quickshell/mugen-shell` as a link. `startup.sh` removes it at the next login and it does
+  not come back. A compositor built before this decision has no shell keys after that.
+- **The activation still knows the old places**, to move another machine over. It has no part in this one.
+- **What went from the machine:** the packages `quickshell`, `mugen-shell`, `mugen-ai` and `mugen-audio`, the private
+  Quickshell build, the QML releases, their caches and crash dumps. The QML shell is only in git (`2a39c66`).
+
+### D60 — The bar and its panels are one body (2026-12-23), redone by D61
+The user liked the native shell but not that a panel was a window that appeared over the bar: under Quickshell
+the bar itself had grown into it. It has to deform again, like a symbiote, near 3D, in characters, and cheap.
+
+- **One surface.** `birthday-bar` is all there is. It takes the size that the body needs in the same commit as
+  the first frame of that size, so nothing jumps, and it is as small as the line again when closed. While it is
+  open it lies on the overlay layer and may take the keyboard; its input region is the panel, so that
+  tentacles are in nobody's way.
+- **A shape is a mapping, not a drawing.** Every cell of the screen looks up its place in the flesh at rest,
+  through springs that hold the edges, and is lit there. That is what keeps the text of the tissue whole
+  while it stretches, and what makes a frame cost about 0.7 ms for the largest panel, on one thread.
+- **No GPU.** The look is letters of 6 by 9 pixels; a shader would bring back a GPU client at rest for it.
+- **Frames follow the monitor** while it moves, and slow down to 24 and then 12 a second once it is open.
+
+### D61 — The bar is made of guts, and every panel is another shape of them (2026-12-23)
+D60 had one surface but still two things: a quiet line, and flesh that was grown for a panel and came out from
+behind it. The user saw organs laid over a bar, and one size and one animation for everything.
+
+- **The same guts, always.** `Flesh::grow`, which laid new tissue for each panel, is gone. The body has its guts
+  from the start; the bar is the smallest shape of them and a panel a larger one. The line is not kept under a
+  panel: it is swallowed, as the bar of the Quickshell shell lost its content when it deformed. The test
+  `body::tests::words` holds that no letter of the bar can be read in between, and every letter at rest.
+- **Geometry each frame, not a mapping.** A stretched picture of tissue cannot bunch up or part. Tubes with a depth
+  buffer over at most 170 by 60 characters cost 0.3 ms for the bar and 0.6 ms for the launcher.
+- **The bar moves at 24 frames a second**, as the user asked. That is about 1 % of one core, against none before.
+  It rests when it cannot be seen, and in Game Mode.
+- **Sizes come from the words.** The fixed frame of 102 pixels a side is gone, and layouts were drawn again:
+  music is 650 by 150 pixels where it was 852 by 468.
+- **The bar is 63 pixels high** and keeps 59 for itself (36 and 40 before): fewer than seven rows of letters cannot show a gut.
+- **`0x43` and `0x52`** are C and R, by the user's wish, with their `%`.
+- **A recorder that does not start says so in the bar** (`rec: ENOEXEC`, `rec: EIO`): with a key there is no panel to say it.
+
+### D62 — The letters are cut into the flesh, and the bar leaves as a rat king (2026-12-23)
+The user kept D61 and named what was wrong with it: the clock was white, dead gaps between the letters made them look
+laid on, tray icons were pictures and the cover of a song was not one, two keys acted instead of opening, and settings did nothing.
+
+- **No holes under words.** A letter of the bar replaces dots of the tissue, not the tissue: it has the colour of
+  muscle or gut, a wet upper edge and one pixel of shadow, and the glyph beneath goes on behind it. Only what is new is pale.
+- **Tray marks are letters**, the cover is the real picture: the user's choice, against "no pictures" of D58.
+- **`Super+.` and `Super+/` open the panel.** `recorder toggle` and `night toggle` mean that now, because the
+  compositor has those words compiled in. `recorder start` and `stop` remain for scripts.
+- **Auto-hide is a swarm** (`swarm.rs`): the bar tears into eight pieces that crawl down and apart, and they come back
+  with scraps and knot themselves together. The strip that stayed visible is gone; a hidden bar draws nothing.
+- **A setting that does nothing is not shown.** Each line was pressed and its effect looked at. `animations.speed` reached
+  only the login: it now drives the shell, the lock and, with Lilith patch 0057 (`animations SCALE`), the windows and
+  the camera. `durationMultiplier`, `typeToSearch` and `launcher.date` had no reader and are gone. A page lists only
+  what applies: a drawn wall has no video speed.
+- **A busy compositor ended the shell.** `flush` answers `WouldBlock` when the socket is full, and the shell, the lock and
+  `birthday-idle` took it for an error. They wait for room now (`main.rs`, `soon`).
+- **Removed**: the Legcord theme and its font (not installed), the script with the name from before D57.
+
+### D63 — A frame of the bar costs the compositor more than the bar (2026-12-23)
+The user saw `0x43` at 1 % where it had been 0. Measured with the eye behind it, `balanced`, 60 Hz sandbox, in percent of one
+core: the bar took 4.3, of which 2.4 were its own and 1.9 the compositor's; now 1.6 (0.9 and 0.7). Hidden, under a fullscreen window,
+locked or with reduced motion it was and is 0. `0x43` is the whole machine, rounded: shell, compositor and all else.
+
+- **Fewer frames, not cheaper ones.** Most of what a frame costs the compositor is the same however little changes. At rest the bar
+  goes at the 66 ms of the eye instead of 24 a second; 24 come back while the pointer moves over it.
+- **One frame for both.** Lilith patch 0058: a step of the wall that is nearly due goes along with a frame that is
+  drawn anyway, and waits up to a quarter of its pace for one. `lilithctl debug` counts them (`shared=`).
+- **Every second frame of a fast monitor** while it changes shape: 72 a second on 144 Hz. By slots of two
+  refreshes; a clock of its own drifted between 10.8 and 13.5 ms.
+- **The same picture for a third of the work.** `Stamper` keeps only which piece is on top, eight characters at a time, and
+  lights each once; `paint` lays whole lines of a letter; damage is a few rectangles. 263 to 82 us for a frame of the bar.
+- **What is left of Mugen Shell is gone**: the checkout, its caches and settings, the links of D57 and the code that moved a
+  desktop from it or from Quickshell (`lib/lilith-activation.sh`, 319 to 209 lines). Releases live in `~/.config/.birthday-versions`.
+  A release from before cannot be restored. Still called Mugen because they are in use: the cursor, the GTK and icon
+  themes, the login session, `~/Pictures/mugen-screenshots`.
+
+### D64 — It has weight (2026-12-23)
+The user asked for better animations at the same cost. Looked at frame by frame, closing was the worst: threads in a zigzag, then a
+drop in 0.15 s. Opening arrived and stood still while frames went on being drawn.
+
+- **Skin that lags** (`Body::wobble`): a wave along the 64 places of the outline, set off by what starts or stops. Where the
+  outline is drawn out the guts get thin, where it is squeezed thick (`Body::full`). Neither runs at rest.
+- **Closing is its own manner** (`Manner::Sink`): flesh comes from the rim over the words, then all of it falls, hits what lies there, goes
+  to the sides and gathers itself. What covers the words when a panel opens comes from the rim too.
+- **Slime and bits are guts**, laid in the same heap and lit alike: necks that thin, tear and are drawn in; bits that fly where it bursts.
+- **It ends softly**: 24 frames a second from 0.75 to 1.5 s, where the full rate went on to 0.85 s and fell to 15 at once.
+- **Cost**, three openings and closings in a 60 Hz sandbox, in user instructions of the shell: launcher 3010 to 3076 million, music 843 to 862;
+  frames 602 to 573 and 575 to 558. At rest the same.
+
+### D65 — The backlight says when it changes (2026-12-23)
+The brightness panel read its value only when it opened; the keys change it from outside, so the number and the gauge stood still.
+- The shell follows `brightness` in sysfs with the inotify it already has (`light::open`): any writer shows at once, without polling.
+- Dragging runs one `brightnessctl` at a time and the last value wins. Before, one per step ran side by side: asked for 31 %, it ended at 37 %.
+
+### D66 — It crawls, and it is meat (2026-12-23)
+The user sent two recordings. A panel opened from the hidden bar in 0.3 s, while its eight pieces were still apart; hiding was
+eight lumps on legs, which became the bar from one frame to the next. In the grey and blue themes it was not flesh.
+
+- **No pieces.** `Swarm::crawl` moves 128 places of the one outline; `Body::drag` carries the ring there and the guts with it.
+  At 0 nothing is moved, so there is no moment to swap one picture for another. Arms, tails, scraps and sinews are gone.
+- **As a slug goes**: waves of contraction run through it, it gets as thin as it is long, and tears only where next to nothing is left.
+- **A panel waits for the bar** (`GROWS`, `UP`): the outline used to grow to the size of the panel below the edge and came up whole, as towers.
+- **Flesh has its own colours** (`theme::palette`), taken from pictures of Saya no Uta and from what rot does: red muscle, pale gut,
+  olive rot, livid veins. The theme colours the veins, the letters and the wet light. Before, it coloured everything.
+- **No daylight under it** (`Body::inside`): it lies on the edge of the screen.
+- **Cost**, in user instructions of `film` with `FILM=none`, before and after: at rest 1367 to 1350 million, hiding and coming back 489 to
+  475, two openings and closings 717 to 746 (more is drawn meanwhile), a panel from the hidden bar 205 to 206.
+- The test `whole` holds it to that: no place overtakes another, none jumps, all of it is under the edge at the end.
+
+### D67 — Every theme is another state of the same meat (2026-12-23)
+D66 gave the flesh fixed colours, with 4 % of the theme in the muscle: it was meat everywhere and no theme could be told from another. The
+user asked why the bar does not adapt. Before D66 the theme coloured everything, and grey or blue was no flesh.
+- The muscle takes 80 % of the theme, fat 42, rot 40, veins 12; the folds are raw red in all of them. A theme without a colour is paler, a cold
+  one brighter, since no colour is as strong as red when it is as dark. Worked out once for a theme: no cost.
+- **The outline could be bare.** The three guts that everything lies on crawled at speeds of their own; after some minutes they lay
+  together and a piece of the rim was a straight black edge. Older than D66. They crawl as one now; the test `covered` looks at 40 minutes.
+
+### D68 — The shell prints with the inks of the wall (2026-12-23)
+The user sent two recordings: with inverted colours the wall was lime or violet and the bar a black block on it; without, under a paper
+theme, the wall was black and the bar a white sheet. The shell looked only at the theme, the wall also at `realWall.inverted`.
+- `theme::palette` starts from `real_wall::ink::Ink::of`, the function Lilith calls, with the same arguments. The crate is a dependency for
+  that one module, so the two cannot drift apart; the shell's own copy of it is gone.
+- Whether letters are dark is decided by the ground (`BRIGHT`), not by the theme. On Rofacale's dark red the wall prints in black, but words
+  have to shine there. The lock follows, as it has the same palette. The programs do not: they keep the theme as it is.
+- **At once.** The wall got its palette 0.7 s later from `apply-app-theme.py`, after GTK, icons and kitty. The shell writes
+  `~/.config/lilith/palette` itself now (`desk::colours`); the script no longer does.
+- The test `of_the_wall` goes through every theme, with the wall off, on and inverted: the ground is that of the wall, every ink can be read.
