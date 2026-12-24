@@ -80,15 +80,16 @@ clock stops while covered, the battery is read without `cat`, the new keys are i
 19 compositor suites, `make validate` and `make test` pass on the installed build. Report:
 `local/sentinel/night/AMANECER.md`.
 
-Way back: `local/sentinel/pre-r17-20261222T091142/restore`, then log in again. `build.sh rollback` restores
-`lilith` and its wlroots as a pair since the audit. Shell: `./rollback.sh` with the deploy backup of 09:19.
+No way back from here: the copies from before Birthday were deleted on 2026-12-24 at the user's request, with the builds +37 to +41 that
+the handoffs name (`build/spawn-sone-0042` stays). Their reports and patches: `local/sentinel/texts-before-birthday.tgz`.
 
 Target at rest: 800 MB, set by the user on 2026-12-22. Cold Cortex capture of that morning
 (`local/sentinel/stage04-20261222T123356Z.Fvm2iWHQ`): 1241 MiB. All process memory (anonymous + shared)
 is 309 MiB of it; the rest, about 930 MiB, is kernel, drivers and accounting reserve, above the target by
 itself. How much of that can be lowered is not known yet. R17 does not lower RAM.
+These figures are `MemTotal - MemAvailable`. htop leaves the cache out and shows less: 1.02 GiB on 2026-12-24, two minutes after a login, with Claude open.
 
-Audit of 2026-12-22 (Claude, and Codex on its own: `local/sentinel/audit-20261222/`): lilith patches 0055
+Audit of 2026-12-22 (Claude, and Codex on its own: in that archive): lilith patches 0055
 (clean exit without Xwayland) and 0056 (thirteen defects with 0055 and the build script, among them a
 keyboard that a drag or an open menu kept behind the lock screen) with wlroots 0010 (opaque region at zoom), D55.
 **Installed 2026-12-22 at the user's request, active from the next Lilith login**, not certified on the panel.
