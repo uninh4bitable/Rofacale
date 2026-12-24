@@ -25,24 +25,24 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3�
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### The shell prints with the inks of the wall (D68): installed 2026-12-23, uncommitted
+### The shell prints with the inks of the wall (D68): installed 2026-12-23
 
 `theme.rs`, `desk.rs`, `body.rs` (`cut`), `apply-app-theme.py` (no longer writes Lilith's palette: install both together).
 Way back: `local/birthday/birthday-shell.before-wall`, `before-wall.tgz` (sources and script).
 A sandbox needs `LILITH_PALETTE=$SANDBOX/config/lilith/palette`, or its wall has the colours of the session it runs in.
 
-### The bar crawls, and every theme is a state of its meat (D66, D67): installed 2026-12-23, uncommitted
+### The bar crawls, and every theme is a state of its meat (D66, D67): installed 2026-12-23
 
 `body.rs`, `swarm.rs`, `theme.rs`, `grid.rs`. Way back: `local/birthday/birthday-shell.before-crawl`, `before-crawl.tgz` (sources);
 for the colours alone `birthday-shell.before-states`, `before-states.tgz`.
 Asked for next, not begun: things of space, black holes above all, that act on what is around them. The whole rice is
 cosmic horror (Saya no Uta, the Crimson of Terraria): as real as physics allows, at next to no cost.
 
-### The bar has weight (D64): installed 2026-12-23, uncommitted
+### The bar has weight (D64): installed 2026-12-23
 
 `body.rs`, `swarm.rs`, `main.rs` (`pace`). Way back: `local/birthday/birthday-shell.before-motion`, `before-motion.tgz` (sources).
 
-### The bar at a third of its cost, Mugen Shell removed (D63): installed 2026-12-23, uncommitted
+### The bar at a third of its cost, Mugen Shell removed (D63): installed 2026-12-23
 
 `native/birthday-shell` (`body`, `grid`, `sheet`, `main`) is live; Lilith patch 0058 from the next login.
 Way back: `local/birthday/birthday-shell.before-lean`, `before-lean.tgz` (sources), `before-mugen-removal.tgz` (scripts).
@@ -52,7 +52,7 @@ below has moved by some 36 px between the two pictures it compares. The test, no
 
 `~/.local/state/litmugen-migration` is deleted too, by the user's wish: `purge-hyprland.sh rollback-user` has nothing left to restore.
 
-### The bar is made of guts, and hides as a rat king (D61, D62): installed 2026-12-23, uncommitted
+### The bar is made of guts, and hides as a rat king (D61, D62): installed 2026-12-23
 
 `native/birthday-shell/src`: `body.rs` and `swarm.rs`, the letters cut into the flesh, settings that act. Lilith patch 0057.
 Way back: `local/birthday/birthday-shell.before-ratking` (the program), `before-ratking.tgz` (the tree) and
@@ -66,7 +66,7 @@ From the next login: the compositor that knows `animations SCALE`; until then th
 Not tried: a real recording by the new shell. Panel, unit and recorder were run in a sandbox whose monitor the recorder
 does not know, so it stopped where it would have begun to film.
 
-### Birthday without Quickshell (D58, D59): installed 2026-12-23, uncommitted
+### Birthday without Quickshell (D58, D59): installed 2026-12-23
 
 `native/birthday-shell` runs as release `20261223T010321-DfGDd5`; Quickshell and the packages of Mugen Shell are
 uninstalled. The older releases are deleted, so there is no `--restore-lilith` from here. Backups of the tree:
@@ -85,7 +85,7 @@ Checks: `scripts/lilith/test-metabolism.sh` (panels, lock, sleep, idle), `test-c
 Left: `native/sentinel-night` compares trees by the hash of Quickshell and cannot judge this shell. Not deployed:
 `foot` and `kitty` (comments only).
 
-### Night variant R17 (installed 2026-12-22, compositor active from the next Lilith login, uncommitted)
+### Night variant R17 (installed 2026-12-22, compositor active from the next Lilith login)
 
 Lilith patches 0046–0054 (0050, 0051 and 0054, Gravity, Morphosis and Instinct, removed again: D56), wlroots patches 0003–0009, `native/spatial` and `native/lilith-parts`: exact
 pointer geometry, one scene update per camera step, Chronos, Nexus, Wormholes
@@ -128,7 +128,7 @@ Nexus, camera steps in Chronos, several outputs and fractional scale in the repl
 ### Real Wall (live since 2026-12-21)
 
 ASCII ring or planet that turns with the canvas, or an eye that follows the pointer, instead of the
-wallpaper, in the theme's colours or inverted. Patch 0045, `native/real-wall`, settings in Super+comma. Uncommitted. Design, tests and
+wallpaper, in the theme's colours or inverted. Patch 0045, `native/real-wall`, settings in Super+comma. Design, tests and
 measurements: [REAL_WALL.md](docs/REAL_WALL.md), D47. Checked on the real panel
 (`local/sentinel/realwall-live-20261221T191230`): pacing at 144 Hz, direct scanout, NVIDIA
 suspended, rest; theme and inverted colours seen live. The user found Rofacale's inverted ground too
@@ -156,7 +156,7 @@ Open: a measurement of the painter and the eye on the real panel after the next 
 
 A wave of near black in the theme colour through body and characters, Wingdings in light grey,
 tentacles on the crosshair, viscous metamorphoses, sprites that reload in a running session. Patch
-0044 and `native/mugen-parasite`. Uncommitted. Design, limits and measurements:
+0044 and `native/mugen-parasite`. Design, limits and measurements:
 [MUGEN_PARASITE.md](docs/MUGEN_PARASITE.md), D45.
 
 Open, on the real 144 Hz panel: CPU at rest with Sentinel, Game Mode with a real game, direct
@@ -494,17 +494,17 @@ rules); tested live with a hand-written `auto`: suspended, woke for a Steam Runt
 suspended again ~25 s later, Lilith 143-144 fps throughout. Install to `/etc/udev/rules.d/`; same
 reboot check: `cat /sys/bus/pci/devices/0000:01:00.0/power/{control,runtime_status}`.
 
-### LitMugen: shell optimization + Hyprland removal (Astra → Claude, 2026-12-14) — done 2026-12-15, uncommitted
+### LitMugen: shell optimization + Hyprland removal (Astra → Claude, 2026-12-14) — done 2026-12-15
 Astra (Codex) removed the obsolete shell features, fixed lock focus, restored Caffeine and compacted
 Settings; Claude resumed after the usage limit, removed Hyprland from the repo (D34) and installed the
 gamma-only `mugen-display`. Details and numbers: `MUGEN_SHELL_OPTIMIZATION_HANDOFF.md`,
-`HYPRLAND_PURGE_HANDOFF.md`. Uncommitted. Pending, in order (user): `./deploy.sh --activate-lilith
+`HYPRLAND_PURGE_HANDOFF.md`. Pending, in order (user): `./deploy.sh --activate-lilith
 --apply` + re-login; `scripts/lilith/purge-hyprland.sh user --apply`; `sudo
 scripts/lilith/purge-hyprland.sh system --apply build/litmugen-packages/mugen-shell-0.1.0-1.1-any.pkg.tar.zst`;
 then the checks listed in the purge handoff.
 Activation applied 2026-12-14 23:37 (release `20261214T233747-vGVETR`), effective next login.
 Login verified 23:48; user phase 23:51; system phase 2026-12-15 00:03 via pkexec: Hyprland removed,
-LitMugen the only SDDM session (`HYPRLAND_PURGE_HANDOFF.md`). Migration complete; uncommitted.
+LitMugen the only SDDM session (`HYPRLAND_PURGE_HANDOFF.md`). Migration complete.
 
 ## Next steps
 
@@ -520,7 +520,7 @@ LitMugen the only SDDM session (`HYPRLAND_PURGE_HANDOFF.md`). Migration complete
 7. Codex hit the ChatGPT usage limit on 2026-12-09 (resets 2026-12-14): until then Claude-side
    reviews use `scripts/ai/ask-claude.sh --model opus`; the stop-review gate is off.
 
-## Shell repair + performance audit (2026-12-10): deployed, uncommitted
+## Shell repair + performance audit (2026-12-10): deployed
 
 Done, deployed and verified live; full write-up, numbers and rollback in
 `docs/reports/2026-12-10-shell-repair.md`, rules in `docs/DECISIONS.md` D13 (theme defaults vs
@@ -540,9 +540,9 @@ Live is grow-only with default layer animations; the repo matches except a comme
 Open: (1) only a Quickshell or Hyprland change could make a layer shrink clean; not pursued.
 (2) Ambient motion still costs ~18–21 % shell CPU, mostly the fixed price of a 144 Hz frame; only
 fewer frames would cut it (rejected). Blob shaders add ~2.4 % (combining them: not worth it).
-(3) Nothing is committed; commit in logical pieces when the user asks.
+(3) Commit in logical pieces when the user asks.
 
-## Native display engine + Night Light (2026-12-10): deployed, uncommitted
+## Native display engine + Night Light (2026-12-10): deployed
 
 Done and verified live: `mugen-display` (Rust, `native/`) drives `hyprland-ctm-control-v1`; unit
 enabled in the graphical session; hyprshade timer disabled and its autostart removed (files kept,
