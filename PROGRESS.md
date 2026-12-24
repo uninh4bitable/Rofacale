@@ -10,12 +10,11 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### One name: `birthday` (D69, D70): installed 2026-12-23, seen at the next login
+### One name: `birthday` (D69, D70): installed 2026-12-23, in use since the login after it
 
-Login theme and session, cursor and compositor are installed. Not seen yet on the real screen: the login (tried with `sddm-greeter-qt6 --test-mode`)
-and the first session with the new cursor. Way back: `local/birthday/before-names/` (`home.tgz`, `system.tgz`, `lilith` with its wlroots), and
-`before-own.tgz`, `birthday-shell.before-own` for the shell before D69.
-A unit of the user, `former-names.service`, removes the cursor's old files at the next login and then itself.
+Way back: `local/birthday/before-names/` (`home.tgz`, `system.tgz`, `lilith` with its wlroots), and `before-own.tgz`,
+`birthday-shell.before-own` for the shell before D69.
+Seen in the session log, older than this change: `eDP-1: Atomic commit failed: Device or resource busy`, some 15000 times in three hours. Not looked into.
 
 ### The shell prints with the inks of the wall (D68): installed 2026-12-23
 
