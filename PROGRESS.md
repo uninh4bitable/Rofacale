@@ -14,7 +14,11 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 
 Way back: `local/birthday/before-names/` (`home.tgz`, `system.tgz`, `lilith` with its wlroots), and `before-own.tgz`,
 `birthday-shell.before-own` for the shell before D69.
-Seen in the session log, older than this change: `eDP-1: Atomic commit failed: Device or resource busy`, some 15000 times in three hours. Not looked into.
+
+### Frames refused with EBUSY (D71): installed 2026-12-23, in use from the next login
+
+wlroots patch 0011. To see then: `grep -c "resource busy" ~/.local/state/lilith/session.log` stays near 0 while typing in foot, where it grew before.
+Way back: `scripts/lilith/build.sh rollback`, or `local/birthday/before-cursor-plane/`.
 
 ### The shell prints with the inks of the wall (D68): installed 2026-12-23
 

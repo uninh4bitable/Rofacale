@@ -564,3 +564,12 @@ The login theme and session are `birthday`, the cursor is `Birthday-Parasite`; t
   compositor, `session.sh` and the generated theme. A session that is open keeps the old theme until it ends.
 - The default shape spells BIRTH now. Its sprites are version 9.
 - SDDM remembers the last session by its file. The new entry comes first by name, so a stale memory selects it anyway.
+
+### D71 — A hidden cursor is said once (2026-12-23)
+The kernel refused frames with EBUSY since the first day on this panel. `drm_atomic_helper_setup_commit()` ties a plane without a CRTC to a commit
+that has no page-flip; i915 completes it from the worker, after the event of the frame. wlroots disabled the hidden cursor in every commit, so a
+prompt next one met it still busy.
+- **At the source.** wlroots patch 0011 leaves a plane that is off out of the commit. A modeset still says it, for another DRM master may have
+  been there. Waiting a little before each frame would have hidden it too, at the price of latency for every frame.
+- Measured with kprobes over 18378 frames with the pointer shown: 395 came before the worker had ended, none was refused.
+- The retry after 1 ms (D19) stays for what else may refuse a frame.

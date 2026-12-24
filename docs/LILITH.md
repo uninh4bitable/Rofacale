@@ -301,7 +301,8 @@ Regression suites (`PREFIX` holds the `bin/lilith` under test): `test-inertia.sh
 X drags and edge fits; D25, D26). Run `test-window-glitch.sh PREFIX` for a live palette
 reload, overlapping transitions, cancellation and input tests. `test-window-cycles.sh PREFIX 20`
 exercises 2,000 short-lived Wayland clients and reports idle and driver counters.
-Use `test-window-plane.sh BUILD_TREE` on a built Lilith tree with the same `PKG_CONFIG_PATH`.
+Use `test-window-plane.sh BUILD_TREE` on a built Lilith tree with the same `PKG_CONFIG_PATH`,
+`test-cursor-plane.sh` on the wlroots that `build.sh` left built (neither needs a display).
 Run `test-spawn-region.sh PREFIX` for both gesture orders, reprojection, unrelated maps,
 size limits and real Wayland and X11 input. Set `REGION_EXPIRY_TEST=1` to repeat 1,000
 draws and wait for expiry after a failed launch.
@@ -342,6 +343,9 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
   `lilithctl debug` dump if a window ever stops repainting again.
 - Verified on the real panel (2026-12-12): gamma Night Light on eDP-1 (2000 K hold and release
   through `birthday-display`).
-- Seen on the real panel: occasional `Atomic commit failed: Device or resource busy` from the i915
-  driver (a burst of ~90 in one minute, else a few per minute); each is one dropped frame.
-  Not tied to Night Light commits; cause not found yet.
+- Fixed (2026-12-23): `Atomic commit failed: Device or resource busy`, thousands in a session. With the
+  pointer hidden (typing, a film) wlroots disabled the cursor plane again in every commit, and the
+  kernel calls such a plane done only 1–220 µs after the event of the frame. Whoever answers that event at once is
+  refused: 4 % of our frames come that early. The frame was drawn a second time, not lost. wlroots
+  patch 0011, D71; `test-cursor-plane.sh`. One refusal is still possible when the pointer comes back
+  one frame after it went.
