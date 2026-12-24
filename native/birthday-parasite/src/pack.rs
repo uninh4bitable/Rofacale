@@ -8,7 +8,7 @@ use crate::{
 use std::collections::HashMap;
 
 /// Bump with any change to the drawings or to either layout.
-pub const VERSION: &str = "v8";
+pub const VERSION: &str = "v9";
 const SPRITE: usize = N * N / 2;
 
 pub fn canon() -> impl Iterator<Item = &'static str> {

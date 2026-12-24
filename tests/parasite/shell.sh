@@ -8,7 +8,7 @@ cp "$roles" "$SANDBOX/cache/birthday/app-theme.json"
 XDG_DATA_HOME=$SANDBOX/data XDG_CONFIG_HOME=$SANDBOX/config XDG_CACHE_HOME=$SANDBOX/cache \
   XDG_STATE_HOME=$SANDBOX/state scripts/parasite.sh enable loop 24
 "$sb" start --shell "$shell" >/dev/null
-link() { readlink "$icons/Mugen-Parasite"; }
+link() { readlink "$icons/Birthday-Parasite"; }
 change() { jq "$1" "$settings" >"$settings.tmp"; mv "$settings.tmp" "$settings"; }
 until_link() { for _ in {1..50}; do [[ $(link) == $1 ]] && sleep 0.3 && return 0; sleep 0.1; done; fail "$2: $(link)"; }
 sleep 3.5
@@ -31,7 +31,7 @@ a=$(field drawn); vin "rel 30 10 10 7"; sleep 1.5; [[ $(field drawn) == "$a" ]] 
 run "$shell/scripts/game-mode.sh"; until_link '*-loop-*' "after Game Mode"; vin "rel 1 1"; want cycle 1 "after Game Mode"
 [[ $(pgrep -x lilith) == "$pid" ]] || fail "Lilith restarted"
 [[ $(run gsettings get org.gnome.desktop.interface cursor-size) == 24 ]] || fail "size for GTK"
-run gsettings get org.gnome.desktop.interface cursor-theme | grep Mugen-Parasite
+run gsettings get org.gnome.desktop.interface cursor-theme | grep Birthday-Parasite
 if grep -E 'panicked|^Error: [^P]' "$SANDBOX/shell.log"; then fail "shell log"; fi
 for _ in {1..20}; do run lilithctl reload-cursor; done
 debug | grep -q 'commit_failures=0' || fail "commits"

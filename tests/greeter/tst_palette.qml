@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../greeter/lilith-mugen/components"
+import "../../greeter/birthday/components"
 
 // The login theme's palette and motion, read from SDDM's theme config.
 // Run: QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
@@ -79,7 +79,7 @@ TestCase {
             if (xhr.readyState === XMLHttpRequest.DONE)
                 test.confText = xhr.responseText
         }
-        xhr.open("GET", Qt.resolvedUrl("../../greeter/lilith-mugen/theme.conf"))
+        xhr.open("GET", Qt.resolvedUrl("../../greeter/birthday/theme.conf"))
         xhr.send()
         tryVerify(() => test.confText.length > 0, 2000, "theme.conf is readable")
         const conf = {}

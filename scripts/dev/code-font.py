@@ -2,7 +2,7 @@
 """The alphabet of the shell: letters of five dots by seven on a cell of six by nine.
 
 Everything the shell prints comes from here, its flesh too: the letters, and the hidden symbols of
-the cursor (native/mugen-parasite/src/gaster.rs) at U+E000 + the letter. The font is for the
+the cursor (native/birthday-parasite/src/gaster.rs) at U+E000 + the letter. The font is for the
 programs that cannot take the dots themselves.
 
     scripts/dev/code-font.py OUT.ttf native/birthday-shell/src/letters.rs
@@ -74,7 +74,7 @@ def letters():
 
 
 def symbols():
-    source = (ROOT / "native/mugen-parasite/src/gaster.rs").read_text()
+    source = (ROOT / "native/birthday-parasite/src/gaster.rs").read_text()
     rows = lambda text: [int(n) for n in re.findall(r"\d+", text)]
     hands = [rows(m) for m in re.findall(r"^    \[([\d, ]+)\],$", source, re.M)]
     found = {m[0]: rows(m[1]) for m in re.findall(r"b'(\w)' => \[([\d, ]+)\]", source)}
@@ -85,7 +85,6 @@ def symbols():
         "J": [27, 27, 0, 17, 14],  # smile
         "Q": [4, 14, 31, 4, 14],  # aeroplane
         "S": [4, 14, 31, 31, 14],  # drop
-        "T": [21, 4, 27, 4, 21],  # snowflake
         "X": [27, 14, 4, 14, 27],  # maltese cross
         "Z": [14, 24, 26, 24, 14],  # star and crescent
         "0": [31, 17, 17, 17, 31], "1": [31, 21, 23, 17, 31], "2": [28, 23, 17, 17, 31],

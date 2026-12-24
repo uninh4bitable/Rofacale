@@ -12,12 +12,12 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub const THEME: &str = "Mugen-Parasite";
-const STORE: &str = ".mugen-parasite";
+pub const THEME: &str = "Birthday-Parasite";
+const STORE: &str = ".birthday-parasite";
 /// Published by `config/lilith/session.sh` before the next compositor starts.
 const NEXT: &str = "next";
 /// Settings and clients have not caught up with the published set yet.
-pub const RELOAD: &str = ".mugen-parasite/reload";
+pub const RELOAD: &str = ".birthday-parasite/reload";
 
 /// What a publication changed for programs that are already running.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -69,7 +69,7 @@ fn build(target: &Path, sprites: &[u8], moves: bool, ink: &Inks) -> Result<()> {
     }
     fs::write(
         target.join("index.theme"),
-        "[Icon Theme]\nName=Mugen Parasite\nComment=A 24 px symbiote in the Rofacale palette\nExample=left_ptr\n",
+        "[Icon Theme]\nName=Birthday Parasite\nComment=A 24 px symbiote in the Rofacale palette\nExample=left_ptr\n",
     )
 }
 

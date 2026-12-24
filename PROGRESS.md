@@ -10,12 +10,12 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
-### Every line of the shell is ours (D69): installed 2026-12-23
+### One name: `birthday` (D69, D70): installed 2026-12-23, seen at the next login
 
-`wall.rs` and `guard.rs` are new; the scripts of the wallpaper are gone and those of the keys are three lines. The zsh file, units, calendar table
-and two boxes of the login (`Board.qml`, `PowerColumn.qml`) are written anew. Way back: `local/birthday/birthday-shell.before-own`, `before-own.tgz`.
-Left, with the user's word for it (root password, compositor build, new login): the login theme and session `lilith-mugen`, whose new boxes are not
-installed either, and the cursor `Mugen-Parasite`. Equibop was running: after its next start `mugen-terminal.theme.css` can go from its themes and its list.
+Login theme and session, cursor and compositor are installed. Not seen yet on the real screen: the login (tried with `sddm-greeter-qt6 --test-mode`)
+and the first session with the new cursor. Way back: `local/birthday/before-names/` (`home.tgz`, `system.tgz`, `lilith` with its wlroots), and
+`before-own.tgz`, `birthday-shell.before-own` for the shell before D69.
+A unit of the user, `former-names.service`, removes the cursor's old files at the next login and then itself.
 
 ### The shell prints with the inks of the wall (D68): installed 2026-12-23
 
@@ -135,12 +135,12 @@ seen after the next login. Before it: `local/realwall/before-life/`, and the eye
 Open: a measurement of the painter and the eye on the real panel after the next login. Way back:
 `local/realwall/before-eye/` (without the eye), `local/realwall/before-gpu/`, `local/realwall/before/` and REAL_WALL.md.
 
-### Mugen Parasite 8 (installed 2026-12-21, live; migration/lilith)
+### Birthday Parasite 8 (installed 2026-12-21, live; migration/lilith)
 
 A wave of near black in the theme colour through body and characters, Wingdings in light grey,
 tentacles on the crosshair, viscous metamorphoses, sprites that reload in a running session. Patch
-0044 and `native/mugen-parasite`. Design, limits and measurements:
-[MUGEN_PARASITE.md](docs/MUGEN_PARASITE.md), D45.
+0044 and `native/birthday-parasite`. Design, limits and measurements:
+[PARASITE.md](docs/PARASITE.md), D45.
 
 Open, on the real 144 Hz panel: CPU at rest with Sentinel, Game Mode with a real game, direct
 scanout and a drag between applications (`lilithctl debug`: `late`, `cursor_commits` rising,

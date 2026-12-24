@@ -27,6 +27,7 @@ pub fn letter(c: u8) -> Glyph {
         b'O' => [31, 17, 31, 16, 16], // white flag
         b'P' => [24, 30, 31, 30, 16], // pennant
         b'R' => [21, 14, 27, 14, 21], // sun
+        b'T' => [21, 4, 27, 4, 21],   // snowflake
         b'U' => [4, 31, 4, 4, 4],     // latin cross
         b'V' => [14, 4, 31, 4, 14],   // celtic cross
         b'W' => [27, 21, 14, 21, 27], // cross pattee

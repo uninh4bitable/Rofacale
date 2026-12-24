@@ -161,7 +161,7 @@ fn default(t: f32) -> Body {
     );
     b.pin(1, 1, BONE);
     v.stream(&mut b, &spine, 5, 0.);
-    v.speak(&mut b, (mid.0 + 0.8, mid.1 + 0.8), "MUGEN");
+    v.speak(&mut b, (mid.0 + 0.8, mid.1 + 0.8), "BIRTH");
     b
 }
 

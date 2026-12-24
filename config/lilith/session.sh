@@ -27,10 +27,10 @@ export QT_QPA_PLATFORM='wayland;xcb' QT_QPA_PLATFORMTHEME=qt6ct
 export GDK_BACKEND='wayland,x11' SDL_VIDEODRIVER='wayland,x11' CLUTTER_BACKEND=wayland
 # foot's terminfo lives in the prefix, not in the system database.
 export TERMINFO_DIRS="$PREFIX/share/foot/terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}"
-# Cursor: Mugen Parasite once it is generated, so other machines keep their default. Lilith,
+# Cursor: Birthday Parasite once it is generated, so other machines keep their default. Lilith,
 # Xwayland and every client inherit it; startup.sh passes it to the user manager and D-Bus.
-if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Mugen-Parasite/index.theme" ]]; then
-  export XCURSOR_THEME=Mugen-Parasite XCURSOR_SIZE=24
+if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Birthday-Parasite/index.theme" ]]; then
+  export XCURSOR_THEME=Birthday-Parasite XCURSOR_SIZE=24
 fi
 
 # Render and scan out on the boot GPU (the iGPU). A second GPU joins only while a display is
@@ -96,11 +96,11 @@ if [[ -f "$CONF/parasite" ]] && read -r profile pixels < "$CONF/parasite" &&
   icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons
   # A set staged by a session which could not show it. Its target is relative
   # to the icon root, so this rename is what publishes it.
-  if staged=$(readlink "$icons/.mugen-parasite/next") && [[ -f $icons/$staged/cursors/default ]]; then
-    mv -Tf "$icons/.mugen-parasite/next" "$icons/Mugen-Parasite" || true
+  if staged=$(readlink "$icons/.birthday-parasite/next") && [[ -f $icons/$staged/cursors/default ]]; then
+    mv -Tf "$icons/.birthday-parasite/next" "$icons/Birthday-Parasite" || true
   fi
-  if [[ -f $icons/Mugen-Parasite/cursors/default ]]; then
-    export XCURSOR_THEME=Mugen-Parasite XCURSOR_SIZE="$pixels"
+  if [[ -f $icons/Birthday-Parasite/cursors/default ]]; then
+    export XCURSOR_THEME=Birthday-Parasite XCURSOR_SIZE="$pixels"
   fi
 fi
 

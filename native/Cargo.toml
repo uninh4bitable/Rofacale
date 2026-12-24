@@ -1,7 +1,7 @@
 # Native Birthday components. Rust only (docs/DECISIONS.md, D12).
 [workspace]
 resolver = "3"
-members = ["birthday-display", "lilithctl", "sentinel", "birthday-idle", "birthday-caffeine", "birthday-audio", "mugen-parasite", "real-wall", "spatial", "lilith-parts", "birthdayctl", "birthday-shell"]
+members = ["birthday-display", "lilithctl", "sentinel", "birthday-idle", "birthday-caffeine", "birthday-audio", "birthday-parasite", "real-wall", "spatial", "lilith-parts", "birthdayctl", "birthday-shell"]
 
 [workspace.package]
 edition = "2024"

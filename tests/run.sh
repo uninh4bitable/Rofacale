@@ -322,22 +322,22 @@ fi
 if test_case "18 greeter install/uninstall/rollback in a fake root"; then
   fresh t18
   F="$BASE/t18/root" P="$BASE/t18/pacman"
-  T="$F/usr/share/sddm/themes/lilith-mugen" C="$F/etc/sddm.conf.d" D="$F/var/lib/lilith-mugen-greeter"
-  K="$F/usr/share/icons/Mugen-Parasite" B="$H/.local/state/dotfiles/greeter-backups"
+  T="$F/usr/share/sddm/themes/birthday" C="$F/etc/sddm.conf.d" D="$F/var/lib/birthday-greeter"
+  K="$F/usr/share/icons/Birthday-Parasite" B="$H/.local/state/dotfiles/greeter-backups"
   mkdir -p "$F/usr/share/sddm/themes/material-you" "$C" "$F/var/lib/sddm/.cache/qml" "$F/var/cache/pacman/pkg"
   echo 'Item {}' > "$F/usr/share/sddm/themes/material-you/Main.qml"
   printf '[Theme]\nCurrent=material-you\n' > "$C/10-material-you.conf"
   touch "$F/var/lib/sddm/.cache/qml/x"
   mkdir -p "$F/usr/share/icons"/{default,old-cursor,foreign}
-  touch "$F/usr/share/icons/old-cursor/.lilith-mugen-greeter"
+  touch "$F/usr/share/icons/old-cursor/.birthday-greeter"
   printf '[Icon Theme]\nInherits=Adwaita\n' > "$F/usr/share/icons/default/index.theme"
-  mkdir -p "$H/.local/share/fonts/gallant" "$H/.local/share/icons/Mugen-Parasite/cursors"
+  mkdir -p "$H/.local/share/fonts/gallant" "$H/.local/share/icons/Birthday-Parasite/cursors"
   echo ttf > "$H/.local/share/fonts/gallant/GallantRasterTerm.ttf"
   echo bsd > "$H/.local/share/fonts/gallant/LICENSE"
-  echo cursor > "$H/.local/share/icons/Mugen-Parasite/cursors/default"
-  ln -s default "$H/.local/share/icons/Mugen-Parasite/cursors/left_ptr"
-  printf '[Icon Theme]\nName=Mugen Parasite\n' > "$H/.local/share/icons/Mugen-Parasite/index.theme"
-  echo 'rm -rf /' > "$H/.local/share/icons/Mugen-Parasite/install"
+  echo cursor > "$H/.local/share/icons/Birthday-Parasite/cursors/default"
+  ln -s default "$H/.local/share/icons/Birthday-Parasite/cursors/left_ptr"
+  printf '[Icon Theme]\nName=Birthday Parasite\n' > "$H/.local/share/icons/Birthday-Parasite/index.theme"
+  echo 'rm -rf /' > "$H/.local/share/icons/Birthday-Parasite/install"
   printf '%s\n' qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects > "$BASE/t18/pacman.state"
   cat > "$P" <<'EOF'
 #!/usr/bin/env bash
@@ -359,18 +359,18 @@ EOF
   ((rc == 0)) || tail -n 5 "$BASE/t18/install.log" | sed 's/^/       /'
   check "theme installed with its shaders" test -f "$T/Main.qml" -a -f "$T/metadata.desktop" -a -f "$T/shaders/ascii.frag.qsb"
   check "Gallant and its LICENSE in fonts/" test -f "$T/fonts/GallantRasterTerm.ttf" -a -f "$T/fonts/LICENSE"
-  check "conf selects the theme" grep -qx 'Current=lilith-mugen' "$C/10-lilith-mugen.conf"
-  check "conf names the copied cursor" grep -qx 'CursorTheme=Mugen-Parasite' "$C/10-lilith-mugen.conf"
-  check "conf runs the login on Wayland" grep -qx 'DisplayServer=wayland' "$C/10-lilith-mugen.conf"
-  check "conf starts weston's kiosk shell" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-lilith-mugen.conf"
+  check "conf selects the theme" grep -qx 'Current=birthday' "$C/10-birthday.conf"
+  check "conf names the copied cursor" grep -qx 'CursorTheme=Birthday-Parasite' "$C/10-birthday.conf"
+  check "conf runs the login on Wayland" grep -qx 'DisplayServer=wayland' "$C/10-birthday.conf"
+  check "conf starts weston's kiosk shell" grep -qx 'CompositorCommand=weston --shell=kiosk' "$C/10-birthday.conf"
   check "weston installed for the login" grep -qx -- '-S --needed --noconfirm weston' "$BASE/t18/pacman.log"
   check "cursor lines stay in [Theme]" \
-    test "$(awk '/^\[/{s=$0} /^CursorTheme=/{print s}' "$C/10-lilith-mugen.conf")" == "[Theme]"
+    test "$(awk '/^\[/{s=$0} /^CursorTheme=/{print s}' "$C/10-birthday.conf")" == "[Theme]"
   check "theme.conf.user links into the data dir" test "$(readlink "$T/theme.conf.user")" == "$D/theme.conf.user"
   check "data dir is 755" test "$(stat -c %a "$D")" == 755
-  check "cursor copied with links resolved, marked" test -f "$K/cursors/left_ptr" -a ! -L "$K/cursors/left_ptr" -a -f "$K/.lilith-mugen-greeter"
+  check "cursor copied with links resolved, marked" test -f "$K/cursors/left_ptr" -a ! -L "$K/cursors/left_ptr" -a -f "$K/.birthday-greeter"
   check "the earlier cursor goes, foreign ones stay" test ! -e "$F/usr/share/icons/old-cursor" -a -d "$F/usr/share/icons/foreign"
-  check "the system default follows the cursor" grep -qx 'Inherits=Mugen-Parasite' "$F/usr/share/icons/default/index.theme"
+  check "the system default follows the cursor" grep -qx 'Inherits=Birthday-Parasite' "$F/usr/share/icons/default/index.theme"
   check "only the cursor theme's own files are copied" test -f "$K/index.theme" -a ! -e "$K/install"
   check "material-you and its conf removed" test ! -e "$F/usr/share/sddm/themes/material-you" -a ! -e "$C/10-material-you.conf"
   check "SDDM's QML cache removed" test ! -e "$F/var/lib/sddm/.cache"
@@ -383,7 +383,7 @@ EOF
   check "second install leaves the same files" test "$before" == "$(cd "$F" && find . | sort)"
   rc=0; G uninstall > /dev/null 2>&1 || rc=$?
   check "uninstall exits 0" test "$rc" -eq 0
-  check "uninstall removes theme, conf, data dir and its cursor" test ! -e "$T" -a ! -e "$C/10-lilith-mugen.conf" -a ! -e "$D" -a ! -e "$K"
+  check "uninstall removes theme, conf, data dir and its cursor" test ! -e "$T" -a ! -e "$C/10-birthday.conf" -a ! -e "$D" -a ! -e "$K"
   check "uninstall gives the system default back" grep -qx 'Inherits=Adwaita' "$F/usr/share/icons/default/index.theme"
   check "material-you stays absent" test ! -e "$F/usr/share/sddm/themes/material-you"
   rc=0; G rollback last > "$BASE/t18/rollback.log" 2>&1 || rc=$?
@@ -391,7 +391,7 @@ EOF
   check "rollback restores material-you" test -f "$F/usr/share/sddm/themes/material-you/Main.qml"
   check "rollback restores its conf" grep -qx 'Current=material-you' "$C/10-material-you.conf"
   check "rollback reinstalls the Qt5 packages" grep -qx -- '-S --needed --noconfirm qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects' "$BASE/t18/pacman.log"
-  check "rollback leaves no lilith-mugen conf" test ! -e "$C/10-lilith-mugen.conf"
+  check "rollback leaves no birthday conf" test ! -e "$C/10-birthday.conf"
   rc=0; env -i PATH="$PATH" HOME="$H" "$R/scripts/greeter/greeter.sh" --root uninstall "$(id -un)" "$H" - < /dev/null > /dev/null 2>&1 || rc=$?
   check "--root refuses to run outside pkexec" test "$rc" -ne 0
   mkdir -p "$B/20000101T000000-1" "$BASE/t18/evil/etc"
@@ -415,7 +415,7 @@ EOF
   touch "$BASE/t18/fail-S"
   rc=0; G rollback last > /dev/null 2>&1 || rc=$?
   check "rollback without its packages changes nothing" \
-    test "$rc" -ne 0 -a -f "$T/Main.qml" -a -f "$C/10-lilith-mugen.conf" -a ! -e "$F/usr/share/sddm/themes/material-you"
+    test "$rc" -ne 0 -a -f "$T/Main.qml" -a -f "$C/10-birthday.conf" -a ! -e "$F/usr/share/sddm/themes/material-you"
   rm -f "$BASE/t18/fail-S"
   G uninstall > /dev/null 2>&1 || true
   # Without qt6-shadertools (an optional dev package) the committed .qsb files are used as they are.
@@ -429,7 +429,7 @@ EOF
   touch "$BASE/t18/fail-S"
   rc=0; G install > "$BASE/t18/noweston.log" 2>&1 || rc=$?
   check "install without weston keeps the login on X11" \
-    bash -c 'test "$1" -eq 0 -a -f "$2" && ! grep -q DisplayServer "$2"' _ "$rc" "$C/10-lilith-mugen.conf"
+    bash -c 'test "$1" -eq 0 -a -f "$2" && ! grep -q DisplayServer "$2"' _ "$rc" "$C/10-birthday.conf"
   rm -f "$BASE/t18/fail-S"
   G uninstall > /dev/null 2>&1 || true
   ln -s "$BASE/t18/elsewhere" "$D"

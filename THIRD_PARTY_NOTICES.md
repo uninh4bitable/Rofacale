@@ -32,7 +32,7 @@ Installed by `scripts/lilith/build.sh fonts` from https://github.com/NanoBillion
 pinned in `upstream.env`) together with its `LICENSE`, © 2025 Jens Schweikhardt; derived from the
 Sun Gallant console font distributed with FreeBSD. Not redistributed here.
 `scripts/greeter/greeter.sh install` copies the installed font and its `LICENSE` into the SDDM
-theme on the same machine (`/usr/share/sddm/themes/lilith-mugen/fonts/`).
+theme on the same machine (`/usr/share/sddm/themes/birthday/fonts/`).
 
 ## wlr-gamma-control-unstable-v1 protocol — MIT-style (X11)
 `native/birthday-display/protocols/wlr-gamma-control-unstable-v1.xml`, © 2015 Giulio Camuffo,

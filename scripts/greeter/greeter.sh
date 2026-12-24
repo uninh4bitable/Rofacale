@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The lilith-mugen SDDM login (docs/GREETER.md).
+# The birthday SDDM login (docs/GREETER.md).
 #   install             check, back up, install the theme (with Gallant and the cursor), the shared
 #                       data dir and the SDDM conf; remove material-you, its conf, SDDM's QML cache
 #                       and the three Qt5 packages only it used; then write the login's data as you
@@ -22,21 +22,21 @@ PACMAN=${GREETER_PACMAN:-pacman}
 QSB=${GREETER_QSB:-/usr/lib/qt6/bin/qsb}
 QSB_FLAGS=(--glsl "100 es,120,150" --hlsl 50 --msl 12)
 
-ID=lilith-mugen
+ID=birthday
 THEMES=$ROOT/usr/share/sddm/themes
 THEME_DIR=$THEMES/$ID
 OLD_THEME=$THEMES/material-you
 CONF_DIR=$ROOT/etc/sddm.conf.d
-CONF=$CONF_DIR/10-lilith-mugen.conf
+CONF=$CONF_DIR/10-birthday.conf
 OLD_CONF=$CONF_DIR/10-material-you.conf
-DATA_DIR=$ROOT/var/lib/lilith-mugen-greeter
+DATA_DIR=$ROOT/var/lib/birthday-greeter
 SDDM_CACHE=$ROOT/var/lib/sddm/.cache
 PKG_CACHE=$ROOT/var/cache/pacman/pkg
-CURSOR=Mugen-Parasite
+CURSOR=Birthday-Parasite
 CURSOR_DIR=$ROOT/usr/share/icons/$CURSOR
 # What programs without XCURSOR_THEME follow, root's included. pacman keeps edits to it.
 CURSOR_DEFAULT=$ROOT/usr/share/icons/default/index.theme
-MARKER=.lilith-mugen-greeter
+MARKER=.birthday-greeter
 QT5=(qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects)
 WORK='' OWNED_DIR='' OWNER=''
 # A backup root wrote is handed to you even when a step fails.
@@ -103,7 +103,7 @@ make_payload() {
   cursor="$(data_home)/icons/$CURSOR"
   mkdir -p -- "$dir/theme" "$dir/fonts"
   tar -C "$SRC/greeter/$ID" --exclude=./fonts -cf - . | tar -C "$dir/theme" -xf -
-  cp -- "$SRC/greeter/10-lilith-mugen.conf" "$dir/sddm.conf"
+  cp -- "$SRC/greeter/10-birthday.conf" "$dir/sddm.conf"
   if [[ -f "$fonts/GallantRasterTerm.ttf" && -f "$fonts/LICENSE" ]]; then
     cp -L -- "$fonts/GallantRasterTerm.ttf" "$fonts/LICENSE" "$dir/fonts/"
   else
@@ -142,7 +142,7 @@ export_data() {
 
 install_greeter() {
   local backup
-  [[ -f "$SRC/greeter/$ID/Main.qml" && -f "$SRC/greeter/10-lilith-mugen.conf" ]] || die "theme sources missing in $SRC/greeter"
+  [[ -f "$SRC/greeter/$ID/Main.qml" && -f "$SRC/greeter/10-birthday.conf" ]] || die "theme sources missing in $SRC/greeter"
   WORK=$(mktemp -d)
   check_shaders
   mkdir -p -- "$(backups)"
@@ -234,7 +234,7 @@ unpack_stdin() {
 
 # Only comments and the two [Theme] lines may reach /etc/sddm.conf.d.
 conf_ok() {
-  ! grep -v -x -E '[[:space:]]*(#.*)?|\[Theme\]|Current=lilith-mugen' -- "$1" > /dev/null
+  ! grep -v -x -E '[[:space:]]*(#.*)?|\[Theme\]|Current=birthday' -- "$1" > /dev/null
 }
 
 new_backup() {
@@ -257,7 +257,7 @@ root_install() {
   local user=$1 group=$2 backup=$3 saved=() pkgs=() p v f cursor=0 bad=0
   unpack_stdin
   [[ -f "$WORK/theme/Main.qml" && -f "$WORK/theme/metadata.desktop" ]] || die "the payload has no theme"
-  conf_ok "$WORK/sddm.conf" || die "greeter/10-lilith-mugen.conf holds more than [Theme] Current=lilith-mugen"
+  conf_ok "$WORK/sddm.conf" || die "greeter/10-birthday.conf holds more than [Theme] Current=birthday"
   [[ ! -L "$DATA_DIR" ]] || die "$DATA_DIR is a symlink: refusing"
   new_backup "$backup" "$user"
   OWNED_DIR=$backup OWNER="$user:$group"

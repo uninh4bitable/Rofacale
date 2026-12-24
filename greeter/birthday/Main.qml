@@ -15,5 +15,5 @@ Greeter {
     hostName: sddm.hostName
     // qmllint enable unqualified
     // Written by the shell's theme export (apply-app-theme.py write_greeter); fixed names only.
-    dataDir: "file:///var/lib/lilith-mugen-greeter/"
+    dataDir: "file:///var/lib/birthday-greeter/"
 }

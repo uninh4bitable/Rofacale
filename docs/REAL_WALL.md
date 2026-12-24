@@ -44,7 +44,7 @@ Settings ▸ Wallpaper ▸ Real Wall (Super+comma), off by default (D47).
 - It says something, in Wingdings as small as the characters and in the ink of their place, to be
   read without being seen: THE DARK LOOKS BACK, around the pupil and slowly into it, one word lit
   in blood with each heartbeat; COME CLOSER in the red patch on the right, LET ME IN on the cheek.
-  The symbols are those of the cursor (MUGEN_PARASITE.md) and two more. A character is one byte and
+  The symbols are those of the cursor (PARASITE.md) and two more. A character is one byte and
   166 of its values are taken.
 - The setting is called **Keep breathing** here: the heart beats, the blood falls, it blinks now and
   then, glances aside, and after 6 s without the pointer it stares ahead. Off, it only answers, and

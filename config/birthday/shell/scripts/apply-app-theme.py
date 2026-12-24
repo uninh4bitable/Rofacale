@@ -1240,10 +1240,10 @@ def write_wallpaper(r):
     return "wallpaper: %s" % (out or "rendering failed")
 
 
-# The login screen (greeter/lilith-mugen in the dotfiles, docs/GREETER.md) runs as the `sddm`
+# The login screen (greeter/birthday in the dotfiles, docs/GREETER.md) runs as the `sddm`
 # user, who cannot read this home: its installer makes this directory, owned by the user, and every
 # export leaves the palette, the settings and the ASCII field there. No directory, no login theme.
-GREETER_DIR = os.environ.get("BIRTHDAY_GREETER_DIR") or "/var/lib/lilith-mugen-greeter"
+GREETER_DIR = os.environ.get("BIRTHDAY_GREETER_DIR") or "/var/lib/birthday-greeter"
 GREETER_PREFS = {"clock24": True, "clockSeconds": False, "reduceMotion": False, "motionScale": 1.0}
 # theme.conf.user key <- raster set key, in the order written.
 GREETER_ROLES = (("ground", "background"), ("face", "surface"), ("raised", "raised"),

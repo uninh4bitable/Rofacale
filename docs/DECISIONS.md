@@ -304,7 +304,7 @@ Do not activate UPower in a session where it would otherwise be absent. No new u
 ### D44 — The login is an SDDM theme fed by the shell's export
 
 SDDM runs its greeter as the `sddm` user, which cannot read the home, and the shell has no root.
-So the theme (`greeter/lilith-mugen`, Qt 6) reads fixed files from `/var/lib/lilith-mugen-greeter/`,
+So the theme (`greeter/birthday`, Qt 6) reads fixed files from `/var/lib/birthday-greeter/`,
 a directory the user owns. `apply-app-theme.py` rewrites them on every export: the palette, the
 clock and motion settings, and the ASCII data (brightness per cell, the glyph atlas, the finished
 picture). A shader draws the ASCII live from that data, so the intro can print it and a failed login
@@ -314,7 +314,7 @@ in one pkexec prompt. Root gets what it installs as a stream made by the user. I
 material-you and then removes it, together with the three Qt5 packages only it used. `rollback`
 brings both back. See [GREETER.md](GREETER.md).
 
-### D45 — Lilith draws Mugen Parasite itself
+### D45 — Lilith draws Birthday Parasite itself
 
 The cursor is a 24 px creature that never stops moving and turns into every other
 shape. An Xcursor theme cannot do that: it holds loops, not transitions, and
@@ -327,12 +327,12 @@ Client artwork, hidden cursors and pointer constraints keep their owners. Images
 that clients load from this same theme are recognised by their drawing. Game Mode
 stops the clock inside the compositor. Static Xcursors remain for clients and as
 the fallback. Installation is opt-in and reversible. See
-[MUGEN_PARASITE.md](MUGEN_PARASITE.md) for the design, limits and measurements.
+[PARASITE.md](PARASITE.md) for the design, limits and measurements.
 
-### D46 — Mugen Parasite is the only cursor (2026-12-21)
+### D46 — Birthday Parasite is the only cursor (2026-12-21)
 Steam showed the archived Skyrim theme: under X11, GTK and Chromium take the cursor from
 `settings.ini`, not from `XCURSOR_THEME`. Every place that names a theme now names
-Mugen-Parasite: the session, GTK 3/4, gsettings, `environment.d`, the user's and the system's
+Birthday-Parasite: the session, GTK 3/4, gsettings, `environment.d`, the user's and the system's
 `default` theme and the login. The Skyrim theme and `scripts/cursor-theme.sh`, which completed
 themes like it, are gone. The generated theme has every name they had.
 
@@ -556,5 +556,11 @@ credit and keep the code would have been untrue and against its licence, so the 
 - **PAM.** `pam/unlock` is `auth` and `account` of Arch's `system-auth`, rule for rule; the file says what is left out and why.
 - **The calendar** makes a table without the columns of a synchronisation that never was. An older file is used as it is.
 - **The tools that compared versions of the old shell are gone** with its measurements; `birthday-sentinel reference` measures this one.
-- Still called by an older name, because a login or the root password is needed to change it: the login theme and session
-  `lilith-mugen` and the cursor `Mugen-Parasite`. Both are ours.
+- The last names went a little later (D70).
+
+### D70 — One name (2026-12-23)
+The login theme and session are `birthday`, the cursor is `Birthday-Parasite`; the name they had before belonged to a shell that is gone.
+- The compositor knows its living cursor by the name of the theme (patch 0044), so the three change together, at a login: the
+  compositor, `session.sh` and the generated theme. A session that is open keeps the old theme until it ends.
+- The default shape spells BIRTH now. Its sprites are version 9.
+- SDDM remembers the last session by its file. The new entry comes first by name, so a stale memory selects it anyway.

@@ -119,17 +119,17 @@ colors** prints it in black on the theme's colour, and the Paper sets in their i
 meanwhile instead of the picker; the palette stays. Details: `REAL_WALL.md`.
 
 ## Cursor
-Mugen Parasite: a 24 px symbiote in the colours of the active theme. It moves at 24 fps, melts
+Birthday Parasite: a 24 px symbiote in the colours of the active theme. It moves at 24 fps, melts
 from one shape into the next, spells words in Wingdings inside its body and grips windows and drags
 with a claw. Game Mode and
 reduced motion leave one still image. Opt in with `scripts/parasite.sh enable`; details in
-`MUGEN_PARASITE.md`.
+`PARASITE.md`.
 
 ## Login screen
-The SDDM theme `lilith-mugen` (repo `greeter/`, outside the shell) shows the lock's clock,
+The SDDM theme `birthday` (repo `greeter/`, outside the shell) shows the lock's clock,
 terminal and power boxes and a status strip over the wallpaper's live ASCII field, in the active
 theme. The app theme export writes its palette, clock and motion settings and ASCII data to
-`/var/lib/lilith-mugen-greeter/` (owned by the user), so the login follows every theme or
+`/var/lib/birthday-greeter/` (owned by the user), so the login follows every theme or
 wallpaper change without root. It types, ripples and plays the Cyberpsychosis glitch on a failed
 login and on exit, and it can be used entirely from the keyboard. `scripts/greeter/greeter.sh`
 installs it, replacing material-you. Details: [GREETER.md](GREETER.md).

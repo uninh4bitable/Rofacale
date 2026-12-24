@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$REPO/native/Cargo.toml"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
 # binary  user unit restarted after an update
-BINARIES=("birthday-shell:birthday.service" "birthday-display:birthday-display.service" "lilithctl:" "birthday-idle:birthday-idle.service" "birthday-caffeine:" "birthday-audio:" "birthdayctl:" "mugen-parasite:")
+BINARIES=("birthday-shell:birthday.service" "birthday-display:birthday-display.service" "lilithctl:" "birthday-idle:birthday-idle.service" "birthday-caffeine:" "birthday-audio:" "birthdayctl:" "birthday-parasite:")
 
 need_cargo() {
   command -v cargo > /dev/null || { echo "cargo not found (pacman -S rust)" >&2; exit 1; }

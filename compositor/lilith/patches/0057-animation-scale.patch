@@ -16,7 +16,7 @@ diff --git a/src/ipc.h b/src/ipc.h
   *                                 needs a config that maps animate* to `animations`
 + *   animations SCALE              how long they take, 0.01..10 times what the config says
   *   spawn CMD                     /bin/sh -c CMD as a child of the compositor
-  *   reload-cursor                 refresh Mugen Parasite after a palette switch
+  *   reload-cursor                 refresh Birthday Parasite after a palette switch
   *   reload-colors                 re-read the palette file and recolour the scene
 @@ -740,8 +741,12 @@
  			animations = 0;

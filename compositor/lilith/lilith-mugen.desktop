@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Lilith (Mugen)
-Comment=Lilith infinite-canvas compositor with Mugen Shell (docs/LILITH.md)
-Exec=/usr/local/bin/lilith-mugen-session
-Type=Application
-DesktopNames=Lilith

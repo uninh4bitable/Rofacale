@@ -44,8 +44,8 @@ From a text console (Ctrl+Alt+F3, log in):
 From the display manager: install the session entry and its launcher once (needs root):
 
 ```bash
-sudo install -m755 compositor/lilith/lilith-mugen-session /usr/local/bin/
-sudo install -m644 compositor/lilith/lilith-mugen.desktop /usr/share/wayland-sessions/
+sudo install -m755 compositor/lilith/birthday-session /usr/local/bin/
+sudo install -m644 compositor/lilith/birthday.desktop /usr/share/wayland-sessions/
 ```
 
 The entry's `Exec` must stay a plain path: SDDM runs it through an unquoted `exec $@`, so a
@@ -53,7 +53,7 @@ The entry's `Exec` must stay a plain path: SDDM runs it through an unquoted `exe
 greeter). Each start is logged to `~/.local/state/lilith/session.log` (the previous one in
 `session.log.old`); look there first when the session does not come up.
 
-and pick "Lilith (Mugen)" at the login screen. The shell, notifications, idle, clipboard,
+and pick "Lilith (Birthday)" at the login screen. The shell, notifications, idle, clipboard,
 polkit, input method and wallpaper start from `startup.sh`; the shared systemd user units
 (`birthday`, `birthday-display`, `birthday-idle`) are started for this session and stopped with it.
 
@@ -145,13 +145,13 @@ for `animations.speed`).
 
 ### Cursor
 
-Patch 0044 draws Mugen Parasite (D45): `cursor_flesh.h` holds the sprites and the
+Patch 0044 draws Birthday Parasite (D45): `cursor_flesh.h` holds the sprites and the
 metamorphosis, `cursor_theme.h` the 24 fps clock, the client requests and the grabs.
 `cursor_commit()` in `rendermon` submits the frame on screen again when only the cursor
 moved or changed, whatever the theme. `lilithctl reload-cursor` takes a new palette, and new
 sprites when the published pack is another file.
 `lilithctl debug` reports the shape, `cycle` (the clock), `drawn`, `late` and
-`cursor_commits`. See [MUGEN_PARASITE.md](MUGEN_PARASITE.md).
+`cursor_commits`. See [PARASITE.md](PARASITE.md).
 
 ### Real Wall
 

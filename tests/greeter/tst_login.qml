@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
-import "../../greeter/lilith-mugen"
-import "../../greeter/lilith-mugen/components"
+import "../../greeter/birthday"
+import "../../greeter/birthday/components"
 
 // The login itself, through stand-ins for SDDM's context objects: the password, users,
 // sessions, the power column, caps lock. Run with the other greeter tests (tst_palette.qml).

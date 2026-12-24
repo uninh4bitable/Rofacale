@@ -1,4 +1,4 @@
-Mugen Parasite: a living 24 px cursor, drawn from indexed sprites.
+Birthday Parasite: a living 24 px cursor, drawn from indexed sprites.
 
 cursor_flesh.h holds the sprites and the metamorphosis between any two
 forms. cursor_theme.h owns the clock, the grabs and the client requests.
@@ -8,10 +8,10 @@ plane stay with wlroots. Other themes keep the previous path.
 --- a/src/cursor_flesh.h
 +++ b/src/cursor_flesh.h
 @@ -0,0 +1,506 @@
-+/* Mugen Parasite: sprites and metamorphosis. Plain C over static storage,
++/* Birthday Parasite: sprites and metamorphosis. Plain C over static storage,
 + * without wlroots, so tests/parasite/flesh.c can build this file alone.
 + *
-+ * native/mugen-parasite writes the two inputs. The pack holds 4 bit sprites
++ * native/birthday-parasite writes the two inputs. The pack holds 4 bit sprites
 + * on a 24 px grid. The inks are nine colours, so a palette change never
 + * touches a sprite. */
 +#define FLESH_N 24
@@ -526,7 +526,7 @@ plane stay with wlroots. Other themes keep the previous path.
 +
 +/* The client theme includes legacy aliases which wlroots would decode
 + * separately. Both views switch in a single symlink rename. */
-+#define PARASITE_VIEW "Mugen-Parasite/lilith"
++#define PARASITE_VIEW "Birthday-Parasite/lilith"
 +#define PARASITE_FPS 24
 +#define PARASITE_SETTLE_MS 40 /* a client may still be changing its mind */
 +#define PARASITE_SLEEP_MS 90000 /* without any input, like the shell's ambience */
@@ -1195,10 +1195,10 @@ plane stay with wlroots. Other themes keep the previous path.
 +{
 +	const char *theme = getenv("XCURSOR_THEME");
 +
-+	if (!theme || strcmp(theme, "Mugen-Parasite"))
++	if (!theme || strcmp(theme, "Birthday-Parasite"))
 +		return theme;
 +	if (!cursor_load())
-+		wlr_log(WLR_ERROR, "Mugen Parasite: no sprites, using still cursors");
++		wlr_log(WLR_ERROR, "Birthday Parasite: no sprites, using still cursors");
 +	return PARASITE_VIEW;
 +}
 +
@@ -1276,7 +1276,7 @@ plane stay with wlroots. Other themes keep the previous path.
   *   animations on|off|toggle      tag, open/close, canvas and zoom animations (Game Mode);
   *                                 needs a config that maps animate* to `animations`
   *   spawn CMD                     /bin/sh -c CMD as a child of the compositor
-+ *   reload-cursor                 refresh Mugen Parasite after a palette switch
++ *   reload-cursor                 refresh Birthday Parasite after a palette switch
   *   reload-colors                 re-read the palette file and recolour the scene
   *   wallpaper PATH | wallpaper none   canvas wallpaper (decoded once, follows zoom/pan)
   *   quit                          end the session

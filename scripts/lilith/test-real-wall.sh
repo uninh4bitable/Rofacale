@@ -278,6 +278,6 @@ check "and nothing of ours is left" test -z "$(line || true)"
 ctl wallpaper "$out/image.png" > /dev/null
 sleep 0.3; shot image-again
 check "wallpapers work as before" same image image-again
-grep -i "error\|assert\|panic" "$SANDBOX/lilith.log" | grep -v 'Mugen Parasite: no sprites' && failed=1
+grep -i "error\|assert\|panic" "$SANDBOX/lilith.log" | grep -v 'Birthday Parasite: no sprites' && failed=1
 ((failed == 0)) && echo "PASS real wall"
 exit "$failed"

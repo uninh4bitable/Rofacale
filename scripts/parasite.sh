@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opt into Mugen Parasite at next login, or restore the pre-install settings.
+# Opt into Birthday Parasite at next login, or restore the pre-install settings.
 # Enabling it again upgrades: a running session keeps its cursor until it ends.
 # Never edit session.local, restart a service, or replace an existing theme.
 set -euo pipefail
@@ -7,10 +7,10 @@ umask 077
 icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/birthday
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/lilith
-state=${XDG_STATE_HOME:-$HOME/.local/state}/mugen-parasite
+state=${XDG_STATE_HOME:-$HOME/.local/state}/birthday-parasite
 default=$icons/default/index.theme
 flag=$conf/parasite
-theme=Mugen-Parasite
+theme=Birthday-Parasite
 schema=org.gnome.desktop.interface
 
 atomic_copy() {
@@ -49,7 +49,7 @@ restore() {
       rm -- "$icons/$name"
     fi
   done
-  rm -f -- "$icons"/.mugen-parasite/{next,reload}
+  rm -f -- "$icons"/.birthday-parasite/{next,reload}
   rm -f -- "$state"/{gtk-theme,gtk-size,size,selected,replacement,previous}
   rmdir "$state"
 }
@@ -61,7 +61,7 @@ case ${1:-} in
     # Whole multiples of the 24 px grid, so every cell stays square.
     [[ $profile =~ ^(loop|still)$ && $size =~ ^(24|48|72|96)$ ]] || exit 2
     if [[ -d $state && -f $flag ]] && cmp -s "$state/selected" "$flag"; then
-      mugen-parasite stage "$icons" "$cache/app-theme.json" "$profile"
+      birthday-parasite stage "$icons" "$cache/app-theme.json" "$profile"
       grep -qx "$size" "$state/size" || echo "$size" >> "$state/size"
       printf '%s %s\n' "$profile" "$size" > "$state/selected"
       atomic_copy "$state/selected" "$flag"
@@ -72,7 +72,7 @@ case ${1:-} in
       [[ ! -e $path && ! -L $path ]] || { echo "$path already exists" >&2; exit 1; }
     done
     [[ ! -L $default && ( ! -e $default || -f $default ) ]] || { echo "Cannot back up $default" >&2; exit 1; }
-    mugen-parasite render "$icons" "$cache/app-theme.json" "$profile"
+    birthday-parasite render "$icons" "$cache/app-theme.json" "$profile"
     mkdir -p "$conf" "$icons/default" "$(dirname "$state")"
     mkdir "$state"
     trap 'restore' ERR

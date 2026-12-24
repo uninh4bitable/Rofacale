@@ -32,7 +32,7 @@ set while it is on is remembered, not decoded, and shows again on "off".
 --- a/src/ipc.h
 +++ b/src/ipc.h
 @@ -26,6 +26,9 @@
-  *   reload-cursor                 refresh Mugen Parasite after a palette switch
+  *   reload-cursor                 refresh Birthday Parasite after a palette switch
   *   reload-colors                 re-read the palette file and recolour the scene
   *   wallpaper PATH | wallpaper none   canvas wallpaper (decoded once, follows zoom/pan)
 + *   realwall WORD...              on, off, ring, planet, eye, reactive, spin, normal, inverted: the

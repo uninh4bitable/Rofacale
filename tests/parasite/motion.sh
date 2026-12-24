@@ -35,7 +35,7 @@ run lilithctl reload-cursor
 want cycle 1 "after a palette reload"
 if [[ $WLR_RENDERER == gles2 ]]; then
   # Other sprites under the same name replace the mapped ones, no login needed.
-  python3 -I - "$(readlink -f "$icons/Mugen-Parasite/lilith/pack")" <<'PY'
+  python3 -I - "$(readlink -f "$icons/Birthday-Parasite/lilith/pack")" <<'PY'
 import os, struct, sys
 raw = bytearray(open(sys.argv[1], "rb").read())
 count, order = struct.unpack_from("<2I", raw, 4)

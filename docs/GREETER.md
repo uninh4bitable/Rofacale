@@ -1,6 +1,6 @@
 # Login screen (SDDM)
 
-`lilith-mugen` is this desktop's SDDM theme. It uses the lock screen's raster language: the clock,
+`birthday` is this desktop's SDDM theme. It uses the lock screen's raster language: the clock,
 terminal and power boxes on the lock's grid, and a status strip like the bar's. It draws them over
 the wallpaper's ASCII field, in the shell's active theme: Automatic, Crimson Red, Rofacale, the hue
 themes and the Paper collection. Why it is built this way: D44 in [DECISIONS.md](DECISIONS.md).
@@ -20,7 +20,7 @@ and the clock draw: the sandbox preview measured 12–13 frames in 3 s.
 
 SDDM runs the theme as the `sddm` user, which cannot read your home, and the shell has no root. So
 on every theme export the shell's `scripts/apply-app-theme.py` writes four files into
-`/var/lib/lilith-mugen-greeter/`, a directory you own. An export happens when the theme or the
+`/var/lib/birthday-greeter/`, a directory you own. An export happens when the theme or the
 wallpaper changes, or on `apply-app-theme.py --reapply`. The script only writes when that directory
 exists.
 
@@ -50,15 +50,15 @@ Secondary screens show the field only.
 
 | What | Installed at | From |
 |---|---|---|
-| Theme | `/usr/share/sddm/themes/lilith-mugen/` | `greeter/lilith-mugen/` |
-| Font | `…/lilith-mugen/fonts/` (`GallantRasterTerm.ttf`, `LICENSE`) | `~/.local/share/fonts/gallant/` |
-| Data | `/var/lib/lilith-mugen-greeter/` (owned by you, 0755) | the shell's export |
-| Link | `…/lilith-mugen/theme.conf.user` → the data's `theme.conf.user` | `install` |
-| SDDM conf | `/etc/sddm.conf.d/10-lilith-mugen.conf` | `greeter/10-lilith-mugen.conf` |
-| Cursor | `/usr/share/icons/Mugen-Parasite/`, and `Inherits=` in `/usr/share/icons/default/index.theme` | `~/.local/share/icons/`, if installed there |
+| Theme | `/usr/share/sddm/themes/birthday/` | `greeter/birthday/` |
+| Font | `…/birthday/fonts/` (`GallantRasterTerm.ttf`, `LICENSE`) | `~/.local/share/fonts/gallant/` |
+| Data | `/var/lib/birthday-greeter/` (owned by you, 0755) | the shell's export |
+| Link | `…/birthday/theme.conf.user` → the data's `theme.conf.user` | `install` |
+| SDDM conf | `/etc/sddm.conf.d/10-birthday.conf` | `greeter/10-birthday.conf` |
+| Cursor | `/usr/share/icons/Birthday-Parasite/`, and `Inherits=` in `/usr/share/icons/default/index.theme` | `~/.local/share/icons/`, if installed there |
 | Backups | `~/.local/state/dotfiles/greeter-backups/<stamp>-<pid>/` | `install` |
 
-The conf sets `[Theme] Current=lilith-mugen`. When the cursor was copied it also sets
+The conf sets `[Theme] Current=birthday`. When the cursor was copied it also sets
 `CursorTheme` and `CursorSize=24`. It also runs the login on Wayland (`DisplayServer=wayland`) under weston's kiosk shell,
 which `install` adds when it is missing. SDDM starts weston with the greeter and it ends with it, so
 nothing of the login stays running behind your session (an X11 login leaves its Xorg up). Without
@@ -121,7 +121,7 @@ Any key or click skips the intro. With the mouse:
 If the login does not come up:
 
 1. Press Ctrl+Alt+F3 and log in on the text console.
-2. Remove `/etc/sddm.conf.d/10-lilith-mugen.conf`.
+2. Remove `/etc/sddm.conf.d/10-birthday.conf`.
 3. Reboot. SDDM falls back to its default theme.
 
 `scripts/greeter/greeter.sh rollback last` brings `material-you` back instead.

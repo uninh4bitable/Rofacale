@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every check of Mugen Parasite against private compositors, in parallel.
+# Every check of Birthday Parasite against private compositors, in parallel.
 #   tests/parasite/build.sh mixed && tests/parasite/run.sh
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -16,9 +16,9 @@ start() { # NAME COMMAND...
 art() {
   local tmp
   tmp=$(mktemp -d)
-  native/target/release/mugen-parasite render "$tmp" "$d/palettes/rofacale.json" loop &&
-    python3 -I tests/parasite/pack.py check "$tmp/Mugen-Parasite/lilith" &&
-    "$d/flesh" "$tmp/Mugen-Parasite/lilith/pack" check
+  native/target/release/birthday-parasite render "$tmp" "$d/palettes/rofacale.json" loop &&
+    python3 -I tests/parasite/pack.py check "$tmp/Birthday-Parasite/lilith" &&
+    "$d/flesh" "$tmp/Birthday-Parasite/lilith/pack" check
   local code=$?
   rm -rf "$tmp"
   return $code

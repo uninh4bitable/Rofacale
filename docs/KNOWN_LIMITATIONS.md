@@ -19,6 +19,6 @@
   formats and can flag harmless strings (`--allow-flagged` after review). Run gitleaks before publishing
   if available.
 - **Assets not shipped.** Wallpapers have no clear redistribution license; users supply their own.
-- **Login cursor.** The login shows Mugen Parasite as a still image in the colours it had when
+- **Login cursor.** The login shows Birthday Parasite as a still image in the colours it had when
   `scripts/greeter/greeter.sh install` ran: only Lilith animates and recolours it.
 - **Performance.** `deploy.sh` hashes every managed file (~470) on each run: a few seconds.

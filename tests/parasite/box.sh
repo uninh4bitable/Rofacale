@@ -24,8 +24,8 @@ exec bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev
   --setenv HOME /tmp/home --setenv XDG_RUNTIME_DIR /tmp/runtime --setenv LANG C.UTF-8 \
   --setenv SANDBOX /tmp/sbx --setenv LILITH_PREFIX /tmp/opt --setenv GSETTINGS_BACKEND keyfile \
   --setenv WLR_RENDERER "${PARASITE_RENDERER:-gles2}" --setenv QT_QUICK_BACKEND software --setenv QT_QPA_PLATFORM wayland \
-  --setenv XCURSOR_THEME Mugen-Parasite --setenv XCURSOR_SIZE "${PARASITE_SIZE:-24}" \
-  --setenv PARASITE_MODE "${PARASITE_MODE:-loop}" --setenv PARASITE_WRITER "${PARASITE_WRITER:-mugen-parasite}" \
+  --setenv XCURSOR_THEME Birthday-Parasite --setenv XCURSOR_SIZE "${PARASITE_SIZE:-24}" \
+  --setenv PARASITE_MODE "${PARASITE_MODE:-loop}" --setenv PARASITE_WRITER "${PARASITE_WRITER:-birthday-parasite}" \
   --setenv SANDBOX_OUTPUTS "${PARASITE_OUTPUTS:-1}" --setenv VINPUT_EXTENT "${PARASITE_EXTENT:-1920x1080}" \
   --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
   bash -s -- "$@" <<'INNER'
@@ -54,7 +54,7 @@ want() { # want FIELD VALUE CONTEXT: waits up to a second
   fail "$3: $1=$got, expected $2"
 }
 planes() { run local/parasite/planeshot "$1" "$2" "$res/$3.raw" ${4:-}; }
-sprites() { python3 -I tests/parasite/pack.py shots "$res/$1.raw" "$icons/Mugen-Parasite/lilith"; }
+sprites() { python3 -I tests/parasite/pack.py shots "$res/$1.raw" "$icons/Birthday-Parasite/lilith"; }
 trap 'cp "$SANDBOX"/*.log "$res"/ 2>/dev/null || true; "$sb" stop >/dev/null 2>&1 || true' EXIT
 [[ -n ${NO_START:-} ]] || grep -q '^# start: manual' /tmp/inner.sh || "$sb" start >/dev/null
 # shellcheck source=/dev/null

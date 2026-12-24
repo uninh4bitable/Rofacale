@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../greeter/lilith-mugen/components"
+import "../../greeter/birthday/components"
 
 // The ASCII field's geometry and its fallbacks. qmltestrunner runs on the software backend, which
 // has no shaders: the field must still pick the picture, or the plain ground, and stay idle.

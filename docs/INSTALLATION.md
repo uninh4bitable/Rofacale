@@ -34,7 +34,7 @@ exchanged must be on the same filesystem. No package builds, service restarts or
 - The activation only changes those paths and their deployment state. Use [LILITH.md](LILITH.md)
   for compositor builds and other session configuration. The paths above follow XDG overrides.
 
-At the next login choose **Lilith (Mugen)**. Check the release with `./doctor.sh --quick`.
+At the next login choose **Lilith (Birthday)**. Check the release with `./doctor.sh --quick`.
 Subsequent normal `./deploy.sh -c birthday` runs use the new release as the sync base.
 Use activation again for updates that retire files. Ordinary per-file deployments can leave
 untracked files behind and write through a checkout symlink.
@@ -78,7 +78,7 @@ native tools, seeds missing templates and enables the shell, event notification 
 unit for later use. The session starts the Rust `birthday-idle` user unit. It reads the shell's
 settings directly. Personal wallpapers
 belong in `~/.local/share/birthday/wallpapers/`. The cursor is generated:
-`scripts/parasite.sh enable` ([MUGEN_PARASITE.md](MUGEN_PARASITE.md)). Seed overrides in `local/` follow the repo's relative paths.
+`scripts/parasite.sh enable` ([PARASITE.md](PARASITE.md)). Seed overrides in `local/` follow the repo's relative paths.
 
 | Option | Effect |
 |---|---|

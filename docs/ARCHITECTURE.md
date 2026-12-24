@@ -27,8 +27,8 @@
 
 ## Session and compositor
 
-Rofacale is the only graphical session (D34). SDDM's `lilith-mugen.desktop` runs
-`/usr/local/bin/lilith-mugen-session` → `~/.config/lilith/session.sh` (environment, GPU selection,
+Rofacale is the only graphical session (D34). SDDM's `birthday.desktop` runs
+`/usr/local/bin/birthday-session` → `~/.config/lilith/session.sh` (environment, GPU selection,
 `session.local` host values) → `lilith -s startup.sh` (systemd user environment, shell, birthday-idle,
 polkit agent, autostart). The compositor is upstream Lilith plus `compositor/lilith/patches`, built
 into `~/.local/opt/lilith` (`docs/LILITH.md`). The shell and scripts talk to it through

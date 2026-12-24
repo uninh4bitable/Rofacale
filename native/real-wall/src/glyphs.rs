@@ -16,7 +16,7 @@ pub const RAMP: [&Glyph; 15] = [
 pub const LETTERS: &[u8] = b"ABCDEHIKLMNORST";
 
 /// The symbols, as small as the characters: five rows of five pixels, the leftmost the highest bit.
-/// They are those of the cursor (`native/mugen-parasite/src/gaster.rs`), and two it does not have.
+/// They are those of the cursor (`native/birthday-parasite/src/gaster.rs`), and the drop, which it does not have.
 const SYMBOLS: [[u8; 5]; 15] = [
     [17, 10, 14, 15, 14], // A: victory hand
     [3, 6, 27, 23, 28],   // B: ok hand

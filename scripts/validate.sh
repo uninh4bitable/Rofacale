@@ -116,7 +116,7 @@ done < <({ grep -hoE 'join\("[A-Za-z0-9_-]+\.(sh|py)"\)' native/birthday-{shell,
 ((bad)) && fail script-refs "$bad missing" || pass script-refs "every script that is named is there"
 
 # The SDDM login theme: its shader and import paths are relative to the file that names them.
-GREETER_DIR=greeter/lilith-mugen
+GREETER_DIR=greeter/birthday
 bad=0
 while IFS= read -r line; do
   f=${line%%:*}; ref=${line#*:}

@@ -141,7 +141,7 @@ pub fn export(app: &mut App) {
                 .arg(new),
         );
     }
-    if std::env::var("XCURSOR_THEME").is_ok_and(|t| t == "Mugen-Parasite") {
+    if std::env::var("XCURSOR_THEME").is_ok_and(|t| t == "Birthday-Parasite") {
         let r = theme::roles(&app.settings);
         let inks = json!({"background": text(r.ground), "foreground": text(r.text), "deep": text(r.deep), "accent": text(r.accent), "highlight": text(r.highlight)}).to_string();
         let still = !app.motion(); // also in Game Mode
@@ -150,7 +150,7 @@ pub fn export(app: &mut App) {
             app.host.fetch(
                 Job::Export,
                 String::new(),
-                Command::new("mugen-parasite").arg("sync").args(&new),
+                Command::new("birthday-parasite").arg("sync").args(&new),
             );
             app.cursor = new;
         }

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../greeter/lilith-mugen"
+import "../../greeter/birthday"
 
 // The intro, the error glitch and the exit. qmltestrunner runs on the software backend, so the
 // glitch plays its fallback flicker with the shader's timing.

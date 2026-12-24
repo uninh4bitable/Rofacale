@@ -1,4 +1,4 @@
-"""Read Mugen Parasite's sprite pack and the captures of tests/parasite/planeshot.c.
+"""Read Birthday Parasite's sprite pack and the captures of tests/parasite/planeshot.c.
 
 pack.py check VIEW          structure, hotspots, motion, contrast and flicker
 pack.py shots RAW VIEW      name the sprite in every captured cursor plane

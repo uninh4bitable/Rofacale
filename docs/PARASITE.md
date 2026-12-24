@@ -1,14 +1,14 @@
-# Mugen Parasite
+# Birthday Parasite
 
 The cursor of Rofacale: one symbiote on a 24×24 pixel grid that is always
-moving and turns into every other shape. Version 8, opt-in.
+moving and turns into every other shape. Version 9, opt-in.
 
 | Part | Where | Job |
 |---|---|---|
-| Generator | `native/mugen-parasite/` | Grows the 39 shapes, writes the pack, the palettes and the static Xcursors |
+| Generator | `native/birthday-parasite/` | Grows the 39 shapes, writes the pack, the palettes and the static Xcursors |
 | Engine | `src/cursor_flesh.h` in patch 0044 | Reads sprites, computes a metamorphosis. Plain C without wlroots |
 | Clock and routes | `src/cursor_theme.h` in patch 0044 | When to draw, who asked for which cursor, grabs, Game Mode |
-| Colours | `native/birthday-shell/src/desk.rs` | Sends the final raster roles to `mugen-parasite sync` |
+| Colours | `native/birthday-shell/src/desk.rs` | Sends the final raster roles to `birthday-parasite sync` |
 | Selection | `scripts/parasite.sh`, `config/lilith/session.sh` | Enable, upgrade, roll back, publish at login |
 
 ## The creature
@@ -26,7 +26,7 @@ graphics).
 The black lumen speaks Wingdings, like W. D. Gaster. `src/gaster.rs` holds the
 symbol that font shows for each letter on a 5×5 grid, in light grey. The wave
 passes through them too, but only as deep as they can still be read. Every
-shape spells a word per loop: MUGEN in the default cursor, LINK, GRAB, HOLD,
+shape spells a word per loop: BIRTH in the default cursor, LINK, GRAB, HOLD,
 HELP, COPY, MOVE, MENU, NO. The spinner is the pointing hand, turning. Where
 only 3×3 pixels fit there are smaller dingbats. Badges that carry a meaning
 (`?`, plus, arrow) keep it.
@@ -114,7 +114,7 @@ a palette change keeps the old colours until it loads the theme again, but
 Lilith still recognises and recolours it.
 
 Under X11, GTK and Chromium (Steam included) take the theme from
-`gtk-3.0/settings.ini`, so that file names Mugen-Parasite too. Each image is
+`gtk-3.0/settings.ini`, so that file names Birthday-Parasite too. Each image is
 identified as it arrives: wlroots updates images of one size in place and keeps
 naming the first buffer as their source (D46). Such clients name the hotspot
 before they commit the image, and some hide the cursor as the pointer enters, so
@@ -125,7 +125,7 @@ gets the theme's arrow when Xwayland starts, or its own cross would show there.
 ## Install, upgrade, roll back
 
 ```sh
-scripts/native.sh install mugen-parasite
+scripts/native.sh install birthday-parasite
 scripts/lilith/build.sh lilith         # the compositor, for the next login
 ./deploy.sh --apply                    # session.sh and the shell export
 scripts/parasite.sh enable             # loop 24; again = upgrade
@@ -134,7 +134,7 @@ scripts/parasite.sh rollback           # back to Adwaita or whatever was set bef
 
 `enable [loop|still] [24|48|72|96]`. Sizes are whole multiples of the grid.
 A session that shows another version keeps its files. The new set is staged in
-`~/.local/share/icons/.mugen-parasite/next` and `session.sh` publishes it at the
+`~/.local/share/icons/.birthday-parasite/next` and `session.sh` publishes it at the
 next login with one rename. Sets of other versions are never removed.
 `scripts/lilith/build.sh rollback` returns to the previous compositor.
 

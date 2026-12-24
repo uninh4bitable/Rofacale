@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../greeter/lilith-mugen/components"
+import "../../greeter/birthday/components"
 
 // The login's raster pieces: boxes that draw themselves, typed text, block digits, the clock.
 TestCase {

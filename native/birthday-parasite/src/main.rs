@@ -35,8 +35,8 @@ fn refresh_gtk() {
         return;
     };
     let name = match read.stdout.trim_ascii() {
-        b"'Mugen-Parasite-A'" => "Mugen-Parasite-B",
-        b"'Mugen-Parasite-B'" => "Mugen-Parasite-A",
+        b"'Birthday-Parasite-A'" => "Birthday-Parasite-B",
+        b"'Birthday-Parasite-B'" => "Birthday-Parasite-A",
         _ => return,
     };
     let _ = Command::new("gsettings")
@@ -107,7 +107,7 @@ fn main() -> Result<()> {
         }
         [op, motion, roles] if op == "sync" => sync(motion, roles),
         _ => Err(Error::other(
-            "usage: mugen-parasite render|stage ICON_ROOT APP_THEME_JSON loop|still | sync run|pause RASTER_JSON",
+            "usage: birthday-parasite render|stage ICON_ROOT APP_THEME_JSON loop|still | sync run|pause RASTER_JSON",
         )),
     }
 }

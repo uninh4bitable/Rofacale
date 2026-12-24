@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The theme export's raster set (native/birthday-shell/src/desk.rs) for a theme id, without the shell.
 
-For previews and tests of the login theme (greeter/lilith-mugen, docs/GREETER.md). It mirrors
+For previews and tests of the login theme (greeter/birthday, docs/GREETER.md). It mirrors
 native/birthday-shell/src/theme.rs: the hue ramp (rasterTone) for Crimson Red and the
 fixed hue themes, and the fixed sets of Rofacale and Paper. Keep the two in step. Automatic follows
 the wallpaper's palette and is not covered here: the live export (app-theme.json) has it.

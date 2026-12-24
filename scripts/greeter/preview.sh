@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Frames of the login theme (greeter/lilith-mugen) in one colour theme, drawn in the headless
+# Frames of the login theme (greeter/birthday) in one colour theme, drawn in the headless
 # Lilith sandbox (scripts/lilith/sandbox.sh) with stand-ins for SDDM (tests/greeter/harness).
 #   scripts/greeter/preview.sh <theme-id> <out-dir> [--wallpaper PATH]
 # <theme-id> as scripts/greeter/palettes.py lists them; the wallpaper defaults to the one of the
@@ -39,7 +39,7 @@ mkdir -p -- "$out/data"
 out=$(realpath -- "$out")
 rm -rf -- "$out/theme"
 mkdir -p -- "$out/theme/fonts"
-tar -C "$SRC/greeter/lilith-mugen" --exclude=./fonts -cf - . | tar -C "$out/theme" -xf -
+tar -C "$SRC/greeter/birthday" --exclude=./fonts -cf - . | tar -C "$out/theme" -xf -
 fonts="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/gallant"
 if [[ -f "$fonts/GallantRasterTerm.ttf" ]]; then
   cp -L -- "$fonts/GallantRasterTerm.ttf" "$out/theme/fonts/"
