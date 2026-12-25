@@ -907,3 +907,11 @@ Asked for by the user. kitty is uninstalled, foot is not built any more, and the
   asking `xdg-terminal-exec`; there is no setting for it.
 - **The tests opened foot** because it is quick to start. They have a small window of their own now, `tests/lilith/clients/pane`: it closes when asked, takes any size, asks for attention,
   paints small pieces and hands on activation tokens.
+
+### D96 — No window comes out of nowhere (2026-12-25)
+The user saw windows that now and then opened or closed without their transition. Lilith patch 0078.
+- **The limit was too low.** 70,000 characters are three windows of nearly the whole screen, so the next one was skipped while those were on their way. Six opened and closed
+  together: 12 of 24 transitions were missing, now none. The limit is 250,000, about ten such windows. Measured headless at 60 Hz on the Intel GPU, windows of 1800 x 1000 that
+  close together: one 58 frames a second, four 55, six 50, nine 48.
+- **Dialogs are windows.** One with a parent never had a transition, and X11 dialogs neither. They are small, so they cost little.
+- **Still without one:** menus and tooltips, which have to be there at once, and windows that open or close in full screen.

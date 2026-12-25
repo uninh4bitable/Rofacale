@@ -211,12 +211,12 @@ All other letters are the terminal's, at its size and on its grid, so what comes
 `src/window_ascii.h` owns the look and the motion and needs only GL; `src/window_glitch.h` takes the picture of the window
 and gives the transition its node, its clock, its letters and its damage. It is five instanced draw calls through the painter
 of `compositor/wlroots/patches/0002`: some 6,000 characters for a terminal, 26,000 for a window of the whole screen. Past
-70,000 on their way at once, whatever else opens or closes does so without a transition.
+250,000 on their way at once, whatever else opens or closes does so without a transition (D96).
 
 The window under the characters is live: it gets its frame callbacks and its picture is taken again when it draws. The
 keyboard is its own from the start. The place of a closing window absorbs clicks for its first 370 ms. A window closed
 while it opens is swallowed again from where its pieces are. One that takes another size meanwhile is laid out
-anew, and its guts go on from where they are (0069, D89). Popups, transient dialogs and fullscreen windows skip the effect.
+anew, and its guts go on from where they are (0069, D89). Dialogs have it too (0078, D96); popups and fullscreen windows skip it.
 The colours are those of the palette, also after `lilithctl reload-colors`.
 
 Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change the defaults.

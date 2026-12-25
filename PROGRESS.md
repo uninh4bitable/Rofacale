@@ -10,6 +10,22 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### No window comes out of nowhere (D96), and NixOS: installed 2026-12-25, in use from the next start
+
+The laptop runs NixOS from `~/Projects/lilith-nixos`; its `src/` is a copy of this repository, so a change goes into both. Lilith patch 0078 is in both. What only this machine has is in `hosts/pc/local/` there, which git ignores.
+Install with `sudo nixos-rebuild boot --flake path:$HOME/Projects/lilith-nixos#pc`; generation 2 is the build without 0078. A candidate for the sandbox:
+`nix build path:$HOME/Projects/lilith-nixos#lilith`, then `LILITH_PREFIX=<its path> scripts/lilith/sandbox.sh start`. There is no cargo, gcc or make outside of `nix-shell`.
+
+Checked headless, old build against new: 6 windows of 1800 x 1000 opened and closed together, 12 of 24 transitions missing before, none now; a GTK dialog with a parent, none before,
+both now. Thunar, SONE, Nuvio, Zen, Discord, File Roller and pavucontrol open and close with it. Not run: the test suites (their clients need cargo). The film the user sent shows
+no missing transition, so whether these two causes are all of it is open: ask which window it was if it happens again.
+
+Open, seen on the way:
+- Windows that open or close in full screen have no transition (`windowfx_main`, `windowfx_step`).
+- A birth is laid out anew at every step while the canvas zooms (`windowfx_step`, six times in 0.13 s in one test), at some 10 ms for a large window.
+- lilith-nixos: at the first login `systemd-tmpfiles-setup` (user) failed with "Operation not permitted" on the four `C` lines of `modules/dotfiles.nix`; the copies were complete.
+- SONE and Ghostty log what is missing: `update-desktop-database`, a secrets service, the portal's Inhibit.
+
 ### Nothing that nobody uses, windows that wait for their monitor, only Ghostty (D92 to D95): installed 2026-12-25, in use from the next login
 
 Lilith patches 0074 to 0077 (no bar, no tags, no modes that nothing chooses, `src/label.h`, `src/away.h`), the shell without the choice of a terminal, the test
