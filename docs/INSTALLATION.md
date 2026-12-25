@@ -73,6 +73,8 @@ for driver handling. The compositor and its pinned stack build into `~/.local/op
 The SDDM login theme installs on its own: `scripts/greeter/greeter.sh install` (one admin prompt)
 replaces material-you and follows the shell's theme from then on. See [GREETER.md](GREETER.md).
 
+What was set up by hand outside of the home (printer, keyring, swap), and what no repository holds: [system/README.md](../system/README.md).
+
 A full install deploys other dotfiles separately, activates the shell as described above, installs
 native tools, seeds missing templates and enables the shell, event notification timer and display
 unit for later use. The session starts the Rust `birthday-idle` user unit. It reads the shell's
@@ -86,7 +88,7 @@ belong in `~/.local/share/birthday/wallpapers/`. The cursor is generated:
 | `--dotfiles-only` | Ordinary per-file deploy, without packages, activation, settings migration or service changes |
 | `--no-drivers` | Skip GPU drivers and microcode |
 | `--no-aur` | List pending AUR packages |
-| `--with apps,gaming,shell-extras,files,input-method,dev` or `--with all` | Select optional groups in `packages/packages.tsv` |
+| `--with apps,gaming,shell-extras,files,input-method,printer,dev` or `--with all` | Select optional groups in `packages/packages.tsv` |
 | `-c NAME` | Limit the per-file deploy to selected components and skip release activation |
 | `--yes` | Accept routine prompts, including activation on a full install |
 

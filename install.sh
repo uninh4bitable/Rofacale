@@ -16,7 +16,7 @@ Usage: ./install.sh [options]
   --no-drivers       never touch GPU drivers / microcode
   --no-aur           skip AUR packages (they are listed as pending instead)
   --with LIST        add optional package groups, comma-separated:
-                     apps, gaming, shell-extras, files, input-method, dev  (or "all")
+                     apps, gaming, shell-extras, files, input-method, printer, dev  (or "all")
   -c, --component N  deploy only this component (repeatable)
   --yes              answer yes to routine prompts (privileged steps still ask)
   -h, --help         this help
@@ -42,7 +42,7 @@ while (($#)); do
   esac
   shift
 done
-[[ " ${WITH[*]} " == *" all "* ]] && WITH=(apps gaming shell-extras files input-method dev)
+[[ " ${WITH[*]} " == *" all "* ]] && WITH=(apps gaming shell-extras files input-method printer dev)
 
 DONE=() PENDING=() SKIPPED=()
 note_done() { DONE+=("$*"); }

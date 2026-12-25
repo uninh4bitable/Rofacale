@@ -60,6 +60,14 @@ zsh	repo	required	zsh	login shell
 oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
 starship	repo	optional:shell-extras	zsh	prompt
 fastfetch	repo	optional:shell-extras	fastfetch	system info
+jp2a	repo	optional:shell-extras	zsh	the picture of fastfetch in letters
+bat	repo	optional:shell-extras	zsh	cat
+eza	repo	optional:shell-extras	zsh	ls
+fzf	repo	optional:shell-extras	zsh	history and file search
+ugrep	repo	optional:shell-extras	zsh	grep
+zsh-autosuggestions	repo	optional:shell-extras	zsh	plugin
+zsh-history-substring-search	repo	optional:shell-extras	zsh	plugin
+zsh-syntax-highlighting	repo	optional:shell-extras	zsh	plugin
 # --- File manager and Qt/GTK tooling
 thunar	repo	required	birthday	default file manager (themed by apply-app-theme.py)
 tumbler	repo	optional:files	birthday	Thunar thumbnails
@@ -95,6 +103,14 @@ lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
 # --- Personal apps wired into keybinds/window rules (harmless when absent)
 zen-browser-bin	aur	optional:apps	lilith	SUPER+B
 sone-bin	aur	optional:apps	lilith	SUPER+Z scratchpad
+nuviodesktop-bin	aur	optional:apps	lilith	Nuvio
+discord	repo	optional:apps	lilith	the official client
+oo7	repo	optional:apps	lilith	keyring on demand (system/README.md)
+# --- Canon G2110 (system/README.md)
+cups	repo	optional:printer	printer	print server, only while a USB printer is plugged in
+cups-filters	repo	optional:printer	printer	filters
+gutenprint	repo	optional:printer	printer	driver
+foomatic-db-gutenprint-ppds	repo	optional:printer	printer	its PPDs
 # --- Optional isolation for active Sentinel scenarios only
 bubblewrap	repo	optional:dev	build	private PID, device and network namespaces for headless tests
 # --- Build tools (AUR)
