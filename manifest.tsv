@@ -25,6 +25,7 @@
 # component	source	target	policy	options
 birthday	config/birthday/shell	@CONFIG/birthday/shell	managed	reload=none,root-link
 birthday-settings	config/birthday/settings.json	@CONFIG/birthday/settings.json	seed	private
+birthday-settings	config/birthday/display.json	@CONFIG/birthday/display.json	seed	-
 birthday	config/systemd/user/birthday.service	@CONFIG/systemd/user/birthday.service	managed	reload=systemd-user
 birthday	config/systemd/user/birthday-session.target	@CONFIG/systemd/user/birthday-session.target	managed	reload=systemd-user
 birthday	config/systemd/user/birthday-reminders.service	@CONFIG/systemd/user/birthday-reminders.service	managed	reload=systemd-user
@@ -45,9 +46,12 @@ cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
 cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none
 cava	config/cava/shaders	@CONFIG/cava/shaders	managed	reload=none
 fastfetch	config/fastfetch/config.jsonc	@CONFIG/fastfetch/config.jsonc	managed	reload=none
+fastfetch	config/fastfetch/fastfetch.png	@CONFIG/fastfetch/fastfetch.png	managed	reload=none
 gtk	config/gtk-3.0/settings.ini	@CONFIG/gtk-3.0/settings.ini	managed	reload=none
 gtk	config/gtk-4.0/settings.ini	@CONFIG/gtk-4.0/settings.ini	managed	reload=none
+thunar	config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml	@CONFIG/xfce4/xfconf/xfce-perchannel-xml/thunar.xml	seed	-
 qt	config/qt6ct/qt6ct.conf	@CONFIG/qt6ct/qt6ct.conf	managed	reload=none
 gamemode	config/gamemode.ini	@CONFIG/gamemode.ini	managed	reload=none
 zsh	config/zsh/birthday.zsh	@CONFIG/zsh/birthday.zsh	managed	reload=none
+zsh	config/starship.toml	@CONFIG/starship.toml	managed	reload=none
 zsh	home/.zshrc	@HOME/.zshrc	managed	reload=none
