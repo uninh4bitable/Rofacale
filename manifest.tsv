@@ -46,7 +46,6 @@ cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
 cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none
 cava	config/cava/shaders	@CONFIG/cava/shaders	managed	reload=none
 fastfetch	config/fastfetch/config.jsonc	@CONFIG/fastfetch/config.jsonc	managed	reload=none
-fastfetch	config/fastfetch/fastfetch.png	@CONFIG/fastfetch/fastfetch.png	managed	reload=none
 gtk	config/gtk-3.0/settings.ini	@CONFIG/gtk-3.0/settings.ini	managed	reload=none
 gtk	config/gtk-4.0/settings.ini	@CONFIG/gtk-4.0/settings.ini	managed	reload=none
 thunar	config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml	@CONFIG/xfce4/xfconf/xfce-perchannel-xml/thunar.xml	seed	-

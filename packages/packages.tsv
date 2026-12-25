@@ -60,7 +60,6 @@ zsh	repo	required	zsh	login shell
 oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
 starship	repo	optional:shell-extras	zsh	prompt
 fastfetch	repo	optional:shell-extras	fastfetch	system info
-jp2a	repo	optional:shell-extras	zsh	the picture of fastfetch in letters
 bat	repo	optional:shell-extras	zsh	cat
 eza	repo	optional:shell-extras	zsh	ls
 fzf	repo	optional:shell-extras	zsh	history and file search
