@@ -271,9 +271,8 @@ pub struct App {
     pub capture: capture::Capture,
     pub light: light::Light,
     pub days: days::Days,
-    /// The page of the settings, the one that is being typed, and the keys to list.
+    /// The page of the settings, and the keys to list.
     pub page: usize,
-    pub edits: Option<&'static str>,
     pub binds: Vec<(String, String)>,
     /// What the rest of the desktop was last told (desk.rs).
     pub exported: String,
@@ -493,7 +492,6 @@ impl App {
         }
         self.host.follow_screen(false);
         self.lists = Default::default();
-        self.edits = None;
         if self.panel.as_ref().is_some_and(|p| p.mode == Mode::Popup) {
             (self.notes.up, self.notes.until) = (None, None);
         }
@@ -925,7 +923,7 @@ impl App {
         let Some(p) = &mut self.panel else { return };
         p.touched = Instant::now();
         p.stale = true;
-        if key == Key::Escape && self.edits.is_none() {
+        if key == Key::Escape {
             return self.close();
         }
         self.redraw_bar();
@@ -960,7 +958,7 @@ impl App {
         match act {
             Act::Open(mode) => self.toggle(mode),
             Act::Launch(i) => {
-                self.apps.launch(i, &mut self.host, &self.settings);
+                self.apps.launch(i, &mut self.host);
                 self.close();
                 let output = self.host.canvas.output.clone();
                 self.expect(&output);
@@ -1019,18 +1017,8 @@ impl App {
             Act::Light(to) => light::set(self, to),
             Act::Set(path, value) => set::put(self, path, value),
             Act::Page(i) => {
-                (self.page, self.edits) = (i, None);
+                self.page = i;
                 self.reshape();
-            }
-            Act::Edit(path) => {
-                self.edits = Some(path);
-                let now = set::at(&self.settings, path)
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_string();
-                if let Some(p) = &mut self.panel {
-                    p.query = now;
-                }
             }
             Act::Month(by) => days::step(self, by),
             Act::Day(day) => days::pick(self, day),
@@ -1205,7 +1193,6 @@ fn main() -> Result<()> {
         light: Default::default(),
         days: Default::default(),
         page: 0,
-        edits: None,
         binds: vec![],
         exported: String::new(),
         cursor: Default::default(),

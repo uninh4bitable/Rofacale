@@ -9,7 +9,7 @@ at the other. A small marker with a number shows each end.
 | hold it | look there; letting go returns (a visit of [Nexus](NEXUS.md): the keyboard stays and no window there receives anything) |
 | drop a window on it | the window, or its whole group, lands at the free place nearest to the other end, and the view follows. No other window moves. One [Chronos](CHRONOS.md) step undoes it all |
 
-- Both ends are on one canvas (output and tag). There are at most eight wormholes, kept in memory
+- Both ends are on one canvas. There are at most eight wormholes, kept in memory
   as long as the compositor runs.
 - Nothing of the far end is drawn, not even small, until you look there.
 - Like any visit it is refused during a lock, a pointer lock, a popup's grab, another drag, with

@@ -2,8 +2,9 @@ A black hole that keeps windows
 
 Super+Shift+1..9 stores the focused window in one of nine places outside of the canvas, Super+1..9
 gives back all that are there, to the pointer, and Super+0 lets all of them circle the eye to choose one.
-The Real Wall eye bears the hole, throws it and commands it; at the end it evaporates. src/abyss.h, on native/black-hole;
-docs/ABYSS.md, docs/DECISIONS.md D76.
+The Real Wall eye brings the hole forth out of its pupil, throws it, commands it and swallows it again; for Super+0
+its pupil is the hole. src/abyss.h, on native/black-hole;
+docs/ABYSS.md, docs/DECISIONS.md D76, D83.
 
 diff --git a/Makefile b/Makefile
 index d0da1b0..d50b179 100644
@@ -23,18 +24,18 @@ index d0da1b0..d50b179 100644
  	tablet-v2-protocol.h tearing-control-v1-protocol.h ext-image-copy-capture-v1-protocol.h
 diff --git a/src/abyss.h b/src/abyss.h
 new file mode 100644
-index 0000000..196ab6f
+index 0000000..1d74796
 --- /dev/null
 +++ b/src/abyss.h
-@@ -0,0 +1,1171 @@
+@@ -0,0 +1,1228 @@
 +/* The abyss: nine places outside of the canvas where windows are kept, and the black hole that takes
 + * them there and gives them back (native/black-hole, docs/ABYSS.md).
 + *
 + * A stored window is a client with c->abyss set. It is on no canvas and its node is off, so it gets no
 + * frame callbacks, is told that it is suspended, and costs nothing but the memory of its last picture,
 + * with which it comes out again at once. The hole is one node over the output, painted by us inside
-+ * the render pass like the transitions of window_glitch.h; it exists from its birth until it has
-+ * evaporated, and with it every texture and program. Nothing here has a timer.
++ * the render pass like the transitions of window_glitch.h; it exists from its birth in the eye until that has
++ * swallowed it again. Its programs stay for the next one, its pictures do not. Nothing here has a timer.
 + *
 + * What a key asks for has happened when it returns. The hole only shows it. */
 +#define ABYSS_PLACES 9
@@ -101,6 +102,35 @@ index 0000000..196ab6f
 +	box[3] = MAX(1, round(MAX(1, round(c->geom.height * z)) * s));
 +}
 +
++/* The same box for the hole that takes the window. One that is out of view, on whatever canvas, is at the edge of the
++ * output on the side where it lies, so it comes in over that. */
++static void
++abyss_edge(Client *c, const double view[4], double box[4])
++{
++	const struct wlr_box *g = canvas_box(c);
++	const double size[2] = {c->mon->m.width * c->mon->wlr_output->scale, c->mon->m.height * c->mon->wlr_output->scale};
++	double off[2], far = 0;
++	int k;
++
++	abyss_box(c, box);
++	if ((c->scene->node.enabled || c->opening || c->arriving) && box[0] < size[0] && box[1] < size[1] && box[0] + box[2] > 0 && box[1] + box[3] > 0)
++		return;
++	off[0] = (g->x + g->width / 2.0 - view[0]) / view[2] - 0.5;
++	off[1] = (g->y + g->height / 2.0 - view[1]) / view[3] - 0.5;
++	/* Along the line to it, to where the two boxes touch. */
++	for (k = 0; k < 2; k++) {
++		off[k] *= size[k];
++		far = MAX(far, fabs(off[k]) / ((size[k] + box[k + 2]) / 2));
++	}
++	if (far < 0.01) {
++		/* Right behind of what is there: from below. */
++		off[1] = 1;
++		far = 2 / (size[1] + box[3]);
++	}
++	for (k = 0; k < 2; k++)
++		box[k] = round((size[k] - box[k + 2]) / 2 + off[k] / far);
++}
++
 +/* Whether the pointer is on this output, and nobody holds it, as games do. */
 +static bool
 +abyss_pointed(Monitor *m)
@@ -137,17 +167,6 @@ index 0000000..196ab6f
 +}
 +
 +/* --- the picture --- */
-+
-+/* What a hole prints with, as windows do that open and close. False if there are no letters. */
-+static bool
-+abyss_print(BhPrint *print, double scale)
-+{
-+	const AscFont *font = windowfx_letters(scale);
-+
-+	if (font)
-+		*print = (BhPrint){font->width, font->height, font->px, asc_code};
-+	return font != NULL;
-+}
 +
 +/* The inks of the eye; without it, those that it would have under this palette. */
 +static RwInk
@@ -297,9 +316,6 @@ index 0000000..196ab6f
 +	struct wlr_render_pass *pass;
 +	struct wlr_buffer *shot;
 +	uint8_t *text = NULL;
-+	const double grid = c->mon->wlr_output->scale * zoom;
-+	/* Where a terminal has a corner of its letters. */
-+	const int32_t text_at[2] = {(int32_t)lround(((int)c->bw + windowglitchgrid[0]) * grid), (int32_t)lround(((int)c->bw + windowglitchgrid[1]) * grid)};
 +	EGLContext was;
 +	EGLDisplay display;
 +	GLuint fbo;
@@ -331,7 +347,7 @@ index 0000000..196ab6f
 +			if (letter)
 +				bh_card(a->hole, c->id, fbo, w, h, text, tw, th);
 +			else
-+				bh_picture(a->hole, c->id, fbo, w, h, text_at);
++				bh_picture(a->hole, c->id, fbo, w, h);
 +			windowfx_leave(was, display);
 +			ok = true;
 +		}
@@ -348,15 +364,14 @@ index 0000000..196ab6f
 +
 +/* --- the hole --- */
 +
-+/* The one of this output, thrown now if there is none, for windows in this box (NULL: for the cards), and
-+ * across the output from the pointer.
++/* The one of this output. If there is none the eye brings it forth now: for windows in this box, across the output
++ * from the pointer; or for the cards (NULL), and then its pupil is the hole.
 + * NULL if it is not to be seen: then whatever it was for happens at once. */
 +static struct Abyss *
 +abyss_open(Monitor *m, const double windows[4], bool needed)
 +{
 +	struct Abyss *a = m->abyss;
 +	double iris[3], pointer[2];
-+	BhPrint print;
 +	EGLContext was;
 +	EGLDisplay display;
 +	int w, h;
@@ -370,9 +385,8 @@ index 0000000..196ab6f
 +	wlr_output_transformed_resolution(m->wlr_output, &w, &h);
 +	pointer[0] = (cursor->x - m->m.x) * m->wlr_output->scale;
 +	pointer[1] = (cursor->y - m->m.y) * m->wlr_output->scale;
-+	if (abyss_print(&print, m->wlr_output->scale) && windowfx_enter(&was, &display)) {
-+		a->hole = bh_new(w, h, windows, abyss_pointed(m) ? pointer : NULL, abyss_eye(m, iris) ? iris : NULL,
-+				&print);
++	if (windowfx_enter(&was, &display)) {
++		a->hole = bh_new(w, h, windows, abyss_pointed(m) ? pointer : NULL, abyss_eye(m, iris) ? iris : NULL);
 +		windowfx_leave(was, display);
 +	}
 +	if (!a->hole || !(a->veil = wlr_scene_buffer_create(layers[LyrOverlay], NULL))) {
@@ -406,7 +420,7 @@ index 0000000..196ab6f
 +
 +	m->abyss = NULL;
 +	if (m->rw) {
-+		rw_feel(m->rw->wall, 0, 0, 0, 0, 0);
++		rw_feel(m->rw->wall, 0, 0, 0, 0, 0, 0);
 +		realwall_wake(m);
 +	}
 +	wl_list_remove(&a->frames.link);
@@ -483,6 +497,36 @@ index 0000000..196ab6f
 +	return (double)dt / 1e9;
 +}
 +
++/* What is to be seen besides the wall is no letters: the hole bends it as it is. A panel that covers the output is
++ * only a sheet of glass before the wall. */
++static void
++abyss_standing(struct Abyss *a)
++{
++	static double all[ABYSS_SET][4];
++	Monitor *m = a->m;
++	double s = m->wlr_output->scale;
++	LayerSurface *l;
++	size_t n = 0;
++	Client *c;
++	int i;
++
++	wl_list_for_each(c, &fstack, flink)
++		if (c->mon == m && c->scene->node.enabled && !c->arriving && n < ABYSS_SET)
++			abyss_box(c, all[n++]);
++	for (i = ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM; i <= ZWLR_LAYER_SHELL_V1_LAYER_TOP; i++)
++		wl_list_for_each(l, &m->layers[i], link) {
++			const double w = l->layer_surface->current.actual_width, h = l->layer_surface->current.actual_height;
++
++			if (!l->mapped || !l->scene->node.enabled || n >= ABYSS_SET || 2 * w * h > m->m.width * m->m.height)
++				continue;
++			all[n][0] = (l->scene->node.x - m->m.x) * s;
++			all[n][1] = (l->scene->node.y - m->m.y) * s;
++			all[n][2] = w * s;
++			all[n++][3] = h * s;
++		}
++	bh_standing(a->hole, (const double (*)[4])all, n);
++}
++
 +/* One frame of it, before the wall takes its own. */
 +static void
 +abyss_frame(Monitor *m)
@@ -523,6 +567,7 @@ index 0000000..196ab6f
 +	}
 +	if (abyss_eye(m, iris))
 +		bh_home(a->hole, iris);
++	abyss_standing(a);
 +	more = bh_step(a->hole, dt / MAX(0.01, animationscale));
 +	abyss_frames++;
 +	wl_list_for_each(c, &clients, link)
@@ -543,7 +588,7 @@ index 0000000..196ab6f
 +	}
 +	if (m->rw) {
 +		bh_felt(a->hole, &felt);
-+		rw_feel(m->rw->wall, felt.x, felt.y, MAX(0.001, felt.away), felt.pull, felt.crush);
++		rw_feel(m->rw->wall, felt.x, felt.y, MAX(0.001, felt.away), felt.pull, felt.back, felt.own);
 +		realwall_wake(m);
 +	}
 +	wlr_output_schedule_frame(m->wlr_output);
@@ -662,28 +707,22 @@ index 0000000..196ab6f
 +		double all[4], box[4], view[4];
 +		int seen = 0;
 +
++		abyss_view(m, view);
 +		/* First where they are, for the hole to be beside all of them. */
 +		for (i = 0; i < n; i++) {
-+			struct wlr_box b, hit;
-+			if (set[i]->mon != m || set[i]->abyss || !(set[i]->arriving || set[i]->scene->node.enabled || set[i]->opening))
++			if (set[i]->mon != m || set[i]->abyss)
 +				continue;
-+			abyss_box(set[i], box);
-+			b = (struct wlr_box){(int)box[0], (int)box[1], (int)box[2], (int)box[3]};
-+			if (wlr_box_intersection(&hit, &b, &(struct wlr_box){0, 0,
-+					(int)(m->m.width * m->wlr_output->scale), (int)(m->m.height * m->wlr_output->scale)}))
-+				abyss_union(all, box, !seen++);
++			abyss_edge(set[i], view, box);
++			abyss_union(all, box, !seen++);
 +		}
 +		a = seen ? abyss_open(m, all, false) : NULL;
-+		abyss_view(m, view);
 +		for (i = 0; i < n; i++) {
 +			Client *c = set[i];
 +			const struct wlr_box *g = canvas_box(c);
-+			bool shown;
 +
 +			if (c->mon != m || c->abyss)
 +				continue;
 +			openanim_abort(c);
-+			shown = c->scene->node.enabled;
 +			c->inertia = c->evict = 0;
 +			c->abyss_batch = batch;
 +			c->abyss_x = g->x + g->width / 2.0 - (view[0] + view[2] / 2);
@@ -691,7 +730,7 @@ index 0000000..196ab6f
 +			if (c->arriving == 2 && a) {
 +				/* It was on its way out, and falls back from there. */
 +				bh_turn(a->hole, c->id, false);
-+			} else if (!c->arriving && shown && a) {
++			} else if (!c->arriving && a) {
 +				EGLContext was;
 +				EGLDisplay display;
 +
@@ -699,7 +738,7 @@ index 0000000..196ab6f
 +					bh_drop(a->hole, c->id);
 +					windowfx_leave(was, display);
 +				}
-+				abyss_box(c, box);
++				abyss_edge(c, view, box);
 +				bh_add(a->hole, c->id, box, false, 0);
 +				if (!abyss_picture(a, c, 0) && windowfx_enter(&was, &display)) {
 +					bh_drop(a->hole, c->id);
@@ -815,7 +854,7 @@ index 0000000..196ab6f
 +		g = (struct wlr_box){(int)round(place[i][0]), (int)round(place[i][1]), (int)place[i][2], (int)place[i][3]};
 +		c->abyss_home = c->abyss;
 +		c->abyss = 0;
-+		c->abyss_wait = 0.11 * i;
++		c->abyss_wait = MIN(0.05, 0.25 / n) * i;
 +		c->arriving = 1;
 +		c->isurgent = 0;
 +		c->tags = m->tagset[m->seltags];
@@ -1007,6 +1046,18 @@ index 0000000..196ab6f
 +		abyss_bring(c);
 +}
 +
++static bool
++abyss_bound(uint32_t mods, xkb_keysym_t sym)
++{
++	const Key *k;
++
++	for (k = keys; k < END(keys); k++)
++		if (k->func && CLEANMASK(mods) == CLEANMASK(k->mod)
++				&& xkb_keysym_to_lower(sym) == xkb_keysym_to_lower(k->keysym))
++			return true;
++	return false;
++}
++
 +/* While they circle every key is for them. 0 if this one is not: a binding of its own, for which
 + * they make way. */
 +static int
@@ -1034,6 +1085,9 @@ index 0000000..196ab6f
 +		abyss_orbit_end(a);
 +		return 2;
 +	}
++	/* What a layout has above a digit is asked for before the digit itself, and is for nobody. */
++	if (CLEANMASK(mods) == (MODKEY | WLR_MODIFIER_SHIFT) && !abyss_bound(mods, sym))
++		return 0;
 +	if (CLEANMASK(mods) & (MODKEY | WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT)) {
 +		abyss_orbit_end(a);
 +		return 0;
@@ -1132,14 +1186,19 @@ index 0000000..196ab6f
 +	wl_list_for_each(m, &mons, link) {
 +		BhFelt felt = {0};
 +		double where[3] = {0};
++		int falls = 0;
++		Client *c;
 +
 +		if (m->abyss) {
 +			bh_felt(m->abyss->hole, &felt);
 +			bh_where(m->abyss->hole, where);
++			wl_list_for_each(c, &clients, link)
++				falls += c->abyss && bh_state(m->abyss->hole, c->id) == BH_FALLING;
 +		}
-+		ipc_buf_printf(b, "abyss %s out=%d orbit=%d at=%.0f,%.0f away=%.2f pull=%.2f frames=%lu stored=%d\n",
-+				m->wlr_output->name, m->abyss != NULL, m->abyss && m->abyss->orbit,
-+				where[0], where[1], felt.away, felt.pull, abyss_frames, abyss_held(0));
++		ipc_buf_printf(b, "abyss %s out=%d orbit=%d falls=%d at=%.0f,%.0f away=%.2f pull=%.2f back=%.2f own=%.2f frames=%lu stored=%d\n",
++				m->wlr_output->name, m->abyss != NULL, m->abyss && m->abyss->orbit, falls,
++				where[0], where[1], felt.away, felt.pull, felt.back, felt.own, abyss_frames,
++				abyss_held(0));
 +	}
 +}
 +
@@ -1185,17 +1244,16 @@ index 0000000..196ab6f
 +	return "err send N [ID] | call N | bring ID|APP_ID | orbit\n";
 +}
 +
-+/* At startup, for the driver to have the programs compiled on disk before the first hole. */
++/* At startup: the first hole finds its programs compiled, and no frame waits for them. */
 +static void
 +abyss_ready(void)
 +{
-+	BhPrint print;
 +	EGLContext was;
 +	EGLDisplay display;
 +
-+	if (!wlr_renderer_is_gles2(drw) || !abyss_print(&print, 1) || !windowfx_enter(&was, &display))
++	if (!wlr_renderer_is_gles2(drw) || !windowfx_enter(&was, &display))
 +		return;
-+	bh_free(bh_new(1920, 1080, NULL, NULL, NULL, &print));
++	bh_free(bh_new(1920, 1080, NULL, NULL, NULL));
 +	windowfx_leave(was, display);
 +}
 diff --git a/src/ipc.h b/src/ipc.h
@@ -1277,7 +1335,7 @@ index 28db442..f00e6ac 100644
  		if (strcmp(arg, "stay") && strcmp(arg, "back"))
  			return ipc_camera(cl, arg, CameraVisit);
 diff --git a/src/lilith.c b/src/lilith.c
-index f64385d..fdd8a62 100644
+index f64385d..177f28c 100644
 --- a/src/lilith.c
 +++ b/src/lilith.c
 @@ -90,13 +90,15 @@
@@ -1423,7 +1481,15 @@ index f64385d..fdd8a62 100644
  	if (changed)
  		checkidleinhibitor(NULL);
  }
-@@ -2855,6 +2896,9 @@ int
+@@ -2801,6 +2842,7 @@ gpureset(struct wl_listener *listener, void *data)
+ 	wlr_allocator_destroy(old_alloc);
+ 	wlr_renderer_destroy(old_drw);
+ 	rw_lost();
++	bh_forget(true);
+ 	realwall_repaint();
+ }
+ 
+@@ -2855,6 +2897,9 @@ int
  keybinding(uint32_t mods, xkb_keysym_t sym)
  {
  	const Key *k;
@@ -1433,7 +1499,7 @@ index f64385d..fdd8a62 100644
  	if (sym == XKB_KEY_Escape && region_cancel())
  		return 2;
  	for (k = keys; k < END(keys); k++) {
-@@ -2869,7 +2913,8 @@ keybinding(uint32_t mods, xkb_keysym_t sym)
+@@ -2869,7 +2914,8 @@ keybinding(uint32_t mods, xkb_keysym_t sym)
  			if (nexus_visiting())
  				nexus_visit_end(false);
  			k->func(&k->arg);
@@ -1443,7 +1509,7 @@ index f64385d..fdd8a62 100644
  		}
  	}
  	return 0;
-@@ -2907,6 +2952,17 @@ keypress(struct wl_listener *listener, void *data)
+@@ -2907,6 +2953,17 @@ keypress(struct wl_listener *listener, void *data)
  							group->symbuf[n++] = ls[j];
  					}
  				}
@@ -1461,7 +1527,7 @@ index f64385d..fdd8a62 100644
  				syms = group->symbuf;
  				nsyms = n;
  			}
-@@ -2998,6 +3054,7 @@ locksession(struct wl_listener *listener, void *data)
+@@ -2998,6 +3055,7 @@ locksession(struct wl_listener *listener, void *data)
  	wlr_scene_node_set_enabled(&locked_bg->node, 1);
  	region_clear(NULL);
  	nexus_visit_end(false);
@@ -1469,7 +1535,7 @@ index f64385d..fdd8a62 100644
  	grab_drop();
  	if (cur_lock) {
  		wlr_session_lock_v1_destroy(session_lock);
-@@ -3149,6 +3206,7 @@ closeanim_push(CloseAnim *a)
+@@ -3149,6 +3207,7 @@ closeanim_push(CloseAnim *a)
  #include "chronos.h"
  #include "nexus.h"
  #include "wormhole.h"
@@ -1477,7 +1543,7 @@ index f64385d..fdd8a62 100644
  
  static int
  closeanim_copy(CloseAnim *a, struct wlr_scene_node *src,
-@@ -3561,6 +3619,7 @@ closeanim_flush(Monitor *m)
+@@ -3561,6 +3620,7 @@ closeanim_flush(Monitor *m)
  	}
  	if (special_closed)
  		special_fx_closed();
@@ -1485,7 +1551,7 @@ index f64385d..fdd8a62 100644
  }
  
  static void
-@@ -4089,6 +4148,11 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
+@@ -4089,6 +4149,11 @@ motionnotify(uint32_t time, struct wlr_input_device *device, double dx, double d
  		cursor_named("default");
  		return;
  	}
@@ -1497,7 +1563,7 @@ index f64385d..fdd8a62 100644
  	if (cursor_mode == CurSpawnRegion) {
  		double x = round(cursor->x), y = round(cursor->y);
  		if (x == spawnregion_x2 && y == spawnregion_y2)
-@@ -4751,6 +4815,7 @@ rendermon(struct wl_listener *listener, void *data)
+@@ -4751,6 +4816,7 @@ rendermon(struct wl_listener *listener, void *data)
  	chronos_rest();
  
  	zoom_frame(m);
@@ -1505,7 +1571,7 @@ index f64385d..fdd8a62 100644
  	realwall_frame(m);
  	wlr_scene_release(scene);
  
-@@ -5040,6 +5105,7 @@ setmon(Client *c, Monitor *m, uint32_t newtags)
+@@ -5040,6 +5106,7 @@ setmon(Client *c, Monitor *m, uint32_t newtags)
  
  	if (oldmon == m)
  		return;
@@ -1513,7 +1579,7 @@ index f64385d..fdd8a62 100644
  	c->inertia = 0;
  	c->mon = m;
  	c->prev = c->geom;
-@@ -5266,6 +5332,7 @@ setup(void)
+@@ -5266,6 +5333,7 @@ setup(void)
  	bar_init();
  	if (animateopen || animateclose)
  		windowfx_ready();
@@ -1521,7 +1587,7 @@ index f64385d..fdd8a62 100644
  }
  
  void
-@@ -5871,6 +5938,7 @@ unmapnotify(struct wl_listener *listener, void *data)
+@@ -5871,6 +5939,7 @@ unmapnotify(struct wl_listener *listener, void *data)
  	}
  	if (c == special.root)
  		special.root = NULL;
@@ -1529,7 +1595,7 @@ index f64385d..fdd8a62 100644
  	if (!windowfx_interrupt(c)) {
  		openanim_abort(c);
  		closeanim_start(c);
-@@ -6032,6 +6100,7 @@ urgent(struct wl_listener *listener, void *data)
+@@ -6032,6 +6101,7 @@ urgent(struct wl_listener *listener, void *data)
  		return;
  
  	c->isurgent = 1;
@@ -1537,7 +1603,7 @@ index f64385d..fdd8a62 100644
  	printstatus();
  
  	if (client_surface(c)->mapped)
-@@ -6551,6 +6620,8 @@ sethints(struct wl_listener *listener, void *data)
+@@ -6551,6 +6621,8 @@ sethints(struct wl_listener *listener, void *data)
  		return;
  
  	c->isurgent = xcb_icccm_wm_hints_get_urgency(c->surface.xwayland->hints);

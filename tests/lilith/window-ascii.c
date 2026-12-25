@@ -71,6 +71,89 @@ look(const uint8_t *win, int x, int y, int w, int h, const float box[4], int *to
 		}
 }
 
+/* The motion itself: whole at one end, nowhere a jump. A birth is thrown, so it is still swinging when all of it is
+ * there, and quiet before the clock stops. Its pieces come one after the other. */
+static void
+motion(int x, int y, int w, int h, int opens)
+{
+	enum { LAST = ASC_TIMES - 1 };
+	static Ascii a;
+	const AscWindow o = {x, y, w, h, {OW, OH}, {OW / 2, OH}, {GX, GY}, 1, 1, {x + w / 3, y + h / 2}, opens};
+	float *flow = NULL, *rope = NULL, off[ASC_TIMES] = {0}, jump = 0;
+	int line, z, i, j, k, waves = 0, out = 0;
+	AscCell *cells;
+
+	memset(&a, 0, sizeof(a));
+	a.opens = opens;
+	a.width = w;
+	a.height = h;
+	a.cell[0] = LW;
+	a.cell[1] = LH;
+	a.columns = (w + LW) / LW;
+	a.rows = (h + LH) / LH;
+	cells = asc_layout(&a, &o, 11, &flow, &rope);
+	line = a.pieces * ASC_WIDE * 2;
+	for (z = LAST; z >= 0; z--) {
+		int free_ = 0;
+		for (j = 0; j < a.pieces; j++) {
+			float far = 0;
+			for (i = 0; i < ASC_NET * ASC_NET; i++) {
+				const float *at = flow + (size_t)z * (size_t)(ASC_WIDE * line) + (i / ASC_NET + 1) * line + (j * ASC_WIDE + i % ASC_NET + 1) * 2;
+				float len = hypotf(at[0], at[1]);
+				CHECK(isfinite(len), "%dx%d opens %d: lost at %d", w, h, opens, z);
+				far = fmaxf(far, len);
+				for (k = 0; k < 2 && z < LAST; k++)
+					jump = fmaxf(jump, fabsf(at[k] - at[k + ASC_WIDE * line]));
+			}
+			off[z] = fmaxf(off[z], far);
+			free_ += 1 - (float)z / LAST > a.piece[j].born;
+		}
+		waves += free_ > out;
+		out = free_;
+	}
+	CHECK(off[0] == 0, "%dx%d opens %d: ends %f beside its place", w, h, opens, (double)off[0]);
+	CHECK(jump < 260, "%dx%d opens %d: jumps by %f", w, h, opens, (double)jump);
+	if (opens) {
+		CHECK(off[LAST * 3 / 10] > 2 && off[LAST * 3 / 10] < 160, "%dx%d: %f away when it is whole", w, h, (double)off[LAST * 3 / 10]);
+		CHECK(off[LAST / 32] < 4, "%dx%d: %f away at the end", w, h, (double)off[LAST / 32]);
+		CHECK(waves > 2, "%dx%d: %d pieces come in %d goes", w, h, a.pieces, waves);
+	}
+	free(cells);
+	free(flow);
+	free(rope);
+}
+
+/* A window that takes another size while it is born: the guts stay where they are, and what they have
+ * thrown up they do not throw up again. */
+static void
+resized(AscTools *tools)
+{
+	static Ascii a, b;
+	AscWindow o = {600, 290, 702, 492, {OW, OH}, {OW / 2, OH}, {GX, GY}, 1, 1, {900, 500}, 1};
+	float jump = 0;
+	int i, g, k, drops[2] = {0};
+
+	CHECK(asc_new(&a, tools, &o, &font, 7), "nothing to draw with");
+	for (i = 0; i <= 34; i++)
+		stir(&a, i, 1 - i / 75.0, 1, o.x, o.y);
+	o.width -= 90;
+	o.height -= 60;
+	CHECK(asc_new(&b, tools, &o, &font, 7), "nothing to draw with");
+	asc_carry(&b, &a);
+	stir(&b, 35, 1 - 35 / 75.0, 1, o.x, o.y);
+	for (g = 0; g < b.guts; g++)
+		for (k = 0; k < ASC_ROPE; k++)
+			jump = fmaxf(jump, hypotf(b.knot[g][k][0] - a.knot[g][k][0], b.knot[g][k][1] - a.knot[g][k][1]));
+	for (i = 0; i < ASC_DROPS; i++) {
+		drops[0] += a.drop[i].kind >= 0;
+		drops[1] += b.drop[i].kind >= 0;
+	}
+	CHECK(a.guts == b.guts && jump < 150, "resized: a gut is %f away from where it was", (double)jump);
+	CHECK(drops[1] <= drops[0] + 6, "resized: %d drops, and %d before", drops[1], drops[0]);
+	asc_free(&a);
+	asc_free(&b);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -90,6 +173,8 @@ main(int argc, char **argv)
 	}
 	for (n = 0; n < sizeof(letters); n++)
 		letters[n] = asc_hash((uint32_t)(n / (LW * LH)) * 64 + (uint32_t)(n % (LW * LH) / LW / 3 * 3 + n % LW / 3), 5) % 4 ? 0 : 255;
+	for (n = 0; n < 2 * sizeof(windows) / sizeof(*windows); n++)
+		motion(windows[n / 2][0], windows[n / 2][1], windows[n / 2][2], windows[n / 2][3], n % 2);
 	glGenTextures(1, &target);
 	glBindTexture(GL_TEXTURE_2D, target);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, OW, OH, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
@@ -98,6 +183,11 @@ main(int argc, char **argv)
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target, 0);
 	glViewport(0, 0, OW, OH);
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+	{
+		static AscTools tools;
+		resized(&tools);
+		asc_drop(&tools);
+	}
 	for (n = 0; n < sizeof(windows) / sizeof(*windows); n++) {
 		int x = windows[n][0], y = windows[n][1], w = windows[n][2], h = windows[n][3], i, touched, astray, wrong, wide = 0;
 		uint8_t *win = malloc((size_t)(w * h) * 4);
@@ -205,6 +295,6 @@ main(int argc, char **argv)
 		}
 	}
 	if (!failed)
-		puts("ok windows and characters: exact ends, everything inside the damage, letters read, alive");
+		puts("ok windows and characters: exact ends, everything inside the damage, letters read, alive, born");
 	return failed;
 }

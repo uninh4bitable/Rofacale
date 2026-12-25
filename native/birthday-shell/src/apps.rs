@@ -344,24 +344,12 @@ impl Apps {
         let _ = theme::write(&path, store.to_string().as_bytes());
     }
 
-    pub fn launch(&self, i: usize, host: &mut Host, settings: &Value) {
+    pub fn launch(&self, i: usize, host: &mut Host) {
         let entry = &self.list[i];
         if !entry.terminal {
             return host.spawn(&entry.exec);
         }
-        let terminal = settings["launcher"]["terminal"]
-            .as_str()
-            .unwrap_or("kitty")
-            .split_whitespace()
-            .next()
-            .unwrap_or("kitty");
-        let before = match terminal {
-            "kitty" | "foot" => terminal.to_string(),
-            "wezterm" => format!("{terminal} start --"),
-            "gnome-terminal" => format!("{terminal} --"),
-            _ => format!("{terminal} -e"),
-        };
-        let quoted = format!("'{}'", entry.exec.replace('\'', "'\\''"));
-        host.spawn(&format!("if command -v xdg-terminal-exec >/dev/null; then exec xdg-terminal-exec sh -c {quoted}; fi; exec {before} sh -c {quoted}"));
+        let quoted = entry.exec.replace('\'', "'\\''");
+        host.spawn(&format!("exec ghostty -e sh -c '{quoted}'"));
     }
 }

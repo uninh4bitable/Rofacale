@@ -204,7 +204,7 @@ pub fn key(app: &mut App, key: Key, mods: Mods) -> bool {
             app.act(Act::Back);
             true
         }
-        Mode::Settings => set::key(app, key, mods),
+        Mode::Settings => set::key(app, key),
         Mode::Calendar => days::key(app, key, mods),
         Mode::Clipboard
         | Mode::Wifi

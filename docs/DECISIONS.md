@@ -610,6 +610,7 @@ The user had it removed whole: a web client in Electron costs too much for a cha
 - **Everything of it went**: the package, its data and session, its terminal theme with the export of colours, the key in the help.
 - **The window above the canvas stays, without a program.** The layer of D28 is ours and any client can live in it. Its name was compiled in;
   patch 0060 reads `LILITH_SPECIAL="APPID [COMMAND]"` instead, so the next one is a line in `session.sh` and no build. Until then Super+D does nothing.
+  **It is reserved for Discord Phoenix** (the user, 2026-12-25): the special window, its keys and the patches stay, also while no program is set.
 - Patches 0037, 0040 and 0043 and the older entries here still say the old name: they are the history that 0060 stands on.
 
 ### D74 — No saved cameras (2026-12-24)
@@ -744,3 +745,165 @@ of plaster. The user wanted them to be one body.
 - **The rim gets its own dark.** At night its last letters have nothing under them. By day that is a dotted line.
 - **Drips are the dark of the muscle**: what is wet cannot be seen on white.
 - A test holds every light ground to it: words on flesh at least 4.5 : 1, tissue dark enough for the colours of the terminal, drips that can be seen.
+
+### D83 — The eye brings the black hole forth and swallows it, and windows stay windows (2026-12-24)
+The user saw D81 on the panel. Liked: letters for the hole, its place across from the pointer. Not: a window that turns into letters ("gross"), the
+blur that was left where the hole went out, a hole that comes from and goes to nothing, and all of it "really static and unrealistic". They asked for a hole in
+three dimensions, for the eye to summon and absorb it, and for the pupil itself to be the hole with Super+0. This replaces the fall as letters and the
+evaporation of D78 and D81.
+- **Two matters.** ASCII is what the wall and its creatures are made of. A window is a foreign body, and it is worth looking at how it is taken because it can still
+  be read. So the hole and the bent wall are printed, and windows are pixels to the last thread, also those that only stand near it.
+- **No flash.** The light of evaporation was a disc of one shade over the letters, which is what the "blur" was. A hole that is swallowed needs no other end.
+- **A disc with a body.** Three flat rings had no depth in letters. Light and shade on lumps, a near side that hides the far one, and a warp that
+  precesses do, and following the rays through it costs 1 ms, as it is done for each letter and not for each pixel.
+- **Seen from 83°.** From 73° the near side fills half of the shadow in few letters, and there is no black left in a black hole. As a band it reads at once.
+- **A spring, no timeline.** It can be called out again in the middle of its way home, and it overshoots, leans and drags its disc behind it, which no recorded
+  curve does.
+- **What falls in is drawn over the disc**, not under it: the end of a window is what one wants to see. Only the shadow hides it.
+- **Work is spread, not hidden.** Programs are made at login and kept, ways are computed while the hole comes out. Before, a key held up a frame by 28 ms and 12
+  more for each window.
+- **Super+X is the terminal** now, and Super+Return is free. Ghostty has lost Ctrl+Enter and Ctrl+Shift+Enter, which threw it into fullscreen by accident:
+  that is Super+F for every window.
+
+### D84 — The pupil is the other black hole: two of them, that tear and merge (2026-12-24)
+The user liked D83, but the return looked "like he enters in the eye". They asked for a black hole that is absorbed by another black hole, with the physics of that, and for a
+better summoning.
+- **The pupil has to be a hole for it to be one.** A hole that shrinks into a hole in the wall goes behind something. Two that bend each
+  other's light, share a shadow and ring afterwards cannot be read in any other way.
+- **What everybody knows from the simulations is the neck and the ringing**, so these have time: a plunge of half a turn, and 0.7 s to ring. The circling before that
+  is nearly two turns in about a second; more was waiting.
+- **Shadows join in one formula.** The distance to each is shortened by the pull of the other, by the same share on the line between them. So the shadow, its
+  ring and the bent wall come from one number, and there is no moment at which one picture replaces another.
+- **A curve instead of forces.** An orbit that is integrated misses the pupil from some places. The distance is given as a function of the angle, after the known solutions;
+  the test follows it from four corners, and calls it back at any moment.
+- **The waves move the wall, and draw nothing.** Rings of light on it would be a drawing. The letters stay the same ones, a little beside their places.
+- **The summoning is the same with time reversed**, but quicker: half a turn instead of two, as somebody waits for it. A window comes 0.1 s later than with D83; the focus
+  is there at once, as before.
+- **A second hole costs 0.5 ms**: 4.4 to 4.7 ms a frame on average, 3.9 to 4.2 with D83 on the same bench. A ray only pays for it near it, and where
+  nothing but a wave passes nothing is weighed. It lasts 1.6 s longer.
+
+### D85 — A window is born, not un-eaten (2026-12-25)
+The user called closing perfect, and opening coarse and without life. They then asked for real physics and a living system in both, at no cost.
+- **It was closing played backwards**, and physics has a direction. Backwards nothing pushes and nothing has weight, what should swing afterwards does so
+  before, and it all stops dead at the end. No timing or curve repairs that, so a birth is simulated forwards.
+- **Only the motion is new.** It is written into the same table that the shaders read by how much of the window is missing. The look, the guts, the
+  damage and the cost stay: 10 ms to prepare a window of 700 x 500 instead of 9.4, 0.2 ms of CPU and 1 to 2 ms of GPU a frame.
+- **Pieces come one after the other, out of a throat.** That is what makes it a birth and not a cloud that gathers. No letters wait in the air for them any more.
+- **1.25 s instead of 1, but whole sooner**: it can be read after about 0.65 s instead of 0.8. The rest is the window settling. The keyboard is its own
+  from the start, as before.
+- **Closing keeps its motion.** What it got is what both share: lumps with weight, mouths that feel what they bite, an eye that flinches.
+- **An interrupted birth goes back down the throat it came from**, since the table is read the other way then.
+
+### D86 — Nothing waits: the black hole in a third of the time (2026-12-25)
+*Rejected by the user the same night, on a film of it: "too rushed and forced". Superseded by D88. What stays: windows that are out of view, and that the pupil
+swings and gets a kick.*
+
+The user called D84 perfect, but too long: "we need practical things". The sketch was to stay, and to become better. And a window that was out of view was
+stored without any hole.
+- **Overlap, not haste.** Everything took its turn: tear, fly, stop, take, linger, let go, circle, ring. A window hardly moves in the first third of its
+  fall, so that belongs into the flight of the hole; and nothing of it is left to see in the last quarter, so the hole can go. 1.5 to 1.6 s instead of 4.2 to 4.4, and
+  a window after 0.65 s instead of 1.6 to 1.8. The falls themselves are twice as fast, and it goes round 1.15 times instead of 1.8 after the catch.
+- **It is the overlap that looks alive.** What is near the hole goes with it: the window is flung out while the two still tear apart, and its last threads
+  trail behind the hole on its way home. For that the hole must not drag what still stands, which it did with a large window from the first frame on.
+- **Both swing, and the one that is left gets a kick**, as two masses do. Less than is due: the pupil cannot leave the iris.
+- **No step is longer than the radius of the shadow**, at 144 pictures a second. So a fast hole is still one that moves; a test holds it to that.
+- **A window lands below the hole.** It was drawn straight on its way, and bent by the hole from the moment it had landed. Now that the hole is back at that time,
+  one would see that. The first and last three tenths of the way belong to the desk.
+- **Out of view is no reason for silence.** The hole was only made when one of the windows could be seen. Such a one now starts where the line to it leaves
+  the output. From its true place it would fall for a while where nobody sees it, or miss the hole.
+- **About the same cost a picture**, 3.3 to 4.0 ms against 3.1 to 3.7 on the same bench, for a third of the pictures.
+
+### D87 — Arrows start at what one sees (2026-12-25)
+After closing every window in view, Super+arrow did nothing: the focus had gone to the window used before, somewhere off the screen, and the search started there
+and left it out. Lilith patch 0067.
+- **The camera still stays when a window closes.** Following the focus at once would take the view away from somebody who closes a window to see what is under it.
+- **Without the focus in view, the middle of the view is the start**, and the window with the focus can be gone to like any other.
+- **An edge that shows is the next window.** An arrow to its side goes to it, not past it. The other ways start from it, as before.
+- **Nothing on that side, nothing happens**, as everywhere else: an arrow never goes the other way.
+
+### D88 — The hole is alive: its pace back, only the merger shorter (2026-12-25)
+Of D84 only the merger had been too long; D86 made all of it faster and was rejected. Asked for: all the motion anew, "more realistic, 3D and fluid, like a living system".
+- **Shorter by less, not by faster.** The merger goes round once instead of twice, 1.4 s instead of 2.5. Everything else has the pace of D84 again. 3.6 s in all to
+  take a window, 3.3 to give one back, against 4.4 and 4.2.
+- **A skin, not a sheet that flies.** Before, all of a window set off at once. Now its knots stick to the desk until they are torn off, so the near edge peels and the
+  rest lies still until the tear comes to it. That one rule makes most of the difference.
+- **Action and reaction.** The hole was a stage prop that nothing could move. It leans to what it pulls, tips, recoils and swings back, on one spring in space.
+- **Depth.** The hole floats before the desk and the eye of the beholder is nearer (0.6 widths instead of 0.92). What is lifted has a shadow and a raw back.
+- **A sinew between the pupil and the hole** shows who holds whom, and gives the eye something to do on both ways.
+- **Large windows are not swung round.** A fullscreen one whirled about the hole like a flag while that was on its way home. The winding falls with the square of the size,
+  friction rises, and the hole only goes when all that is left is within 17 r_s (`Fall::has`), not at a share of the window.
+- **The river model near the hole** (Hamilton and Lisle) instead of a drag that somebody tuned. With the river alone nothing ever fell in: gravity has to stay.
+- **It brakes in time.** Slower springs with the same start went 43 % too far. How late it reacts now falls towards its place (`BRAKE`): 5 to 6 %, held by a test.
+- **The same cost**: 2.4 ms a picture against 2.3 to 2.5 on the same bench, at most 5 to 7, and a fifth fewer pictures.
+
+### D89 — The same pictures in half the time (2026-12-25)
+Asked for: everything as fast as it can be, without bugs, and nothing that one can see may change. For the windows that open and close that is Lilith patches 0068 to 0070.
+- **Half the wait before a window**: 3.1 ms instead of 7.0 for one of 700 x 500, 7.0 instead of 13.3 for the whole screen (median of 60, on the thread that also moves
+  the pointer). What the guts take in a frame is a third less. The threads of a net are worked out side by side, and what cannot matter is not worked out at all.
+- **The same means the same bits.** Sums keep their order, as floats round differently in another one. Held to it by a hash over the layout of 300 windows and over the
+  motion of 90 transitions, and by 11 films of 780 pictures in all, equal in every byte. On the bench and on the Intel GPU, not on pictures of the running compositor.
+- **Two bugs, in a patch of their own**, since they do change pixels. A client that took another size while it was being born had its guts back in the bar at once
+  (`asc_carry`; a test holds it). And a few pixels at the edges of the pieces were left to chance by the shader, so that not even two films of one build were equal. The films
+  above have that repaired on both sides, or there would be nothing to compare.
+- **The shell stays as it is.** 0.09 ms a frame, 0.08 % of one processor over two hours, and nothing in it that nobody calls.
+- **The last window leaves nothing behind.** GPU memory never grew without end, but 10 to 17 MB stayed after a few windows. Mesa puts small textures together in
+  blocks and only looks which are empty when it needs another, so the sweep after the last window now asks for some (`windowfx_stock`). At rest it is 68 MB instead of 78 to 85, and
+  62 with the animations off. 0.4 ms, once, when everything is over.
+
+### D90 — A window outlives its output (2026-12-25)
+Asked for: bugs and dead code out of the compositor, nothing that one can see changed. Lilith patches 0071 and 0072.
+- **Three ways to lose the session are gone**: a hidden window that had kept the session awake, a decoration taken away before its window was shown again,
+  Super+. without an output. Found with ASan in wlroots as well: in the compositor alone the reads inside the library go unseen.
+- **With no output left, windows keep their place in the view**, and the focus stays on the same one. Before, one monitor that slept or was unplugged piled up all
+  of them at 760,390. That can be seen, and is a bug. The place counts from the middle of what was in view, not from the canvas, so that another monitor shows the same.
+- **An output takes only its own windows along** when it goes. While another one stays they still land in the middle of that one: open, for the user to decide. (Decided: D94.)
+- **A monitor that is pulled out is not one that is switched off**: its output is destroyed. No client can ask for that, so the test preloads
+  `tests/lilith/unplug.c` into a headless Lilith. Real cables and a real suspend are not tested.
+- **The pipe of the status text stays, the text goes.** Nobody read it, but its end is the end of the session.
+- **No frame is cheaper.** Hover, drag and pan take the same instructions as before, within 3 %. Only a change of title is, by 6 to 7 %.
+- **Lilith's own bar stays**, though Birthday draws the one in use: `lilithctl bar` still reaches it. (Gone since D92.)
+
+### D91 — What was measured and left alone (2026-12-25)
+Asked for: the whole of Lilith and Birthday as fast and as clean as it can be, with every picture as it was. What was worth it is in D89 and D90. The rest:
+- **The hole costs the processor less**: 26 to 29 % fewer instructions to paint it, about 30 % fewer to move it. A uniform is looked up by name once, not in every
+  picture, numbers that are always as many lie in arrays, and what has fallen in is not pulled at any more. The raw pictures of six scenes are equal.
+- **Count instructions, not time.** With several builds running, the time of one frame varies by 60 %, its instructions by about 5.
+- **A desk that rests costs nothing**: 0 ticks in 20 s, the compositor and the daemons of Birthday together. A frame of drag or pan is mostly the driver.
+- **A framebuffer kept for the tethers** gained nothing that could be measured, so there is none.
+- **Two reports stay under ASan**: 124 KB that Mesa and EGL take once, and 64 bytes of Xwayland, once per session. Neither grows. ASan also holds back what was
+  freed, so a check of the memory of the process needs `ASAN_OPTIONS=quarantine_size_mb=1` or it fails for nothing (`test-tether.sh`).
+
+### D92 — Lilith's own bar is gone (2026-12-25)
+Asked for: "remove it completely, and any other hidden mechanics that are useless". Lilith patches 0074 and 0076; the other half of what nobody used is in D93.
+- **The bar was off, had no key, and still cost**: its fonts were loaded at every start, its hooks ran at every change of focus or title. What was left of it
+  in use, the letters of a folded group, of the wormholes and of the abyss, is a file of its own now (`label.h`) and loads its font when the first is drawn. They are
+  the same pixels.
+- **Gone from Lilith with it**: interactive spawn and the styles of the region that no setting chose, the rules by app id (the list was empty), the tablet's
+  second table of buttons, the ways to fit a wallpaper that the shell never asks for, and the control words `bar`, `focus-title`, `center`, `scanout` and `quit`. Super+O
+  still centres and Ctrl+Alt+Backspace still ends the session.
+- **Gone from Birthday**: what a script could ask and none did (title of the window in use, brightness, "do not disturb", start and stop of the recorder), and the typing of text in
+  the settings, whose only line was the choice of terminal (D95).
+- **What stays though it looks unused**: the special window of Super+D (D73), and `lilithctl place`, which the tests stand on.
+
+### D93 — One canvas, and no tags behind it (2026-12-25)
+Since D18 there was one tag, and code for thirty-two. It is all gone, patch 0075: a canvas belongs to its output, so what asked "same output and same tag" asks one thing. The
+state on the socket has no `tags`, `active`, `occupied` or `tagcount` any more. The shell read two of them to know whether a full-screen window is in front: a shell from before this patch
+with a Lilith from after it does not notice full screen. Install both. The other way round works.
+**The second engine of the transitions went too**, the scaled copies that the characters replaced in D72. With the bar and the modes Lilith is some 3,100 lines shorter.
+
+### D94 — Windows wait for their monitor (2026-12-25)
+Asked for: "if it is useful, do what has to be done", about the windows of a monitor that is pulled out while another one stays. Patch 0077, `away.h`.
+- **They used to pile up** in the middle of the one that stays, each on top of the last. Now they lie around the middle of its view as they lay on their own, in the same order from
+  bottom to top, and whoever had the focus keeps it.
+- **They go home**: when an output of that name returns, each goes back to its place on that canvas, and the focus with it.
+- **Unless someone put it elsewhere**: dragged, placed, taken through a wormhole or out of the abyss, joined to a window of another output. Then it belongs where it is. What hangs
+  together, a group or two bound windows, goes together or not at all.
+- **They push nothing aside** where they are guests, or the others would have to be put back as well. So they may cover windows that were there.
+- Tested by switching outputs off and by destroying them (`test-lifetimes.sh`: two-off, two-moved, two-bound), not with real cables.
+
+### D95 — No terminal but Ghostty (2026-12-25)
+Asked for by the user. kitty is uninstalled, foot is not built any more, and the settings, colours and packages of both are out of the repository.
+- **Super+Shift+V and Super+Shift+F** (cava, fastfetch) open in Ghostty, so they have its flesh around them. The launcher runs programs for the terminal in Ghostty, without
+  asking `xdg-terminal-exec`; there is no setting for it.
+- **The tests opened foot** because it is quick to start. They have a small window of their own now, `tests/lilith/clients/pane`: it closes when asked, takes any size, asks for attention,
+  paints small pieces and hands on activation tokens.

@@ -33,7 +33,6 @@ from datetime import datetime
 
 UNIT = "birthday-screenrec.service"
 APP_NAME = "Screen recorder"
-VIDEO_EXTS = (".mp4", ".mkv", ".webm", ".mov")
 PARTIAL_RE = re.compile(r"^\.(Recording_.+\.mp4)\.part$")
 
 # Below this nothing starts; below the running floor an active recording is stopped and saved.

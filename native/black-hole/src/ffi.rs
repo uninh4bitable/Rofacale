@@ -1,29 +1,38 @@
 //! The C interface: include/black_hole.h is the other half.
 
-use std::ffi::{CStr, c_char};
 use std::slice;
+use std::sync::Mutex;
 
 use crate::geodesic::CAUGHT;
-use crate::gl::{Font, LETTERS, Painter, Place};
+use crate::gl::{Painter, Place};
 use crate::hole::{Felt, Hole};
 use crate::room;
 use real_wall::ink::Ink;
 
-/// BhPrint.
-#[repr(C)]
-pub struct Print {
-    width: i32,
-    height: i32,
-    letters: *const u8,
-    code: *const c_char,
+macro_rules! with {
+    ($it:ident, $or:expr, $do:expr) => {
+        // SAFETY: null or from bh_new, as every function here asks of its caller.
+        match unsafe { $it.as_mut() } {
+            Some($it) => $do,
+            None => $or,
+        }
+    };
 }
+
+/// What the last hole drew with, for the next one.
+static REST: Mutex<Option<Painter>> = Mutex::new(None);
 
 pub struct BlackHole {
     hole: Hole,
     painter: Painter,
 }
 
-/// Null if the GPU cannot draw it. `pointer` is null when it is elsewhere, `iris` for a hole out of nothing.
+fn rest() -> std::sync::MutexGuard<'static, Option<Painter>> {
+    REST.lock().unwrap_or_else(|broken| broken.into_inner())
+}
+
+/// Null if the GPU cannot draw it. `windows` is null for the cards, `pointer` when it is elsewhere, `iris` for a hole
+/// out of nothing.
 ///
 /// # Safety
 /// wlroots' context is current, as in every function here that says so in the header. The pointers
@@ -35,34 +44,17 @@ pub unsafe extern "C" fn bh_new(
     windows: *const [f64; 4],
     pointer: *const [f64; 2],
     iris: *const [f64; 3],
-    print: *const Print,
 ) -> *mut BlackHole {
     // SAFETY: the caller's promise above.
     let (windows, pointer, iris) =
         unsafe { (windows.as_ref(), pointer.as_ref(), iris.as_ref().copied()) };
     let size = [width.max(200.0), height.max(200.0)];
     let place = Hole::choose(size, windows.copied(), pointer.copied(), iris);
+    let ready = rest().take();
     // SAFETY: the caller's promise above.
-    let Some(print) = (unsafe { print.as_ref() }) else {
-        return std::ptr::null_mut();
-    };
-    if print.letters.is_null() || print.code.is_null() {
-        return std::ptr::null_mut();
-    }
-    // SAFETY: the caller's promise above.
-    let font = unsafe {
-        let many = LETTERS * (print.width.max(0) * print.height.max(0)) as usize;
-        Font {
-            width: print.width,
-            height: print.height,
-            letters: slice::from_raw_parts(print.letters, many),
-            code: CStr::from_ptr(print.code).to_bytes(),
-        }
-    };
-    // SAFETY: the caller's promise above.
-    match unsafe { Painter::new(&font) } {
+    match ready.or_else(|| unsafe { Painter::new() }) {
         Some(painter) => Box::into_raw(Box::new(BlackHole {
-            hole: Hole::new(size, place, iris),
+            hole: Hole::new(size, place, iris, windows.is_none()),
             painter,
         })),
         None => std::ptr::null_mut(),
@@ -73,20 +65,45 @@ pub unsafe extern "C" fn bh_new(
 /// The context is current; `it` came from `bh_new` and is not used again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bh_free(it: *mut BlackHole) {
-    if !it.is_null() {
-        // SAFETY: made by Box::into_raw in bh_new, and the caller gives it up here.
-        unsafe { Box::from_raw(it).painter.free() };
+    if it.is_null() {
+        return;
+    }
+    // SAFETY: made by Box::into_raw in bh_new, and the caller gives it up here, with the context.
+    unsafe {
+        let mut painter = Box::from_raw(it).painter;
+        painter.clear();
+        if let Some(other) = rest().replace(painter) {
+            other.free();
+        }
     }
 }
 
-macro_rules! with {
-    ($it:ident, $or:expr, $do:expr) => {
-        // SAFETY: null or from bh_new, as every function here asks of its caller.
-        match unsafe { $it.as_mut() } {
-            Some($it) => $do,
-            None => $or,
+/// The renderer goes, and what GL had with it.
+///
+/// # Safety
+/// The context is current, or `lost`: then there is nothing left to give back.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bh_forget(lost: bool) {
+    if let Some(painter) = rest().take()
+        && !lost
+    {
+        // SAFETY: the caller's promise above.
+        unsafe { painter.free() };
+    }
+}
+
+/// # Safety
+/// `it` is null or came from `bh_new`; `windows` holds `many` times four numbers.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bh_standing(it: *mut BlackHole, windows: *const [f64; 4], many: usize) {
+    with!(it, (), {
+        it.hole.standing.clear();
+        if !windows.is_null() {
+            // SAFETY: the caller's promise above.
+            let all = unsafe { slice::from_raw_parts(windows, many) };
+            it.hole.standing.extend_from_slice(all);
         }
-    };
+    })
 }
 
 /// # Safety
@@ -122,8 +139,7 @@ pub unsafe extern "C" fn bh_add(
 }
 
 /// # Safety
-/// The context is current; `it` is null or came from `bh_new`; `from` is a framebuffer of that size;
-/// `text` is null or holds two numbers.
+/// The context is current; `it` is null or came from `bh_new`; `from` is a framebuffer of that size.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bh_picture(
     it: *mut BlackHole,
@@ -131,16 +147,13 @@ pub unsafe extern "C" fn bh_picture(
     from: u32,
     width: i32,
     height: i32,
-    text: *const [i32; 2],
 ) {
-    // SAFETY: the caller's promise above.
-    let text = unsafe { text.as_ref() }.copied().unwrap_or_default();
     with!(
         it,
         (),
         if let Some(sheet) = it.hole.sheet(key) {
             // SAFETY: the caller's promise above.
-            unsafe { it.painter.sheet_picture(sheet, from, [width, height], text) }
+            unsafe { it.painter.sheet_picture(sheet, from, [width, height]) }
         }
     )
 }
@@ -291,20 +304,13 @@ pub unsafe extern "C" fn bh_cards_close(it: *mut BlackHole) {
 /// # Safety
 /// `it` is null or came from `bh_new`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bh_cards_open(it: *mut BlackHole) -> bool {
-    with!(it, false, it.hole.cards.open)
-}
-
-/// # Safety
-/// `it` is null or came from `bh_new`.
-#[unsafe(no_mangle)]
 pub unsafe extern "C" fn bh_card_at(it: *mut BlackHole, x: f64, y: f64) -> u64 {
     with!(
         it,
         0,
         it.hole
             .cards
-            .hit([x, y], it.hole.size, it.hole.heart(), it.hole.look().at)
+            .hit([x, y], it.hole.size, it.hole.heart(), it.hole.look())
             .unwrap_or(0)
     )
 }

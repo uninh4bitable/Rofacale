@@ -17,30 +17,28 @@ typedef struct BlackHole BlackHole;
 typedef struct { int32_t width, height, origin[2], right[2], down[2]; } BhPlace;
 
 /* What an eye gets to know: where it has to point, how far the hole is born and thrown (0 to 1), how hard
- * it works, above 0 to swallow and below it to give back, and how far it is crushed (0 to 1). */
-typedef struct { double x, y, away, pull, crush; } BhFelt;
-
-/* What it prints a window with: the letters of the terminal from `!` to `~`, one below the other, 0 to 255 a
- * pixel; and what a window is made of where it shows nothing. The hole has the letters of real_wall.h. */
-typedef struct { int32_t width, height; const uint8_t *letters; const char *code; } BhPrint;
+ * it works, above 0 to swallow and below it to give back, how far it is on its way back into the eye, and how
+ * far it is the pupil itself (0 to 1). */
+typedef struct { double x, y, away, pull, back, own; } BhFelt;
 
 enum { BH_UNKNOWN, BH_FALLING, BH_LANDED, BH_EATEN }; /* bh_state */
 
-/* GL. A hole for windows in this box (x, y, width, height; NULL: for the cards), across the output from the
- * pointer (NULL: from the middle of the windows), born by an iris (x, y, radius) or out of nothing. NULL if the GPU
- * cannot draw it. */
-BlackHole *bh_new(double width, double height, const double windows[4], const double pointer[2], const double iris[3],
-		const BhPrint *print);
-void bh_free(BlackHole *hole); /* GL */
+/* GL. A hole for windows in this box (x, y, width, height), across the output from the pointer (NULL: from the
+ * middle of the windows), which comes out of the pupil of an iris (x, y, radius; NULL: out of nothing) and goes back
+ * into it. Without windows it is for the cards: then the pupil itself is the hole. NULL if the GPU cannot draw it. */
+BlackHole *bh_new(double width, double height, const double windows[4], const double pointer[2], const double iris[3]);
+/* GL. What it was drawn with stays for the next one, until it is forgotten: GL again, but if the renderer is `lost`. */
+void bh_free(BlackHole *hole);
+void bh_forget(bool lost);
+/* The windows that stand on the output, in its pixels: the hole bends them as they are. */
+void bh_standing(BlackHole *hole, const double (*windows)[4], size_t many);
 /* The iris is there now. */
 void bh_home(BlackHole *hole, const double iris[3]);
 
 /* A window under a key of the caller's, which falls in, or comes out after `wait` seconds. */
 void bh_add(BlackHole *hole, uint64_t key, const double window[4], bool out, double wait);
-/* GL. Its picture, from a framebuffer; again whenever it has changed. `text`: the corner of a letter in it, so
- * that what is written there is read letter by letter. */
-void bh_picture(BlackHole *hole, uint64_t key, uint32_t framebuffer, int32_t width, int32_t height,
-		const int32_t text[2]);
+/* GL. Its picture, from a framebuffer; again whenever it has changed. */
+void bh_picture(BlackHole *hole, uint64_t key, uint32_t framebuffer, int32_t width, int32_t height);
 /* The window is there now. */
 void bh_follow(BlackHole *hole, uint64_t key, const double window[4]);
 /* The other way, from wherever it is. False if there is no such window. */
@@ -48,7 +46,7 @@ bool bh_turn(BlackHole *hole, uint64_t key, bool out);
 uint32_t bh_state(BlackHole *hole, uint64_t key);
 void bh_drop(BlackHole *hole, uint64_t key); /* GL */
 
-/* False once it has evaporated: then free it. */
+/* False once the eye has it back: then free it. */
 bool bh_step(BlackHole *hole, double seconds);
 void bh_felt(BlackHole *hole, BhFelt *felt);
 /* Where the hole itself is, and the radius of its shadow. */
@@ -63,7 +61,6 @@ void bh_paint(BlackHole *hole, const BhPlace *place, const RwInk *ink, const int
  * pixel. The first one opens the circle, and it is open until it is closed. */
 void bh_card(BlackHole *hole, uint64_t key, uint32_t framebuffer, int32_t width, int32_t height,
 		const uint8_t *text, int32_t text_width, int32_t text_height);
-bool bh_cards_open(BlackHole *hole);
 void bh_cards_close(BlackHole *hole);
 uint64_t bh_card_at(BlackHole *hole, double x, double y); /* 0 for none */
 void bh_card_choose(BlackHole *hole, uint64_t key);       /* 0 for none */

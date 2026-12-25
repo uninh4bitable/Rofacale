@@ -7,7 +7,6 @@ fn place(window: Handle, x: i32) -> Place {
     Place {
         window,
         output: 1,
-        tags: 1,
         x,
         y: 0,
         width: 100,
@@ -128,11 +127,8 @@ fn one_canvas_per_group() {
     let mut now = open(&mut s, 3);
     let w: Vec<Handle> = now.places.iter().map(|p| p.window).collect();
     now.places[1].output = 2;
-    now.places[2].tags = 2;
-    for other in [w[1], w[2]] {
-        let reply = ask(&mut s, &now, &format!("link {} {other}", w[0]));
-        assert_eq!(reply, "err windows on different outputs or tags\n");
-    }
+    let reply = ask(&mut s, &now, &format!("link {} {}", w[0], w[1]));
+    assert_eq!(reply, "err windows on different outputs\n");
     now.places.pop();
     now.places[1].output = 1;
     assert_eq!(

@@ -54,10 +54,8 @@ upower	repo	required	birthday	battery state
 # --- Fonts
 ttf-mplus-git	aur	required	birthday	M PLUS 2 (font of the themed apps)
 noto-fonts-emoji	repo	required	birthday	emoji in apps
-ttf-googlesanscode-nerd	repo	required	kitty	GoogleSansCode Nerd Font (kitty.conf)
 # --- Terminal / shell
-ghostty	repo	required	ghostty	terminal of the Lilith session (Super+Return)
-kitty	repo	required	kitty	terminal
+ghostty	repo	required	ghostty	terminal of the Lilith session (Super+X)
 zsh	repo	required	zsh	login shell
 oh-my-zsh	git	required	zsh	cloned to ~/.oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh), no install script run
 starship	repo	optional:shell-extras	zsh	prompt
@@ -71,9 +69,9 @@ qt6ct	repo	required	qt	Qt platform theme config
 # --- Input method (started when it is installed)
 fcitx5	repo	optional:input-method	birthday	input method
 fcitx5-qt	repo	optional:input-method	birthday	input method in Qt
-# --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19, fcft and foot are built from
+# --- Lilith session (docs/LILITH.md). The compositor, wlroots 0.19 and fcft are built from
 # pinned sources into ~/.local/opt/lilith by scripts/lilith/build.sh; these are their inputs.
-meson	repo	required	lilith	builds wlroots, fcft, foot
+meson	repo	required	lilith	builds wlroots, fcft
 wayland-protocols	repo	required	lilith	wlroots and Lilith protocol headers
 libinput	repo	required	lilith	wlroots input backend
 seatd	repo	required	lilith	wlroots session (libseat)
@@ -85,8 +83,8 @@ glslang	repo	required	lilith	wlroots Vulkan renderer shaders
 hwdata	repo	required	lilith	wlroots output names
 lcms2	repo	required	lilith	wlroots colour management
 libglvnd	repo	required	lilith	GLESv2 for wlroots' renderer and Real Wall
-pixman	repo	required	lilith	Lilith bar, fcft, foot
-freetype2	repo	required	lilith	fcft (Lilith bar, foot)
+pixman	repo	required	lilith	fcft, the pictures of Lilith
+freetype2	repo	required	lilith	fcft
 fontconfig	repo	required	lilith	fcft font lookup
 libxkbcommon	repo	required	lilith	keymaps
 imagemagick	repo	required	birthday	raster rendering of the wallpaper (apply-app-theme.py), previews in letters
@@ -102,7 +100,7 @@ bubblewrap	repo	optional:dev	build	private PID, device and network namespaces fo
 # --- Build tools (AUR)
 base-devel	repo	required	build	makepkg
 git	repo	required	build	clone upstream
-ninja	repo	required	lilith	builds wlroots, fcft, foot
-pkgconf	repo	required	lilith	builds wlroots, fcft, foot
+ninja	repo	required	lilith	builds wlroots, fcft
+pkgconf	repo	required	lilith	builds wlroots, fcft
 sddm	repo	required	greeter	display manager and its Qt 6 greeter (docs/GREETER.md)
 weston	repo	required	greeter	Wayland compositor the login runs under (docs/GREETER.md)

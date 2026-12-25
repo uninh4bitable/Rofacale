@@ -9,13 +9,12 @@
  *   focus by direction  Super+W/A/S/D  ->  Super+H/J/K/L (as in the Hyprland session)
  *   zoom to fit         Super+Z        ->  Super+Shift+Z (Super+Z is the user's SONE toggle)
  *   close window        Super+C        ->  Super+Q (Super+C is the calendar)
- *   terminal            Super+Q        ->  Super+Return (Super+Q closes the window)
+ *   terminal            Super+Q        ->  Super+X (Super+Q closes the window)
  * The full table is in docs/LILITH.md.
  */
 
 /* Main modifier: Super (Logo) key. */
 #define MODKEY WLR_MODIFIER_LOGO
-#define ALT_MODKEY WLR_MODIFIER_ALT  /* secondary modifier: Alt */
 
 /* Helper: run a shell command string via /bin/sh -c, e.g. SHCMD("cmd | cmd"). */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
@@ -34,7 +33,7 @@ static const char *termcmd[] = { "ghostty", NULL };  /* terminal */
 /* Keyboard bindings. */
 static const Key keys[] = {
 	/* --- Apps --- */
-	{ MODKEY,                    XKB_KEY_Return,      spawnapp,         {.v = termcmd} },  /* Super+Return: terminal */
+	{ MODKEY,                    XKB_KEY_x,           spawnapp,         {.v = termcmd} },  /* Super+X: terminal */
 	{ MODKEY,                    XKB_KEY_b,           spawnapp,         SHCMD("exec zen-browser") },  /* Super+B: browser */
 	{ MODKEY,                    XKB_KEY_n,           spawnapp,         SHCMD("exec thunar") },  /* Super+N: file manager */
 	{ MODKEY,                    XKB_KEY_d,           special_toggle,   {0} },  /* Super+D: the program of LILITH_SPECIAL above the canvas */
@@ -42,8 +41,8 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_z,           raiseapp,         RAISE("sone", "sone") },  /* Super+Z: SONE (TIDAL) */
 	/* Desk windows of the reference session: they live on the canvas like any window. */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_D,           spawn,            SCRIPT("toggle-clock.sh") },  /* Super+Shift+D: block-digit clock */
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_V,           spawn,            SHCMD("c=\"${XDG_CONFIG_HOME:-$HOME/.config}/cava/raster.conf\"; [ -f \"$c\" ] || c=; exec foot -a visualizer -T visualizer cava ${c:+-p \"$c\"}") },  /* Super+Shift+V: audio visualizer, raster cava config when the shell wrote one */
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F,           spawn,            SHCMD("exec foot -a fetch -T fetch --hold fastfetch") },  /* Super+Shift+F: system info */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_V,           spawn,            SHCMD("c=\"${XDG_CONFIG_HOME:-$HOME/.config}/cava/raster.conf\"; [ -f \"$c\" ] || c=; exec ghostty --title=visualizer -e cava ${c:+-p \"$c\"}") },  /* Super+Shift+V: audio visualizer, raster cava config when the shell wrote one */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_F,           spawn,            SHCMD("exec ghostty --title=fetch -e sh -c 'fastfetch; exec sleep infinity'") },  /* Super+Shift+F: system info */
 	/* Super+Escape: save window internals, state and a screenshot to ~/.local/state/lilith for a
 	 * bug report. Keys keep working when windows stop repainting, so this still runs then. */
 	{ MODKEY,                    XKB_KEY_Escape,      spawn,            SHCMD("d=\"${XDG_STATE_HOME:-$HOME/.local/state}/lilith\"; f=\"$d/debug-$(date +%Y%m%dT%H%M%S)\"; mkdir -p \"$d\"; { lilithctl debug; lilithctl state; echo; systemctl --user show birthday.service -p MemoryCurrent -p MemoryPeak; grep -E '^(anon|file|shmem|kernel) ' /sys/fs/cgroup$(cut -d: -f3 /proc/$(systemctl --user show -p MainPID --value birthday.service)/cgroup)/memory.stat; ps -eo rss=,comm= --sort=-rss | head -12; } >\"$f.txt\" 2>&1; timeout 3 grim \"$f.png\"; notify-send -t 3000 Lilith \"debug saved: $f.txt\"") },
@@ -130,7 +129,8 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_7,           abyss_call,       {.i = 7} },
 	{ MODKEY,                    XKB_KEY_8,           abyss_call,       {.i = 8} },
 	{ MODKEY,                    XKB_KEY_9,           abyss_call,       {.i = 9} },
-	{ MODKEY,                    XKB_KEY_0,           abyss_orbit,      {0} },  /* Super+0: all that is stored circles the hole, to choose one */
+	{ MODKEY,                    XKB_KEY_0,           abyss_orbit,      {0} },  /* Super+0: the pupil is the hole, and all that is stored circles it, to choose one */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_0,           abyss_orbit,      {0} },
 
 	/* --- Monitors --- */
 	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },  /* Super+.: next monitor */
@@ -164,8 +164,7 @@ static const Key keys[] = {
 };
 
 /* Mouse bindings. Format: { click target, modifiers, button, function, argument }
- * Targets: ClkClient = window, ClkRoot = empty canvas, ClkTagBar = tag buttons,
- * ClkStatus = status area of the bar. SCROLL_UP/SCROLL_DOWN are the scroll wheel. */
+ * Targets: ClkClient = window, ClkRoot = empty canvas. SCROLL_UP/SCROLL_DOWN are the scroll wheel. */
 static const Button buttons[] = {
 	{ ClkClient, MODKEY, BTN_LEFT,   moveresize,     {.ui = CurMove} },  /* Super+left drag on a window: move it, pushing the windows in its way */
 	{ ClkClient, MODKEY|WLR_MODIFIER_CTRL, BTN_LEFT, moveover, {.ui = CurMove} },  /* Super+Ctrl+left drag on a window: move it over the others */
@@ -175,24 +174,10 @@ static const Button buttons[] = {
 	{ ClkRoot, 0, BTN_LEFT, movecanvasmouse, {.f = 1} },  /* left drag on empty canvas: pan the canvas */
 	{ ClkRoot, 0,      BTN_RIGHT, region_start, {0} },  /* draw, then launch */
 	{ ClkRoot, MODKEY, BTN_RIGHT, region_start, {0} },  /* hold a launcher, then draw */
-	{ ClkTagBar, 0,         BTN_LEFT,   view,       {0} },  /* left click on a tag: view it */
-	{ ClkTagBar, 0,         BTN_RIGHT,  toggleview, {0} },  /* right click on a tag: toggle it in the current view */
-	{ ClkTagBar, MODKEY,    BTN_LEFT,   tag,        {0} },  /* Super+left click on a tag: move the focused window there */
-	{ ClkTagBar, MODKEY,    BTN_RIGHT,  toggletag,  {0} },  /* Super+right click on a tag: toggle the tag on the focused window */
 	{ ClkClient, MODKEY, SCROLL_UP,   zoom, {.f = +0.25f} },  /* Super+scroll up over a window: zoom in */
 	{ ClkClient, MODKEY, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* Super+scroll down over a window: zoom out */
 	{ ClkRoot, MODKEY, SCROLL_UP,   zoom, {.f = +0.25f} },  /* Super+scroll up over empty canvas: zoom in */
 	{ ClkRoot, MODKEY, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* Super+scroll down over empty canvas: zoom out */
 	{ ClkRoot, 0, SCROLL_UP,   zoom, {.f = +0.25f} },  /* scroll up over empty canvas: zoom in */
 	{ ClkRoot, 0, SCROLL_DOWN, zoom, {.f = -0.25f} },  /* scroll down over empty canvas: zoom out */
-};
-/* Graphics tablet pen buttons. Format: { button, state, function, argument }.
- * The single placeholder entry below binds nothing. */
-static const TabletButton tabletbuttons[] = {
-	{ 0,            0,                     NULL,       {0} }
-};
-
-/* Graphics tablet pad buttons, same format. Placeholder entry only; binds nothing. */
-static const TabletPadButton tabletpadbuttons[] = {
-	{ 0,            0,                     NULL,       {0} }
 };

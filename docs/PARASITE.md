@@ -100,7 +100,7 @@ does not run at all when:
 
 | Route | Result |
 |---|---|
-| `cursor-shape-v1` (Qt 6, GTK 4, Chromium, Firefox, kitty) | Named shape, animated |
+| `cursor-shape-v1` (Qt 6, GTK 4, Chromium, Firefox, Ghostty) | Named shape, animated |
 | `wl_pointer.set_cursor` with an image of this theme (GTK 3, XWayland, older toolkits) | Recognised by its drawing, in any palette, and its hotspot. Animated |
 | `wl_pointer.set_cursor` with any other image | The client's own artwork, untouched |
 | `wl_pointer.set_cursor` with no surface | Hidden, clock stopped |

@@ -123,7 +123,7 @@ pub enum Refusal {
     BadName,
     /// `MAX_POINTS` reached.
     Full,
-    /// Windows of different outputs or tags cannot be a group.
+    /// Windows of different outputs cannot be a group.
     Apart,
 }
 
@@ -188,10 +188,6 @@ impl Chronos {
             .is_some()
     }
 
-    pub fn abort(&mut self) {
-        self.start = None;
-    }
-
     fn push(&mut self, op: Op) {
         self.ops.truncate(self.done);
         self.ops.push(op);
@@ -230,8 +226,8 @@ impl Chronos {
         Ok(plan)
     }
 
-    /// Hold a layout without touching any window. Boxes replace those of `scene`; the output and
-    /// tags of a window are not part of a proposal.
+    /// Hold a layout without touching any window. Boxes replace those of `scene`; the output of a
+    /// window is not part of a proposal.
     pub fn propose(&mut self, scene: &Scene, boxes: &[(Handle, [i32; 4])]) -> Result<(), Refusal> {
         let mut places = Vec::with_capacity(boxes.len());
         for (i, &(window, [x, y, width, height])) in boxes.iter().enumerate() {

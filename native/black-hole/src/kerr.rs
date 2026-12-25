@@ -6,7 +6,7 @@ use std::f64::consts::PI;
 
 /// Its spin, as a share of the fastest there can be; and how far its axis leans away from the eye.
 pub const SPIN: f64 = 0.96;
-pub const TILT: f64 = 1.27;
+pub const TILT: f64 = 1.45;
 
 /// Points of the edge in radii r_s: `[x, y]`, x towards the side that approaches.
 fn edge(spin: f64, tilt: f64) -> Vec<[f64; 2]> {
@@ -55,35 +55,40 @@ pub fn outline(spin: f64, tilt: f64) -> [f64; 4] {
     [c0 - c2, c1 - 3.0 * c3, 2.0 * c2, 4.0 * c3]
 }
 
-/// How each of the three rings stands, from the inside out: its axis, and a direction in its plane; right,
-/// up, and towards us.
-///
-/// A hole that spins drags space along. That turns the plane of an orbit around its own axis (Lense and
-/// Thirring 1918), with the third power faster further in, and tears a disc that does not lie in the plane of
-/// its equator into rings that stand in planes of their own (Nixon and others 2012). Only the innermost one is
-/// forced into that plane (Bardeen and Petterson 1975).
-pub fn rings(seconds: f64, torn: f64) -> [[[f64; 3]; 2]; 3] {
-    const LEANS: [f64; 3] = [0.05, 0.62, 1.02];
-    const START: [f64; 3] = [0.0, 1.1, 3.9];
-    const RATE: [f64; 3] = [0.9, 0.85, 0.30];
-    let tilt = TILT + 0.03 * (seconds * 0.9).sin();
-    let lean = 0.32 + 0.04 * (seconds * 0.7).cos();
+/// How far the outer disc leans out of the plane of the inner one, in radians: never so far that its near side
+/// crosses the shadow.
+const LEAN: f64 = 0.24;
+/// Radii at which the axis of the disc is known: from the first on, in steps of the second, and how many.
+pub const WARP: (f64, f64, usize) = (1.5, 0.8, 12);
+
+/// The axis of its spin, and a direction across it: right, up, and towards us. It nods, as a top does, and is knocked over by
+/// `tip`, sideways and towards us.
+pub fn axis(seconds: f64, tip: [f64; 2]) -> [[f64; 3]; 2] {
+    let tilt = TILT + 0.05 * (seconds * 1.1).sin() - tip[1];
+    let lean = 0.34 + 0.07 * (seconds * 0.83).cos() + tip[0];
     let spin = [tilt.sin() * lean.sin(), tilt.sin() * lean.cos(), tilt.cos()];
-    // Two directions across it.
     let flat = spin[0].hypot(spin[2]);
-    let one = [spin[2] / flat, 0.0, -spin[0] / flat];
+    [spin, [spin[2] / flat, 0.0, -spin[0] / flat]]
+}
+
+/// How the disc stands at each of those radii: its axis there.
+///
+/// A hole that spins drags space along, and that turns the plane of every orbit that does not lie in its equator
+/// (Lense and Thirring 1918). Near the hole the disc is forced into that plane, far out it keeps its own (Bardeen
+/// and Petterson 1975), so it is neither flat nor still: it is warped, twisted, and goes round like a top.
+pub fn warp(seconds: f64, tip: [f64; 2], torn: f64) -> [[f64; 3]; WARP.2] {
+    let [spin, one] = axis(seconds, tip);
     let two = [
-        spin[1] * one[2],
+        spin[1] * one[2] - spin[2] * one[1],
         spin[2] * one[0] - spin[0] * one[2],
-        -spin[1] * one[0],
+        spin[0] * one[1] - spin[1] * one[0],
     ];
-    [0, 1, 2].map(|k| {
-        let (sin, cos) = (START[k] + RATE[k] * seconds).sin_cos();
-        let (off, on) = (LEANS[k] * torn).sin_cos();
-        [
-            [0, 1, 2].map(|i| spin[i] * on + (one[i] * cos + two[i] * sin) * off),
-            [0, 1, 2].map(|i| two[i] * cos - one[i] * sin),
-        ]
+    std::array::from_fn(|i| {
+        let r = WARP.0 + WARP.1 * i as f64;
+        let far = ((r - 2.6) / 6.0).clamp(0.0, 1.0);
+        let (off, on) = (LEAN * torn * far * far * (3.0 - 2.0 * far)).sin_cos();
+        let (sin, cos) = (0.9 + 0.62 * seconds - 1.25 * (r / 3.0).ln()).sin_cos();
+        [0, 1, 2].map(|k| spin[k] * on + (one[k] * cos + two[k] * sin) * off)
     })
 }
 
@@ -130,17 +135,19 @@ mod tests {
     }
 
     #[test]
-    fn the_rings_are_one_disc_until_it_tears() {
+    fn the_disc_lies_in_the_equator_inside_and_is_warped_outside() {
         let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
         for seconds in [0.0, 1.7, 40.0] {
-            for torn in [0.0, 1.0] {
-                let all = rings(seconds, torn);
-                for [axis, arm] in all {
-                    assert!((dot(axis, axis) - 1.0).abs() < 1e-9 && dot(axis, arm).abs() < 1e-9);
-                }
-                let apart = dot(all[0][0], all[2][0]);
-                assert_eq!(apart > 0.999, torn == 0.0, "{apart}");
-            }
+            let [spin, one] = axis(seconds, [0.0; 2]);
+            assert!((dot(spin, spin) - 1.0).abs() < 1e-9 && dot(spin, one).abs() < 1e-9);
+            let flat = warp(seconds, [0.0; 2], 0.0);
+            assert!(flat.iter().all(|n| (dot(*n, spin) - 1.0).abs() < 1e-9));
+            let all = warp(seconds, [0.0; 2], 1.0);
+            assert!(all.iter().all(|n| (dot(*n, *n) - 1.0).abs() < 1e-9));
+            assert!((dot(all[0], spin) - 1.0).abs() < 1e-9);
+            assert!((dot(all[WARP.2 - 1], spin) - LEAN.cos()).abs() < 1e-6);
+            // No step that would show as a tear.
+            assert!(all.windows(2).all(|two| dot(two[0], two[1]) > 0.98));
         }
     }
 }

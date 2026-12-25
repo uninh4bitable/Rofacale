@@ -11,8 +11,7 @@ writes the following resources:
     accent hue;
 
 In the raster style (the Lilith session, docs/LILITH.md) the payload also carries a `raster` set,
-and the same tones go to foot (~/.config/foot/colors.ini for new terminals, OSC sequences for open ones), to
-Ghostty (~/.config/ghostty/colors.ghostty, SIGUSR2 for open ones) and to a
+and the same tones go to Ghostty (~/.config/ghostty/colors.ghostty, SIGUSR2 for open ones) and to a
 raster rendering of a still wallpaper (duotone in the palette plus scanlines), shown by Lilith's
 own canvas wallpaper so it keeps following zoom and pan. The login theme gets the same palette and
 ASCII field in a shared directory (write_greeter, docs/GREETER.md).
@@ -595,56 +594,6 @@ def lilithctl(*args):
         return ""
 
 
-def tone(c, lightness):
-    """The hue of `c` at another lightness, for the few foot slots the set has no tone for."""
-    r, g, b, _ = rgba(c)
-    h, _, s = colorsys.rgb_to_hls(r, g, b)
-    r, g, b = colorsys.hls_to_rgb(h, lightness, s)
-    return "%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
-
-
-def foot_colors(r):
-    """foot's colours: one hue on a lightness ramp, as on the reference terminals."""
-    x = {k: v.lstrip("#")[:6] for k, v in r.items() if isinstance(v, str) and v.startswith("#")}
-    regular = [x["background"], x["urgent"], x["secondary"], x["accent"], x["muted"],
-               x["foreground"], x["secondary"], x["foreground"]]
-    if r.get("light"):  # a light set: "black" is the ink, or text printed in it vanishes
-        regular[0] = x["foreground"]
-    k = r.get("brightScale", 1)  # < 1 on crimson: bright tones stay dark instead of turning pink
-    red = x.get("brightRed") or tone(r["urgent"], 0.78 * k)
-    bright = [x["deep"], red, tone(r["secondary"], 0.62 * k),
-              tone(r["accent"], 0.70 * k), x["secondary"], x["accent"], tone(r["foreground"], 0.68 * k),
-              tone(r["accent"], 0.84 * k)]
-    # `highlight` is the accent itself on every theme but crimson, whose accent is too dark to read.
-    hi = x.get("highlight", x["accent"])
-    # Paper sends its ink on the accent: selections are a filled block, as on its references.
-    paper = "onAccent" in x
-    return {"background": x["surface"], "foreground": x["foreground"], "cursor": hi,
-            "cursor-text": x["surface"],
-            "selection-background": x["accent"] if paper else x["deep"],
-            "selection-foreground": x["onAccent"] if paper else hi,
-            "urls": x["foreground"] if paper else hi,
-            "palette": [c.lstrip("#")[:6] for c in regular + bright]}
-
-
-def write_foot(r):
-    f = foot_colors(r)
-    lines = ["# Written by Birthday (apply-app-theme.py) from the raster palette.",
-             "[colors-dark]",
-             "background=%s" % f["background"],
-             "foreground=%s" % f["foreground"],
-             "cursor=%s %s" % (f["cursor-text"], f["cursor"]),
-             "selection-background=%s" % f["selection-background"],
-             "selection-foreground=%s" % f["selection-foreground"],
-             "urls=%s" % f["urls"]]
-    lines += ["regular%d=%s" % (i, c) for i, c in enumerate(f["palette"][:8])]
-    lines += ["bright%d=%s" % (i, c) for i, c in enumerate(f["palette"][8:])]
-    changed = atomic_write(os.path.join(CONFIG, "foot", "colors.ini"), "\n".join(lines) + "\n")
-    if changed:
-        retint_foot(f)
-    return changed
-
-
 def ghostty_colors(inks):
     """The words of the terminal in the inks of the flesh (grid.rs), as in the panels of the shell."""
     ground, pale, pink, rose, blood, dusk, strong = inks[1:8]
@@ -768,45 +717,6 @@ def session_pids(name):
     return pids
 
 
-def foot_ttys():
-    """The terminals of foot windows in this session: the tty of each foot's direct children."""
-    foots, ttys = session_pids("foot"), set()
-    for pid in filter(str.isdigit, os.listdir("/proc")):
-        try:
-            with open("/proc/%s/stat" % pid) as fh:
-                ppid = fh.read().rsplit(")", 1)[1].split()[1]
-            if ppid in foots:
-                tty = os.readlink("/proc/%s/fd/0" % pid)
-                if tty.startswith("/dev/pts/"):
-                    ttys.add(tty)
-        except (OSError, IndexError):
-            pass
-    return sorted(ttys)
-
-
-def retint_foot(f):
-    """foot reads colors.ini only at start. Open windows take the new palette through OSC 4
-    (palette), 10/11 (text, ground), 12 (cursor) and 17/19 (selection), written to their
-    terminals as pywal does: the terminal consumes the sequences, nothing is shown."""
-    st = "\033\\"
-    seq = "".join("\033]4;%d;#%s%s" % (i, c, st) for i, c in enumerate(f["palette"]))
-    seq += "\033]10;#%s%s\033]11;#%s%s\033]12;#%s%s\033]17;#%s%s\033]19;#%s%s" % (
-        f["foreground"], st, f["background"], st, f["cursor"], st,
-        f["selection-background"], st, f["selection-foreground"], st)
-    data = seq.encode()
-    for tty in foot_ttys():
-        try:
-            fd = os.open(tty, os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
-        except OSError:
-            continue
-        try:
-            os.write(fd, data)
-        except OSError:
-            pass
-        finally:
-            os.close(fd)
-
-
 def write_cava(r):
     """The visualizer window (Super+Shift+V on Lilith): solid accent bars on the terminal's own
     ground, like the reference. A separate file: the terminal's own cava config stays as it is."""
@@ -821,23 +731,6 @@ def write_cava(r):
     if atomic_write(os.path.join(CONFIG, "cava", "raster.conf"), text):
         # SIGUSR1 makes a running cava reread its config; none running is fine.
         subprocess.run(["pkill", "-USR1", "-x", "cava"], stdin=subprocess.DEVNULL,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-
-
-KITTY_KEYS = ("background", "foreground", "cursor", "cursor_text_color", "selection_foreground",
-              "selection_background", "url_color") + tuple("color%d" % i for i in range(16))
-
-
-def write_kitty(colors):
-    """kitty.conf carries the Crimson Red colours and includes this file last: a theme with its own
-    kitty set (Colors.kittyColors) overrides them here, every other theme leaves it empty. kitty
-    rereads its config on SIGUSR1, so open windows follow at once."""
-    lines = ["# Written by Birthday (apply-app-theme.py); included by kitty.conf."]
-    if isinstance(colors, dict):
-        lines += ["%s %s" % (k, colors[k]) for k in KITTY_KEYS
-                  if isinstance(colors.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", colors[k])]
-    if atomic_write(os.path.join(CONFIG, "kitty", "birthday-theme.conf"), "\n".join(lines) + "\n"):
-        subprocess.run(["pkill", "-USR1", "-x", "kitty"], stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
@@ -1412,12 +1305,10 @@ def main():
     atomic_write(cache, json.dumps(t, indent=2) + "\n")
     gtk_changed = write_gtk(t)
     icons_changed = write_icons(t)
-    write_kitty(t.get("kitty"))
     if isinstance(t.get("inks"), list):
         write_ghostty(t["inks"])
         write_discord(t["inks"])
     if isinstance(t.get("raster"), dict):
-        write_foot(t["raster"])
         write_cava(t["raster"])
         msg = write_wallpaper(t["raster"])
         if msg:

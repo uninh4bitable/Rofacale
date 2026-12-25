@@ -45,7 +45,7 @@ if test_case "01 initial install (simulated, --dotfiles-only)"; then
   check "shell entrypoint installed" test -x "$(CFG birthday/shell/scripts/shell.sh)"
   check "exec bit kept (dpms.sh 755)" test -x "$(CFG birthday/shell/scripts/dpms.sh)"
   check "PAM file kept 644" test ! -x "$(CFG birthday/shell/pam/unlock)"
-  check "non-exec file stays 644" test ! -x "$(CFG kitty/kitty.conf)"
+  check "non-exec file stays 644" test ! -x "$(CFG fastfetch/config.jsonc)"
   check "generated file written from detection" grep -q 'gpu_topology=hybrid-intel-nvidia' "$(CFG 'gen test/local.conf')"
   check "seed settings.json created" test -f "$(CFG birthday/settings.json)"
   check ".zshrc installed in HOME" test -f "$H/.zshrc"
@@ -67,11 +67,11 @@ fi
 # 3 + 7 ----------------------------------------------------------------------
 if test_case "03 deploy a modified file + 07 backup content"; then
   fresh t3; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  old=$(sha256sum < "$(CFG kitty/kitty.conf)")
-  echo "# test change" >> "$R/config/kitty/kitty.conf"
+  old=$(sha256sum < "$(CFG fastfetch/config.jsonc)")
+  echo "# test change" >> "$R/config/fastfetch/config.jsonc"
   check "plan shows exactly one UPDATE" bash -c "[[ '$(st)' == *'UPDATE=1 '* ]]"
   sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  check "installed file now equals repo" cmp -s "$R/config/kitty/kitty.conf" "$(CFG kitty/kitty.conf)"
+  check "installed file now equals repo" cmp -s "$R/config/fastfetch/config.jsonc" "$(CFG fastfetch/config.jsonc)"
   bk=$(ls -d "$H/.local/state/dotfiles/backups/"*-deploy | tail -1)
   check "backup has one entry" test "$(wc -l < "$bk/index.tsv")" -eq 1
   check "backup keeps the previous content" bash -c "[[ \"\$(sha256sum < '$bk/files/1')\" == '$old' ]]"
@@ -82,9 +82,9 @@ fi
 # 4 --------------------------------------------------------------------------
 if test_case "04 deploy one component"; then
   fresh t4; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  echo "# k" >> "$R/config/kitty/kitty.conf"; echo "; c" >> "$R/config/cava/config"
-  sb "$R/deploy.sh" --apply --component kitty > /dev/null 2>&1
-  check "kitty deployed" cmp -s "$R/config/kitty/kitty.conf" "$(CFG kitty/kitty.conf)"
+  echo "# k" >> "$R/config/fastfetch/config.jsonc"; echo "; c" >> "$R/config/cava/config"
+  sb "$R/deploy.sh" --apply --component fastfetch > /dev/null 2>&1
+  check "fastfetch deployed" cmp -s "$R/config/fastfetch/config.jsonc" "$(CFG fastfetch/config.jsonc)"
   check "cava untouched" bash -c "! cmp -s '$R/config/cava/config' '$(CFG cava/config)'"
   check "cava still pending" bash -c "[[ '$(st --component cava)' == *UPDATE=1* ]]"
   check "unknown component rejected" bash -c "! env -i PATH='$PATH' HOME='$H' '$R/deploy.sh' --component nope"
@@ -107,11 +107,11 @@ if test_case "05 conflict detection"; then
   check "--force takes the repo version (backed up)" grep -q 'repo edit' "$t"
   check "...and the live edit is in the backup" bash -c "grep -l 'live edit' '$H'/.local/state/dotfiles/backups/*/files/* | grep -q ."
   # Adopt: a machine whose configs predate the repo.
-  fresh t5b; mkdir -p "$(CFG kitty)"; echo "pre-existing" > "$(CFG kitty/kitty.conf)"
-  check "pre-existing file is a CONFLICT" bash -c "[[ '$(st --component kitty)' == *CONFLICT=1* ]]"
-  sb "$R/deploy.sh" --apply --adopt --component kitty > /dev/null 2>&1
-  check "--adopt writes no file" grep -q pre-existing "$(CFG kitty/kitty.conf)"
-  check "--adopt turns it into UPDATE" bash -c "[[ '$(st --component kitty)' == *UPDATE=1* ]]"
+  fresh t5b; mkdir -p "$(CFG fastfetch)"; echo "pre-existing" > "$(CFG fastfetch/config.jsonc)"
+  check "pre-existing file is a CONFLICT" bash -c "[[ '$(st --component fastfetch)' == *CONFLICT=1* ]]"
+  sb "$R/deploy.sh" --apply --adopt --component fastfetch > /dev/null 2>&1
+  check "--adopt writes no file" grep -q pre-existing "$(CFG fastfetch/config.jsonc)"
+  check "--adopt turns it into UPDATE" bash -c "[[ '$(st --component fastfetch)' == *UPDATE=1* ]]"
 fi
 
 # 6 --------------------------------------------------------------------------
@@ -142,19 +142,19 @@ fi
 # 8 --------------------------------------------------------------------------
 if test_case "08 rollback"; then
   fresh t8; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  k=$(CFG kitty/kitty.conf); cp "$k" "$BASE/k.orig"
-  echo "# v2" >> "$R/config/kitty/kitty.conf"; sb "$R/deploy.sh" --apply > /dev/null 2>&1
+  k=$(CFG fastfetch/config.jsonc); cp "$k" "$BASE/k.orig"
+  echo "# v2" >> "$R/config/fastfetch/config.jsonc"; sb "$R/deploy.sh" --apply > /dev/null 2>&1
   check "rollback --list shows backups" bash -c "env -i PATH='$PATH' HOME='$H' '$R/rollback.sh' --list | grep -q deploy"
   sb "$R/rollback.sh" --restore last > /dev/null 2>&1
   check "restore dry-run changes nothing" grep -q 'v2' "$k"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1
   check "restore brings back previous content" cmp -s "$k" "$BASE/k.orig"
-  check "repo still newer -> UPDATE" bash -c "[[ '$(st --component kitty)' == *UPDATE=1* ]]"
+  check "repo still newer -> UPDATE" bash -c "[[ '$(st --component fastfetch)' == *UPDATE=1* ]]"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1
   check "a rollback can itself be undone" grep -q 'v2' "$k"
   # Conflict before restore: file changed after the operation.
   sb "$R/deploy.sh" --apply > /dev/null 2>&1 || true
-  echo "# v3" >> "$R/config/kitty/kitty.conf"; sb "$R/deploy.sh" --apply > /dev/null 2>&1
+  echo "# v3" >> "$R/config/fastfetch/config.jsonc"; sb "$R/deploy.sh" --apply > /dev/null 2>&1
   echo "# hand edit" >> "$k"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1; rc=$?
   check "restore refuses when the file changed since (exit != 0)" test "$rc" -ne 0
@@ -186,11 +186,11 @@ fi
 # 10 -------------------------------------------------------------------------
 if test_case "10 failure during copy"; then
   fresh t10; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  for f in config/kitty/kitty.conf config/cava/config config/gamemode.ini; do echo "# f" >> "$R/$f"; done
+  for f in config/fastfetch/config.jsonc config/cava/config config/gamemode.ini; do echo "# f" >> "$R/$f"; done
   SB_ENV="DF_FAIL_AFTER=1" sb "$R/deploy.sh" --apply > "$BASE/f.out" 2>&1; rc=$?
   check "deploy exits 1" test "$rc" -eq 1
   check "error suggests rollback" grep -q 'rollback.sh --restore' "$BASE/f.out"
-  n=0; for f in kitty/kitty.conf cava/config gamemode.ini; do cmp -s "$R/config/$f" "$(CFG "$f")" && n=$((n + 1)); done
+  n=0; for f in fastfetch/config.jsonc cava/config gamemode.ini; do cmp -s "$R/config/$f" "$(CFG "$f")" && n=$((n + 1)); done
   check "exactly one file written before the failure" test "$n" -eq 1
   check "no temp files left behind" bash -c "! find '$H' -name '.dotfiles-tmp.*' | grep -q ."
   check "backup marked FAILED" bash -c "env -i PATH='$PATH' HOME='$H' '$R/rollback.sh' --list | grep -q FAILED"
@@ -296,13 +296,13 @@ fi
 # 16 -------------------------------------------------------------------------
 if test_case "16 uninstall"; then
   fresh t16; sb "$R/deploy.sh" --apply > /dev/null 2>&1
-  echo "# mine" >> "$(CFG kitty/kitty.conf)"; touch "$(CFG kitty/other.conf)"
+  echo "# mine" >> "$(CFG fastfetch/config.jsonc)"; touch "$(CFG fastfetch/other.conf)"
   sb "$R/uninstall.sh" > /dev/null 2>&1
   check "dry-run removes nothing" test -f "$(CFG cava/config)"
   sb "$R/uninstall.sh" --apply > /dev/null 2>&1
   check "unchanged deployed files removed" test ! -e "$(CFG cava/config)"
-  check "edited file kept" grep -q mine "$(CFG kitty/kitty.conf)"
-  check "unrelated file kept" test -e "$(CFG kitty/other.conf)"
+  check "edited file kept" grep -q mine "$(CFG fastfetch/config.jsonc)"
+  check "unrelated file kept" test -e "$(CFG fastfetch/other.conf)"
   check "seed + generated kept" bash -c "test -f '$(CFG birthday/settings.json)' && test -f '$(CFG 'gen test/local.conf')'"
   sb "$R/rollback.sh" --restore last --apply > /dev/null 2>&1
   check "uninstall undone by rollback" test -f "$(CFG cava/config)"

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 out=${2:-$(mktemp -d "${TMPDIR:-/tmp}/lilith-nexus.XXXXXXXX")}
 mkdir -p "$out"
 export SANDBOX="$out/sbx" LILITH_PREFIX="$PREFIX" XDG_STATE_HOME="$out/state"
-tc=$(scripts/lilith/test-clients.sh)
+tc=$(scripts/lilith/test-clients.sh); pane="$tc/pane/target/release/pane"
 cargo build --quiet --release --offline --locked --manifest-path native/Cargo.toml -p lilithctl
 lilithctl=$PWD/native/target/release/lilithctl
 box=$PWD/scripts/lilith/sandbox.sh
@@ -30,7 +30,7 @@ id() { ctl state | jq -r --arg a "$1" '.clients[] | select(.app_id==$a) | .id'; 
 at() { ctl chronos windows | jq -r --argjson i "$1" '.[] | select(.id==$i) | "\(.x),\(.y)"'; }
 nx() { ctl nexus "$@"; }
 groups() { nx | jq -c '.groups | map([.id, .folded, (.windows|length)])'; }
-visible() { ctl debug | awk '$1=="client" && $6=="visible=1" {print $2}' | sort | tr '\n' ' '; }
+visible() { ctl debug | awk '$1=="client" && / visible=1 / {print $2}' | sort | tr '\n' ' '; }
 focused() { ctl debug | sed -n 's/^kbfocus=window:\([^ ]*\) .*/\1/p'; }
 camera() { ctl camera | jq -r '"\(.x) \(.y) \(.zoom)"'; }
 put() { ctl chronos propose "$@" > /dev/null; ctl chronos confirm > /dev/null; }
@@ -43,7 +43,7 @@ open() { # open NAME COMMAND...
 
 ctl animations off
 vin "move 5 5"
-for w in a b c; do open $w foot -a $w -e sleep 600; done
+for w in a b c; do open $w "$pane" $w; done
 open plock "$tc/plock/target/release/plock" none win 600
 a=$(id a) b=$(id b) c=$(id c) p=$(id plock)
 put "$a" 100 100 300 300 "$b" 450 120 300 301 "$c" 1000 100 301 300 "$p" 100 3000 800 600
@@ -106,7 +106,7 @@ kill "${pid[b]}"; for _ in {1..60}; do [[ -z $(id b) ]] && break; sleep 0.03; do
 is "the last one is shown again" "$(groups) $(visible)" "[] c plock "
 
 # A reader that starts late or again gets everything, then only what changes.
-open d foot -a d -e sleep 600; d=$(id d)
+open d "$pane" d; d=$(id d)
 "$box" run timeout 1.5 "$lilithctl" subscribe > "$out/events" & sub=$!
 sleep 0.3; nx link "$c" "$d"; nx name 2 trabajo; nx fold 2; nx dissolve 2; wait $sub || true
 is "each change is told once" "$(grep -c '"event":"nexus"' "$out/events")" 4
@@ -144,7 +144,7 @@ export VINPUT_EXTENT=3840x1080
 SANDBOX_OUTPUTS=2 "$box" start > /dev/null
 ctl animations off
 vin "move 5 5"
-open a foot -a a -e sleep 600; open b foot -a b -e sleep 600
+open a "$pane" a; open b "$pane" b
 a=$(id a) b=$(id b)
 put "$a" 100 100 300 300 "$b" 450 120 300 301
 apart() { ctl chronos windows | jq -r --argjson a "$a" --argjson b "$b" 'map({key:"\(.id)",value:.}) | from_entries | .["\($a)"] as $p | .["\($b)"] as $q | "\($q.x-$p.x),\($q.y-$p.y) \($p.output==$q.output)"'; }

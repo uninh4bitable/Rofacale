@@ -44,7 +44,7 @@ await() {
   done
   fail "$@"
 }
-shown() { check '.special_visible and .special.focused and .special.tags == 0 and all(.clients[]; .app_id != "overlay")'; }
+shown() { check '.special_visible and .special.focused and all(.clients[]; .app_id != "overlay")'; }
 hidden() { check '(.special_visible == false) and (.special.focused == false)'; }
 game() { check 'any(.clients[]; .app_id=="plock" and .fullscreen and .fullscreen_presented and .width==1920 and .height==1080)'; }
 ctl animations off
@@ -80,7 +80,7 @@ echo "ok input, lock restored"
 keys 'key super+d'
 await shown
 keys 'key super+ctrl+d'
-await check '(.special == null) and any(.clients[]; .app_id=="overlay" and .focused and .tags==1)'
+await check '(.special == null) and any(.clients[]; .app_id=="overlay" and .focused)'
 keys 'key super+d'
 await shown
 await game

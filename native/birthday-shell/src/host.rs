@@ -94,8 +94,6 @@ pub struct Host {
     charged: Instant,
     pub windows: Vec<(String, bool)>,
     pub wall: String,
-    /// The title of the window in use.
-    pub active: String,
     /// Busy and whole jiffies at the last look, the shares they gave, and when to look again.
     cpu: (u64, u64),
     pub usage: (u32, u32),
@@ -161,7 +159,6 @@ impl Host {
             charged: now,
             windows: vec![],
             wall: String::new(),
-            active: String::new(),
             cpu: (0, 0),
             usage: (0, 0),
             sample: now,
@@ -518,12 +515,10 @@ impl Host {
                     if let (Some(w), Some(h)) = (o["width"].as_i64(), o["height"].as_i64()) {
                         canvas.size = (w, h);
                     }
-                    let active = o["active"].as_u64().unwrap_or(0);
                     canvas.fullscreen = v["clients"].as_array().unwrap_or(&none).iter().any(|c| {
                         c["fullscreen"] == true
                             && c["fullscreen_presented"] != false
                             && c["output"] == o["name"]
-                            && c["tags"].as_u64().unwrap_or(0) & active != 0
                     });
                 }
             }
@@ -542,14 +537,6 @@ impl Host {
                     )
                 })
                 .collect();
-            app.host.active = v["clients"]
-                .as_array()
-                .unwrap_or(&none)
-                .iter()
-                .find(|c| c["focused"] == true)
-                .and_then(|c| c["title"].as_str())
-                .unwrap_or_default()
-                .into();
             let w = &v["realwall"];
             app.host.wall = if w.is_null() {
                 String::new()

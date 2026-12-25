@@ -15,9 +15,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: lilithctl [--socket PATH] <request> [args...]
-requests: subscribe | state | activewindow | view N | toggleview N | tag N | toggletag N
-          focus APP_ID | focus-title TITLE | place X Y W H (geometry of the next new window)
-          close | fullscreen | center | home | zoomfit | zoomreset | zoom DELTA
+requests: subscribe | state | activewindow
+          focus APP_ID | place X Y W H (geometry of the next new window)
+          close | fullscreen | home | zoomfit | zoomreset | zoom DELTA
           camera [--output NAME] | camera-goto X Y ZOOM [--output NAME]
           visit X Y ZOOM [OUTPUT] | visit stay|back
           nexus [link|unlink|dissolve|fold|unfold|toggle|focus|name] (docs/NEXUS.md)
@@ -25,9 +25,9 @@ requests: subscribe | state | activewindow | view N | toggleview N | tag N | tog
           abyss [send N [ID]|call N|bring ID|APP_ID|orbit] (docs/ABYSS.md)
           tether [reach|link ID ID|cut ID|haul [ID]|follow [ID]] (docs/TETHERS.md)
           chronos [windows|undo|redo|propose|preview|confirm|cancel|point] (docs/CHRONOS.md)
-          bar show|hide|toggle | dpms on|off|toggle | animations on|off|toggle|SCALE | spawn CMD
+          dpms on|off|toggle | animations on|off|toggle|SCALE | spawn CMD
           reload-colors | reload-cursor | wallpaper PATH|none | realwall on|off|ring|planet|eye|reactive|spin|normal|inverted...
-          debug (window internals, for bug reports) | quit";
+          debug (window internals, for bug reports)";
 
 /// Socket path: $LILITH_SOCKET, else the one for $WAYLAND_DISPLAY, else the only
 /// lilith.*.sock in $XDG_RUNTIME_DIR (scripts started outside the session's environment).
@@ -203,8 +203,8 @@ mod tests {
     #[test]
     fn joins_arguments_into_one_request_line() {
         assert_eq!(
-            exchange(&["spawn", "foot", "-e", "true"], "ok"),
-            ("spawn foot -e true\n".into(), ExitCode::SUCCESS)
+            exchange(&["spawn", "ghostty", "-e", "true"], "ok"),
+            ("spawn ghostty -e true\n".into(), ExitCode::SUCCESS)
         );
     }
 

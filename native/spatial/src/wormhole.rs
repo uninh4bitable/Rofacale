@@ -17,7 +17,6 @@ const BELOW: i32 = 48;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct End {
     pub output: u32,
-    pub tag: u32,
     pub x: i32,
     pub y: i32,
 }
@@ -51,7 +50,7 @@ impl Wormholes {
             self.first = Some(end);
             return Ok(());
         };
-        if (first.output, first.tag) != (end.output, end.tag) {
+        if first.output != end.output {
             return Err(Refusal::Apart);
         }
         self.first = None;
@@ -90,7 +89,7 @@ impl Wormholes {
         if members.iter().any(|&w| scene.place(w).is_none()) {
             return Err(Refusal::BadWindow);
         }
-        if around.output != to.output || around.tags & (1 << to.tag) == 0 {
+        if around.output != to.output {
             return Err(Refusal::Apart);
         }
         let dx = to.x - (around.x + around.width / 2);

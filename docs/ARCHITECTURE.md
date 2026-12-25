@@ -16,7 +16,7 @@
 ┌────────────── installed copy ($XDG_CONFIG_HOME, $HOME) ───────┴──────────────────────┐
 │ ~/.config/birthday/shell   the scripts and defaults of the shell                     │
 │ ~/.config/lilith/{session,startup}.sh   the Rofacale session (Lilith compositor)     │
-│ ~/.config/{kitty,cava,fastfetch,gtk-*,qt6ct,systemd/user}, ~/.zshrc                  │
+│ ~/.config/{cava,fastfetch,gtk-*,qt6ct,systemd/user}, ~/.zshrc                        │
 │ ~/.local/bin/{lilithctl,birthdayctl,birthday-*}                                      │
 │ ~/.local/opt/lilith                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────┘

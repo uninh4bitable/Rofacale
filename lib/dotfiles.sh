@@ -53,7 +53,7 @@ df_check_rel() {
   return 0
 }
 
-# "@CONFIG/kitty/kitty.conf" -> absolute path. Fails on unknown roots or unsafe tails.
+# "@CONFIG/cava/config" -> absolute path. Fails on unknown roots or unsafe tails.
 df_expand_target() {
   local t=$1 root tail
   case "$t" in
@@ -172,7 +172,6 @@ df_manifest_load() {
   for c in "$@"; do [[ -n "${seen[$c]:-}" ]] || df_die "unknown component '$c' (see: make components)"; done
   return 0
 }
-df_components() { awk -F'\t' '!/^#/ && NF>=5 {print $1}' "$DF_MANIFEST" | awk '!s[$0]++'; }
 
 # Read one option value: df_opt "<options>" key -> value ("1" for bare flags).
 df_opt() {

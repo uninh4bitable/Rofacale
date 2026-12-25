@@ -42,8 +42,8 @@ if [[ -L "$qs" && ! -e "$qs" ]]; then bd birthday "$(df_pretty "$qs") is a dangl
 elif [[ -L "$qs" ]]; then info birthday "$(df_pretty "$qs") -> $(df_pretty "$(realpath "$qs")") (deploy writes through it)"
 elif [[ -d "$qs" ]]; then ok birthday "config directory present"
 else bd birthday "$(df_pretty "$qs") missing"; fi
-broken=$(find "$DF_CONFIG/lilith" "$DF_CONFIG/systemd/user" "$DF_CONFIG/kitty" -xtype l 2> /dev/null | head -3)
-[[ -z "$broken" ]] && ok symlinks "no broken links in lilith/systemd/kitty" || bd symlinks "broken: $broken"
+broken=$(find "$DF_CONFIG/lilith" "$DF_CONFIG/systemd/user" -xtype l 2> /dev/null | head -3)
+[[ -z "$broken" ]] && ok symlinks "no broken links in lilith/systemd" || bd symlinks "broken: $broken"
 nonexec=0
 if [[ -d "$qs/scripts" ]]; then
   while IFS= read -r -d '' f; do

@@ -85,7 +85,7 @@ Pink, Gray, White: presets of the same generator Automatic uses), or the **Paper
 prints its glyphs in the set's ink on bare paper). A named theme stays when the
 wallpaper changes, and the wallpaper's palette work (matugen, red detection) is skipped; going
 back to Automatic regenerates the current wallpaper's palette once. The choice persists in
-`settings.json` (`appearance.theme`) and reaches the shell, Lilith, Ghostty, foot, kitty, GTK and cava
+`settings.json` (`appearance.theme`) and reaches the shell, Lilith, Ghostty, GTK and cava
 through the existing app export. Details: `DESIGN_SYSTEM.md` ▸ Palette.
 
 ## Wallpaper and screenshots

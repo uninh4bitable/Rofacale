@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All key commands resolve to private probes. A private foot server tests token forwarding.
+# All key commands resolve to private probes. A program that already runs tests token forwarding.
 set -euo pipefail
 dir=$(cd "$(dirname "$0")" && pwd)
 tc=$("$dir/test-clients.sh")
@@ -13,7 +13,7 @@ cat >"$out/bin/probe" <<'PROBE'
 set -eu
 name=${0##*/}
 if [[ $name == ghostty && -S "$REGION_LOG/socket" ]]; then
-  exec footclient --server-socket="$REGION_LOG/socket" -a forwarded -o resize-by-cells=no -e sleep 8
+  exec "$TC/pane/target/release/pane" ask "$REGION_LOG/socket" forwarded
 fi
 echo "$$ $name" >>"$REGION_LOG/launch"
 if [[ -f "$REGION_LOG/fail" ]]; then exit 127; fi
@@ -65,8 +65,8 @@ await grep -q 'button 273 .*Pressed' "$out/app"
 endprobe
 count 1 || fail "ordinary launch"
 echo "ok short click, ordinary Super+B and application context click"
-# The probe ignores a request to close; foot honours it.
-run "$HOME/.local/opt/lilith/bin/foot" -a closeme -e sleep 20 >"$out/closeme" 2>&1 &
+# The probe ignores a request to close; this one honours it.
+"$sb" run "$tc/pane/target/release/pane" closeme >"$out/closeme" 2>&1 &
 await check 'any(.clients[]; .app_id=="closeme" and .focused)'
 input 'key super+backspace'
 sleep .3
@@ -81,7 +81,7 @@ input 'keepmods super+b' 'key escape' 'mods 0'
 sleep .15
 emptyregion || fail "residual outline"
 { count 1 && gone; } || fail "cancel or tiny"
-input 'move 140 120' 'down right' 'move 740 520' 'up right' 'key escape' 'move 960 540' 'key super+return'
+input 'move 140 120' 'down right' 'move 740 520' 'up right' 'key escape' 'move 960 540' 'key super+x'
 await box ghostty 556,236,808,608
 endprobe
 echo "ok tiny gesture and Escape before, during and after drag"
@@ -96,7 +96,7 @@ count 6 || fail duplicate
 echo "ok all four directions with a translated camera at zoom 0.5"
 ctl camera-goto 0 0 1
 touch "$out/hints"
-input 'move 150 100' 'down right' 'move 250 700' 'up right' 'key super+return'
+input 'move 150 100' 'down right' 'move 250 700' 'up right' 'key super+x'
 await box ghostty 150,100,288,488
 endprobe
 unlink "$out/hints"
@@ -117,27 +117,25 @@ emptyregion || fail "unconsumed launch"
 ctl camera-goto 0 0 1
 input 'move 200 100' 'down right' 'move 780 540' 'up right'
 ctl camera-goto 0 0 0.5
-input 'key super+return'
+input 'key super+x'
 await box ghostty 580,320,290,220
 endprobe
 emptyregion || fail "zoom reprojection"
 ctl camera-goto 0 0 1
 echo "ok region stays in world coordinates after zoom change"
 # A running server has a different PID and session. Only the token can match.
-if [[ -x "$HOME/.local/opt/lilith/bin/foot" ]] && run which footclient >/dev/null; then
-  "$sb" run env WAYLAND_DEBUG=client "$HOME/.local/opt/lilith/bin/foot" --server="$out/socket" >"$out/server" 2>&1 &
-  server=$!
-  await test -S "$out/socket"
-  input 'move 200 100' 'down right' 'move 1000 700' 'up right' 'key super+return'
-  await box forwarded 200,100,800,600
-  emptyregion || fail "forwarded launch not consumed"
-  forwarded=1
-  grep -q 'configure(792, 592,' < <(grep -m1 -E 'xdg_toplevel#[0-9]+.configure' "$out/server") || fail "wrong initial size"
-  kill "$server"
-  wait "$server" || true
-  await gone
-  echo "ok forwarded activation token and first configure in existing foot server"
-fi
+"$sb" run "$tc/pane/target/release/pane" serve "$out/socket" >"$out/server" 2>&1 &
+server=$!
+await test -S "$out/socket"
+input 'move 200 100' 'down right' 'move 1000 700' 'up right' 'key super+x'
+await box forwarded 200,100,800,600
+emptyregion || fail "forwarded launch not consumed"
+[[ $(grep -m1 '^configure ' "$out/server") == "configure 792x592" ]] || fail "wrong initial size"
+kill "$server"
+wait "$server" || true
+unlink "$out/socket"
+await gone
+echo "ok forwarded activation token and first configure in a program that was running"
 # Super+Z used to run the focus-or-start command before the rectangle existed.
 input 'keepmods super+z' 'move 110 120' 'down right' 'move 745 565' 'key escape' 'up right' 'mods 0'
 sleep .12
@@ -170,7 +168,7 @@ input 'move 70 75' 'down right' 'move 550 315' 'up right' 'key super+b'
 await count 13
 sleep .06
 unlink "$out/fail"
-input 'move 960 540' 'key super+return'
+input 'move 960 540' 'key super+x'
 await box ghostty 556,236,808,608
 endprobe
 run xprop -root _NET_SUPPORTED >/dev/null
@@ -189,7 +187,7 @@ sleep .38
 box zen-browser 350,200,640,380 || fail "post animation"
 count 16 || fail duplicate
 # The shell hears of every program that is called, and of none that was there.
-(( $(grep -c '"event":"launch"' "$out/events") == 16 + ${forwarded:-0} )) || fail "announced launches"
+(( $(grep -c '"event":"launch"' "$out/events") == 17 )) || fail "announced launches"
 echo "ok modifier released during drag, animated placement and single use"
 if [[ ${REGION_EXPIRY_TEST:-0} == 1 ]]; then
   endprobe

@@ -12,12 +12,11 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 |---|---|---|
 | Compositor | `compositor/lilith/` → `~/.local/opt/lilith/bin/lilith` | upstream at the commit in `upstream.env` + the patch series + our `config.h` |
 | Patches | `compositor/lilith/patches/*.patch` | control socket and state stream; runtime palette and wallpaper; monitor-rule modes; separate natural scrolling; focus by title; runtime animation switch; new windows open centred; zoom on outputs without a fixed mode; `debug` dump of window internals; resizes respect the window's minimum size; the keyboard returns to the window when a panel closes; popups at zoom no longer crash; canvas camera (query, animated goto, events); virtual input devices advertise seat capabilities; the pointer is refreshed when a layer moves or resizes under it |
-| Stack | `scripts/lilith/build.sh deps` | wlroots 0.19, fcft, foot in the same prefix (rpath, nothing in `/usr`) |
+| Stack | `scripts/lilith/build.sh deps` | wlroots 0.19 and fcft in the same prefix (rpath, nothing in `/usr`) |
 | Control CLI | `native/lilithctl` (Rust) | `lilithctl state`, `focus`, `place`, `dpms`, `wallpaper`, `realwall`, `animations`, `camera`… (`lilithctl --help`) |
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
 | Shell | `native/birthday-shell`, `config/birthday/shell` | `host.rs` (socket) |
 | Terminal | `config/ghostty/` | Ghostty (D75): Gallant Raster Term 13, the guts of Birthday around the text (`guts.glsl` finds them, `flesh.glsl` prints them), colours and inks written by the shell (`colors.ghostty`, `worn.glsl`) |
-| Light terminal | `config/foot/foot.ini` + `colors.ini` | foot: the visualizer, the system info, and work that must not share a process |
 | Portals | `config/xdg-desktop-portal/lilith-portals.conf` | gtk, wlr for screenshots/screencast |
 | Night Light | `native/birthday-display` | wlr-gamma-control (warmth and brightness) |
 
@@ -26,7 +25,7 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 ```bash
 scripts/lilith/build.sh all          # deps + lilith + Gallant font, into ~/.local/opt/lilith
 make native && make native-install APPLY=1   # lilithctl, birthday-idle and birthday-display
-./deploy.sh --apply -c lilith -c foot -c ghostty -c birthday
+./deploy.sh --apply -c lilith -c ghostty -c birthday
 ```
 
 `scripts/lilith/build.sh rollback` puts the previous compositor back together with the wlroots it was
@@ -99,10 +98,10 @@ login (the DRM device list is chosen at start).
 
 | Keys | Action |
 |---|---|
-| Super+Return, Super+B | Ghostty, Zen Browser |
-| Right drag on empty canvas | Spawn Region for Super+B, Super+Return, Super+N or Super+Z. Escape cancels |
+| Super+X, Super+B | Ghostty, Zen Browser |
+| Right drag on empty canvas | Spawn Region for Super+B, Super+X, Super+N or Super+Z. Escape cancels |
 | Super+R, Super+Space | launcher |
-| Super+D | launch, recall or toggle the program of `LILITH_SPECIAL` above the canvas; nothing while there is none |
+| Super+D | launch, recall or toggle the program of `LILITH_SPECIAL` above the canvas; reserved for Discord Phoenix (D73), nothing until then |
 | Super+Ctrl+D | send the selected special window to the canvas |
 | Super+W | wallpaper picker; its settings while Real Wall is on |
 | Super+M / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
@@ -112,7 +111,7 @@ login (the DRM device list is chosen at start).
 | Super + number pad / * - . | Night Light, performance mode, notifications, screen recorder |
 | Super+Q, Super+F | close, fullscreen |
 | Super+Tab, Super+O | next window (centred), centre on focused window |
-| Super+hjkl / arrows | focus by direction |
+| Super+hjkl / arrows | focus by direction; from the middle of the view when the window with the focus is not in it (0067) |
 | Super+=/-, scroll on empty canvas | zoom |
 | Super+Shift+Z, Super+Home | zoom to fit all windows, canvas home |
 | drag on empty canvas, Super+Shift+arrows | pan (with inertia) |
@@ -123,7 +122,7 @@ login (the DRM device list is chosen at start).
 | Super+A, Super+Shift+A, Super+Ctrl+A | a limb of flesh binds two windows; it hauls the other one here and back; the view follows it ([TETHERS.md](TETHERS.md)) |
 | Super+Alt+W | one end of a wormhole at the pointer, then the other ([WORMHOLES.md](WORMHOLES.md)) |
 | Super+Shift+1…9, Super+1…9 | a black hole takes the window away to that place, and gives back what is there, at the pointer ([ABYSS.md](ABYSS.md)) |
-| Super+0 | everything stored circles the eye, to bring one |
+| Super+0, Super+Shift+0 | the pupil of the eye becomes that hole, with everything stored around it, to bring one |
 | Super+Escape | save `lilithctl debug` + state + a screenshot to `~/.local/state/lilith/debug-*` |
 
 ### A window above the canvas
@@ -168,16 +167,20 @@ the painter that `compositor/wlroots/patches/0002` adds, so wlroots is built bef
 Patch 0059 (D72) replaces the bands of 0038 to 0043. A closing window convulses. Guts shoot up out of the bar, get a hold of it, and
 it rips into a few large pieces with the program still on them and sinews between them. The pieces are flesh: muscles run through
 them, they are drawn out, sucked in, and run down the guts as lumps. In the wounds one sees text writhe. It comes loose line by line
-as worms, and every one of them ends in a mouth: none gets away (0065). Rows tear aside throughout. Opening is a birth: the same,
-backwards.
+as worms, and every one of them ends in a mouth: none gets away (0065). Rows tear aside throughout.
+
+Opening is a birth with a motion of its own (0066, D85; `asc_birth`). Guts shoot out of the bar with lumps rising in them, and each mouth throws
+up its pieces one after the other, crumpled up. They unfold, go too far, are hauled back and sewn together. Then a heart sets in, the window
+breathes and hangs in the mouths, and jerks when they let go. A window that is closed before that goes back down the same throats.
 
 The motion of the window is simulated, once per transition and before its clock starts: a net of 6 x 6 masses and springs for each
-piece, bonds between the pieces that snap, and where the guts have to be for that (`asc_simulate`). The result is small textures of
+piece, bonds between the pieces that snap or, at a birth, catch, and where the guts have to be for that (`asc_simulate`, `asc_birth`). The result is small textures of
 where every knot is when; a frame looks it up.
 
 The guts themselves are alive (0065, D80; `asc_writhe`, up to 0.2 ms of CPU a frame with all that follows): ropes in depth that pull
 themselves to those places with muscles, have weight, keep their volume and so get thin when they are drawn out, and push each other
-aside. A depth buffer decides which lies over which. Slime runs off them, stretches between them, snaps and falls (`asc_drip`), and
+aside. What they swallow or bear goes through them as a lump that is heavy and wants room, and a mouth feels each piece: it is pulled down, or
+kicks back and spills. A depth buffer decides which lies over which. Slime runs off them, stretches between them, snaps and falls (`asc_drip`), and
 maggots crawl on them.
 
 They grow out of the bar, and the bar does not move with the canvas. Closing a window often moves the focus, and with it the canvas,
@@ -199,7 +202,7 @@ They are printed as it is, with its letters, light and colours: `asc_skin` and `
 theme, or an inverted wall) they are not the bar's print but raw meat lit from above (`asc_day`), the same as the tethers. The bar takes part. When a transition starts, subscribers of the socket get
 `{"event":"window","output","opens","seconds","size","x"}` (`size`: its share of the screen; `x`: where its middle is, from -1 at the left edge
 to 1), and the shell cramps, heaves and gulps along, dragged to that side (`Body::labour`). `{"event":"launch","output"}` says that a program
-was started: the bar carries it until its window is there (`Body::expect`). A hidden bar wells up for both and sinks again.
+was started: the bar carries it until its window is there (`Body::expect`). The eye of Real Wall flinches at both, unless it has a black hole out. A hidden bar wells up for both and sinks again.
 
 All other letters are the terminal's, at its size and on its grid, so what comes off a terminal are its own characters.
 `windowglitchfont` and `windowglitchgrid` say which font and what margin: keep them as in `config/ghostty/config.ghostty`
@@ -212,7 +215,8 @@ of `compositor/wlroots/patches/0002`: some 6,000 characters for a terminal, 26,0
 
 The window under the characters is live: it gets its frame callbacks and its picture is taken again when it draws. The
 keyboard is its own from the start. The place of a closing window absorbs clicks for its first 370 ms. A window closed
-while it opens is swallowed again from where its pieces are. Popups, transient dialogs and fullscreen windows skip the effect.
+while it opens is swallowed again from where its pieces are. One that takes another size meanwhile is laid out
+anew, and its guts go on from where they are (0069, D89). Popups, transient dialogs and fullscreen windows skip the effect.
 The colours are those of the palette, also after `lilithctl reload-colors`.
 
 Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change the defaults.
@@ -220,7 +224,7 @@ Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change 
 | Setting | Default | Effect |
 |---|---|---|
 | `windowglitch` | 1 | Set to 0 to disable main window effects |
-| `openduration` | 1.000 | Seconds until an opening window is whole |
+| `openduration` | 1.250 | Seconds until an opening window is still; it can be read after half of that |
 | `closeduration` | 1.300 | Seconds until a closed window is gone |
 | `windowglitchfont` | Gallant Raster Term, 13 pt | The letters; the size too decides the grid |
 | `windowglitchgrid` | 54, 54 | Where the text of a terminal begins inside its border |
@@ -228,7 +232,7 @@ Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change 
 
 Game Mode stops both effects immediately through `lilithctl animations off`. Switching back
 on enables future transitions. `lilithctl debug` reports the transitions, their scene nodes and
-their characters (`buffers`) under `windowfx`, and how many `programs` are ready. All are zero after the last transition,
+their characters (`characters`) under `windowfx`, and how many `programs` are ready. All are zero after the last transition,
 the programs after the first sweep.
 Mesa keeps freed textures for reuse and by itself would hold them until something else goes. So 2.1 and 4.2 seconds after the last
 transition `windowfx_sweep` makes it let go. After that nothing runs, and only the 94 letters stay in memory, 15 KB.
@@ -247,15 +251,14 @@ Client size constraints can adjust the result. A region stays in world coordinat
 camera moves. In `config_keys.h`, use `spawnapp` for direct launches and `raiseapp` with
 `RAISE` for applications that reuse a window by app ID.
 
-Unrelated clients keep their normal placement (`spawninteractive = 0`). A launcher
+Unrelated clients keep their normal placement. A launcher
 that delegates to another process must pass its activation token or startup ID when
 the new window belongs to a different process session. The ticket expires after 30 s.
 The IPC `place` command still targets the next window. Normal collision rules apply.
 
-## One canvas and the bar
+## One canvas
 
-Ordinary windows live on one canvas (D18). Lilith's tags remain inside the compositor (`TAGCOUNT 1`)
-and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-fit are unchanged.
+Ordinary windows live on one canvas for each output (D18). There are no tags (D93).
 
 - **Camera.** The camera of an output is the canvas point under its centre, in canvas pixels
   (x right, y down; Super+Home is `[x0 y0]`), plus the zoom. `lilithctl camera` prints it;
@@ -267,22 +270,15 @@ and nothing shows them; Super+arrows, pan, zoom, snapping, inertia and zoom-to-f
   fullscreen on the selected output picks the window under the destination centre in focus
   order. A game left behind stays natively fullscreen with its scene hidden. Arrows and
   Super+Tab can bring it back (D24).
-- **Bar.** A centred strip at the bottom fits its content (36 px at 1x, Gallant 22 px).
-  It shows the camera coordinates, CPU and RAM, volume, keep awake, Night Light, Game Mode,
-  power profile when a battery is present, notifications, recorder, tray, active timer and clock
-  (date on hover). The two meters sample every two seconds while the strip is visible. CPU
-  shows aggregate busy time between samples, with `--%` until the second reading. RAM shows
-  the share of physical memory in use based on Linux's `MemAvailable`.
-  The layer spans the output but only the strip takes input. Panels and the tray menu grow upward from the strip. Wallpaper, screenshots,
-  music and brightness have no permanent button (Super+W / S / M, brightness keys).
-  Settings hides what has no effect here: blur, workspaces, bar size/radius/margins, the
-  icon layout editor and the glass opacity.
+- **A monitor goes.** Its windows move to one that stays, lie there around the middle of the view as they lay before, and
+  the focus stays. When it returns they go back to their places on its canvas. What a hand, a group, a wormhole or an
+  undo has put elsewhere meanwhile stays there (D94).
 
 ## Colour
 
 One palette for everything (D16). On a wallpaper change matugen gives the hue; the shell builds
-the raster ramp from it and exports it: Lilith's borders and bar (`~/.config/lilith/palette`,
-reloaded live), foot (`~/.config/foot/colors.ini`, new windows), Ghostty (`~/.config/ghostty/colors.ghostty` and `worn.glsl`, reread on SIGUSR2), cava (`~/.config/cava/raster.conf`,
+the raster ramp from it and exports it: Lilith's borders (`~/.config/lilith/palette`,
+reloaded live), Ghostty (`~/.config/ghostty/colors.ghostty` and `worn.glsl`, reread on SIGUSR2), cava (`~/.config/cava/raster.conf`,
 reloaded live), GTK/Qt, and the wallpaper itself, rendered as ASCII art on Lilith's
 canvas so it keeps the zoom/pan parallax. Nothing restarts.
 
@@ -300,7 +296,6 @@ How the three settings that used to fight the dynamic palette behave in raster:
   the selector is a solid block in the accent instead of the liquid, and follows the hue too.
 - **Night Light**: on Lilith `birthday-display` uses wlr-gamma-control ramps, below the palette:
   it warms the whole output and never rewrites theme colours, so it cannot fight them.
-- An explicit bar surface colour in Settings still wins (D13), drawn opaque in raster (D15).
 
 ## Wallpapers
 
@@ -310,7 +305,6 @@ kinds of wallpaper get that look in raster, about 104 text rows on any output.
 - Stills: shown by Lilith itself (stb_image, GPU texture, zoom/pan parallax). In raster they are
   rendered once per wallpaper, palette and output size into `~/.cache/birthday/wallp/raster.png`
   (Gallant glyphs, ImageMagick + Python, about 0.3–0.4 s on 1080p; cached after that).
-  `BIRTHDAY_STYLE=glass` shows them untouched.
 - Videos and GIFs: mpvpaper, plus a one-pass GLSL shader
   (`assets/shaders/raster-wallpaper.glsl`) drawing the same ASCII rows with built-in 4x6 glyphs.
   A palette change updates its parameters over mpv's IPC without a restart. Decoding uses VA-API
@@ -342,7 +336,7 @@ its own `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` and D-Bus, beside t
 `SANDBOX_OUTPUTS=2` adds a second 1920x1080 output to the right of the first.
 
 Regression suites (`PREFIX` holds the `bin/lilith` under test): `test-inertia.sh`,
-`test-physics.sh PREFIX [SCENARIO…]`, `test-canvas.sh PREFIX`, `test-fullscreen.sh PREFIX`,
+`test-physics.sh PREFIX [SCENARIO…]`, `test-canvas.sh PREFIX`, `test-focus-dir.sh PREFIX`, `test-fullscreen.sh PREFIX`,
 `test-pointer-routing.sh PREFIX` (which X11 window receives each press and where, with tooltips,
 X drags and edge fits; D25, D26). Run `test-window-glitch.sh PREFIX` for a live palette
 reload, overlapping transitions, cancellation and input tests. `test-window-cycles.sh PREFIX 20`
@@ -352,6 +346,8 @@ Use `test-window-ascii.sh TREE` on a patched Lilith tree for the characters alon
 Run `test-spawn-pointer.sh PREFIX` for where windows open, and `test-spawn-region.sh PREFIX` for both gesture orders, reprojection, unrelated maps,
 size limits and real Wayland and X11 input. Set `REGION_EXPIRY_TEST=1` to repeat 1,000
 draws and wait for expiry after a failed launch.
+`test-lifetimes.sh PREFIX` covers what outlives a window or an output: windows hidden or killed with an inhibitor or a
+decoration, and outputs that are switched off or pulled out and come back, also while the session is locked (D90).
 Their Wayland and X11 test clients live in `tests/lilith/clients` (Rust, locked dependencies)
 and `scripts/lilith/test-clients.sh` builds them offline on first use.
 
@@ -361,10 +357,6 @@ and `scripts/lilith/test-clients.sh` builds them offline on first use.
 - No foreign-toplevel protocol: the shell's window list comes from Lilith's socket instead.
 - Night Light on Lilith is gamma-based: temperature and brightness work; saturation (a CTM
   feature) does not.
-- Lilith's own bar is off and has no key.
-- foot reads `colors.ini` only at start; open windows are re-tinted live with OSC 4/10/11/12/17/19
-  sequences (as pywal does). A program that resets the palette (OSC 104/110/111) gets the
-  colours foot started with.
 - A still's characters are in the image, so at deep zoom they scale with it.
 - Screen sharing and portal screenshots in other apps need `xdg-desktop-portal-wlr`.
   Patch 0028 enables `ext-image-copy-capture-v1` for monitors. With only legacy screencopy,

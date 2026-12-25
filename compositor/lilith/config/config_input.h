@@ -3,7 +3,6 @@
  */
 
 /* --- Graphics tablet --- */
-static const int tabletmaptosurface                = 1;  /* 1 = map the tablet to the window under the pen, 0 = map it to the whole layout */
 static const double tablet_area[4] 		   = { 0.4,  0.4,  0.4,   0.4 };  /* used part of the tablet as fractions (0.0 - 1.0) of its surface: { x, y, width, height } */
 
 /* --- Keyboard ---

@@ -6,7 +6,6 @@
 #   lspci        output of `lspci -nn` (class lines only are used)
 #   cpuinfo      /proc/cpuinfo excerpt (vendor_id line)
 #   kernel       output of `uname -r`
-#   modules      one loaded module name per line (as `lsmod` first column)
 #   packages     `pacman -Q` output (name version)
 #   batteries    one power_supply name per line whose type is Battery
 #   chassis      /sys/class/dmi/id/chassis_type number
@@ -26,13 +25,8 @@ hw_cpu_vendor() {
   case "$v" in *GenuineIntel*) echo intel ;; *AuthenticAMD*) echo amd ;; *) echo other ;; esac
 }
 hw_kernel() { if _hw_fx; then _hw_read kernel; else uname -r; fi; }
-hw_modules() { if _hw_fx; then _hw_read modules; else awk 'NR>1{print $1}' /proc/modules 2> /dev/null; fi; }
 hw_pkg_version() { # name -> version or empty (honours "provides" via pacman -Qq? no: exact name)
   if _hw_fx; then _hw_read packages | awk -v n="$1" '$1==n{print $2}'; else pacman -Q "$1" 2> /dev/null | awk '{print $2}'; fi
-}
-# Is something providing $1 installed? (nvidia-utils-tkg provides nvidia-utils, etc.)
-hw_have_pkg() {
-  if _hw_fx; then _hw_read packages | awk -v n="$1" '$1==n || $1 ~ ("^" n "-") {f=1} END{exit !f}'; else pacman -T "$1" > /dev/null 2>&1; fi
 }
 hw_virt() {
   if _hw_fx; then _hw_read virt; return; fi

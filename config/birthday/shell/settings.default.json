@@ -7,7 +7,6 @@
   "calendar": {"weekStart": 0},
   "animations": {"speed": "normal", "reduceMotion": false},
   "display": {"monitor": ""},
-  "launcher": {"terminal": "ghostty"},
   "volume": {"step": 2, "max": 100},
   "notification": {"sound": "None", "enabled": true, "suppressOnFullscreen": false, "popupTimeout": 5000},
   "timer": {"sound": "None"},

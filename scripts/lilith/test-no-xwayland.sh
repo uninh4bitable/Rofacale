@@ -6,6 +6,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PREFIX=$(realpath "${1:-$HOME/.local/opt/lilith}")
+life="$("$REPO/scripts/lilith/test-clients.sh")/life/target/release/life"
 T=$(mktemp -d "${TMPDIR:-/tmp}/lilith-noxwayland.XXXXXXXX")
 export SANDBOX="$T/sbx" LILITH_PREFIX="$T"
 trap '"$REPO/scripts/lilith/sandbox.sh" stop' EXIT
@@ -23,7 +24,7 @@ chmod +x "$T/inner" "$T/bin/lilith"
 
 "$REPO/scripts/lilith/sandbox.sh" start
 grep -q '^DISPLAY=$' "$SANDBOX/env" || fail "Xwayland is there"
-"$REPO/scripts/lilith/sandbox.sh" run timeout 10 foot true || fail "a Wayland client does not run"
+"$REPO/scripts/lilith/sandbox.sh" run timeout 10 "$life" a map || fail "a Wayland client does not run"
 echo "ok   a Wayland client runs without Xwayland"
 
 "$REPO/scripts/lilith/sandbox.sh" stop

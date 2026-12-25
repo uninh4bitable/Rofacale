@@ -16,16 +16,16 @@ https://github.com/ceapeapea/lilith-dotfiles (commit pinned in `upstream.env`) c
 file, so no file of its own is copied. The configuration headers under `compositor/lilith/config/`
 are Lilith's (GPL, above; `config_animation.h` is unchanged upstream), with values chosen to match
 the rice's look: its colour roles, borders and spawn-region style, and Gallant Raster Term at 13 pt
-in foot. Credit to ceapeapea for the look this session follows.
+in the terminal. Credit to ceapeapea for the look this session follows.
 
 ## PAM rules — Arch Linux pambase
 The rules of `config/birthday/shell/pam/unlock` are those of `auth` and `account` in Arch's `/etc/pam.d/system-auth`,
 without three of them (the file says which and why).
 
-## wlroots 0.19 — MIT; fcft, foot — MIT
+## wlroots 0.19 — MIT; fcft — MIT
 Built from pinned upstream tags into `~/.local/opt/lilith` by `scripts/lilith/build.sh`;
 not redistributed here, apart from the small wlroots patches in `compositor/wlroots/patches`. wlroots © 2017–2023 Drew DeVault, Jari Vetoniemi and contributors;
-fcft and foot © 2019 Daniel Eklöf.
+fcft © 2019 Daniel Eklöf.
 
 ## Gallant Raster Term — BSD-2-Clause
 Installed by `scripts/lilith/build.sh fonts` from https://github.com/NanoBillion/gallant (commit
@@ -74,4 +74,4 @@ permission notice.
 
 ## Not included (user-supplied)
 - Wallpapers: no redistribution license; put your own in `~/.local/share/birthday/wallpapers/`.
-- Fonts (M PLUS 2, JetBrains Mono Nerd, GoogleSansCode Nerd, Noto Emoji) are installed from Arch/AUR packages under their own licenses.
+- Fonts (M PLUS 2, JetBrains Mono Nerd, Noto Emoji) are installed from Arch/AUR packages under their own licenses.

@@ -13,19 +13,11 @@ R() { scripts/lilith/sandbox.sh run "$@"; }
 trap 'scripts/lilith/sandbox.sh stop > /dev/null 2>&1 || true' EXIT
 scripts/lilith/sandbox.sh start > /dev/null
 [[ "$(R printenv LILITH_SOCKET)" == "$SANDBOX"/* ]] || { echo "not in the sandbox" >&2; exit 1; }
-# Coloured characters at places from a fixed seed, then still.
-cat > "$OUT/draw.sh" <<'D'
-RANDOM=7; printf '\033[?25l'
-while [[ ! -e $1.go ]]; do sleep 0.05; done
-for ((i = 0; i < 250; i++)); do
-  printf '\033[%d;%dH\033[3%d;4%dm%x' $((RANDOM % 24 + 1)) $((RANDOM % 80 + 1)) $((RANDOM % 8)) $((RANDOM % 8)) $((RANDOM % 16)); sleep 0.004
-done
-touch "$1.done"; sleep 600
-D
+pane="$(scripts/lilith/test-clients.sh)/pane/target/release/pane"
 failed=0
 for zoom in 0.37 0.6 0.8 1 1.3 2.1; do
   rm -f "$OUT"/draw.go "$OUT"/draw.done
-  R foot bash "$OUT/draw.sh" "$OUT/draw" > /dev/null 2>&1 &
+  R "$pane" pane draw "$OUT/draw" > /dev/null 2>&1 &
   client=$!
   sleep 0.9
   R lilithctl camera-goto 13.4 -7.7 "$zoom" > /dev/null

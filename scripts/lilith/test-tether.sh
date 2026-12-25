@@ -9,7 +9,7 @@ out=${2:-$(mktemp -d "${TMPDIR:-/tmp}/lilith-tether.XXXXXXXX")}
 mkdir -p "$out"
 export SANDBOX="$out/sbx" LILITH_PREFIX="$PREFIX" XDG_STATE_HOME="$out/state" SANDBOX_OUTPUTS=2 VINPUT_EXTENT=3840x1080
 export LILITH_PALETTE="$out/palette" # else a session hands down its own
-tc=$(env -u CARGO_TARGET_DIR scripts/lilith/test-clients.sh)
+tc=$(scripts/lilith/test-clients.sh); pane="$tc/pane/target/release/pane"
 cargo build --quiet --release --offline --locked --manifest-path native/Cargo.toml -p lilithctl
 lilithctl=${CARGO_TARGET_DIR:-$PWD/native/target}/release/lilithctl
 box=$PWD/scripts/lilith/sandbox.sh
@@ -55,7 +55,7 @@ open() { # open NAME COMMAND...
 }
 
 vin "move 960 1000"
-open a foot -a a -e sleep 600; open b foot -a b -e sleep 600
+open a "$pane" a; open b "$pane" b
 put "$(id a)" 100 200 500 400 "$(id b)" 1100 300 500 400
 ctl focus a
 
@@ -104,7 +104,7 @@ is "from far out of view to beside it" "$(gap a b) $(of b '.y >= 0 and .y + .hei
 "$box" shot "$out/hauled.png"
 vin "key super+shift+a"; sleep 0.85
 is "and back to where it was" "$(at b)" "6000,2500"
-open c foot -a c -e sleep 600
+open c "$pane" c
 put "$(id a)" 100 300 500 400 "$(id b)" 1350 300 500 400 "$(id c)" 760 320 400 300
 ctl focus a; vin "key super+shift+a"; quiet
 is "what is in the way makes room" "$(gap a b) $(ctl state | jq '[.clients[] | {l: .x, t: .y, r: (.x + .width), d: (.y + .height)}] | . as $w | [range(3) as $i | range($i + 1; 3) as $k | $w[$i] as $a | $w[$k] as $b | select($a.l < $b.r and $b.l < $a.r and $a.t < $b.d and $b.t < $a.d)] | length')" "56 0"
@@ -121,7 +121,7 @@ ctl camera-goto 0 0 1; sleep 0.4
 
 # Whoever wants something.
 put "$(id a)" 100 200 500 400 "$(id b)" 1100 300 500 400; still
-open u foot -a u -o bell.urgent=yes -e sh -c 'sleep 1.2; printf "\a"; sleep 600'
+open u "$pane" u bell 1200
 put "$(id u)" 1100 760 400 250; ctl tether link "$(id a)" "$(id u)" > /dev/null; ctl focus a; steps=$(limb steps); sleep 1
 is "it says so through it" "$(($(limb steps) > steps))" "1"
 ctl focus a; sleep 0.1; is "one window, two of them" "$(of a .tethers) $(limb limbs) $(limb held)" "2 2 2"

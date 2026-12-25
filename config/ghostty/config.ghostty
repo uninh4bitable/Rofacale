@@ -1,7 +1,7 @@
 # Ghostty, the terminal of the Lilith session (docs/LILITH.md, D75). The colours come from Birthday,
-# the flesh around the text from guts.glsl and flesh.glsl. foot stays installed as the light one.
+# the flesh around the text from guts.glsl and flesh.glsl.
 
-# As in config/foot/foot.ini: same size and cell, for windowglitchfont of Lilith. The margin is where the
+# The size and the cell of windowglitchfont in Lilith. The margin is where the
 # flesh lies; it is in points here, 54 pixels, and windowglitchgrid and PAD in both shaders know it.
 font-family = Gallant Raster Term
 font-size = 13
@@ -21,6 +21,10 @@ scrollbar = never
 resize-overlay = never
 app-notifications = false
 confirm-close-surface = false
+
+# Fullscreen is Super+F, of Lilith. These two are pressed by accident, and are for the program inside.
+keybind = ctrl+enter=unbind
+keybind = ctrl+shift+enter=unbind
 
 # Per window. The default of 50 MB adds up with many agents at work.
 scrollback-limit-bytes = 10000000

@@ -204,7 +204,7 @@ fn answer(done: Result<(), Refusal>) -> String {
         Err(Refusal::BadWindow) => "err bad window\n",
         Err(Refusal::BadName) => "err bad name\n",
         Err(Refusal::Full) => "err too many points\n",
-        Err(Refusal::Apart) => "err windows on different outputs or tags\n",
+        Err(Refusal::Apart) => "err windows on different outputs\n",
     }
     .into()
 }
@@ -215,10 +215,9 @@ fn windows(scene: &Scene) -> String {
         let comma = if i == 0 { "" } else { "," };
         let _ = write!(
             s,
-            "{comma}{{\"id\":{},\"focused\":{},\"tags\":{},\"x\":{},\"y\":{},\"width\":{},\"height\":{}}}",
+            "{comma}{{\"id\":{},\"focused\":{},\"x\":{},\"y\":{},\"width\":{},\"height\":{}}}",
             p.window,
             p.window == scene.focus,
-            p.tags,
             p.x,
             p.y,
             p.width,

@@ -38,13 +38,9 @@ game() {
     .fullscreen and .width == 1920 and .height == 1080 and
     .focused == $shown and .fullscreen_presented == $shown' >/dev/null
 }
-terminal() {
+pane() {
   ctl camera-goto "$2" "$3" 1
-  # shellcheck disable=SC2016 # The child reads the keystroke inside the terminal.
-  "$sandbox" run foot -a "$1" -e bash -c '
-    read -r -n 1 key && echo "$key" > "$1"
-    exec sleep 120
-  ' _ "$out/$1.key" >"$out/$1" 2>&1 &
+  "$sandbox" run "$tc/pane/target/release/pane" "$1" keys "$out/$1.key" >"$out/$1" 2>&1 &
   pids+=("$!")
   await focus "$1"
 }
@@ -52,10 +48,10 @@ terminal() {
 [[ $(run printenv LILITH_SOCKET) == "$SANDBOX"/* ]]
 ctl animations off
 keys "move 960 540"
-terminal west -1600 0
-terminal north 0 -1600
-terminal south 0 1600
-terminal east 1600 0
+pane west -1600 0
+pane north 0 -1600
+pane south 0 1600
+pane east 1600 0
 ctl camera-goto 0 0 1
 # A window underneath the game must not inherit a pressed-button grab mid-switch.
 "$sandbox" run "$tc/plock/target/release/plock" none win 120 >"$out/under" 2>&1 &
@@ -77,7 +73,7 @@ game false || fail "fullscreen changed, or game still presented"
 await grep -q ' UNLOCKED' "$out/game"
 keys "key f" "rel 60 0 3"
 await test -s "$out/west.key"
-grep -qx f "$out/west.key" || fail "typing in focused terminal"
+grep -qx f "$out/west.key" || fail "typing in the focused window"
 if grep -q ' rel ' "$out/game"; then fail "hidden game received motion"; fi
 # A held button must not let the old window keep relative motion on return.
 keys "down" "key super+right" "rel 60 0 3" "up"
@@ -111,7 +107,7 @@ ctl camera-goto 1600 0 1
 await focus east
 ctl camera-goto 0 0 1
 await focus plock
-terminal extra 3200 0
+pane extra 3200 0
 game false || fail "opening a window cancelled fullscreen"
 keys "key super+left"
 await focus east
@@ -127,7 +123,7 @@ kill "${pids[0]}"
 wait "${pids[0]}" || true
 unset 'pids[0]'
 await focus plock
-ctl camera-goto -1600 0 0.75 # The place is there without its terminal.
+ctl camera-goto -1600 0 0.75 # The place is there without its window.
 await camera -1600 0 0.75
 game false || fail "closed target caught focus"
 keys "key super+right"

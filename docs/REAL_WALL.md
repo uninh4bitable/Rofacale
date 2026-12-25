@@ -41,8 +41,9 @@ Settings ▸ Wallpaper ▸ Real Wall (Super+comma), off by default (D47).
   the canvas carries the gaze along, then it returns. Zoom changes its size.
 - The lids follow the gaze, close in anger, and pull the folds of the skin with them. The skin farther
   away does not move. There are no stars.
-- **It commands the black hole** that keeps windows ([ABYSS.md](ABYSS.md)): it strains to bear it at the rim of the iris, flies open to throw
-  it, points at it with a pupil that is a slit then, and closes on it at the end. Where it cannot do what a key asks for, it twitches.
+- **It commands the black hole** that keeps windows ([ABYSS.md](ABYSS.md)): the pupil is one too. It opens and tears in two, narrows to a slit that points
+  at the smaller one while that works, and opens for it again to merge with it, closes and shudders. For the choice among the stored windows the pupil is that hole.
+  Where it cannot do what a key asks for, it twitches.
 - It says something, in Wingdings as small as the characters and in the ink of their place, to be
   read without being seen: THE DARK LOOKS BACK, around the pupil and slowly into it, one word lit
   in blood with each heartbeat; COME CLOSER in the red patch on the right, LET ME IN on the cheek.

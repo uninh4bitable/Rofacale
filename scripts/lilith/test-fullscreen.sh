@@ -2,7 +2,7 @@
 # Fullscreen and pointer-constraint regression checks, in a headless sandbox only.
 #   scripts/lilith/test-fullscreen.sh PREFIX [OUTDIR]
 # PREFIX holds the lilith binary under test in bin/ (other dirs may be symlinks to the installed
-# prefix). Clients: plock, vinput and xgrab (X11) from tests/lilith/clients (test-clients.sh).
+# prefix). Clients: pane, plock, vinput and xgrab (X11) from tests/lilith/clients (test-clients.sh).
 set -euo pipefail
 PREFIX=${1:?prefix with bin/lilith}
 OUT=${2:-${TMPDIR:-/tmp}/lilith-fullscreen-tests}
@@ -10,6 +10,7 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 TC=$("$REPO/scripts/lilith/test-clients.sh")
 V="$TC/vinput/target/release/vinput"
 P="$TC/plock/target/release/plock"
+W="$TC/pane/target/release/pane"
 X="$TC/xgrab/target/release/xgrab"
 export SANDBOX="$OUT/sbx" LILITH_PREFIX="$PREFIX"
 cd "$REPO"
@@ -59,11 +60,11 @@ echo "  game:   $(states "$OUT/t3b.txt") rel=$(count "$OUT/t3b.txt" rel) motion=
 reset
 
 echo "== T4 keyboard focus away and back with a locked fullscreen game"
-bg foot -e sleep 600 > /dev/null 2>&1; sleep 1.5
+bg "$W" pane > /dev/null 2>&1; sleep 1.5
 R "$V" "move 960 540"
 bg "$P" lock fs 10 > "$OUT/t4.txt" 2>&1; sleep 1.5
 R "$V" "rel 50 0 5"; sleep 0.5
-R lilithctl focus foot > /dev/null; sleep 0.5
+R lilithctl focus pane > /dev/null; sleep 0.5
 R "$V" "rel 50 0 5"; sleep 0.5
 R lilithctl focus plock > /dev/null; sleep 0.5
 R "$V" "rel 50 0 5"; sleep 6
@@ -72,14 +73,14 @@ reset
 
 echo "== T5 leaving fullscreen restores geometry, camera and composition"
 R lilithctl camera-goto 300 200 0.75 > /dev/null; sleep 1.5
-bg foot -e sleep 600 > /dev/null 2>&1; sleep 1.5
-before=$(client foot); camb=$(R lilithctl camera | cut -d, -f2-4)
+bg "$W" pane > /dev/null 2>&1; sleep 1.5
+before=$(client pane); camb=$(R lilithctl camera | cut -d, -f2-4)
 R lilithctl fullscreen > /dev/null; sleep 1
-during=$(client foot)
+during=$(client pane)
 R lilithctl fullscreen > /dev/null; sleep 1
 echo "  before $before cam $camb"
 echo "  during $during"
-echo "  after  $(client foot) cam $(R lilithctl camera | cut -d, -f2-4) direct_scanout=$(mon direct_scanout)"
+echo "  after  $(client pane) cam $(R lilithctl camera | cut -d, -f2-4) direct_scanout=$(mon direct_scanout)"
 reset
 
 echo "== T6 idle pacing: commits in 2 s with nothing changing"
@@ -119,7 +120,7 @@ R env PLOCK_LAT=25 "$P" none fs 6 2>&1 | grep latency | sed 's/^/  /'
 frac() { magick "$1" -fill white -fuzz 2% +opaque '#204060' -fill black -opaque '#204060' -negate -format '%[fx:mean]' info:; }
 
 echo "== T11 Super+Tab away from a locked fullscreen game and back"
-bg foot -e sleep 600 > /dev/null 2>&1; sleep 1.5
+bg "$W" pane > /dev/null 2>&1; sleep 1.5
 R "$V" "move 960 540"
 bg "$P" lock fs 10 > "$OUT/t11.txt" 2>&1; sleep 1.5
 R "$V" "rel 40 0 4" "key super+tab" "wait 600"

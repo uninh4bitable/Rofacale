@@ -1,5 +1,4 @@
 //! `birthday-shell call TARGET FUNCTION [ARGUMENT…]`: what the keys and the scripts ask with.
-use crate::ui::Act;
 use crate::{App, Mode, Result, light, music, notes, set, timer};
 use std::io::{Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -96,14 +95,11 @@ pub fn ask(app: &mut App, args: &[&str]) -> String {
             app.redraw_bar();
             return app.host.caffeine().to_string();
         }
-        ["caffeine", "active" | "status"] => return app.host.caffeine().to_string(),
+        ["caffeine", "active"] => return app.host.caffeine().to_string(),
         // The keys of the night light and of the recorder open what there is to choose.
         ["night", "toggle"] => return panel(app, "display", false),
         ["recorder", "toggle"] => return panel(app, "screen-recorder", false),
         ["power", "toggle"] => light::power(app, "toggle"),
-        ["recorder", "start"] => app.act(Act::Record("start")),
-        ["recorder", "stop"] => app.act(Act::Record("stop")),
-        ["recorder", "pause"] => app.act(Act::Record("pause")),
         ["recorder", "status"] => {
             return format!(
                 "{} {}",
@@ -116,7 +112,7 @@ pub fn ask(app: &mut App, args: &[&str]) -> String {
             );
         }
         ["timer", "start", seconds] => timer::act(app, "start", number(seconds).into()),
-        ["timer", what @ ("pause" | "resume" | "cancel" | "dismiss")] => timer::act(app, what, 0),
+        ["timer", what @ ("pause" | "resume" | "cancel")] => timer::act(app, what, 0),
         ["timer", "get"] => {
             return format!(
                 "{} {}",
@@ -146,28 +142,8 @@ pub fn ask(app: &mut App, args: &[&str]) -> String {
                 )
             });
         }
-        ["music", "now_playing"] => {
-            return app
-                .music
-                .now()
-                .map_or(done(), |p| format!("{} - {}", p.artist, p.title));
-        }
         ["notification", "clear_all"] => notes::clear(app),
         ["notification", "unread"] => return app.notes.unread().to_string(),
-        ["notification", "toggle_dnd"] => {
-            let on = app.settings["notification"]["enabled"] != false;
-            set::put(app, "notification.enabled", (!on).into());
-            return on.to_string();
-        }
-        ["notification", "get_dnd"] => {
-            return (app.settings["notification"]["enabled"] == false).to_string();
-        }
-        ["brightness", "set", percent] => light::set(app, number(percent)),
-        ["brightness", "get"] => {
-            light::read(app);
-            return app.light.level.map_or("NULL".into(), |l| l.to_string());
-        }
-        ["window", "active"] => return app.host.active.clone(),
         ["shell", "status"] => return "ready".into(),
         _ => return "error: unknown request".into(),
     }

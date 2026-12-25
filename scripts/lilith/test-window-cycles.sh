@@ -48,7 +48,7 @@ for ((batch=1; batch<=${2:-10}; batch++)); do
   stats
   lilithctl state | jq -e '.clients == []' >/dev/null
   if grep -q '^windowfx ' <<<"$(lilithctl debug)"; then
-    grep -q '^windowfx open=0 close=0 nodes=0 buffers=0 ' <<<"$(lilithctl debug)"
+    grep -q '^windowfx open=0 close=0 characters=0 ' <<<"$(lilithctl debug)"
   fi
 done
 # Two sweeps after the last window (windowfx_sweep), and nothing of the effect is left in the caches

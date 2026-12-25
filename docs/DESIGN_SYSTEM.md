@@ -113,21 +113,19 @@ and the export to the other programs all make their colours from it with `theme:
   then uses **Rofacale**.
 - **Crimson Red** (`crimson`): the original red theme. The raster ramp (`Roles::tone`) at hue 0.994
   with full chroma: ground `#0b0303`, face `#1e0909`, deep `#591215`, muted `#9b272b`, text
-  `#e03b41`, accent `#fb373e`; urgent stays `#ff685c`; kitty keeps
-  the static colours of `config/kitty/kitty.conf`.
+  `#e03b41`, accent `#fb373e`; urgent stays `#ff685c`.
 - **Rofacale** (`rofacale`): the aggressive Black Crimson set.
 - **Fixed hue themes**: presets of the same ramp Automatic draws from the wallpaper (`Roles::tone`):
   each catalog entry gives `hue`, `chroma` and `neutral` (the lightness lift a grey wallpaper
   gets; Blue 0.15, Purple 0.3, Magenta 0.1, Pink 0.12 so their text reaches ~4.8–5.3 : 1). Gray and
   White have no chroma (lift 0.45 / 1). All surfaces, text, borders, accents and the exported
-  Lilith/foot/kitty/GTK/cava sets follow; urgent stays red-orange, kitty's ANSI hues keep
-  their meaning and only its ground, text, cursor and selection take the theme.
+  Lilith/GTK/cava sets follow; urgent stays red-orange.
 
 - **Paper** (`paper-*`): four fixed sets after their reference images,
   ink on paper. Coffee `#f6efe6`/`#5b4b3c`, Royal `#ffffff`/`#772a29`, Soft Earth
   `#fdf4f3` with sage `#8caa9d` borders and darker sage text (`#3f6355`), Dark Royalty `#772a29`
   with black accents and borders and pale-rose text (black on maroon is under 2 : 1). Three are
-  light: GTK, foot and kitty switch polarity with them without the old Dark
+  light: GTK and Ghostty switch polarity with them without the old Dark
   Mode setting. Unfocused window borders are a lighter ink, not the paper tone, since every
   window in the references wears a dark rule; terminal selections are the accent block with the
   paper as text. The wallpaper is the same ASCII rendering
@@ -145,17 +143,12 @@ Choosing Automatic again runs `birthday-shell wall` once, which works out the cu
 | deep | `#58000f` | selection, inactive rules, chip borders |
 | active | `#8c001a` | accent |
 | border | `#a8001f` | focused window border, panel rules |
-| hover | `#c80025` | hover, foot cursor/URLs/selection text |
-| term red | `#c4003c` | terminal bright red (foot `bright1`, kitty `color9`): bluer than the text |
+| hover | `#c80025` | hover |
 | urgent | `#ff1a38` | urgent / danger |
 | text / secondary / muted | `#e80c2c` / `#c40c2a` / `#b00a25` | text: 4.4 / 3.3 / 2.9 : 1 on the face |
 
-On every other theme the highlight and the focused border equal the accent. On Rofacale
-foot's bright tones are scaled darker (`brightScale` 0.52 in the export) so they do not turn pink, and
-kitty gets its colours through `~/.config/kitty/birthday-theme.conf`, which `kitty.conf`
-includes last (`apply-app-theme.py` writes it, empty for the other themes, and sends kitty SIGUSR1).
-
-Outside the shell kitty's static colours are Crimson Red (`#080608` background, `#d8d0d2` text, cursor/URLs `#b31235`, selection `#8f102c`), overridden per theme as above; cava gradient `#3d0000 → #910000 → #6e0f00`,
+On every other theme the highlight and the focused border equal the accent.
+The cava gradient `#3d0000 → #910000 → #6e0f00`,
 fastfetch keys `#3d0000 / #570000 / #6e0f00`.
 
 ## Rules for new UI

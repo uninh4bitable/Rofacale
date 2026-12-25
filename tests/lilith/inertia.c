@@ -688,7 +688,7 @@ reconcile(void)
 	CLOSE(o[5].axis[0].v, 300);
 }
 
-/* A quick run of Super+Return: identical centred windows opened while the previous
+/* A quick run of Super+X: identical centred windows opened while the previous
  * ones are still leaving. None may come to rest on another, and the run ends as a
  * slow one does, where each window has stopped before the next opens. */
 static void

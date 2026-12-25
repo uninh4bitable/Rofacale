@@ -8,15 +8,15 @@
 
 typedef struct Spatial Spatial;
 
-/* A window: a handle that is never used again. The box is on the canvas of its tag, free of the
+/* A window: a handle that is never used again. The box is on the canvas of its output, free of the
  * camera. */
 typedef struct {
 	uint64_t window;
-	uint32_t output, tags;
+	uint32_t output;
 	int32_t x, y, width, height;
 } SpPlace;
 typedef struct {
-	uint32_t output, tag;
+	uint32_t output;
 	double x, y, zoom;
 } SpView;
 typedef struct {
@@ -48,9 +48,9 @@ typedef struct {
 	const char *name;
 } SpGroup;
 
-/* An end of a wormhole: the middle of its marker, on the canvas of a tag. */
+/* An end of a wormhole: the middle of its marker, on the canvas of an output. */
 typedef struct {
-	uint32_t output, tag;
+	uint32_t output;
 	int32_t x, y;
 } SpEnd;
 

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 out=${2:-$(mktemp -d "${TMPDIR:-/tmp}/lilith-wormholes.XXXXXXXX")}
 mkdir -p "$out"
 export SANDBOX="$out/sbx" LILITH_PREFIX="$PREFIX" XDG_STATE_HOME="$out/state"
-tc=$(scripts/lilith/test-clients.sh)
+tc=$(scripts/lilith/test-clients.sh); pane="$tc/pane/target/release/pane"
 cargo build --quiet --release --offline --locked --manifest-path native/Cargo.toml -p lilithctl
 lilithctl=$PWD/native/target/release/lilithctl
 box=$PWD/scripts/lilith/sandbox.sh
@@ -38,7 +38,7 @@ open() { # open NAME COMMAND...
 
 ctl animations off
 vin "move 5 5"
-open a foot -a a -e sleep 600; open b foot -a b -e sleep 600
+open a "$pane" a; open b "$pane" b
 open plock "$tc/plock/target/release/plock" none win 600
 a=$(id a) b=$(id b) p=$(id plock)
 ctl chronos propose "$a" 100 100 300 300 "$b" 450 700 300 300 "$p" 5000 3000 800 600; ctl chronos confirm

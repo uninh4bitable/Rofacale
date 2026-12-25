@@ -5,12 +5,7 @@ use spatial::scene::{Place, Scene};
 use spatial::wormhole::End;
 
 fn end(x: i32, y: i32) -> End {
-    End {
-        output: 1,
-        tag: 0,
-        x,
-        y,
-    }
+    End { output: 1, x, y }
 }
 
 fn open(n: i32) -> (Spatial, Scene) {
@@ -19,7 +14,6 @@ fn open(n: i32) -> (Spatial, Scene) {
         .map(|i| Place {
             window: s.chronos.handles.add(),
             output: 1,
-            tags: 1,
             x: i * 200,
             y: 0,
             width: 100,

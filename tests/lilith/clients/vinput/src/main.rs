@@ -139,7 +139,7 @@ fn main() {
                 for part in combo.split('+') {
                     match part {
                         "super" => mods |= 64, "shift" => mods |= 1, "ctrl" => mods |= 4, "alt" => mods |= 8, "num" => locks |= 16,
-                        "q" => code = 16, "w" => code = 17, "z" => code = 44, "g" => code = 34, "period" => code = 52, "u" => code = 22, "n" => code = 49, "y" => code = 21, "m" => code = 50, "return" => code = 28, "backspace" => code = 14,
+                        "q" => code = 16, "w" => code = 17, "z" => code = 44, "x" => code = 45, "g" => code = 34, "period" => code = 52, "u" => code = 22, "n" => code = 49, "y" => code = 21, "m" => code = 50, "return" => code = 28, "backspace" => code = 14,
                         "d" => code = 32, "tab" => code = 15, "f" => code = 33, "escape" => code = 1,
                         "left" => code = 105, "right" => code = 106, "up" => code = 103, "down" => code = 108,
                         "0" => code = 11, "a" => code = 30, "b" => code = 48, "c" => code = 46,

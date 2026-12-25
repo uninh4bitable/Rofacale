@@ -4,7 +4,7 @@
 use crate::eye::{self, Eye, Page};
 use crate::glyphs::{HEIGHT, WIDTH};
 use crate::ink::{Ink, WHITE};
-use crate::life::Life;
+use crate::life::{Feel, Life};
 use crate::motion::Motion;
 use crate::plan::{Cells, Clip, Plan, Rect};
 use crate::scene::{Grid, Level, Object, STEPS, Tone, draw, settle};
@@ -223,15 +223,20 @@ impl Wall {
         Some([x + self.width as f64 / 2.0, y + self.height as f64 / 2.0, r])
     }
 
-    /// A black hole is to go to this pixel, as `Life::feel` has it.
-    pub fn feel(&mut self, x: f64, y: f64, away: f64, pull: f64, crush: f64) {
+    /// It has a black hole: `felt` is as `Life::feel` has it, but `out` a pixel of the output.
+    pub fn feel(&mut self, felt: Feel) {
+        let [x, y] = felt.out;
         let out = [
             2.0 * x / self.width as f64 - 1.0,
             2.0 * y / self.height as f64 - 1.0,
         ];
         let toward = self.iris().map_or(0.0, |[a, b, _]| (y - b).atan2(x - a));
         if let Some(life) = &mut self.motion.life {
-            life.feel(out, toward, away, pull, crush);
+            life.feel(Feel {
+                out,
+                toward,
+                ..felt
+            });
         }
     }
 

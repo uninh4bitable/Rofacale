@@ -1,6 +1,6 @@
 //! The settings: the file they are kept in, read as what it is.
 use crate::grid::*;
-use crate::keys::{Key, Mods};
+use crate::keys::Key;
 use crate::panel::{SIDE, TOP};
 use crate::ui::{Act, Ui, cut};
 use crate::{App, desk, theme};
@@ -11,7 +11,6 @@ enum Kind {
     Flag,
     Pick(&'static [&'static str]),
     Count(f64, f64, f64),
-    Text,
     /// Files of this directory of the data of the shell.
     Sound(&'static str),
     Screen,
@@ -83,7 +82,6 @@ const ITEMS: &[Item] = &[
     (3, "idle.dpmsMinutes", "0 never", Count(0.0, 60.0, 1.0)),
     (3, "idle.suspendMinutes", "0 never", Count(0.0, 120.0, 5.0)),
     (3, "lockScreen.showEvents", "", Flag),
-    (4, "launcher.terminal", "", Text),
     (4, "display.monitor", "", Screen),
     (4, "screenRecorder.systemAudio", "", Flag),
     (4, "screenRecorder.microphone", "", Flag),
@@ -175,7 +173,6 @@ fn turned(app: &App, item: &Item, way: i32) -> Value {
                 json!(v)
             }
         }
-        Text => now.clone(),
         kind => {
             let all = choices(app, kind);
             let i = all
@@ -219,32 +216,22 @@ pub fn draw(app: &App, ui: &mut Ui) {
     for (row, item) in shown(app).enumerate() {
         let cy = top + 2 * row as i32;
         let value = at(&app.settings, item.1);
-        let editing = app.edits == Some(item.1);
         // There is nothing to choose from until the user has put it there.
         let none = matches!(item.3, Sound(_)) && choices(app, &item.3).len() < 2;
-        let act = match item.3 {
-            Text => Act::Edit(item.1),
-            _ => Act::Set(item.1, turned(app, item, 1)),
-        };
+        let act = Act::Set(item.1, turned(app, item, 1));
         let lit = ui.hit(x, cy, w, 2, act) && late.is_empty();
         let after = ui.line(
             x,
             cy,
             &[(item.1, if lit { PALE } else { PINK }), (" = ", FAINT)],
         );
-        let after = if editing {
-            let e = ui.line(after, cy, &[("\"", FAINT), (ui.query, PALE)]);
-            ui.caret(e, cy);
-            ui.text(e + 2, cy, "\";", FAINT)
-        } else {
-            let said = match value {
-                Value::Bool(b) => i32::from(*b).to_string(),
-                Value::String(s) => format!("\"{}\"", cut(s, 22)),
-                v => v.to_string(),
-            };
-            ui.line(after, cy, &[(&said, ROSE), (";", FAINT)])
+        let said = match value {
+            Value::Bool(b) => i32::from(*b).to_string(),
+            Value::String(s) => format!("\"{}\"", cut(s, 22)),
+            v => v.to_string(),
         };
-        if lit && !editing && !none && matches!(item.3, Count(..) | Pick(_) | Sound(_) | Screen) {
+        let after = ui.line(after, cy, &[(&said, ROSE), (";", FAINT)]);
+        if lit && !none && !matches!(item.3, Flag) {
             late.push((
                 x + w - 10,
                 cy,
@@ -270,28 +257,10 @@ pub fn draw(app: &App, ui: &mut Ui) {
     }
 }
 
-pub fn key(app: &mut App, key: Key, mods: Mods) -> bool {
-    let Some(p) = &mut app.panel else {
+pub fn key(app: &mut App, key: Key) -> bool {
+    let Some(p) = &app.panel else {
         return false;
     };
-    if let Some(path) = app.edits {
-        match key {
-            Key::Char('u') if mods.ctrl => p.query.clear(),
-            Key::Char(c) if !mods.ctrl => p.query.push(c),
-            Key::Backspace => {
-                p.query.pop();
-            }
-            Key::Enter => {
-                let text = p.query.trim().to_string();
-                app.edits = None;
-                if !text.is_empty() {
-                    put(app, path, text.into());
-                }
-            }
-            _ => app.edits = None,
-        }
-        return true;
-    }
     let path = p.at.and_then(|i| p.hits.get(i)).and_then(|h| {
         if let Act::Set(path, _) = &h.act {
             Some(*path)

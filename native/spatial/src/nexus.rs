@@ -112,10 +112,7 @@ impl Nexus {
         if members.len() < 2 {
             return Err(Refusal::Nothing);
         }
-        if places
-            .iter()
-            .any(|p| p.output != places[0].output || p.tags != places[0].tags)
-        {
+        if places.iter().any(|p| p.output != places[0].output) {
             return Err(Refusal::Apart);
         }
         let first = self.of(windows[0]).map(|g| g.id);

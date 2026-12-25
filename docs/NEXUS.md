@@ -17,7 +17,7 @@ The shell holds nothing: restarting it changes no group.
 - A window is in one group at most. A group of one is dissolved.
 - Dragging a member drags all, and the group pushes others as one body. Nothing pushes a member
   away from the rest, and a dropped group does not glide.
-- They change output and tag together, as far apart as they were. A drag is one step of
+- They change output together, as far apart as they were. A drag is one step of
   [Chronos](CHRONOS.md) for the whole group.
 - Folded windows keep running and keep their place, get no focus and are skipped by Super+Tab. Asking for one
   (`lilithctl focus`, an activation) unfolds the group. If the leader closes, the next one leads.
@@ -29,7 +29,7 @@ The shell holds nothing: restarting it changes no group.
 Holding a marker of a [wormhole](WORMHOLES.md) is one.
 The camera goes to the place and comes back to where it was. Meanwhile the keyboard stays with the
 window that had it and the pointer reaches no window, so nothing at the place visited receives an event.
-A visit is no step of Chronos. It ends by itself when the session locks, the tag changes or its
+A visit is no step of Chronos. It ends by itself when the session locks or its
 output disappears, and it is refused during a drag, a pointer lock, a popup's grab, with the
 special workspace open or with a window in fullscreen.
 

@@ -10,7 +10,6 @@ fn open(n: i32) -> (Spatial, Scene) {
         .map(|i| Place {
             window: s.chronos.handles.add(),
             output: 1,
-            tags: 1,
             x: i * 200,
             y: 0,
             width: 100,

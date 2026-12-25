@@ -51,13 +51,12 @@ impl Handles {
     }
 }
 
-/// Where a window is. The box is on the canvas of `tag`, independent of the camera.
+/// Where a window is. The box is on the canvas of `output`, independent of the camera.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Place {
     pub window: Handle,
     pub output: u32,
-    pub tags: u32,
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -69,7 +68,6 @@ pub struct Place {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct View {
     pub output: u32,
-    pub tag: u32,
     pub x: f64,
     pub y: f64,
     pub zoom: f64,

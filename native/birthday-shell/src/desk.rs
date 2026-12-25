@@ -37,7 +37,7 @@ fn payload(app: &App) -> Value {
         "background": text(r.ground), "surface": text(r.face), "raised": text(r.raised), "deep": text(r.deep),
         "muted": text(r.muted), "secondary": text(r.secondary), "foreground": text(r.text), "accent": text(r.accent),
         "highlight": text(r.highlight), "urgent": text(r.urgent), "border": text(r.inactive), "border_focus": text(r.border),
-        "brightScale": if rofacale { 0.52 } else if light { 0.5 } else { 1.0 }, "wallpaper": picture.trim_end_matches('\n'),
+        "wallpaper": picture.trim_end_matches('\n'),
     });
     let mut more = |on: bool, key: &str, value: Value| {
         if on {
@@ -52,25 +52,8 @@ fn payload(app: &App) -> Value {
     more(light, "light", true.into());
     more(r.paper, "ink", bare(ink).into());
     more(r.paper, "onAccent", text(r.on_accent).into());
-    more(rofacale, "brightRed", "#c4003cff".into());
     more(look != "ascii", "look", look.into());
     more(real(app), "realWall", true.into());
-    let fixed_hue = !crimson && !r.paper && r.id != "auto";
-    let kitty = if r.paper {
-        json!({"background": bare(r.face), "foreground": bare(r.text), "cursor": bare(r.border), "cursor_text_color": bare(r.on_accent),
-            "selection_foreground": bare(r.on_accent), "selection_background": bare(r.accent), "url_color": bare(r.highlight),
-            "color0": bare(if light { r.text } else { r.accent }), "color8": bare(r.muted), "color7": bare(r.secondary), "color15": bare(r.text)})
-    } else if fixed_hue {
-        json!({"background": bare(r.face), "foreground": bare(r.text), "cursor": bare(r.accent), "cursor_text_color": bare(r.face),
-            "selection_foreground": bare(r.text), "selection_background": bare(r.deep), "url_color": bare(r.accent),
-            "color0": bare(r.ground), "color8": bare(r.deep), "color7": bare(r.secondary), "color15": bare(r.text)})
-    } else if rofacale {
-        json!({"background": "#120102", "foreground": "#e80c2c", "cursor": "#c80025", "cursor_text_color": "#060001",
-            "selection_foreground": "#c80025", "selection_background": "#320009", "url_color": "#c80025",
-            "color0": "#060001", "color8": "#320009", "color1": "#8c001a", "color9": "#c4003c", "color7": "#c40c2a", "color15": "#e80c2c"})
-    } else {
-        Value::Null
-    };
     let (popup, words) = if r.paper {
         (text(r.face), text(r.text))
     } else if rofacale {
@@ -89,7 +72,7 @@ fn payload(app: &App) -> Value {
         "text": text(r.text), "textSecondary": text(r.secondary), "textFaint": text(r.muted), "accent": text(r.accent),
         "chipBg": text(if r.paper { r.raised } else { r.tone(0.60, 0.10) }), "chipBorder": text(r.deep),
         "chipActiveBg": alpha(r.accent, 0.25), "chipActiveBorder": alpha(r.accent, 0.40),
-        "popupFace": popup, "popupText": words, "kitty": kitty,
+        "popupFace": popup, "popupText": words,
         // The inks of the flesh, as grid.rs numbers them: the terminal wears the same.
         "inks": theme::palette(s).map(|c| c & 0xFF_FFFF).to_vec(),
         "greeter": {"theme": r.id, "clock24": s["clock"]["show24Hour"], "clockSeconds": s["clock"]["showSeconds"],

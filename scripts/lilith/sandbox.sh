@@ -63,14 +63,6 @@ start() {
     cp "$cache/wallp/shell-palette" "$cache/wallp/current_wallpaper_path.txt" \
       "$SANDBOX/cache/birthday/wallp/" 2>/dev/null || true
   fi
-  # foot takes includes only as absolute or ~/ paths, so the sandbox's copy of foot.ini points at
-  # the sandbox's colours instead of the real ones.
-  if [[ ! -f "$SANDBOX/config/foot/foot.ini" ]]; then
-    mkdir -p "$SANDBOX/config/foot"
-    sed "s|^include=~/.config/foot/colors.ini|include=$SANDBOX/config/foot/colors.ini|" \
-      "$REPO/config/foot/foot.ini" > "$SANDBOX/config/foot/foot.ini"
-    [[ -f "$SANDBOX/config/foot/colors.ini" ]] || cp "$REPO/config/foot/colors.ini" "$SANDBOX/config/foot/"
-  fi
   if [[ ! -d "$SANDBOX/config/ghostty" ]]; then
     cp -r "$REPO/config/ghostty" "$SANDBOX/config/ghostty"
   fi

@@ -35,7 +35,6 @@ pub enum Act {
     Light(u32),
     Set(&'static str, Value),
     Page(usize),
-    Edit(&'static str),
     Month(i32),
     Day(i32),
     /// Of the lock screen, which has its own hands for it.

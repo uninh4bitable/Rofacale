@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 out=${2:-$(mktemp -d "${TMPDIR:-/tmp}/lilith-audit.XXXXXXXX")}
 mkdir -p "$out"
 export SANDBOX="$out/sbx" LILITH_PREFIX="$PREFIX" XDG_STATE_HOME="$out/state"
-tc=$(scripts/lilith/test-clients.sh)
+tc=$(scripts/lilith/test-clients.sh); pane="$tc/pane/target/release/pane"
 cargo build --quiet --release --offline --locked --manifest-path native/Cargo.toml -p lilithctl
 lilithctl=$PWD/native/target/release/lilithctl
 box=$PWD/scripts/lilith/sandbox.sh
@@ -54,7 +54,7 @@ ready() {
   if ((!${#pid[@]})); then
     ctl animations off
     vin "move 5 5"
-    for w in a b c; do open $w foot -a $w -e sleep 600; done
+    for w in a b c; do open $w "$pane" $w; done
     a=$(id a) b=$(id b) c=$(id c)
   fi
   put "$a" 100 100 300 300 "$b" 450 120 300 301 "$c" 1000 100 301 300

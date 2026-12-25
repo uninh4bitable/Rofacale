@@ -237,14 +237,17 @@ struct Throe {
 }
 
 /// When it cramps, in parts of the whole, and how hard. What it eats arrives in lumps, the largest
-/// last; what it bears it has to press out, and then it draws its guts in again.
-const BIRTH: [(f32, f32); 6] = [
-    (0.02, 0.8),
-    (0.12, 1.0),
-    (0.24, 0.9),
-    (0.38, 0.6),
-    (0.80, 0.4),
-    (0.93, 0.7),
+/// last; what it bears it throws up piece by piece, its heart sets in, and when the window can do
+/// without it, it lets go and draws its guts in again.
+const BIRTH: [(f32, f32); 8] = [
+    (0.02, 0.9),
+    (0.14, 1.0),
+    (0.21, 0.8),
+    (0.29, 0.9),
+    (0.37, 0.6),
+    (0.50, 0.5),
+    (0.74, 0.6),
+    (0.92, 0.7),
 ];
 const FEAST: [(f32, f32); 7] = [
     (0.03, 0.9),
@@ -1966,7 +1969,12 @@ mod tests {
                     body.swarm.settle();
                     body.hide(false);
                 }
-                body.labour(opens, if opens { 1.0 } else { 1.3 }, 1.0, seed as f32 - 2.0);
+                body.labour(
+                    opens,
+                    if opens { 1.25 } else { 1.3 },
+                    1.0,
+                    seed as f32 - 2.0,
+                );
                 let (mut out, mut most) = (Grid::new(0, 0), 0.0f32);
                 for frame in 0..300 {
                     time += 0.016;
@@ -2010,7 +2018,7 @@ mod tests {
                 }
                 if Some(frame) == born.map(|b| b + 60) {
                     assert!(body.unborn.is_some());
-                    body.labour(true, 1.0, 0.3, 0.4);
+                    body.labour(true, 1.25, 0.3, 0.4);
                     assert!(body.unborn.is_none());
                 }
                 body.step(0.016, time);

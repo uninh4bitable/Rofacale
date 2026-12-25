@@ -165,7 +165,7 @@ run() {
       rest
       check "overlap after two quick spawns" apart
       check "second window moved" is "$(at 2 2)" "650 280" ;;
-    burst) # seven centred windows opened 150 ms apart, as a quick run of Super+Return does
+    burst) # seven centred windows opened 150 ms apart, as a quick run of Super+X does
       for _ in {1..7}; do
         "$sandbox" run "$tc/plock/target/release/plock" none win 60 > /dev/null 2>&1 &
         pids+=($!)

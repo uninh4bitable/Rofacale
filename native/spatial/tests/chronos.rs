@@ -22,7 +22,6 @@ fn place(window: Handle, x: i32) -> Place {
     Place {
         window,
         output: 1,
-        tags: 1,
         x,
         y: -x,
         width: 300,
@@ -36,7 +35,6 @@ fn scene(places: Vec<Place>) -> Scene {
         places,
         views: vec![View {
             output: 1,
-            tag: 0,
             x: 0.0,
             y: 0.0,
             zoom: 1.0,

@@ -194,13 +194,13 @@ check "opens nothing while on" test "$(input "key super+w" 2>&1; ctl debug | gre
 echo "== under windows"
 # What moved is replaced piece by piece in each buffer of the output. Afterwards all of them must
 # show what painting everything at once gives, also around a window and through a translucent one.
-terminal() { # terminal X Y W H ALPHA
+pane() { # pane X Y W H ALPHA
   ctl place "$1" "$2" "$3" "$4" > /dev/null
-  "$sandbox" run foot -o cursor.blink=no -o colors-dark.alpha="$5" sleep 60 > /dev/null 2>&1 & pids+=("$!")
+  "$sandbox" run "$tc/pane/target/release/pane" pane alpha "$5" > /dev/null 2>&1 & pids+=("$!")
   sleep 0.8
 }
-terminal 300 180 500 420 1.0
-terminal 900 420 640 380 0.5
+pane 300 180 500 420 1.0
+pane 900 420 640 380 0.5
 for object in planet ring eye; do
   ctl realwall "$object" > /dev/null
   input "move 960 60" "down" "rel 260 90 40 7" "rel -300 -60 40 7" "up"

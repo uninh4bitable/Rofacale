@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 out=${2:-$(mktemp -d "${TMPDIR:-/tmp}/lilith-chronos.XXXXXXXX")}
 mkdir -p "$out"
 export SANDBOX="$out/sbx" LILITH_PREFIX="$PREFIX"
-tc=$(scripts/lilith/test-clients.sh)
+tc=$(scripts/lilith/test-clients.sh); pane="$tc/pane/target/release/pane"
 box=$PWD/scripts/lilith/sandbox.sh
 pids=()
 cleanup() {
@@ -37,7 +37,7 @@ settled() { # until nothing is in flight
 camera() { ctl camera | jq -r '"\(.x*10|round) \(.y*10|round) \(.zoom*100|round)"'; }
 window() { # window APP_ID
   local n; n=$(ch windows | jq length)
-  "$box" run foot -a "$1" -e sleep 600 > /dev/null 2>&1 & pids+=("$!")
+  "$box" run "$pane" "$1" > /dev/null 2>&1 & pids+=("$!")
   for _ in {1..100}; do (($(ch windows | jq length) > n)) && return; sleep 0.03; done
   echo "FAIL $1 did not open"; exit 1
 }
@@ -104,7 +104,6 @@ ctl animations off
 
 # Fullscreen is not part of the history: the place on the canvas underneath is.
 ch propose "$b" 10 20 700 500 > /dev/null; ch confirm > /dev/null
-ctl focus foot > /dev/null 2>&1 || true
 ctl focus b > /dev/null; ctl fullscreen > /dev/null; sleep 0.3
 ch undo > /dev/null
 is "still fullscreen" "$(ctl state | jq -r '.clients[] | select(.app_id=="b") | "\(.fullscreen) \(.width)x\(.height)"')" "true 1920x1080"

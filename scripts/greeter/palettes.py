@@ -64,7 +64,6 @@ FIXED = {
         "onAccent": "#ead4d2", "urgent": "#f4c46a", "light": False, "ink": "#000000",
     },
 }
-ROFACALE_TERM_RED = "#c4003c"
 THEMES = sorted([*HUES, *FIXED])
 
 
@@ -109,7 +108,6 @@ def ramp_set(hue, chroma, neutral):
         "secondary": tone(0.66, 0.47 + 0.16 * neutral),
         "foreground": tone(0.73, 0.555 + 0.22 * neutral), "accent": accent, "highlight": accent,
         "urgent": hsla(0.012, 1.0, 0.68), "border": face, "border_focus": accent,
-        "brightScale": 1,
     }
 
 
@@ -121,15 +119,12 @@ def fixed_set(theme_id):
         "foreground": f["text"] + "ff", "accent": f["accent"] + "ff",
         "highlight": f["highlight"] + "ff", "urgent": f["urgent"] + "ff",
         "border": f["inactive"] + "ff", "border_focus": f["border"] + "ff",
-        "brightScale": 0.52 if theme_id == "rofacale" else 0.5 if f["light"] else 1,
     }
     if f["light"]:
         out["light"] = True
     if theme_id.startswith("paper-"):
         out["ink"] = f["ink"]
         out["onAccent"] = f["onAccent"] + "ff"
-    if theme_id == "rofacale":
-        out["brightRed"] = ROFACALE_TERM_RED + "ff"
     return out
 
 

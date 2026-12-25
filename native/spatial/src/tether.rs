@@ -51,7 +51,7 @@ impl Tethers {
         let (Some(p), Some(q)) = (scene.place(a), scene.place(b)) else {
             return Err(Refusal::BadWindow);
         };
-        if p.output != q.output || p.tags != q.tags {
+        if p.output != q.output {
             return Err(Refusal::Apart);
         }
         if self.list.len() == MOST {

@@ -7,6 +7,7 @@ use std::slice;
 
 use crate::gl::{self, View};
 use crate::ink::Ink;
+use crate::life::Feel;
 use crate::plan::Rect;
 use crate::scene::Object;
 use crate::wall::Wall;
@@ -139,11 +140,19 @@ pub unsafe extern "C" fn rw_feel(
     y: f64,
     away: f64,
     pull: f64,
-    crush: f64,
+    back: f64,
+    own: f64,
 ) {
     // SAFETY: the caller's promise above.
     if let Some(wall) = unsafe { wall.as_mut() } {
-        wall.feel(x, y, away, pull, crush);
+        wall.feel(Feel {
+            out: [x, y],
+            toward: 0.0,
+            away,
+            pull,
+            back,
+            own,
+        });
     }
 }
 

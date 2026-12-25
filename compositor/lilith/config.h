@@ -5,16 +5,6 @@
  * compiled pywal header, so a theme change recolours the compositor live.
  */
 
-/* Converts a 0xRRGGBBAA hex value into a float[4] RGBA initializer
- * (each channel 0.0 - 1.0), the format wlroots expects for colors. */
-#define COLOR(hex)    { ((hex >> 24) & 0xFF) / 255.0f, \
-                        ((hex >> 16) & 0xFF) / 255.0f, \
-                        ((hex >> 8) & 0xFF) / 255.0f, \
-                        (hex & 0xFF) / 255.0f }
-
-/* One canvas. Tag 1 is the sole internal tag, including on the fallback bar. */
-#define TAGCOUNT (1)
-
 /* wlroots log verbosity: WLR_SILENT, WLR_ERROR, WLR_INFO or WLR_DEBUG. */
 static int log_level = WLR_ERROR;
 
@@ -42,9 +32,8 @@ static const uint32_t palette_defaults[PalCount] = {
 
 /* Split configuration files: */
 #include "config/config_appearance.h"  /* borders, colors, wallpaper, spawn region */
-#include "config/config_animation.h"  /* tag/open/close/zoom/canvas animations, inertia */
+#include "config/config_animation.h"  /* open/close/zoom/canvas animations, inertia */
 #include "config/config_abyss.h"  /* how many windows the black hole keeps */
-#include "config/config_bar.h"  /* status bar layout, modules, colors */
 #include "config/config_input.h"  /* keyboard, touchpad, tablet settings */
 
 /* Copies palette[] into every colour above; run at startup and on each reload. */
@@ -64,34 +53,7 @@ palette_apply(void)
 
 	palette_set(spawnregion_inner_border_color, palette[PalAccent]);
 	palette_set(spawnregion_outer_border_color, palette_alpha(palette[PalSurface], 0xc0));
-
-	barcolors[SchemeNorm][0] = palette[PalMuted];
-	barcolors[SchemeNorm][1] = palette[PalSurface];
-	barcolors[SchemeSel][0] = palette[PalSurface];
-	barcolors[SchemeSel][1] = palette[PalAccent];
-	barcolors[SchemeUrg][0] = palette[PalSurface];
-	barcolors[SchemeUrg][1] = palette[PalUrgent];
-	barcolors[SchemeOcc][0] = palette[PalForeground];
-	barcolors[SchemeOcc][1] = palette[PalSurface];
-	barcolors[SchemeBar][0] = palette[PalForeground];
-	barcolors[SchemeBar][1] = palette[PalSurface];
-	barcolors[SchemeStatus][0] = palette[PalForeground];
-	barcolors[SchemeSep][0] = palette[PalMuted];
-	barcolors[SchemeBorder][1] = palette[PalAccent];
 }
-
-/* Per-window rules, applied when a window is mapped. Every matching rule is
- * applied, in order.
- * Fields: { app_id substring (NULL = any), title substring (NULL = any),
- *           tag mask (0 = keep current tags), floating (1/0),
- *           monitor index (-1 = focused monitor) } */
-static const Rule rules[] = {
-	{ NULL,               NULL,       0,            0,           -1 },
-};
-
-/* 1 = place newly opened windows in the center of the monitor's working
- * area; 0 = leave their initial position untouched. */
-#define CENTER_NEW_WINDOWS 1
 
 /* Per-output rules, matched by output-name substring (e.g. "eDP-1").
  * Fields: { name (NULL = any output), scale, transform, x, y (-1 = automatic),

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the Lilith session stack into a user prefix, without root (docs/LILITH.md).
-#   scripts/lilith/build.sh deps      wlroots 0.19 + compositor/wlroots/patches, tllist, fcft, foot
+#   scripts/lilith/build.sh deps      wlroots 0.19 + compositor/wlroots/patches, tllist, fcft
 #                                     (pinned in upstream.env)
 #   scripts/lilith/build.sh wlroots   only wlroots, when its patches change; then lilith
 #   scripts/lilith/build.sh lilith    upstream lilith + compositor/lilith/patches + our config
@@ -92,15 +92,8 @@ build_deps() {
   meson_install tllist
   log "fcft $FCFT_TAG"
   fetch fcft "$FCFT_URL" "$FCFT_TAG"
-  # utf8proc is not installed: no grapheme/run shaping; the bar and foot need plain glyphs only.
+  # utf8proc is not installed: no grapheme/run shaping; the symbols of Lilith need plain glyphs only.
   meson_install fcft -Ddocs=disabled -Dgrapheme-shaping=disabled -Drun-shaping=disabled
-  log "foot $FOOT_TAG"
-  fetch foot "$FOOT_URL" "$FOOT_TAG"
-  # foot exports TERMINFO pointing at its own entry, so no system terminfo is needed.
-  meson_install foot -Ddocs=disabled -Dgrapheme-clustering=disabled -Dtests=false \
-    -Dthemes=false -Dutmp-backend=none -Dterminfo=enabled \
-    -Dcustom-terminfo-install-location=share/foot/terminfo \
-    -Dsystemd-units-dir="$PREFIX/lib/systemd/user"
 }
 
 build_lilith() {

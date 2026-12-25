@@ -10,6 +10,26 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### Nothing that nobody uses, windows that wait for their monitor, only Ghostty (D92 to D95): installed 2026-12-25, in use from the next login
+
+Lilith patches 0074 to 0077 (no bar, no tags, no modes that nothing chooses, `src/label.h`, `src/away.h`), the shell without the choice of a terminal, the test
+window `tests/lilith/clients/pane`. All suites pass on the same sources, the key ones under ASan, and nine still pictures are equal in every pixel to the build before.
+Install Lilith and the shell together: a shell from before D93 does not notice full screen under the new Lilith. **Super+D stays as it is, reserved for Discord Phoenix**
+(D73): do not remove the special window. Not tested: real cables, and suspend. Until the next login Super+Shift+V and Super+Shift+F do nothing, as the running Lilith still
+calls foot. Way back: `scripts/lilith/build.sh rollback` as long as nobody has built since, or `local/birthday/before-lean/` (compositor, shell, `lilithctl`, settings).
+
+### Lilith and Birthday from the inside (D89 to D91): installed 2026-12-25, in use from the next login
+
+Lilith patches 0068 to 0073, less work for the processor in `native/black-hole` (`gl.rs`, `tide.rs`), dead code out of `lib/`, `native/spatial` and
+`screen-recorder.py`. All suites pass on the build that is installed, also `test-lifetimes.sh`, which is new. Not tested: a real monitor that is pulled out, and
+suspend. The two questions it left open are answered in D92 and D94. Way back: `scripts/lilith/build.sh rollback` as long as nobody has built since, or `local/birthday/before-audit/` (the build with D88).
+
+### A window is born with physics of its own (D85): installed 2026-12-25, in use from the next login
+
+Lilith patch 0066 (`asc_birth`, `asc_gulp`, `asc_lumps` in `src/window_ascii.h`; the eye flinches in `windowfx_tell`), `openduration` 1.25, and the cramps
+of `BIRTH` in the shell's `body.rs`. Seen in the sandbox only so far. Way back: `scripts/lilith/build.sh rollback` as long as nobody has built since,
+or `local/birthday/before-quickening/` (compositor and shell).
+
 ### A limb of flesh binds two windows (D79): installed 2026-12-24, in use from the next login
 
 Lilith patch 0064 (`src/tether.h`, `glide_tug` and `glide_haul` in `inertia.h`), `native/limb`, `native/spatial/src/tether.rs`, docs/TETHERS.md.
@@ -30,12 +50,17 @@ Lilith patch 0062 (`asc_stir`, `windowfx_warm`, `spawncentred`), `spawnatcursor`
 Seen in the sandbox only so far. Open: how strongly the pointer stirs it, and the belly of the bar, on the panel.
 Way back: `scripts/lilith/build.sh rollback`, or `local/birthday/before-pointer/` (compositor and shell); either shell works with either compositor.
 
-### A black hole keeps windows (D76, D78, D81): installed 2026-12-24, in use from the next login
+### A black hole keeps windows (D76, D78, D81, D83, D84, D88): installed 2026-12-25, in use from the next login
 
-Seen on the panel: D76 (the mechanic stays, its look and the pupil as the hole did not) and D78 (the physics stays; it looked like a cartoon, in colours of
-its own, and opened on the pointer). D81 is printed in the letters and inks of the eye and opens across from the pointer: Lilith patch 0061
-(`src/abyss.h`), `native/black-hole`. Tested in the sandbox only (`test-abyss.sh`, also under ASan): open is how it looks on the panel.
-docs/ABYSS.md. Way back: `local/birthday/before-print/` (the build before D81), `local/birthday/before-torn/` (before D78), or
+Seen on the panel: D76 (the mechanic stays), D78 (the physics stays, its look did not), D81 (letters for the hole and its place across from the pointer
+stay), D83 (windows stay pixels, with Super+0 the pupil is the hole) and D84 (the pupil is a second black hole, they tear apart and merge: perfect, but too long).
+D86 (all of it in a third of the time) was seen in a film and rejected: rushed and forced, only the merger had been too long. D88 has the pace of D84 again,
+a merger of 1.4 instead of 2.5 s, and new motion: the window peels off the desk and winds up, the hole floats, leans and swings, and a
+sinew ties it to the pupil. Lilith patch 0061 (`src/abyss.h`), `native/black-hole` (`tide.rs`, `hole.rs`, `pair.rs`), `native/real-wall/src/life.rs`.
+Tested in the sandbox only (`test-abyss.sh`, also under ASan): open is how D88 looks on the panel. When something should be longer or shorter: the
+constants at the top of `hole.rs` and `pair.rs`; shorten by less way or fewer turns, never by speed.
+docs/ABYSS.md. Way back: `local/birthday/before-living/` (with D86), `local/birthday/before-quickening/` (the build with D84, and D87), `local/birthday/before-merger/` (with D83),
+`local/birthday/before-summon/` (with D81), `local/birthday/before-print/` (before D81), `local/birthday/before-torn/` (before D78), or
 `local/birthday/before-abyss/` (without the hole, and from before D72).
 
 ### Canvas bookmarks removed (D74): installed 2026-12-24, the compositor in use from the next login

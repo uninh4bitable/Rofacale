@@ -28,7 +28,7 @@ expect() {
   done
   fail "$1"
 }
-quiet() { expect '^windowfx open=0 close=0 nodes=0 buffers=0 '; }
+quiet() { expect '^windowfx open=0 close=0 characters=0 '; }
 win() {
   "$sb" run "$tc/plock/target/release/plock" none win 60 >"$out/p$1" 2>&1 &
   pids+=("$!")
@@ -41,7 +41,7 @@ sleep 0.5
 run "$tc/vinput/target/release/vinput" 'move 960 540'
 "$sb" shot "$out/before.png"
 win 1
-expect '^windowfx open=1 close=0 nodes=2 buffers=[1-9][0-9]{3,4} programs=3$'
+expect '^windowfx open=1 close=0 characters=[1-9][0-9]{3,4} programs=3$'
 sleep 0.34
 "$sb" shot "$out/open.png"
 quiet
@@ -49,7 +49,7 @@ quiet
 printf 'accent = #e52aff\nurgent = #ff1010\n' > "$LILITH_PALETTE"
 ctl reload-colors
 kill "${pids[0]}"
-expect '^windowfx open=0 close=1 nodes=2 buffers=[1-9][0-9]{3,4} programs=3$'
+expect '^windowfx open=0 close=1 characters=[1-9][0-9]{3,4} programs=3$'
 sleep 0.24
 "$sb" shot "$out/close.png"
 quiet
@@ -75,7 +75,7 @@ echo "ok characters, clean reveal, palette reload during window lifetime, nothin
 # The bar is told of both, once each and as they begin.
 kill "$ears"
 told=$(sed -n 's/^{"event":"window","output":"[^"]*","opens":\(true\|false\),"seconds":\([0-9.]*\),"size":0\.[0-9]*,"x":-\{0,1\}[01]\.[0-9]*}$/\1 \2/p' "$out/events" | tr '\n' ' ')
-[[ $told == 'true 1.000 false 1.300 ' ]] || fail "the bar was told: $told"
+[[ $told == 'true 1.250 false 1.300 ' ]] || fail "the bar was told: $told"
 # The picture is taken again when the client draws while its window is hidden. Near the end, in slow
 # motion, the characters have to be that window already.
 ctl animations 5
@@ -102,7 +102,7 @@ expect '^windowfx open=2'
 kill "${pids[2]}"
 expect '^windowfx open=1 close=1'
 ctl animations off
-grep -q '^windowfx open=0 close=0 nodes=0 buffers=0 ' <<<"$(ctl debug)" || fail "Game Mode"
+grep -q '^windowfx open=0 close=0 characters=0 ' <<<"$(ctl debug)" || fail "Game Mode"
 win 4
 expect '^client plock .*opening=0'
 quiet

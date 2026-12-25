@@ -371,8 +371,8 @@ fn classify(pid: u32, name: &str, path: &Path) -> &'static str {
         "claude" | "opencode" | "cursor" | "code" | "rust-analyzer" | "rustc" | "cargo"
         | "clangd" => "development",
         n if n.starts_with("codex") => "development",
-        "electron" | "firefox" | "chromium" | "brave" | "foot" | "ghostty" | "kitty" | "thunar"
-        | "discord" | "steam" | "mpv" | "sober" | "RobloxPlayerBet" | "RobloxPlayer" => "external",
+        "electron" | "firefox" | "chromium" | "brave" | "ghostty" | "thunar" | "discord"
+        | "steam" | "mpv" | "sober" | "RobloxPlayerBet" | "RobloxPlayer" => "external",
         "plock" | "vinput" | "xgrab" => "driver",
         _ => "",
     }

@@ -17,7 +17,7 @@ fn forbidden(a: i32, a_size: i32, b: i32, b_size: i32) -> (i64, i64) {
 }
 
 fn same_canvas(a: &Place, b: &Place) -> bool {
-    a.output == b.output && a.tags & b.tags != 0
+    a.output == b.output
 }
 
 /// The step of least size out of `spans`, each forbidden strictly inside; forward if both ways

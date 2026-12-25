@@ -46,7 +46,7 @@ await() {
 }
 shown() { check '.special_visible and .special.focused'; }
 hidden() { check '(.special_visible == false) and (.special.focused == false)'; }
-fx() { ctl debug | sed -n 's/^windowfx open=\([0-9]*\) close=\([0-9]*\) nodes=\([0-9]*\).*/\1 \2 \3/p'; }
+fx() { ctl debug | sed -n 's/^windowfx open=\([0-9]*\) close=\([0-9]*\) characters=\([0-9]*\).*/\1 \2 \3/p'; }
 sawfx() { # sawfx open|close: poll until that effect is live
   for _ in {1..80}; do
     read -r o c n <<<"$(fx)"
@@ -93,4 +93,4 @@ await shown
 keys 'key super+d'
 await hidden
 await settled
-echo "ok no residual effect (open=0 close=0 nodes=0)"
+echo "ok no residual effect (open=0 close=0 characters=0)"

@@ -14,7 +14,7 @@ Arch Linux desktop made of two parts:
 - **Power profiles, Night Light, recorder** — one key each on the number pad.
 - **Screen recorder** — hardware-encoded (`gpu-screen-recorder`), survives the shell, with its
   recordings listed next to the screenshots.
-- **Lock screen** of its own, **app theme export** to Thunar/GTK/foot,
+- **Lock screen** of its own, **app theme export** to Thunar/GTK/Ghostty,
   automatic **crimson palette** for red wallpapers.
 
 Details: [docs/FEATURES.md](docs/FEATURES.md) · look and motion rules: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).

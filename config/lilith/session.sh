@@ -25,8 +25,6 @@ export XDG_CURRENT_DESKTOP=Lilith XDG_SESSION_DESKTOP=lilith XDG_SESSION_TYPE=wa
 export MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
 export QT_QPA_PLATFORM='wayland;xcb' QT_QPA_PLATFORMTHEME=qt6ct
 export GDK_BACKEND='wayland,x11' SDL_VIDEODRIVER='wayland,x11' CLUTTER_BACKEND=wayland
-# foot's terminfo lives in the prefix, not in the system database.
-export TERMINFO_DIRS="$PREFIX/share/foot/terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}"
 # Cursor: Birthday Parasite once it is generated, so other machines keep their default. Lilith,
 # Xwayland and every client inherit it; startup.sh passes it to the user manager and D-Bus.
 if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Birthday-Parasite/index.theme" ]]; then

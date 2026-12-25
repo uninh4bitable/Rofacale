@@ -7,7 +7,6 @@ fn at(x: i32, y: i32, width: i32, height: i32) -> Place {
     Place {
         window: 1,
         output: 1,
-        tags: 1,
         x,
         y,
         width,
@@ -58,6 +57,6 @@ fn clears_all_by_the_shortest_step() {
 #[test]
 fn another_canvas_is_not_in_the_way() {
     let mut other = at(0, 0, 100, 100);
-    other.tags = 2;
+    other.output = 2;
     assert_eq!(escape(&[at(0, 0, 100, 100)], &[other]), Some((0, 0)));
 }
