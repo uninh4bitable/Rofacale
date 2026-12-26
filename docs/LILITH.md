@@ -17,6 +17,7 @@ is built this way: `docs/DECISIONS.md` D15–D17, D34.
 | Session | `config/lilith/session.sh`, `startup.sh` | environment, GPU selection, systemd user units, autostart |
 | Shell | `native/birthday-shell`, `config/birthday/shell` | `host.rs` (socket) |
 | Terminal | `config/ghostty/` | Ghostty (D75): Gallant Raster Term 13, the guts of Birthday around the text (`guts.glsl` finds them, `flesh.glsl` prints them), colours and inks written by the shell (`colors.ghostty`, `worn.glsl`) |
+| Browser | `config/zen/`, `scripts/zen/` | Theme of Zen (D98): the flesh of the terminal around the page, the sidebar and the address. `scripts/zen/install.sh` puts it into the profile, `scripts/zen/build.sh` builds it anew |
 | Portals | `config/xdg-desktop-portal/lilith-portals.conf` | gtk, wlr for screenshots/screencast |
 | Night Light | `native/birthday-display` | wlr-gamma-control (warmth and brightness) |
 
@@ -229,7 +230,7 @@ Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change 
 | `closeduration` | 1.300 | Seconds until a closed window is gone |
 | `windowglitchfont` | Gallant Raster Term, 13 pt | The letters; the size too decides the grid |
 | `windowglitchgrid` | 54, 54 | Where the text of a terminal begins inside its border |
-| `borderless` | `com.mitchellh.ghostty`, `dev.tgt.Telegram`, `dev.tidal.Player` | App ids of windows that draw their own edge and get no border |
+| `borderless` | `com.mitchellh.ghostty`, `dev.tgt.Telegram`, `dev.tidal.Player`, `zen-beta` | App ids of windows that draw their own edge and get no border |
 
 Game Mode stops both effects immediately through `lilithctl animations off`. Switching back
 on enables future transitions. `lilithctl debug` reports the transitions, their scene nodes and
@@ -279,7 +280,7 @@ Ordinary windows live on one canvas for each output (D18). There are no tags (D9
 
 One palette for everything (D16). On a wallpaper change matugen gives the hue; the shell builds
 the raster ramp from it and exports it: Lilith's borders (`~/.config/lilith/palette`,
-reloaded live), Ghostty (`~/.config/ghostty/colors.ghostty` and `worn.glsl`, reread on SIGUSR2), cava (`~/.config/cava/raster.conf`,
+reloaded live), Ghostty (`~/.config/ghostty/colors.ghostty` and `worn.glsl`, reread on SIGUSR2), Zen (`chrome/birthday/` in its profile, read when it starts), cava (`~/.config/cava/raster.conf`,
 reloaded live), GTK/Qt, and the wallpaper itself, rendered as ASCII art on Lilith's
 canvas so it keeps the zoom/pan parallax. Nothing restarts.
 

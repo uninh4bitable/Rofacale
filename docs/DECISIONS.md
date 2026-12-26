@@ -927,3 +927,14 @@ The user saw the eye lose fluency and the black hole stutter, "as if it were tea
 - **The light on the iris ticked** five times a second at rest. It falls in eighths of a step now (`PARTS`), at the same speed.
 - **At rest about 30 steps a second instead of 15**, in anger 72 instead of 30 (`PACE`), 72 at most as before. 33 ms is half the pace of the bar, so the two still share
   their frames (`test-real-wall-shell.sh`): 34 compositions a second at rest instead of 22, headless at 60 Hz. At 27 ms they did not, and it was 42.
+
+### D98 — Zen has the flesh of the terminal (2026-12-26)
+Asked for by the user: a theme that belongs to the desktop, with fluid motion and next to no cost.
+- **The flesh is pictures, not a shader.** `scripts/zen/flesh.py` runs the simulation of the terminal once and keeps 24 frames. While it moves, the GPU only slides them by whole
+  frames; at rest the animation is halted. It breathes while the sidebar is out, the address is open or the chosen tab loads, and 1.4 s longer.
+- **A theme writes a few bytes.** The colour numbers of the pictures are the numbers of the inks, so `write_zen` replaces the palette in the files. Zen reads them when it starts.
+- **Every rule is `!important`** (`build.py` adds it): a userChrome.css loses against Zen's own rules without it.
+- **Installed by a script**: the name of the profile is different on every machine, so `manifest.tsv` only brings a copy to `~/.local/share/birthday/zen`. `install.sh` stops at a
+  userChrome.css, userContent.css or user.js of someone else.
+- **Cost**, against Zen without it, headless at 60 Hz: at rest 0 % of CPU and GPU, as before; with the sidebar out and breathing 7 % of one core and 6 % of the GPU instead of 1 and 0;
+  while a page scrolls 5 % of the GPU instead of 3, CPU no higher; 10 MB more memory. Single runs, scrolling two. Not measured at 144 Hz on the panel.
