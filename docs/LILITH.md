@@ -99,12 +99,13 @@ login (the DRM device list is chosen at start).
 | Keys | Action |
 |---|---|
 | Super+X, Super+B | Ghostty, Zen Browser |
-| Right drag on empty canvas | Spawn Region for Super+B, Super+X, Super+N or Super+Z. Escape cancels |
+| Right drag on empty canvas | Spawn Region for Super+B, Super+X, Super+N, Super+T or Super+M. Escape cancels |
 | Super+R, Super+Space | launcher |
 | Super+D | launch, recall or toggle the program of `LILITH_SPECIAL` above the canvas; reserved for Discord Phoenix (D73), nothing until then |
 | Super+Ctrl+D | send the selected special window to the canvas |
 | Super+W | wallpaper picker; its settings while Real Wall is on |
-| Super+M / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
+| Super+M | TIDAL (`tidal-player`), focused or started |
+| Super+Z / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
 | Super+C, Super+, | calendar, settings |
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
 | Super+G | Game Mode (also turns Lilith's animations off) |
@@ -135,8 +136,8 @@ switching. A game that keeps an explicit X server grab must release it before an
 window can receive clicks.
 
 Super+Ctrl+D sends the selected special window to the canvas.
-Super+D brings it back. Super+Z focuses or starts SONE. With a Spawn Region, it
-opens SONE inside the selection or moves the existing window there (0042).
+Super+D brings it back. Super+M focuses or starts TIDAL, Super+T Telegram. With a Spawn Region, it
+opens it inside the selection or moves the existing window there (0042).
 
 Patch 0037 reports the window in `lilithctl state` under `special` with `special_visible`.
 Only canvas windows belong to `clients`. `lilithctl debug` shows pending toggles, effects
@@ -228,7 +229,7 @@ Edit `compositor/lilith/config/config_animation.h` and rebuild Lilith to change 
 | `closeduration` | 1.300 | Seconds until a closed window is gone |
 | `windowglitchfont` | Gallant Raster Term, 13 pt | The letters; the size too decides the grid |
 | `windowglitchgrid` | 54, 54 | Where the text of a terminal begins inside its border |
-| `borderless` | `com.mitchellh.ghostty` | App ids of windows that draw their own edge and get no border |
+| `borderless` | `com.mitchellh.ghostty`, `dev.tgt.Telegram`, `dev.tidal.Player` | App ids of windows that draw their own edge and get no border |
 
 Game Mode stops both effects immediately through `lilithctl animations off`. Switching back
 on enables future transitions. `lilithctl debug` reports the transitions, their scene nodes and

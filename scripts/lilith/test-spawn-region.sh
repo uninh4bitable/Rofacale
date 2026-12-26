@@ -12,6 +12,8 @@ cat >"$out/bin/probe" <<'PROBE'
 #!/usr/bin/env bash
 set -eu
 name=${0##*/}
+# Super+M is a terminal with an app id of its own.
+if [[ ${1:-} == --class=* ]]; then name=${1#--class=}; fi
 if [[ $name == ghostty && -S "$REGION_LOG/socket" ]]; then
   exec "$TC/pane/target/release/pane" ask "$REGION_LOG/socket" forwarded
 fi
@@ -26,14 +28,14 @@ export PLOCK_APP_ID="$name"
 exec "$TC/plock/target/release/plock" none win 40 >>"$REGION_LOG/app" 2>&1
 PROBE
 chmod +x "$out/bin/probe"
-for app in zen-browser ghostty thunar sone; do ln -s probe "$out/bin/$app"; done
+for app in zen-browser ghostty thunar; do ln -s probe "$out/bin/$app"; done
 touch "$out/launch"
 sb="$dir/sandbox.sh"
 trap '"$sb" stop' EXIT
 "$sb" start
 run() { "$sb" run "$@"; }
 [[ $(run printenv LILITH_SOCKET) == "$SANDBOX"/* ]]
-for app in zen-browser ghostty thunar sone; do [[ $(run which "$app") == "$out/bin/$app" ]]; done
+for app in zen-browser ghostty thunar; do [[ $(run which "$app") == "$out/bin/$app" ]]; done
 ctl() { run lilithctl "$@"; }
 input() { run "$tc/vinput/target/release/vinput" "$@"; }
 fail() { echo "FAIL $*" >&2; ctl debug >&2; cat "$out/launch" >&2; exit 1; }
@@ -136,33 +138,33 @@ wait "$server" || true
 unlink "$out/socket"
 await gone
 echo "ok forwarded activation token and first configure in a program that was running"
-# Super+Z used to run the focus-or-start command before the rectangle existed.
-input 'keepmods super+z' 'move 110 120' 'down right' 'move 745 565' 'key escape' 'up right' 'mods 0'
+# Super+M used to run the focus-or-start command before the rectangle existed.
+input 'keepmods super+m' 'move 110 120' 'down right' 'move 745 565' 'key escape' 'up right' 'mods 0'
 sleep .12
-{ emptyregion && count 9 && gone; } || fail "SONE launched after cancellation"
-input 'keepmods super+z' 'move 425 235' 'down right' 'wait 250' 'move 1505 955' 'up right' 'mods 0'
-await box sone 425,235,1080,720
-emptyregion || fail "stale SONE region"
-count 10 || fail "duplicate SONE"
-input 'key super+z'
+{ emptyregion && count 9 && gone; } || fail "TIDAL launched after cancellation"
+input 'keepmods super+m' 'move 425 235' 'down right' 'wait 250' 'move 1505 955' 'up right' 'mods 0'
+await box dev.tidal.Player 425,235,1080,720
+emptyregion || fail "stale TIDAL region"
+count 10 || fail "duplicate TIDAL"
+input 'key super+m'
 sleep .12
-box sone 425,235,1080,720 || fail "ordinary focus changed geometry"
+box dev.tidal.Player 425,235,1080,720 || fail "ordinary focus changed geometry"
 count 10 || fail "duplicate on focus"
 ctl camera-goto 1750 -450 0.5
-input 'move 80 90' 'down right' 'move 980 690' 'up right' 'key super+z'
-await box sone 80,90,900,600
+input 'move 80 90' 'down right' 'move 980 690' 'up right' 'key super+m'
+await box dev.tidal.Player 80,90,900,600
 count 10 || fail "duplicate on placement"
 emptyregion || fail "stale ticket on focus"
 endprobe
 ctl camera-goto 0 0 1
-input 'move 190 135' 'down right' 'move 1230 835' 'up right' 'key super+z'
-await box sone 190,135,1040,700
+input 'move 190 135' 'down right' 'move 1230 835' 'up right' 'key super+m'
+await box dev.tidal.Player 190,135,1040,700
 endprobe
-input 'move 960 540' 'key super+z'
-await box sone 556,236,808,608
+input 'move 960 540' 'key super+m'
+await box dev.tidal.Player 556,236,808,608
 endprobe
-count 12 || fail "ordinary SONE launch"
-echo "ok Super+Z both orders, existing instance and conventional launch"
+count 12 || fail "ordinary TIDAL launch"
+echo "ok Super+M both orders, existing instance and conventional launch"
 touch "$out/fail"
 input 'move 70 75' 'down right' 'move 550 315' 'up right' 'key super+b'
 await count 13

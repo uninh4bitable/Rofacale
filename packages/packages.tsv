@@ -101,7 +101,6 @@ gamemode	repo	optional:gaming	gamemode	gamemoded (gamemode.ini)
 lib32-gamemode	repo	optional:gaming	gamemode	32-bit games (needs [multilib])
 # --- Personal apps wired into keybinds/window rules (harmless when absent)
 zen-browser-bin	aur	optional:apps	lilith	SUPER+B
-sone-bin	aur	optional:apps	lilith	SUPER+Z scratchpad
 nuviodesktop-bin	aur	optional:apps	lilith	Nuvio
 discord	repo	optional:apps	lilith	the official client
 oo7	repo	optional:apps	lilith	keyring on demand (system/README.md)

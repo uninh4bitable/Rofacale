@@ -15,9 +15,11 @@ else that had a button has a key:
 | Super+R, Super+Space (or the clock) | launcher |
 | Super + number pad `/` | the display panel: Night Light, profiles, brightness |
 | Super + number pad `*` | performance mode, and back to the profile from before |
-| Super + number pad `-`, Super+T | notifications |
+| Super + number pad `-` | notifications |
+| Super+T | Telegram (`tgt`, a program of its own that is not part of this repository), focused or started |
 | Super + number pad `.` | the recorder panel; nothing records until it is told to there |
-| Super+M U V S I E C, Super+Shift+T | music, volume, clipboard, screenshots, networks, Bluetooth, calendar, timer |
+| Super+M | TIDAL (`tidal-player`, a program of its own that is not part of this repository), focused or started |
+| Super+Z U V S I E C, Super+Shift+T | music, volume, clipboard, screenshots, networks, Bluetooth, calendar, timer |
 | Super+, and Super+/ | settings, and their page of keys |
 
 A window opens where the pointer is, and is born out of the bar; the bar swells from the moment its program is started. Its pulse is the load

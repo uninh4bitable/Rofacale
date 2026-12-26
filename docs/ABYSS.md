@@ -23,7 +23,7 @@ smaller one has done its work the two go around each other and merge.
 - **The hole opens across from the pointer**: at its place mirrored through the middle of the output, for both ways. So it never lies on what one
   looks at, and the windows cross the desk. Near the middle, where the iris is, it goes outwards on that side until the iris is free.
 - **What belongs together goes together**: a group of [Nexus](NEXUS.md), windows on a [tether](TETHERS.md), and a window with its dialogs.
-- **Whoever asks for a stored window gets it**: Super+Z with SONE in there, or `lilithctl focus`. A program that asks for attention by
+- **Whoever asks for a stored window gets it**: Super+M with TIDAL in there, or `lilithctl focus`. A program that asks for attention by
   itself stays where it is, but the eye twitches, and it has `urgent` in the list.
 - **A window that is out of view is taken before everybody's eyes.** The hole pulls it in over the edge of the screen on the side where it lies,
   from however far away.
