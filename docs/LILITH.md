@@ -106,7 +106,7 @@ login (the DRM device list is chosen at start).
 | Super+Ctrl+D | send the selected special window to the canvas |
 | Super+W | wallpaper picker; its settings while Real Wall is on |
 | Super+M | TIDAL (`tidal-player`), focused or started |
-| Super+Z / U / V / T / Y / S / I / E / P | music, volume, clipboard, notifications, AI, screenshots, WiFi, Bluetooth, power |
+| Super+Z / U / V / Y / S / I / E / P, Super + number pad `-` | music, volume, clipboard, AI, screenshots, WiFi, Bluetooth, power, notifications |
 | Super+C, Super+, | calendar, settings |
 | Super+Shift+D / V / F | desk clock, audio visualizer (cava), system info (fastfetch) |
 | Super+G | Game Mode (also turns Lilith's animations off) |
