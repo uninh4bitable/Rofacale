@@ -57,7 +57,8 @@ Settings ▸ Wallpaper ▸ Real Wall (Super+comma), off by default (D47).
 - The ball and the skin at rest are two pictures made once (about 30 ms, on choosing it). A frame looks
   up the characters between the lids; the skin near them is laid again only when they move, and the
   light on the iris only when it has fallen a step. On a fast screen it draws every other refresh. While it only
-  breathes it asks for its own time (`rw_pace`): 15 steps a second, 30 when something hurts.
+  breathes it asks for its own time (`rw_pace`): about 30 steps a second, 72 at 144 Hz when something hurts, and never more than 72.
+  The light falls in eighths of a step, so it flows (D97).
 - **It shares frames** (patch 0058): a step at least three quarters due goes along with a frame that is drawn for
   something else, such as the bar; else the timer waits once for a quarter of the pace more. `shared=` in `lilithctl debug`.
 

@@ -915,3 +915,15 @@ The user saw windows that now and then opened or closed without their transition
   close together: one 58 frames a second, four 55, six 50, nine 48.
 - **Dialogs are windows.** One with a parent never had a transition, and X11 dialogs neither. They are small, so they cost little.
 - **Still without one:** menus and tooltips, which have to be there at once, and windows that open or close in full screen.
+
+### D97 — The eye flows, and the GPU serves the desktop first (2026-12-25)
+The user saw the eye lose fluency and the black hole stutter, "as if it were tearing", which it had not done before. The eye must not go to 144 pictures a second.
+- **Nothing in the code had made the hole slower.** The first build of the day and the last cost the same. On the panel there are 6.9 ms for a frame at 144 Hz; the hole takes
+  2.5 to 3 ms of the GPU, and while the test compositors of other sessions used up to 57 % of it, 4 to 5.7 where it tears and merges, with peaks of 8 to 9.
+- **Lilith waited in line with every program.** wlroots asks for a context of high priority, which i915 only gives to CAP_SYS_NICE. NixOS starts Lilith with it now
+  (`security.wrappers`, patch 0110); it is given back as soon as the renderer is there, and no child gets it. Not on Arch. What it brings on the panel is not measured yet.
+- **On the panel, before this, it ran at 65 to 129 pictures a second** instead of 144, in six uses by the user, all while tests kept the machine busy (the last three beside
+  a virtual machine). Others had 13 to 30 % of the GPU then and Lilith's own frames took 2.6 to 5.7 ms, so priority may not be all of it. A quiet machine is not measured.
+- **The light on the iris ticked** five times a second at rest. It falls in eighths of a step now (`PARTS`), at the same speed.
+- **At rest about 30 steps a second instead of 15**, in anger 72 instead of 30 (`PACE`), 72 at most as before. 33 ms is half the pace of the bar, so the two still share
+  their frames (`test-real-wall-shell.sh`): 34 compositions a second at rest instead of 22, headless at 60 Hz. At 27 ms they did not, and it was 42.

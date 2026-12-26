@@ -85,7 +85,7 @@ wall. Never give the shell a ground that the wall does not have.
 |---|---|---|
 | `RUSH` | every frame of a 60 Hz monitor, every second one from 100 Hz up | while the body changes its shape |
 | `NEAR` | 42 ms, 24 a second | the pointer moves over it, and until 1.5 s after it changed its shape |
-| `PACE` | 66 ms, 15 a second: the step of the eye | always else, bar or panel |
+| `PACE` | 66 ms, 15 a second | always else, bar or panel |
 | `GULP` | 0.10 s, 0.15 s from a panel | until nothing of the old words is left |
 | `Manner::parts` | 0.15 to 0.50 s | when it begins to part, and when all of the new ones can be read |
 | `BREATH` | 280 ms | a step of the lock after 20 s without a key |

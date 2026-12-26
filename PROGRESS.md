@@ -10,6 +10,12 @@ numbers `docs/ai/BENCHMARK.md`. Open items needing the user: see "Next steps" 3â
 ## Active work
 <!-- One block per unfinished task, written by its coordinator (skill agent-handoff). -->
 
+### The eye flows, the GPU serves the desktop first (D97): installed 2026-12-26, in use from the next login
+
+`native/real-wall` (`life.rs`, `eye.rs`) and Lilith patch 0110 in both repositories; the wrapper is in `modules/desktop.nix` and `pkgs/birthday-config.nix` of lilith-nixos.
+Passed: the crate's tests, `test-abyss.sh`, `test-real-wall.sh`, the VM test `desktop`. Open: whether i915 grants the priority, and the hole on the
+panel at 144 Hz with nothing else running: before this it missed 57 to 274 frames a use on a busy machine.
+
 ### No window comes out of nowhere (D96), and NixOS: installed 2026-12-25, in use from the next start
 
 The laptop runs NixOS from `~/Projects/lilith-nixos`; its `src/` is a copy of this repository, so a change goes into both. Lilith patch 0078 is in both. What only this machine has is in `hosts/pc/local/` there, which git ignores.
