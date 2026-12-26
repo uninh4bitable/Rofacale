@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 import unittest.mock
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -352,6 +353,32 @@ class DiscordTheme(unittest.TestCase):
         night, paper = m.discord_inks(self.INKS), m.discord_inks([0, 0xF0E8D8] + self.INKS[2:])
         self.assertLess(paper["meat"], night["meat"])
         self.assertLess(paper["wet"], paper["meat"])
+
+
+class ZenTheme(unittest.TestCase):
+    """write_zen: the pictures of config/zen take the inks of a theme, and nothing else in them changes."""
+
+    INKS = [i * 0x010203 for i in range(112)]
+
+    def test_wears_the_inks(self):
+        base = Path(m.CONFIG) / "zen" / "a.Default Profile" / "chrome" / "birthday"
+        with unittest.mock.patch.object(m, "HOME", str(TMP / "home")):  # never the real ~/.zen
+            self.assertFalse(m.write_zen(self.INKS))  # no Zen here
+            shutil.copytree(REPO / "config" / "zen" / "birthday", base)
+            was = {p.name: p.read_bytes() for p in base.iterdir()}
+            self.assertFalse(m.write_zen([0]))
+            self.assertTrue(m.write_zen(self.INKS))
+            self.assertFalse(m.write_zen(self.INKS))
+        pictures = sorted(base.glob("*.png"))
+        self.assertEqual(len(pictures), 5)
+        for path in pictures:
+            old, new = was[path.name], path.read_bytes()
+            at = new.index(b"PLTE")
+            self.assertEqual(new[at + 4:at + 340], b"".join(c.to_bytes(3, "big") for c in self.INKS))
+            self.assertEqual(int.from_bytes(new[at + 340:at + 344], "big"), zlib.crc32(new[at:at + 340]))
+            self.assertEqual((new[:at], new[at + 344:]), (old[:at], old[at + 344:]))
+        self.assertNotEqual((base / "inks.css").read_bytes(), was["inks.css"])
+        self.assertEqual((base / "zen.css").read_bytes(), was["zen.css"])
 
 
 if __name__ == "__main__":

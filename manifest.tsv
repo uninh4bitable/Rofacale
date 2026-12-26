@@ -42,6 +42,7 @@ ghostty	config/ghostty/colors.ghostty	@CONFIG/ghostty/colors.ghostty	seed	reload
 discord	config/discord/birthday.theme.css.in	@DATA/discord-phoenix/sunbird/themes/birthday.theme.css.in	managed	reload=none
 discord	config/discord/BirthdayGuts.ttf	@DATA/fonts/birthday-guts/BirthdayGuts.ttf	managed	reload=none
 discord	config/discord/BirthdayWords.ttf	@DATA/fonts/birthday-guts/BirthdayWords.ttf	managed	reload=none
+zen	config/zen	@DATA/birthday/zen	managed	reload=none
 cava	config/cava/config	@CONFIG/cava/config	managed	reload=none
 cava	config/cava/config_base	@CONFIG/cava/config_base	managed	reload=none
 cava	config/cava/shaders	@CONFIG/cava/shaders	managed	reload=none
